@@ -60,7 +60,7 @@ def _pasta(nome):
 
 
 def textura(nome, ativo, tamanho_m, tinta=None, rug_mult=1.0, rug_add=0.0, normal=1.0, sheen=0.0, coat=0.0,
-            coat_rug=0.2, brilho=1.0, rot=0.0):
+            coat_rug=0.2, brilho=1.0, rot=0.0, variacao=0.0):
     """A photographic material. tinta: recolour the texture keeping its variation (fabrics, plaster)."""
     m, bsdf = _novo(nome)
     if bsdf is None:
@@ -86,6 +86,18 @@ def textura(nome, ativo, tamanho_m, tinta=None, rug_mult=1.0, rug_add=0.0, norma
         mul.inputs["A"].default_value = _hex(tinta)
         nt.links.new(mr.outputs["Result"], mul.inputs["B"])
         cor = mul.outputs["Result"]
+    if variacao:   # slow slub / dye variation across a cushion, so large fabric areas are not uniform
+        nz = nt.nodes.new("ShaderNodeTexNoise")
+        nz.inputs["Scale"].default_value = 9.0 * tamanho_m
+        nz.inputs["Detail"].default_value = 3.0
+        nt.links.new(vec, nz.inputs["Vector"])
+        ov = nt.nodes.new("ShaderNodeMix")
+        ov.data_type = "RGBA"
+        ov.blend_type = "OVERLAY"
+        ov.inputs["Factor"].default_value = variacao
+        nt.links.new(cor, ov.inputs["A"])
+        nt.links.new(nz.outputs["Fac"], ov.inputs["B"])
+        cor = ov.outputs["Result"]
     if brilho != 1.0:
         hsv = nt.nodes.new("ShaderNodeHueSaturation")
         hsv.inputs["Value"].default_value = brilho

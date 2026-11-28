@@ -25,7 +25,7 @@ def _param(p, inner, half, edge_frac):
 
 
 def almofada(nome, sx, sy, sz, r, crown=0.0, crown_baixo=None, bulge=0.0, seam=0.0, seam_largura=0.05,
-             rugas=0.0, semente=0, res=34, edge_frac=0.36, colecao=None, subdiv=1, frente=0.0):
+             rugas=0.0, semente=0, res=48, edge_frac=0.46, colecao=None, subdiv=1, frente=0.0, repuxo=0.0):
     """A tailored cushion / upholstered block of size sx × sy × sz (x width, y depth, z height), edge radius r.
     crown: how much the top swells (m); crown_baixo: the bottom (default crown × 0.25); bulge: the sides;
     seam: depth of the seam groove on the top and bottom perimeters; rugas: wrinkle amplitude (m)."""
@@ -63,14 +63,20 @@ def almofada(nome, sx, sy, sz, r, crown=0.0, crown_baixo=None, bulge=0.0, seam=0
             horiz = math.hypot(n.x, n.y)
             if horiz > 0.15 and abs(n.z) > 0.15:
                 ang = math.atan2(abs(n.z), horiz)
-                off -= seam * math.exp(-((ang - math.pi / 4) / (seam_largura * 4)) ** 2)
+                g = (ang - math.pi / 4) / (seam_largura * 4)
+                # a groove with a slight puff on each side, like a sewn seam pulling the fabric
+                off -= seam * (math.exp(-g * g) - 0.35 * math.exp(-((abs(g) - 1.8) ** 2) * 1.5))
         if rugas > 0:
             w = (noise.noise(pos * 7.0 + seed) * 0.6 + noise.noise(pos * 19.0 + seed) * 0.3
                  + noise.noise(pos * 45.0 + seed) * 0.1)
             # creases gather towards the corners of the boxing, flatter on the panels
             canto = (1 - ux * 0.7) * (1 - uy * 0.7)
             off += rugas * w * (0.35 + 0.65 * (1 - abs(n.z))) * (0.6 + 0.8 * canto)
-        v.co = pos + n * off + Vector((0, 0, hz))
+        p2 = pos + n * off
+        if repuxo:   # pillows: the edges pull in between the corners as the belly fills (concave sides, 'ears')
+            p2.x *= 1 - repuxo * (1 - (c.y / iy) ** 2 if iy > 1e-6 else 1)
+            p2.y *= 1 - repuxo * (1 - (c.x / ix) ** 2 if ix > 1e-6 else 1)
+        v.co = p2 + Vector((0, 0, hz))
     me = bpy.data.meshes.new(nome)
     bm.to_mesh(me)
     bm.free()
@@ -94,15 +100,17 @@ def bloco(nome, sx, sy, sz, r, colecao=None, crown=0.0, res=10):
 def caminho_u(largura, prof, raio, frente_y, tras_y, z, seg=18):
     """Points of a U-shaped rail seen from above: open at the front (y = frente_y), rounded corners at the back."""
     hw = largura / 2
-    pts = [Vector((-hw, frente_y, z)), Vector((-hw, tras_y + raio, z))]
+    s = 1.0 if tras_y > frente_y else -1.0          # direction from the front to the back
+    cy = tras_y - s * raio                           # y of the two corner centres (inside the U)
+    pts = [Vector((-hw, frente_y, z)), Vector((-hw, cy, z))]
     for i in range(1, seg):
-        a = math.pi + (math.pi / 2) * i / seg
-        pts.append(Vector((-hw + raio + raio * math.cos(a), tras_y + raio + raio * math.sin(a), z)))
+        t = (math.pi / 2) * i / seg
+        pts.append(Vector((-hw + raio - raio * math.cos(t), cy + s * raio * math.sin(t), z)))
     pts += [Vector((-hw + raio, tras_y, z)), Vector((hw - raio, tras_y, z))]
     for i in range(1, seg):
-        a = 1.5 * math.pi + (math.pi / 2) * i / seg
-        pts.append(Vector((hw - raio + raio * math.cos(a), tras_y + raio + raio * math.sin(a), z)))
-    pts += [Vector((hw, tras_y + raio, z)), Vector((hw, frente_y, z))]
+        t = (math.pi / 2) * i / seg
+        pts.append(Vector((hw - raio + raio * math.sin(t), tras_y - s * raio * (1 - math.cos(t)), z)))
+    pts += [Vector((hw, cy, z)), Vector((hw, frente_y, z))]
     return pts
 
 

@@ -1371,3 +1371,9 @@ the wall/ceiling above the wall cabinets)
   reference (`render_peca.py`). Piece 1 in contemporâneo quente: low deep cream linen sofa on a recessed plinth
   (PEC-CQ-18, REF-CQ-04) and bouclé armchair in a bent walnut frame (PEC-CQ-67, REF-CQ-24), shown to the user for
   approval.
+- Work (piece 1, QC loop): 5 render rounds. Fixed on the way: textures invisible at distance (linen tile 0,55 m +
+  slub variation), seams invisible (more resolution on the rounded edges, groove with a slight puff), board-like throw
+  pillows (thin edge, full belly, concave sides), a pink cast in the bouclé (coloured noise), the U rail and roll looping
+  back on themselves at the corners (`geometria.caminho_u` drew the back arcs the wrong way — now any direction), seat
+  corners poking out of the roll, rear posts off the rail. Close-ups beside REF-CQ-04 / REF-CQ-24 sent to the user for
+  approval (`_trabalho/biblioteca/cq_sala_*_vs_ref.png`, local).
