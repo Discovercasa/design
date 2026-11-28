@@ -80,3 +80,16 @@ Entry format:
   turned the rest of the line into a comment).
 - Correction: seat restored; `render_peca.py` prints «AVISO peça solta ou sem material» for any such part.
 - Resulting guideline: before showing a render, look for objects that do not belong (the check does it). Filed in: none.
+
+### L8 — 2026-11-28 — CQ sofa (PEC-CQ-18) v3, back view — recurring principle
+- Problem: «essas saliências nas almofadas não podem existir, não é algo comum. as partes laterais do sofá e a parte de
+  trás devem ser uma peça só apenas e estar interligadas não se notar as separações» (back view: cushion tops and the
+  arm–back joints circled).
+- Context: back cushions with a top seam and a flat-topped 'fluffy' profile → a rim along the top; arms and back built
+  as separate blocks → visible joints.
+- Correction: arms, back and seat deck built as ONE upholstered body (union, voxel remesh, light smoothing) — no joints;
+  sofa cushions without seam grooves, smooth dome profile.
+- Resulting guideline: [EST] an upholstered sofa frame (arms + back + base) reads as one continuous piece; seams are not
+  modelled as grooves on these cushions (they read as ridges) — Applies when: upholstered frames and cushions of the
+  warm/minimal styles — Exceptions: visible piping or tailored seams as a chosen detail, shown in the reference.
+- Filed in: `05-pecas.md` §8.2.

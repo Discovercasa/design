@@ -52,28 +52,26 @@ def sofa_baixo(nome="CQ_sofa_baixo", largura=2.30, prof=1.00, mats=None):
     hw, hd = largura / 2, prof / 2
     pl = G.bloco(nome + "_plinto", largura - 0.14, prof - 0.14, plinto_h, 0.006)
     M.aplicar(pl, mats["carvalho_escuro"]); partes.append(pl)
-    dk = G.almofada(nome + "_base", largura, prof, deck_top - plinto_h, 0.035, rugas=0.001, res=18, semente=1)
-    dk.location.z = plinto_h; M.aplicar(dk, mats["linho"]); partes.append(dk)
-    # straight back panel, full width between the arms, flat top
-    bp = G.almofada(nome + "_costas", largura - 2 * braco + 0.02, 0.20, costas_top - plinto_h, 0.04, rugas=0.0012,
-                    res=24, semente=2)
-    bp.location = (0, hd - 0.10, plinto_h); M.aplicar(bp, mats["linho"]); partes.append(bp)
-    # arms: clean rounded blocks, flush with the front and back
-    for s, nm in ((-1, "E"), (1, "D")):
-        a = G.almofada(f"{nome}_braco{nm}", braco, prof, 0.62 - plinto_h, 0.075, crown=0.004, rugas=0.0015,
-                       res=30, semente=3 + s)
-        a.location = (s * (hw - braco / 2), 0, plinto_h); M.aplicar(a, mats["linho"]); partes.append(a)
+    # ONE upholstered body: arms + straight back + seat deck fused, no joints (lesson L8); arms and back the same
+    # height so the U reads as one continuous line
+    alt = 0.64 - plinto_h
+    corpo = G.corpo_unico(nome + "_corpo", [
+        (braco, prof, alt, 0.075, (-(hw - braco / 2), 0, 0)),
+        (braco, prof, alt, 0.075, (hw - braco / 2, 0, 0)),
+        (largura - braco, 0.20, alt, 0.06, (0, hd - 0.10, 0)),
+        (largura - braco, prof - 0.02, deck_top - plinto_h, 0.035, (0, 0, 0)),
+    ])
+    corpo.location.z = plinto_h; M.aplicar(corpo, mats["linho"]); partes.append(corpo)
     n, interior = 2, largura - 2 * braco
     w = interior / n
     for i in range(n):
         x = -interior / 2 + w * (i + 0.5)
-        sc = G.almofada(f"{nome}_assento{i}", w - 0.008, prof - 0.24, 0.19, 0.09, crown=0.035, crown_baixo=0.0,
-                        bulge=0.012, seam=0.004, seam_largura=0.04, seam_baixo=False, rugas=0.006, perfil=3.0,
-                        semente=10 + i)
+        sc = G.almofada(f"{nome}_assento{i}", w - 0.008, prof - 0.24, 0.19, 0.09, crown=0.032, crown_baixo=0.008,
+                        bulge=0.004, rugas=0.006, perfil=2.3, semente=10 + i)
         sc.location = (x, -0.11, deck_top); M.aplicar(sc, mats["linho"]); partes.append(sc)
         # back cushions: rectangular, upright, leaning a little on the straight back
-        bc = G.almofada(f"{nome}_encosto{i}", w - 0.012, 0.22, 0.40, 0.10, crown=0.05, crown_baixo=0.05,
-                        bulge=0.018, seam=0.004, seam_largura=0.04, rugas=0.007, perfil=3.0, semente=20 + i)
+        bc = G.almofada(f"{nome}_encosto{i}", w - 0.012, 0.22, 0.40, 0.10, crown=0.035, crown_baixo=0.035,
+                        bulge=0.02, rugas=0.006, perfil=2.2, semente=20 + i)
         bc.location = (x, hd - 0.20 - 0.11, deck_top + 0.17)
         bc.rotation_euler = (math.radians(-7), 0, 0)
         M.aplicar(bc, mats["linho"]); partes.append(bc)

@@ -50,9 +50,11 @@ def almofada(nome, sx, sy, sz, r, crown=0.0, crown_baixo=None, bulge=0.0, seam=0
         n = d.normalized()
         pos = c + n * r
         # filling: each face swells in its middle, fading to the edges
-        ux = 1 - abs(c.x / ix) ** perfil if ix > 1e-6 else 1
-        uy = 1 - abs(c.y / iy) ** perfil if iy > 1e-6 else 1
-        uz = 1 - abs(c.z / iz) ** perfil if iz > 1e-6 else 1
+        # measured on the full half-size (not the flat face) so the swelling fades smoothly over the rounded edge —
+        # stopping it at the face boundary left a fine crease line along the edges (user 2026-11-28: «saliências»)
+        ux = max(0.0, 1 - abs(q.x / hx) ** perfil)
+        uy = max(0.0, 1 - abs(q.y / hy) ** perfil)
+        uz = max(0.0, 1 - abs(q.z / hz) ** perfil)
         top = max(n.z, 0.0) * ux * uy * crown
         bot = max(-n.z, 0.0) * ux * uy * cb
         side = (abs(n.x) * uy * uz + abs(n.y) * ux * uz) * bulge
@@ -165,3 +167,32 @@ def juntar(nome, objetos):
     for o in objetos:
         o.parent = raiz
     return raiz
+
+
+def corpo_unico(nome, blocos, voxel=0.007, suavizar=6, colecao=None):
+    """One seamless upholstered body from several overlapping rounded blocks (e.g. a sofa's arms + back + deck):
+    the blocks are merged into one mesh and fused by a voxel remesh, then lightly smoothed so the inside corners
+    soften like padded fabric — no visible joints (user 2026-11-28, lesson L8).
+    blocos: list of (sx, sy, sz, r, (x, y, z)) — size, edge radius, location of the block's bottom centre."""
+    bm = bmesh.new()
+    for i, (sx, sy, sz, r, loc) in enumerate(blocos):
+        tmp = almofada(f"{nome}_tmp{i}", sx, sy, sz, r, res=24, edge_frac=0.4, subdiv=0, colecao=colecao)
+        me = tmp.data
+        for v in me.vertices:
+            v.co += Vector(loc)
+        bm.from_mesh(me)
+        bpy.data.objects.remove(tmp, do_unlink=True)
+        bpy.data.meshes.remove(me)
+    me = bpy.data.meshes.new(nome)
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new(nome, me)
+    (colecao or bpy.context.scene.collection).objects.link(ob)
+    rm = ob.modifiers.new("uniao", "REMESH")
+    rm.mode = "VOXEL"
+    rm.voxel_size = voxel
+    rm.use_smooth_shade = True
+    sm = ob.modifiers.new("suavizar", "SMOOTH")
+    sm.factor = 0.6
+    sm.iterations = suavizar
+    return ob

@@ -27,6 +27,8 @@ estilo não encaixar com o outro».
 - (DC) [EST] Cushions read soft: a full belly that falls near the edges, soft edges, no ridges or lips at the seams,
   subtle fabric relief; deep contemporary sofas have clean arms and a straight back panel with the back cushions
   leaning on it — lesson L6 (user 2026-11-28).
+- (DC) [EST] The frame of an upholstered sofa — arms, back and base — is one continuous piece with no visible joints;
+  cushion seams are not modelled as grooves (they read as ridges) unless the reference shows piping — lesson L8.
 
 ## 8.3 Kitchens and joinery
 - [TEC] Thickness of fronts, sides, shelves and worktops as in the design or product.

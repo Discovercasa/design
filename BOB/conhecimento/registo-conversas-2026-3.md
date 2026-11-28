@@ -1397,3 +1397,12 @@ circled; the close-up with the back cushions and the seat-cushion bottom edge ci
 - Done: the pillows are placed by contact (lower edge on the seat, back belly leaning on the back cushion or on the
   pillow behind, ≈ 1 cm soft compression) — `pecas_cq.sofa_baixo`; a back-view camera `sofa_tras` (back wall hidden) in
   `render_peca.py`; quick previews of the back and of the pillows sent.
+> essas saliências nas almofadas não podem existir, não é algo comum.
+> as partes laterais do sofá e a parte de trás devem ser uma peça só apenas e estar interligadas não se notar as separações
+(on the back-view capture: the tops of both back cushions and the two arm–back joints circled)
+- Verdict (user): no ridges/lips on the cushions (not something real sofas have); the arms and the back are ONE piece,
+  joined, no visible separations. Filed: `design/11-licoes.md` L8; `05-pecas.md` §8.2.
+- Done: the sofa frame (arms + straight back + seat deck) is one seamless upholstered body (`geometria.corpo_unico`:
+  overlapping rounded blocks fused by a voxel remesh, lightly smoothed); seam grooves removed from the sofa cushions;
+  the cushion swelling now fades smoothly over the rounded edges (it stopped at the face boundary and left a fine
+  crease line along every edge — the «saliências»). Quick previews of the back and the close-up sent.
