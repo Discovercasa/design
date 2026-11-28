@@ -11,7 +11,7 @@ A wall-hung light-oak cabinet floating ≈ 20–30 cm above the floor, with draw
 Carcass, drawer fronts (separate objects), top, basin (vessel or integrated), tap (wall spout or deck mixer), optional LED strip under the carcass, optional towel bar on the side (REF-NC-27).
 ## Materials (PBR, per component)
 - Oak veneer #CBAE87 (light) to #A88B6C (mid), roughness 0.55–0.65, grain horizontal and continuous across fronts — `oak_veneer_01` (Poly Haven, local).
-- Top: warm white solid surface #F1ECE4 r 0.35, or honed light stone #DDD5C9 r 0.45 (`marble_01` desaturated, low-contrast veins).
+- Top: warm white solid surface #F1ECE4 r 0.35, or honed light stone #DDD5C9 r 0.45 (`acg_Marble021` desaturated, low-contrast veins).
 - Basin: white ceramic #F6F4F1 r 0.1, or carved stone bowl (REF-NC-37).
 - Metal: ONE finish per bathroom — brushed brass #B59264 (metallic 1, r 0.35) or matte black #1D1C1B (r 0.6).
 ## Dimensions — status: estimated

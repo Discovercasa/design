@@ -1354,3 +1354,20 @@ the wall/ceiling above the wall cabinets)
   origin, so the parts came apart and the vases stood on air; fixed with one common pivot for all roots, verified in a
   new render.
 - Filed in: `design/11-licoes.md` L1 (execution error); fix noted in `insights.md` 2026-11-27.
+
+### 2026-11-28 — Interiores: analysis finished, first pieces started [Páginas, checkpoint 44]
+> continue where you left off
+> continue where you left off
+> and start producing the first five elements of the list
+- (The analysis agents had stopped twice on the account's 5-hour usage limit; resumed each time.)
+- Asked (Claude): which list, and which style? Answers (user, by choice): «5 peças da revisão» (the five from the
+  baseline review: sofa and armchair, bedding, kitchen, rugs, bedside table and lamp) and «Contemporâneo quente».
+- Done (analysis): 145/145 image sheets, 273 object briefs (74 A / 146 B / 53 C), 4 style sheets (status rascunho, for
+  the user's review), merged catalogue and object index (0 problems); cross-style libraries
+  `design/biblioteca/{materiais,iluminacao,composicao,adaptacao}.md`, `design/referencias/historico.md`, register in
+  `04-estilos.md`, open construction checks in `10-discovercasa.md` §6.
+- Started (pieces): common furniture library `ferramentas/biblioteca/` (tailored cushions with crown, seams and creases;
+  photographic CC0 materials by box projection; procedural bouclé and jute) and the close-up approval render beside the
+  reference (`render_peca.py`). Piece 1 in contemporâneo quente: low deep cream linen sofa on a recessed plinth
+  (PEC-CQ-18, REF-CQ-04) and bouclé armchair in a bent walnut frame (PEC-CQ-67, REF-CQ-24), shown to the user for
+  approval.

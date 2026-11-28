@@ -86,4 +86,4 @@ light from paper lanterns and a lit kitchen alcove. Without decor it still reads
 - [EST] Evening version of the style: 2400–2700 K only, lamps at low height, a lit kitchen niche as the back light.
 - [REC] Use an under-cabinet LED (hidden profile) in every Nordic kitchen; it is what makes the kitchen glow in night renders.
 - [REC] Swap the lowered soffit for a timber-frame friendly bulkhead in Pladur — easy in our houses.
-- [TEC] Travertine: make from a reference (no matching Poly Haven set; `marble_01` is too veined); bouclé: displacement/fur on a fabric base, r≈0.9.
+- [TEC] Travertine: make from a reference (no matching Poly Haven set; `acg_Marble021` is too veined); bouclé: displacement/fur on a fabric base, r≈0.9.

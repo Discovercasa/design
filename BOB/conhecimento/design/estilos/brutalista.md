@@ -69,7 +69,7 @@ city views appear often (REF-BR-03, REF-BR-07, REF-BR-12, REF-BR-23, REF-BR-36) 
   REF-BR-27, REF-BR-31) → `oak_veneer_01`, `oak_wood_planks`, `red_oak_veneer`, `wood_table_001`; reclaimed: make.
 - **Stone** (ALTA–MÉDIA): travertine (REF-BR-03, REF-BR-06, REF-BR-14, REF-BR-23), limestone (REF-BR-04, REF-BR-25), white-grey
   marble (REF-BR-07), black veined marble (REF-BR-36), veined splash (REF-BR-24, REF-BR-32, REF-BR-35), rubble/granite
-  (REF-BR-11, REF-BR-17) → `marble_01`, `old_stone_wall`, `rock_wall_10`; travertine and black marble: make.
+  (REF-BR-11, REF-BR-17) → `acg_Marble021`, `old_stone_wall`, `rock_wall_10`; travertine and black marble: make.
 - **Metals**: matt black steel (REF-BR-12, REF-BR-22, REF-BR-34), bronze (REF-BR-04, REF-BR-10), brass (REF-BR-33, REF-BR-35).
 - **Glass**: steel-framed glazing (REF-BR-12, REF-BR-14), smoked glass (REF-BR-03), clear globes (REF-BR-32, REF-BR-36).
 - **Fabrics / leather / fibres**: bouclé (REF-BR-03, REF-BR-23, REF-BR-29), linen (REF-BR-08, REF-BR-17) → `rough_linen`;

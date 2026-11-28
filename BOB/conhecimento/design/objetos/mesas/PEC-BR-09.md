@@ -13,7 +13,7 @@ A travertine coffee table: a rounded-square top on three/four drum legs (REF-BR-
 - Top slab + drums (separate stones), or a monolithic look.
 
 ## Materials (PBR, per component)
-- Travertine #CDBFA8–#D6CBB8≈, honed roughness 0,5–0,6, open pores and banding (normal + albedo; `marble_01` re-coloured is a poor fit — make from reference).
+- Travertine #CDBFA8–#D6CBB8≈, honed roughness 0,5–0,6, open pores and banding (normal + albedo; `acg_Marble021` re-coloured is a poor fit — make from reference).
 
 ## Dimensions — status: estimated (never the real size of a product)
 Estimated from the sofa seat and rug; MÉDIA.

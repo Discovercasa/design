@@ -62,7 +62,7 @@ crown cornices (REF-NC-02, 06, 28, 34).
   (REF-NC-08) → `japanese_cedar_planks` lightened. Mid oak only in warm images (REF-NC-25, 27). Avoid dark-stained wood except
   thin chair legs (REF-NC-05, 26) or one antique (REF-NC-37).
 - **Stone**: honed travertine/limestone (pores, soft horizontal veins) for blocks and tops (REF-NC-03, 06, 07, 31) → make from a
-  reference (no local set fits); white quartz/marble with faint veins for islands (REF-NC-15, 18, 32) → `marble_01` softened;
+  reference (no local set fits); white quartz/marble with faint veins for islands (REF-NC-15, 18, 32) → `acg_Marble021` softened;
   light concrete-look slabs (REF-NC-12, 25) → `brushed_concrete` lightened.
 - **Ceramics**: large-format warm beige/off-white porcelain in bathrooms, walls = floor (REF-NC-01, 21, 27, 33) → `large_grey_tiles`
   recoloured; ribbed/fluted cream tile backsplash (REF-NC-14); cream glazed ceramic lamps and vases (REF-NC-09, 23).

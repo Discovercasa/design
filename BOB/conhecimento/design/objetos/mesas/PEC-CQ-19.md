@@ -12,7 +12,7 @@ A coffee table that reads as one stone mass: a thick white-marble slab on a smal
 Top slab · base block (separate masses, a visible shadow gap between them).
 
 ## Materials (PBR, per component) — base colour HEX≈, roughness≈, metallic, texture source
-- White marble #E6E1DA veins #9C958C r 0,2 — `marble_01`; dark stone #3A332D r 0,5 slight mottle — `brushed_concrete` re-tinted or to make from a reference.
+- White marble #E6E1DA veins #9C958C r 0,2 — `acg_Marble021`; dark stone #3A332D r 0,5 slight mottle — `brushed_concrete` re-tinted or to make from a reference.
 
 ## Dimensions — status: estimated
 Estimated from the sofa seat (≈ 0,42) and rug.

@@ -20,7 +20,7 @@ drawers for towels, and a hidden LED under the unit that makes the floor glow.
 - Walnut: #5B3F2D–#6B4A33, r 0,4–0,5 — to make from a reference.
 - Black body: matte lacquer #1D1B1A, r 0,6.
 - Travertine (vein-cut / filled): #C9B49A / #CDBFA9, r 0,55–0,65, horizontal bands, pores 1–3 mm — to make from a reference.
-- Beige marble: #D2BFA6, r 0,2–0,3 — `marble_01` re-tinted. Concrete-look: #8C8074, r 0,6 — `brushed_concrete`.
+- Beige marble: #D2BFA6, r 0,2–0,3 — `acg_Marble021` re-tinted. Concrete-look: #8C8074, r 0,6 — `brushed_concrete`.
 - LED: emissive 2700 K.
 
 ## Dimensions — status: estimated (cues: taps, basins, tiles 60×120)

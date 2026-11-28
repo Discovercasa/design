@@ -77,6 +77,14 @@ Rulebook v1.0 (2026-11-27). Not in the manual v1.0 — added for DiscoverCasa. T
 - Web budget for the page 3D (load time, FPS on a mid-range phone) — measure on the first furnished test page.
 - Interior questions in `perguntas-por-obra.md` — propose to the user.
 - How heavy wall-hung pieces fix in our walls (method has no rule) — ask when a design depends on it.
+- (2026-11-28) One shared object for the fluted oak vanity of REF-NC-20 = REF-MN-22 (today two ids: PEC-MN-18 and PEC-NC-01;
+  also the alabaster sconce PEC-MN-57/PEC-NC-02 and the mirror families PEC-MN-24/PEC-NC-03) — merge when modelling.
+- (2026-11-28) Construction checks for `mestre-construtor` before any render shows them as buildable (all four style sheets
+  §17, `biblioteca/adaptacao.md` §7): blocking in the module wall panels for floating pieces; heavy wall-hung vanities and TV
+  units; walk-in showers on timber floors; microcement on Pladur in wet zones; fireplaces; sunken pits and skylights;
+  timber ceilings; arches and niches.
+- (2026-11-28) Recognisable designer pieces in the references (e.g. the Wishbone-type chair: PEC-NC-60 ALTA, PEC-BR-70
+  MÉDIA, PEC-MN-29 BAIXA–MÉDIA) → the maker's free 3D model or our reinterpretation, never a replica passed as ours (B2).
 
 ## 7. Baseline: first review of our current interiors (2026-11-27)
 The agent's first test reviewed the latest page stills of a recent test house (living room, kitchen, bedroom; renders

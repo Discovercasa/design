@@ -12,7 +12,7 @@ Square top on a slim square column and base, all in red Rosso-Levanto-type marbl
 Top · column · base.
 
 ## Materials (PBR, per component) — base colour HEX≈, roughness≈, metallic, texture source
-- Red marble #7A2E26 with white veins r 0,15 — `marble_01` re-tinted.
+- Red marble #7A2E26 with white veins r 0,15 — `acg_Marble021` re-tinted.
 
 ## Dimensions — status: estimated
 Estimated.

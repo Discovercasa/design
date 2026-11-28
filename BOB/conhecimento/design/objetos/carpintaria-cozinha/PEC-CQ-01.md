@@ -20,7 +20,7 @@ and lit by a hidden LED that grazes a fluted or flat wood face.
 ## Materials (PBR, per component) — base colour HEX≈, roughness≈, metallic, relief / texture scale; texture source
 - Walnut veneer: #5E4636–#6B4A33, r 0,4–0,5, m 0; vertical grain ≈ 1:1 scale, book-matched — to make from a reference (no walnut set in `_trabalho/assets/polyhaven/`; `red_oak_veneer` re-tinted only as a placeholder).
 - Mid oak (REF-CQ-14/15): #7E5E44 / #A9865F, r 0,45 — `oak_veneer_01`.
-- Stone: greige limestone/quartzite #BDB2A3, r 0,35–0,45; Calacatta #E9E2D8 veins #9C7A55, r 0,15–0,25; taupe veined marble #A89A88; cream marble #EADCC8 — `marble_01` (re-tint per variant) or to make from a reference for dramatic veining.
+- Stone: greige limestone/quartzite #BDB2A3, r 0,35–0,45; Calacatta #E9E2D8 veins #9C7A55, r 0,15–0,25; taupe veined marble #A89A88; cream marble #EADCC8 — `acg_Marble021` (re-tint per variant) or to make from a reference for dramatic veining.
 - Fluted face: same wood, real geometry reeds (not only normal map) for the hero view.
 
 ## Dimensions — status: estimated

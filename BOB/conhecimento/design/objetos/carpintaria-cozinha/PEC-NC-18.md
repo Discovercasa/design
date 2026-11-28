@@ -8,7 +8,7 @@ Base units 60 deep, plinth recessed (≈ 10 cm high, ≈ 5 cm back); worktop 2�
 ## Components and joints
 Carcasses, fronts (separate, with reveals), plinth, worktop, backsplash slab, wall units / shelves, niche lining, LED profiles, appliances (oven column, hob, sink, tap).
 ## Materials (PBR, per component)
-Lacquer/laminate: white #EEEDEA, cream #E2DCD3, greige #CFC3B4, sage #A3A895 (all matte r 0.6–0.75 with slight variation); oak veneer #C09A6E–#C9A57C `oak_veneer_01`; backsplash stone/concrete-look #D6CFC5–#D7C9B6 honed (`brushed_concrete` lightened, `marble_01` desaturated); taps brushed brass or matte black; LED 2700–3000 K.
+Lacquer/laminate: white #EEEDEA, cream #E2DCD3, greige #CFC3B4, sage #A3A895 (all matte r 0.6–0.75 with slight variation); oak veneer #C09A6E–#C9A57C `oak_veneer_01`; backsplash stone/concrete-look #D6CFC5–#D7C9B6 honed (`brushed_concrete` lightened, `acg_Marble021` desaturated); taps brushed brass or matte black; LED 2700–3000 K.
 ## Dimensions — status: estimated (standard kitchen modules; run lengths from each image)
 ## Must survive optimisation (web / AR)
 Reveal lines, the oak element, the warm LED graze on the backsplash.

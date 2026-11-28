@@ -20,7 +20,7 @@ Top (stone or oak) · basin (undermount, integrated trough, or vessel on top) ·
 
 ## Materials (PBR)
 Beige marble #D9CBB7 (veins), roughness ≈ 0,35; speckled limestone #B5AB9B / #D9D2C6, ≈ 0,6; travertine #CDB99C, ≈ 0,55
-(all "to make from a reference"; `marble_01` tinted as a placeholder only); oak #C59D6E, `oak_veneer_01`; brass #B8904F
+(all "to make from a reference"; `acg_Marble021` tinted as a placeholder only); oak #C59D6E, `oak_veneer_01`; brass #B8904F
 brushed.
 
 ## Dimensions — status: estimated

@@ -1,0 +1,157 @@
+"""Shared geometry for the furniture library (Blender, bpy/bmesh): tailored cushions, rounded blocks, bent frames.
+
+The cushion is a rounded box built on a dense grid with most vertices on the rounded edges, then shaped like a real
+upholstered piece: a crown on the faces (filling), a seam groove along the top and bottom perimeters, light wrinkles.
+Units: metres; the object's origin is at its bottom centre unless said otherwise. Used by the pieces in
+`pecas_*.py` (DiscoverCasa interior design rulebook, `conhecimento/design/05-pecas.md` and `07-realismo-digital.md`)."""
+import math
+
+import bmesh
+import bpy
+from mathutils import Vector, noise
+
+
+def _clamp(v, a):
+    return max(-a, min(a, v))
+
+
+def _param(p, inner, half, edge_frac):
+    """Map a cube parameter p in [-1, 1] to a coordinate, putting edge_frac of the samples on the rounded band."""
+    s = 1.0 if p >= 0 else -1.0
+    t = abs(p)
+    if t <= 1.0 - edge_frac:
+        return s * inner * t / (1.0 - edge_frac)
+    return s * (inner + (half - inner) * (t - (1.0 - edge_frac)) / edge_frac)
+
+
+def almofada(nome, sx, sy, sz, r, crown=0.0, crown_baixo=None, bulge=0.0, seam=0.0, seam_largura=0.05,
+             rugas=0.0, semente=0, res=34, edge_frac=0.36, colecao=None, subdiv=1, frente=0.0):
+    """A tailored cushion / upholstered block of size sx × sy × sz (x width, y depth, z height), edge radius r.
+    crown: how much the top swells (m); crown_baixo: the bottom (default crown × 0.25); bulge: the sides;
+    seam: depth of the seam groove on the top and bottom perimeters; rugas: wrinkle amplitude (m)."""
+    hx, hy, hz = sx / 2, sy / 2, sz / 2
+    r = min(r, hx * 0.98, hy * 0.98, hz * 0.98)
+    ix, iy, iz = hx - r, hy - r, hz - r
+    cb = crown * 0.25 if crown_baixo is None else crown_baixo
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=2.0)
+    bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=res, use_grid_fill=True)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-6)
+    seed = Vector((semente * 7.13, semente * 3.71, semente * 1.93))
+    for v in bm.verts:
+        p = v.co
+        q = Vector((_param(p.x, ix, hx, edge_frac), _param(p.y, iy, hy, edge_frac), _param(p.z, iz, hz, edge_frac)))
+        c = Vector((_clamp(q.x, ix), _clamp(q.y, iy), _clamp(q.z, iz)))
+        d = q - c
+        if d.length < 1e-9:
+            d = Vector((0, 0, 1 if p.z >= 0 else -1))
+        n = d.normalized()
+        pos = c + n * r
+        # filling: each face swells in its middle, fading to the edges
+        ux = 1 - (c.x / ix) ** 2 if ix > 1e-6 else 1
+        uy = 1 - (c.y / iy) ** 2 if iy > 1e-6 else 1
+        uz = 1 - (c.z / iz) ** 2 if iz > 1e-6 else 1
+        top = max(n.z, 0.0) * ux * uy * crown
+        bot = max(-n.z, 0.0) * ux * uy * cb
+        side = (abs(n.x) * uy * uz + abs(n.y) * ux * uz) * bulge
+        # front roll: the front (−y) edge of a seat swells a little more than the back
+        if frente:
+            side += frente * max(-n.y, 0.0) * ux * (0.5 + 0.5 * uz)
+        off = top + bot + side
+        # seam groove where the top / bottom panel meets the boxing (half-way round the edge arc)
+        if seam > 0:
+            horiz = math.hypot(n.x, n.y)
+            if horiz > 0.15 and abs(n.z) > 0.15:
+                ang = math.atan2(abs(n.z), horiz)
+                off -= seam * math.exp(-((ang - math.pi / 4) / (seam_largura * 4)) ** 2)
+        if rugas > 0:
+            w = (noise.noise(pos * 7.0 + seed) * 0.6 + noise.noise(pos * 19.0 + seed) * 0.3
+                 + noise.noise(pos * 45.0 + seed) * 0.1)
+            # creases gather towards the corners of the boxing, flatter on the panels
+            canto = (1 - ux * 0.7) * (1 - uy * 0.7)
+            off += rugas * w * (0.35 + 0.65 * (1 - abs(n.z))) * (0.6 + 0.8 * canto)
+        v.co = pos + n * off + Vector((0, 0, hz))
+    me = bpy.data.meshes.new(nome)
+    bm.to_mesh(me)
+    bm.free()
+    for f in me.polygons:
+        f.use_smooth = True
+    ob = bpy.data.objects.new(nome, me)
+    (colecao or bpy.context.scene.collection).objects.link(ob)
+    if subdiv:
+        m = ob.modifiers.new("subdiv", "SUBSURF")
+        m.levels = subdiv
+        m.render_levels = subdiv
+    return ob
+
+
+def bloco(nome, sx, sy, sz, r, colecao=None, crown=0.0, res=10):
+    """A rounded solid block (wood post, plinth, stone): like the cushion without seams or wrinkles."""
+    return almofada(nome, sx, sy, sz, r, crown=crown, crown_baixo=0.0, res=res, edge_frac=0.4,
+                    colecao=colecao, subdiv=1)
+
+
+def caminho_u(largura, prof, raio, frente_y, tras_y, z, seg=18):
+    """Points of a U-shaped rail seen from above: open at the front (y = frente_y), rounded corners at the back."""
+    hw = largura / 2
+    pts = [Vector((-hw, frente_y, z)), Vector((-hw, tras_y + raio, z))]
+    for i in range(1, seg):
+        a = math.pi + (math.pi / 2) * i / seg
+        pts.append(Vector((-hw + raio + raio * math.cos(a), tras_y + raio + raio * math.sin(a), z)))
+    pts += [Vector((-hw + raio, tras_y, z)), Vector((hw - raio, tras_y, z))]
+    for i in range(1, seg):
+        a = 1.5 * math.pi + (math.pi / 2) * i / seg
+        pts.append(Vector((hw - raio + raio * math.cos(a), tras_y + raio + raio * math.sin(a), z)))
+    pts += [Vector((hw, tras_y + raio, z)), Vector((hw, frente_y, z))]
+    return pts
+
+
+def tubo(nome, pontos, raio, colecao=None, perfil=None, res=4):
+    """A rail along a polyline: round section of radius `raio`, or the section of the curve object `perfil`."""
+    cu = bpy.data.curves.new(nome, "CURVE")
+    cu.dimensions = "3D"
+    sp = cu.splines.new("POLY")
+    sp.points.add(len(pontos) - 1)
+    for p, v in zip(sp.points, pontos):
+        p.co = (v.x, v.y, v.z, 1.0)
+    if perfil is not None:
+        cu.bevel_mode = "OBJECT"
+        cu.bevel_object = perfil
+    else:
+        cu.bevel_depth = raio
+        cu.bevel_resolution = res
+    cu.use_fill_caps = True
+    ob = bpy.data.objects.new(nome, cu)
+    (colecao or bpy.context.scene.collection).objects.link(ob)
+    return ob
+
+
+def perfil_retangulo_arredondado(nome, largura, altura, raio, seg=4, colecao=None):
+    """A rounded-rectangle section (for rails), as a closed 2D curve object (hidden)."""
+    hw, hh = largura / 2, altura / 2
+    r = min(raio, hw, hh)
+    pts = []
+    for cx, cy, a0 in ((hw - r, hh - r, 0), (-hw + r, hh - r, 90), (-hw + r, -hh + r, 180), (hw - r, -hh + r, 270)):
+        for i in range(seg + 1):
+            a = math.radians(a0 + 90 * i / seg)
+            pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    cu = bpy.data.curves.new(nome, "CURVE")
+    sp = cu.splines.new("POLY")
+    sp.points.add(len(pts) - 1)
+    for p, (x, y) in zip(sp.points, pts):
+        p.co = (x, y, 0, 1)
+    sp.use_cyclic_u = True
+    ob = bpy.data.objects.new(nome, cu)
+    (colecao or bpy.context.scene.collection).objects.link(ob)
+    ob.hide_render = True
+    ob.hide_viewport = True
+    return ob
+
+
+def juntar(nome, objetos):
+    """Parent parts to an empty at the floor so the piece moves as one (origin: bottom centre)."""
+    raiz = bpy.data.objects.new(nome, None)
+    bpy.context.scene.collection.objects.link(raiz)
+    for o in objetos:
+        o.parent = raiz
+    return raiz

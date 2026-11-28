@@ -8,7 +8,7 @@ Coffee: 120–140 × 60–80 × 30–35, slab ≈ 10 cm, plinths recessed ≈ 10
 ## Components and joints
 Slab + plinths, or one block; cylinder.
 ## Materials (PBR, per component)
-Travertine/limestone #D9CDBB–#DDD1BF, roughness 0.5–0.6, pores and horizontal veins — to make from a reference (no matching set in the local Poly Haven library; `marble_01` too veined).
+Travertine/limestone #D9CDBB–#DDD1BF, roughness 0.5–0.6, pores and horizontal veins — to make from a reference (no matching set in the local Poly Haven library; `acg_Marble021` too veined).
 ## Dimensions — status: estimated
 By the sofa seat height (REF-NC-03, NC-31).
 ## Must survive optimisation (web / AR)

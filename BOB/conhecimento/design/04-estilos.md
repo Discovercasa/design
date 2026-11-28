@@ -5,11 +5,18 @@ A style sheet teaches the language of a style — what defines it, how it turns 
 losing its identity — instead of tying a label to a picture.
 
 ## Register of our styles (DC)
-| Id (file in `estilos/`) | Style | Status | References (local only) |
-|---|---|---|---|
-| — | contemporâneo quente (light oak, linen, sand, matt black) | proposed by Claude 2026-11-26, awaiting the user's choice | `_trabalho/referencias/<subfolder>/` |
-| — | nórdico claro (light wood, white, greys, textured fabrics) | proposed, awaiting the user's choice | — |
-| — | mediterrâneo natural (microcement/terracotta, natural fibres, olive green) | proposed, awaiting the user's choice | — |
+Analysed 2026-11-27/28 from the user's four reference folders (`_trabalho/referencias/<folder>/`, local only; history in
+`referencias/historico.md`; cross-style libraries in `biblioteca/`).
+| Id (file in `estilos/`) | Style | Status | References (local only) | Sub-styles found |
+|---|---|---|---|---|
+| `estilos/brutalista.md` | brutalista (warm / soft brutalism: mineral shell + warm timber, leather, bouclé) | rascunho (para revisão do utilizador) | 36 — REF-BR-01…36 | soft wabi-sabi greige · warm brutalism concrete + timber (suggested default) · pure urban · luxe urban / evening · industrial · rustic / rural |
+| `estilos/contemporaneo-quente.md` | contemporâneo quente (walnut + pale warm stone/plaster, cream soft furniture, warm LED lines) | rascunho (para revisão do utilizador) | 36 — REF-CQ-01…36 | V1 dark luxe · V2 warm minimal · V3 light / cream / Californian · V4 earthy accent · V5 eclectic 70s / sculptural |
+| `estilos/mediterraneo-natural.md` | mediterrâneo natural (sand plaster shell, travertine, honey oak, natural fibres, olive) | rascunho (para revisão do utilizador) | 36 — REF-MN-01…36 | core travertine minimal · rustic finca / Provençal · bright modern · coastal · desert / Tulum · organic-modern bridge · spa bathrooms |
+| `estilos/nordico-claro.md` | nórdico claro (pale oak, warm whites, bouclé and linen, light as material) | rascunho (para revisão do utilizador) | 37 — REF-NC-01…37 (REF-NC-20 = REF-MN-22) | warm Nordic (core) · classic Danish (cool pole) · Japandi / wabi-sabi · soft curvy · Nordic-Mediterranean · neutral luxe · Scandi-boho |
+(superseded 2026-11-28: the three rows proposed by Claude on 2026-11-26 before the analysis — contemporâneo quente «light
+oak, linen, sand, matt black», nórdico claro «light wood, white, greys, textured fabrics», mediterrâneo natural
+«microcement/terracotta, natural fibres, olive green»; the user's folders added brutalista and showed CQ led by walnut and
+MN by sand plaster + travertine.)
 The user may swap or add styles. A sheet is written from the user's 5–10 reference images per style (whole rooms and
 close-ups) and gets status: rascunho → para aprovação → aprovada (date, user's words).
 

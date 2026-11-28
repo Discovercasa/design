@@ -14,7 +14,7 @@ slope at the back. Two finishes: warm stone (honed limestone/travertine-look) or
 - One shell (monolithic); waste at one end; separate floor-standing filler or wall spout (PEC-CQ-12).
 
 ## Materials (PBR, per component)
-- Stone variant: #D6CAB6 / #D8D2C6, r 0,5–0,65, m 0, very fine grain + subtle pores (scale ≈ 1–2 mm) — to make from a reference (travertine/limestone; `marble_01` re-tinted as placeholder).
+- Stone variant: #D6CAB6 / #D8D2C6, r 0,5–0,65, m 0, very fine grain + subtle pores (scale ≈ 1–2 mm) — to make from a reference (travertine/limestone; `acg_Marble021` re-tinted as placeholder).
 - White variant: #EFEAE4, r 0,25 (satin), m 0 — flat with very subtle roughness noise.
 
 ## Dimensions — status: estimated (scale cue: floor tiles 60×120 and taps in REF-CQ-03/17)

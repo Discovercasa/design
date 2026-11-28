@@ -12,7 +12,7 @@ A monolithic stone coffee table: a marble slab on a smaller recessed plinth (whi
 - One or two stone pieces (top + plinth).
 
 ## Materials (PBR, per component)
-- White-grey marble #CFCCC6≈ (0,3, `marble_01`), travertine #CFC4B2≈ (0,6, make), black marble #1F1E1D≈ with white veins (0,15, make).
+- White-grey marble #CFCCC6≈ (0,3, `acg_Marble021`), travertine #CFC4B2≈ (0,6, make), black marble #1F1E1D≈ with white veins (0,15, make).
 
 ## Dimensions — status: estimated (never the real size of a product)
 Estimated; MÉDIA.

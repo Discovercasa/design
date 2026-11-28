@@ -16,7 +16,7 @@ Top · plinth/base (two blocks); in vein-cut stone the veins run continuously ro
 
 ## Materials (PBR)
 Vein-cut or filled travertine #D6C4A8, veins #B49B78, roughness ≈ 0,55–0,6, pores as height + slight darkening; "to make
-from a reference" (no travertine in the local set; `marble_01` tinted is a poor fallback — BAIXA).
+from a reference" (no travertine in the local set; `acg_Marble021` tinted is a poor fallback — BAIXA).
 
 ## Dimensions — status: estimated
 By the sofa seat height (≈ 0,40 m) and the rug in each image.

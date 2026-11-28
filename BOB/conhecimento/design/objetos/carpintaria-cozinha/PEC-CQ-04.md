@@ -17,7 +17,7 @@ below; the splashback below continues in the same stone.
 
 ## Materials (PBR, per component)
 - Hood + splashback: greige limestone / microcement #A69E91 (REF-CQ-01) or #9E9384 (REF-CQ-07), r 0,65–0,75, m 0, large cloudy mottling (≈ 30–60 cm features) — `brushed_concrete` re-tinted or to make from a reference.
-- Veined splashback variant: taupe marble #A89A88 veins #7C7166 — `marble_01` re-tinted.
+- Veined splashback variant: taupe marble #A89A88 veins #7C7166 — `acg_Marble021` re-tinted.
 - Shelves: walnut #4E3526–#5E4636, r 0,45 — to make from a reference.
 - LED: emissive 2700 K, strip 1 cm hidden behind a 1 cm lip.
 
