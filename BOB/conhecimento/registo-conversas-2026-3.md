@@ -1377,3 +1377,6 @@ the wall/ceiling above the wall cabinets)
   back on themselves at the corners (`geometria.caminho_u` drew the back arcs the wrong way — now any direction), seat
   corners poking out of the roll, rear posts off the rail. Close-ups beside REF-CQ-04 / REF-CQ-24 sent to the user for
   approval (`_trabalho/biblioteca/cq_sala_*_vs_ref.png`, local).
+> não, a textura e a grossura das almofadas do sofá ainda não estão boas e o cadeirão no sítio de sentar tem tipo um relevo que não permitiria a ninguém sentar lá de resto está bom o cadeirão
+- Verdict (user) on piece 1: not approved yet — sofa cushions: texture and thickness not good yet; armchair: the seat has
+  a relief nobody could sit on; the rest of the armchair is good. Filed: `design/11-licoes.md` L4, L5.

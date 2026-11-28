@@ -37,3 +37,26 @@ Entry format:
 ### L3 — 2026-11-27 — Extending table, contact shadows — execution error (Claude's own check)
 - Problem: contact-shadow blur with zero padding drew a frame on the rug.
 - Correction: pad with edge values and feather the edges. Filed in: none.
+
+### L4 — 2026-11-28 — CQ sofa (PEC-CQ-18), seat and back cushions — recurring principle (to confirm)
+- Problem: «não, a textura e a grossura das almofadas do sofá ainda não estão boas»
+- Context: contemporâneo quente living room, low deep linen sofa, reference REF-CQ-04 (thick, plump cushions with a
+  visible slubby weave). Ours: seat cushions 13 cm thick with 6 cm edge radius, back cushions 22 cm deep — they read as
+  slabs; the linen weave at its real 0,27 m tile was sub-pixel and invisible at viewing distance.
+- Correction: seat cushions ≈ 19 cm thick, edge radius ≈ 8–9 cm, more crown and side bulge; back cushions ≈ 26 cm deep
+  and taller; deck lowered so the seat stays ≈ 0,44; fabric weave scaled up to read at 1–3 m, stronger relief and slub
+  variation (`ferramentas/biblioteca/pecas_cq.py`).
+- Resulting guideline: deep "contemporary warm" sofas have thick, plump cushions (seat ≥ 18 cm, round edges); fabric
+  texture must read at the camera distance of the page renders, not only at its true thread size — Applies when: any
+  upholstered piece in close-up or mid-shot — Exceptions: tailored, thin-cushion styles (classic Danish, mid-century).
+- Filed in: pending the user's verdict on the new render.
+
+### L5 — 2026-11-28 — CQ armchair (PEC-CQ-67), seat — execution error
+- Problem: «o cadeirão no sítio de sentar tem tipo um relevo que não permitiria a ninguém sentar lá de resto está bom o cadeirão»
+- Context: the seat cushion was a narrow (≈ 38 cm), tall block standing between the arm rolls, on top of the body —
+  a pedestal, not a seat.
+- Correction: the seat fills the whole width between the rolls (its sides tucked under them), sits below the roll tops
+  (seat ≈ 0,44, rolls ≈ 0,60) with a gentle crown.
+- Resulting guideline: a seat must be sittable — full width between the arms, below their top, no ridges; check it in
+  the front close-up before showing — Applies when: any armchair/sofa — Exceptions: none.
+- Filed in: none (execution error); the check goes into the agent's review list.
