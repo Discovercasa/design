@@ -52,8 +52,10 @@ For each finding: what you see → why it matters → the concrete fix (numbers 
 model, "remodel" for one of ours — `10-discovercasa.md` §4) → its tag. Separate binding
 problems (B1–B3) from suggestions. End with a one-line verdict: ready to show the user / fix first (the list).
 
-## 3. Write a style sheet
-From the user's reference images for one style: use the template in `04-estilos.md` (Anexo B), one file
+## 3. Analyse reference images and write a style sheet
+**Follow the skill `.claude/skills/analise-referencias/SKILL.md`** (read it first): one analysis sheet per image, object
+sheets of the pieces worth modelling, the style sheet with its library extracts — no modelling in that phase. In short:
+use the template there (it extends Anexo B of `04-estilos.md`), one file
 `conhecimento/design/estilos/<id>.md` (id: the folder name, ASCII, hyphens). Describe each image in one line (file name,
 what it is a reference for, the principle taken) — **never copy images into the repo** (copyright, public repo). Give hex
 colours with the real material each comes from, and name for every material the free texture set that fits (Poly Haven

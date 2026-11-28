@@ -1303,6 +1303,23 @@ the wall/ceiling above the wall cabinets)
   `design/10-discovercasa.md` §2 (the aim; old split superseded) and §6–7, `05` §8.8, `06` §9.6, `07` §12.6, `08`
   §14.5/15.1/15.2, `09` checklist; agent `designer-interiores.md`; `insights.md` (2026-11-27 entry); hub Log.
 
+### 2026-11-27 — Interiores: the reference images and the analysis prompt [Páginas, checkpoint 44]
+> ok eu criei mais uma pasta brutalista que é mais um estilo disponível para analisares aqui está o prompt para análise das imagens, não o precisas de seguir rigidamente mas perceber o que está no prompt, até se achares conveniente cria uma skill dentro do agente que faz esta parte da análise de imagens de referência.
+> MASTER PROMPT — INTERIOR DESIGN REFERENCE ANALYSIS & VISUAL KNOWLEDGE ACQUISITION … (13 sections, word for word in
+> `conhecimento/fontes/design-interiores/prompt-analise-referencias.md`)
+> Não comeces de imediato a modelar elementos primeiro faz a análise, catalogação e criação das fichas, depois eu analiso e vamos modelando peças prioritárias com controlo de qualidade para irmos aperfeiçoando tudo.
+- Facts (user): four styles to analyse — brutalista (new), contemporaneo-quente, mediterraneo-natural, nordico-claro
+  (folders in `_trabalho/referencias/`); the prompt is guidance, not a rigid script; a skill for the reference analysis
+  may be created; **no modelling yet** — analysis, cataloguing and sheets first, the user reviews, then priority pieces
+  are modelled with quality control. The brands of sanitary ware, taps and appliances did not come with the prompt
+  (still pending).
+- Inventory: 145 images (BR 36, CQ 36, MN 36, NC 37; 135 JPEG, 6 WebP, 4 PNG); one image in two folders (REF-NC-20 =
+  REF-MN-22); two small (REF-BR-16 236×354, REF-NC-36 690×494); all open. Catalogue
+  `conhecimento/design/referencias/catalogo.json` (ids REF-<code>-NN).
+- Done: skill `.claude/skills/analise-referencias/SKILL.md` (procedure + templates: image sheet, object sheet, style
+  sheet; storage mapped onto the existing rulebook instead of a parallel INTERIOR_DESIGN_KNOWLEDGE tree; no modelling in
+  this phase); the agent `designer-interiores` points to it; the four folders analysed in parallel (one agent each).
+
 ### 2026-11-27 — Step Inside VR: box reflection captures per room
 > Agora não
 - Answer to «Passo as capturas de reflexo para caixas, uma por divisão (≈2 h no PC de casa)?» after the final bake

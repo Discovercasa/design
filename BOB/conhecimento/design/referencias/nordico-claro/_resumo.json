@@ -1,0 +1,717 @@
+{
+ "pasta": "nordico-claro",
+ "analisado": "2026-11-28",
+ "total": 37,
+ "imagens": [
+  {
+   "id": "REF-NC-01",
+   "espaco": "bathroom (compact, walk-in shower + vanity + WC)",
+   "estilo": "warm Nordic / soft minimal",
+   "influencias": [
+    "Japandi (oak + warm beige)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "warm-white tile box, floating light-oak vanity, round mirror between two opal sconces",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-01",
+    "PEC-NC-02",
+    "PEC-NC-03"
+   ]
+  },
+  {
+   "id": "REF-NC-02",
+   "espaco": "living room open to a kitchen",
+   "estilo": "classic light Scandinavian",
+   "influencias": [
+    "none strong (a touch of classic cornice)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "white box, pale oak boards, sheer linen and full daylight",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-04",
+    "PEC-NC-05",
+    "PEC-NC-06",
+    "PEC-NC-07",
+    "PEC-NC-61"
+   ]
+  },
+  {
+   "id": "REF-NC-03",
+   "espaco": "living room open to a kitchen with island",
+   "estilo": "warm Nordic / Japandi",
+   "influencias": [
+    "Japanese paper lamps",
+    "\"quiet luxury\" travertine"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "cream bouclé modular sofa, travertine block table, paper lanterns",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-NC-08",
+    "PEC-NC-09",
+    "PEC-NC-10",
+    "PEC-NC-11",
+    "PEC-NC-12",
+    "PEC-NC-13",
+    "PEC-NC-61"
+   ]
+  },
+  {
+   "id": "REF-NC-04",
+   "espaco": "living room, dining and kitchen in one narrow room",
+   "estilo": "warm Nordic",
+   "influencias": [
+    "Japandi softness"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "two-tone oak/cream kitchen, round oak tables, glass globes",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-05",
+    "PEC-NC-16",
+    "PEC-NC-17",
+    "PEC-NC-18",
+    "PEC-NC-29"
+   ]
+  },
+  {
+   "id": "REF-NC-05",
+   "espaco": "dining room",
+   "estilo": "warm contemporary minimal",
+   "influencias": [
+    "Nordic (oak, cream)",
+    "mid-century (globe chandelier)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "oval oak table, bouclé armchairs, brass orbit chandelier, washed perimeter walls",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-NC-16",
+    "PEC-NC-19",
+    "PEC-NC-21",
+    "PEC-NC-22",
+    "PEC-NC-61"
+   ]
+  },
+  {
+   "id": "REF-NC-06",
+   "espaco": "dining room",
+   "estilo": "warm minimal / \"quiet luxury\"",
+   "influencias": [
+    "Nordic palette",
+    "classic tray ceiling"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "cream stone racetrack table on a fluted pedestal, saucer pendant, plaster relief art",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-NC-16",
+    "PEC-NC-23",
+    "PEC-NC-25",
+    "PEC-NC-26",
+    "PEC-NC-27"
+   ]
+  },
+  {
+   "id": "REF-NC-07",
+   "espaco": "living room + round dining + kitchen wall",
+   "estilo": "warm minimal / Japandi",
+   "influencias": [
+    "Nordic (light oak, cream)",
+    "contemporary (black appliances, linear ceiling slots)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "stone monolith table, bouclé pouf, woven cone pendant, greige kitchen",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-NC-07",
+    "PEC-NC-09",
+    "PEC-NC-16",
+    "PEC-NC-18",
+    "PEC-NC-28",
+    "PEC-NC-29",
+    "PEC-NC-31"
+   ]
+  },
+  {
+   "id": "REF-NC-08",
+   "espaco": "large living room (double height, sloped roof) open to the kitchen",
+   "estilo": "Nordic-Mediterranean minimal",
+   "influencias": [
+    "Ibiza/Mediterranean plaster",
+    "Alpine/Nordic timber roof"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 3,
+   "assinatura": "light rafters, white plaster, long fireplace bench",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-NC-04",
+    "PEC-NC-32",
+    "PEC-NC-33"
+   ]
+  },
+  {
+   "id": "REF-NC-09",
+   "espaco": "bedroom (master, large, opening to a garden)",
+   "estilo": "soft warm Nordic",
+   "influencias": [
+    "contemporary \"neutral luxe\" (brass chandelier)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "ivory layers, upholstered headboard, bouclé bench, brass globe chandelier, garden glazing",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-21",
+    "PEC-NC-35",
+    "PEC-NC-36",
+    "PEC-NC-37",
+    "PEC-NC-38",
+    "PEC-NC-61"
+   ]
+  },
+  {
+   "id": "REF-NC-10",
+   "espaco": "living room (medium, TV wall)",
+   "estilo": "Scandi-boho",
+   "influencias": [
+    "boho (natural fibres, terracotta/rust, pampas)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "Scandi-boho: cream sectional, fluted oak drum table, seagrass dome pendant, rust accents",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-NC-04",
+    "PEC-NC-07",
+    "PEC-NC-28",
+    "PEC-NC-29",
+    "PEC-NC-40"
+   ]
+  },
+  {
+   "id": "REF-NC-11",
+   "espaco": "kitchen open to dining and living",
+   "estilo": "warm minimal",
+   "influencias": [
+    "Nordic (light oak floor, simplicity)",
+    "\"soft luxury\" (curves, stone)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "greige rounded island, travertine-look top, lit oak niche, bouclé stools",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-NC-09",
+    "PEC-NC-13",
+    "PEC-NC-17",
+    "PEC-NC-18",
+    "PEC-NC-25",
+    "PEC-NC-43"
+   ]
+  },
+  {
+   "id": "REF-NC-12",
+   "espaco": "kitchen (large, open)",
+   "estilo": "contemporary minimal with Nordic warmth",
+   "influencias": [
+    "modern Italian kitchen (sintered stone, linear light)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "light-stone waterfall island with oak seating face, oak band of wall units, black linear pendant",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-NC-13",
+    "PEC-NC-18",
+    "PEC-NC-43"
+   ]
+  },
+  {
+   "id": "REF-NC-13",
+   "espaco": "dining room",
+   "estilo": "Japandi / warm Nordic",
+   "influencias": [
+    "wabi-sabi (textured organic pendants)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "long oak racetrack table, wrapped oak-frame chairs, three organic \"pebble\" pendants",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-19",
+    "PEC-NC-22",
+    "PEC-NC-50",
+    "PEC-NC-51"
+   ]
+  },
+  {
+   "id": "REF-NC-14",
+   "espaco": "kitchen with island",
+   "estilo": "warm Japandi / warm Nordic",
+   "influencias": [
+    "Mediterranean warmth (palm, sun)",
+    "organic modern"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "fluted oak wall over a lit shelf, ribbed tile backsplash, wave pendant, bouclé stools",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-NC-13",
+    "PEC-NC-18",
+    "PEC-NC-43",
+    "PEC-NC-52",
+    "PEC-NC-53"
+   ]
+  },
+  {
+   "id": "REF-NC-15",
+   "espaco": "living + dining + kitchen; the image is a seller's lifestyle render for a pendant light (the file name is the product listing title), not a pure product cut-out",
+   "estilo": "warm contemporary with Nordic base",
+   "influencias": [
+    "\"soft glam\" (brass + alabaster)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "layered \"alabaster halo\" brass chandeliers, marble island, oak slat screen",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-NC-13",
+    "PEC-NC-16",
+    "PEC-NC-29",
+    "PEC-NC-43",
+    "PEC-NC-53",
+    "PEC-NC-54"
+   ]
+  },
+  {
+   "id": "REF-NC-16",
+   "espaco": "kitchen (L-shaped run + island)",
+   "estilo": "warm Nordic / Japandi",
+   "influencias": [
+    "English \"soft colour\" kitchens (sage)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "sage-green wall units, oak base units, warm limestone top and backsplash, fluted island face",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-13",
+    "PEC-NC-17",
+    "PEC-NC-18",
+    "PEC-NC-43",
+    "PEC-NC-53"
+   ]
+  },
+  {
+   "id": "REF-NC-17",
+   "espaco": "bedroom (large, with dressing corner)",
+   "estilo": "soft \"curvy\" warm Nordic",
+   "influencias": [
+    "organic modern (arches, rounded corners)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "rounded bouclé bed, lit arched niche, perimeter cove, rounded oak furniture",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-03",
+    "PEC-NC-17",
+    "PEC-NC-22",
+    "PEC-NC-35",
+    "PEC-NC-37",
+    "PEC-NC-38",
+    "PEC-NC-55",
+    "PEC-NC-56"
+   ]
+  },
+  {
+   "id": "REF-NC-18",
+   "espaco": "kitchen with island (large, very bright)",
+   "estilo": "Nordic minimal — the cool/white end",
+   "influencias": [
+    "contemporary minimal"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "white handleless wall with an oak-lined open niche, white stone waterfall island, oak stools",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-13",
+    "PEC-NC-18",
+    "PEC-NC-25",
+    "PEC-NC-43"
+   ]
+  },
+  {
+   "id": "REF-NC-19",
+   "espaco": "bedroom (medium)",
+   "estilo": "Nordic minimal / Japandi",
+   "influencias": [
+    "Japanese restraint (low bed, slats)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "wide oak headboard panel with floating bedsides, teardrop pendants, tray-ceiling cove, slatted wall",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-17",
+    "PEC-NC-22",
+    "PEC-NC-53",
+    "PEC-NC-57"
+   ]
+  },
+  {
+   "id": "REF-NC-20",
+   "espaco": "bathroom (vanity wall)",
+   "estilo": "warm Mediterranean-natural with Nordic joinery",
+   "influencias": [
+    "Nordic (light fluted oak)",
+    "Mediterranean (beige marble, olive, sun)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "fluted oak floating vanity, beige marble block basin, alabaster globe sconce (duplicate)",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-NC-01",
+    "PEC-NC-02",
+    "PEC-NC-03"
+   ],
+   "duplicado_de": "REF-MN-22"
+  },
+  {
+   "id": "REF-NC-21",
+   "espaco": "bathroom (medium, bath + walk-in shower + vanity)",
+   "estilo": "warm Nordic / Japandi spa",
+   "influencias": [
+    "hotel spa"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "warm beige tile box, freestanding bath, lit niche, floating oak vanity with under-glow",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-01",
+    "PEC-NC-03",
+    "PEC-NC-55"
+   ]
+  },
+  {
+   "id": "REF-NC-22",
+   "espaco": "bedroom",
+   "estilo": "Japandi / warm Nordic",
+   "influencias": [
+    "wabi-sabi (lime plaster, relief art)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "half-height oak panelling lit on top, textured plaster wall, capsule headboard, petal pendant",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-26",
+    "PEC-NC-35",
+    "PEC-NC-53",
+    "PEC-NC-58",
+    "PEC-NC-59"
+   ]
+  },
+  {
+   "id": "REF-NC-23",
+   "espaco": "bedroom (small-medium)",
+   "estilo": "classic warm Scandinavian",
+   "influencias": [
+    "farmhouse-light (landscape print, black rod)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "linen headboard bed, oak bedsides, gourd lamps, rattan dome pendant, landscape print",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-07",
+    "PEC-NC-35",
+    "PEC-NC-37",
+    "PEC-NC-38"
+   ]
+  },
+  {
+   "id": "REF-NC-24",
+   "espaco": "kitchen with island",
+   "estilo": "warm Nordic / Japandi",
+   "influencias": [
+    "craft (solid stools, pleated shades)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "cream wall units, oak base and tall units, diagonal stone backsplash, slatted oak island, pleated pendants",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-10",
+    "PEC-NC-13",
+    "PEC-NC-18",
+    "PEC-NC-43",
+    "PEC-NC-53"
+   ]
+  },
+  {
+   "id": "REF-NC-25",
+   "espaco": "kitchen (L-shaped) + dining corner",
+   "estilo": "warm Nordic",
+   "influencias": [
+    "Japandi (woven pendants)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "cream + oak band kitchen, three lit seagrass bell pendants, round oak table",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-07",
+    "PEC-NC-16",
+    "PEC-NC-18",
+    "PEC-NC-29"
+   ]
+  },
+  {
+   "id": "REF-NC-26",
+   "espaco": "dining room",
+   "estilo": "warm contemporary with Nordic base",
+   "influencias": [
+    "\"neutral luxe\" (gold-leaf art, brass)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "oak slab-leg table, cut-out-back chairs, brass bar with opal globes, tray cove + curtain wash",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-NC-16",
+    "PEC-NC-19",
+    "PEC-NC-21",
+    "PEC-NC-22",
+    "PEC-NC-27"
+   ]
+  },
+  {
+   "id": "REF-NC-27",
+   "espaco": "bathroom (vanity + walk-in shower)",
+   "estilo": "warm Nordic spa",
+   "influencias": [
+    "contemporary (matte black fittings)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "backlit round mirror, floating oak vanity with under-glow, oak shelves, black fittings",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-01",
+    "PEC-NC-03",
+    "PEC-NC-22"
+   ]
+  },
+  {
+   "id": "REF-NC-28",
+   "espaco": "dining room",
+   "estilo": "Japandi / warm Nordic",
+   "influencias": [
+    "classic cornice architecture"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "oak racetrack table on fluted drums, oak-frame padded chairs, opal saucer pendant, fluted sideboard",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-19",
+    "PEC-NC-25",
+    "PEC-NC-27",
+    "PEC-NC-38",
+    "PEC-NC-50"
+   ]
+  },
+  {
+   "id": "REF-NC-29",
+   "espaco": "dining area open to the living room",
+   "estilo": "classic Danish / Scandinavian",
+   "influencias": [
+    "mid-century Danish design"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "Y-back oak chairs with cord seats, brass bar with cream domes, white sheers, cool light",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-04",
+    "PEC-NC-05",
+    "PEC-NC-19",
+    "PEC-NC-21",
+    "PEC-NC-60"
+   ]
+  },
+  {
+   "id": "REF-NC-30",
+   "espaco": "living room (double height) + kitchen + dining under a mezzanine",
+   "estilo": "contemporary Nordic",
+   "influencias": [
+    "minimal architecture (white planes, glass balustrade)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "white volumes, mezzanine, deep white sofa, oak kitchen and dining beyond",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-04",
+    "PEC-NC-05",
+    "PEC-NC-17",
+    "PEC-NC-59"
+   ]
+  },
+  {
+   "id": "REF-NC-31",
+   "espaco": "living room open to a kitchen",
+   "estilo": "warm minimal / Mediterranean-Nordic",
+   "influencias": [
+    "Mediterranean (olive garden, plaster, pale stone floor)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "deep cream sectional, stone block table, lit plaster niche shelves, glowing ceiling step",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-NC-08",
+    "PEC-NC-09",
+    "PEC-NC-22",
+    "PEC-NC-55",
+    "PEC-NC-61"
+   ]
+  },
+  {
+   "id": "REF-NC-32",
+   "espaco": "kitchen (large, high ceiling)",
+   "estilo": "Nordic minimal luxe",
+   "influencias": [
+    "contemporary luxury (brass, wine wall, coffer)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "white wall of tall units, fluted oak wall units, white waterfall island with toe-kick glow, brass rods",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-13",
+    "PEC-NC-17",
+    "PEC-NC-18",
+    "PEC-NC-22",
+    "PEC-NC-43",
+    "PEC-NC-53"
+   ]
+  },
+  {
+   "id": "REF-NC-33",
+   "espaco": "bathroom (medium; vanity, wall-hung WC, walk-in shower)",
+   "estilo": "warm Nordic spa",
+   "influencias": [
+    "Japandi (baskets, jute)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "long floating oak vanity with open shelf and under-glow, backlit mirror, lit shower niche, black fittings",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-01",
+    "PEC-NC-03",
+    "PEC-NC-22",
+    "PEC-NC-55"
+   ]
+  },
+  {
+   "id": "REF-NC-34",
+   "espaco": "bedroom (medium-large)",
+   "estilo": "classic warm Scandinavian",
+   "influencias": [
+    "farmhouse-light (landscape painting, panel door, cornice)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "light oak wardrobe wall, woven-cord bench, rattan dome pendant, sage and oatmeal textiles",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-07",
+    "PEC-NC-35",
+    "PEC-NC-36",
+    "PEC-NC-37",
+    "PEC-NC-38",
+    "PEC-NC-56"
+   ]
+  },
+  {
+   "id": "REF-NC-35",
+   "espaco": "dining room",
+   "estilo": "warm Nordic / neutral luxe",
+   "influencias": [
+    "hospitality styling (set table, gold cutlery)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "oak racetrack on a fluted drum, tub chairs, linen drum pendant, tray-ceiling cove",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-16",
+    "PEC-NC-22",
+    "PEC-NC-23",
+    "PEC-NC-27",
+    "PEC-NC-31",
+    "PEC-NC-38"
+   ]
+  },
+  {
+   "id": "REF-NC-36",
+   "espaco": "bedroom (large)",
+   "estilo": "warm minimal / wabi-sabi Japandi",
+   "influencias": [
+    "Mediterranean (lime plaster, arched opening)"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 2,
+   "assinatura": "monochrome greige plaster, low bed, dome pendants, drum bedsides, lit niche shelves, arch",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-NC-09",
+    "PEC-NC-12",
+    "PEC-NC-17",
+    "PEC-NC-26",
+    "PEC-NC-35",
+    "PEC-NC-55",
+    "PEC-NC-61"
+   ]
+  },
+  {
+   "id": "REF-NC-37",
+   "espaco": "bathroom (narrow, vanity + walk-in shower)",
+   "estilo": "organic warm minimal / wabi-sabi",
+   "influencias": [
+    "Mediterranean (plaster, stone)",
+    "antique (faded rug, rustic stool)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "lime-plaster walls, stone-clad shower with lit niche, oak vanity with thick marble top, brass, vintage rug",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-NC-01",
+    "PEC-NC-02",
+    "PEC-NC-03",
+    "PEC-NC-06",
+    "PEC-NC-55",
+    "PEC-NC-61"
+   ]
+  }
+ ]
+}

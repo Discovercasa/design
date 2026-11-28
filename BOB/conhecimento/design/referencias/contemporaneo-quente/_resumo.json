@@ -1,0 +1,756 @@
+{
+ "pasta": "contemporaneo-quente",
+ "analisado": "2026-11-27/28",
+ "total": 36,
+ "imagens": [
+  {
+   "id": "REF-CQ-01",
+   "espaco": "kitchen (with island)",
+   "estilo": "warm contemporary",
+   "influencias": [
+    "transitional / \"organic modern\""
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "walnut cabinetry framing a stone hood, cove-lit tray ceiling",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-01",
+    "PEC-CQ-02",
+    "PEC-CQ-03",
+    "PEC-CQ-04",
+    "PEC-CQ-05",
+    "PEC-CQ-75"
+   ]
+  },
+  {
+   "id": "REF-CQ-02",
+   "espaco": "bathroom",
+   "estilo": "warm contemporary / \"organic minimal\"",
+   "influencias": [
+    "Japandi",
+    "wellness-spa"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "grooved walnut relief wall + fluted stone shower, stone tub and vessel basin",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-06",
+    "PEC-CQ-07",
+    "PEC-CQ-08",
+    "PEC-CQ-09",
+    "PEC-CQ-12",
+    "PEC-CQ-13",
+    "PEC-CQ-74"
+   ]
+  },
+  {
+   "id": "REF-CQ-03",
+   "espaco": "bathroom",
+   "estilo": "warm contemporary",
+   "influencias": [
+    "Mediterranean / Californian",
+    "spa"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "glossy chestnut stacked tiles, travertine trough, dappled golden sun",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-06",
+    "PEC-CQ-07",
+    "PEC-CQ-10",
+    "PEC-CQ-11",
+    "PEC-CQ-12",
+    "PEC-CQ-58"
+   ]
+  },
+  {
+   "id": "REF-CQ-04",
+   "espaco": "living room open to dining and kitchen",
+   "estilo": "warm contemporary / \"organic modern\"",
+   "influencias": [
+    "mid-century",
+    "Mediterranean"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "warm-wood kitchen wall, cream deep sofa, marble block table, low sun",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-18",
+    "PEC-CQ-19",
+    "PEC-CQ-20",
+    "PEC-CQ-21",
+    "PEC-CQ-22",
+    "PEC-CQ-23"
+   ]
+  },
+  {
+   "id": "REF-CQ-05",
+   "espaco": "living room (TV wall)",
+   "estilo": "warm contemporary, \"warm minimal\"",
+   "influencias": [
+    "Middle-East / Asian apartment contemporary"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "TV wall with perimeter LED step, floating unit with up/down light, walnut slat panel",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-05",
+    "PEC-CQ-14",
+    "PEC-CQ-15",
+    "PEC-CQ-17",
+    "PEC-CQ-18"
+   ]
+  },
+  {
+   "id": "REF-CQ-06",
+   "espaco": "dining (high-angle product/editorial shot)",
+   "estilo": "warm contemporary / \"organic modern\"",
+   "influencias": [
+    "Japandi",
+    "Mediterranean"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "racetrack walnut table, curved upholstered chairs, oval paper lantern, sheer linen sun",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-16",
+    "PEC-CQ-24",
+    "PEC-CQ-25",
+    "PEC-CQ-26"
+   ]
+  },
+  {
+   "id": "REF-CQ-07",
+   "espaco": "kitchen open to dining (garden beyond)",
+   "estilo": "warm contemporary, \"dark luxe\" variant",
+   "influencias": [
+    "Mediterranean",
+    "hotel lounge"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "marble-clad island with fluted walnut and LED, lit shelves, brass domes",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-01",
+    "PEC-CQ-02",
+    "PEC-CQ-04",
+    "PEC-CQ-16",
+    "PEC-CQ-24",
+    "PEC-CQ-27",
+    "PEC-CQ-22"
+   ]
+  },
+  {
+   "id": "REF-CQ-08",
+   "espaco": "living room open to kitchen and dining (city apartment)",
+   "estilo": "warm contemporary / \"quiet luxury\"",
+   "influencias": [
+    "Italian contemporary",
+    "modernist chairs"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "floating-ceiling LED line, walnut + taupe kitchen, Calacatta island, bouclé sofa",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-05",
+    "PEC-CQ-28",
+    "PEC-CQ-01",
+    "PEC-CQ-18",
+    "PEC-CQ-17",
+    "PEC-CQ-16",
+    "PEC-CQ-29",
+    "PEC-CQ-30",
+    "PEC-CQ-21"
+   ]
+  },
+  {
+   "id": "REF-CQ-09",
+   "espaco": "living room (TV wall), night",
+   "estilo": "warm contemporary / \"organic modern\"",
+   "influencias": [
+    "1970s revival"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "curvy bouclé sofa, travertine pebble table, carved walnut unit, globe table lamps",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-18",
+    "PEC-CQ-31",
+    "PEC-CQ-32",
+    "PEC-CQ-33",
+    "PEC-CQ-34",
+    "PEC-CQ-23"
+   ]
+  },
+  {
+   "id": "REF-CQ-10",
+   "espaco": "living room open to kitchen and dining",
+   "estilo": "warm contemporary, eclectic / 1970s-revival variant",
+   "influencias": [
+    "mid-century modern",
+    "Art-Deco-ish brass",
+    "collector's eclecticism"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 2,
+   "assinatura": "walnut kitchen with green quartzite, olive velvet, burgundy rug, herringbone",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-CQ-01",
+    "PEC-CQ-35",
+    "PEC-CQ-36",
+    "PEC-CQ-37",
+    "PEC-CQ-38",
+    "PEC-CQ-39",
+    "PEC-CQ-40"
+   ]
+  },
+  {
+   "id": "REF-CQ-11",
+   "espaco": "living room (TV wall)",
+   "estilo": "warm contemporary / Japandi-leaning",
+   "influencias": [
+    "Japandi",
+    "mid-century"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "low platform sofa, dark stone drum table, walnut media wall with lit niche and floating unit",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-18",
+    "PEC-CQ-19",
+    "PEC-CQ-14",
+    "PEC-CQ-11",
+    "PEC-CQ-41",
+    "PEC-CQ-33",
+    "PEC-CQ-22",
+    "PEC-CQ-05"
+   ]
+  },
+  {
+   "id": "REF-CQ-12",
+   "espaco": "living room (fireplace wall)",
+   "estilo": "warm contemporary, mid-century-leaning",
+   "influencias": [
+    "mid-century modern",
+    "Californian"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "walnut board wall with linear fireplace, flanking shelves with sconces, arc lamps",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-42",
+    "PEC-CQ-43",
+    "PEC-CQ-44",
+    "PEC-CQ-17",
+    "PEC-CQ-18",
+    "PEC-CQ-45"
+   ]
+  },
+  {
+   "id": "REF-CQ-13",
+   "espaco": "bedroom",
+   "estilo": "warm contemporary with Japandi-zen influence",
+   "influencias": [
+    "Japandi",
+    "spa/hotel"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 3,
+   "assinatura": "rough stone headboard wall grazed by light, floating platform bed, lantern pendants",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-CQ-46",
+    "PEC-CQ-47",
+    "PEC-CQ-48",
+    "PEC-CQ-25",
+    "PEC-CQ-15",
+    "PEC-CQ-05"
+   ]
+  },
+  {
+   "id": "REF-CQ-14",
+   "espaco": "living room open to kitchen",
+   "estilo": "warm contemporary, \"family-standard\" version",
+   "influencias": [
+    "transitional"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "perimeter LED tray, waterfall island with LED, glass globes, tub chair",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-05",
+    "PEC-CQ-01",
+    "PEC-CQ-02",
+    "PEC-CQ-17",
+    "PEC-CQ-35",
+    "PEC-CQ-18",
+    "PEC-CQ-49",
+    "PEC-CQ-50"
+   ]
+  },
+  {
+   "id": "REF-CQ-15",
+   "espaco": "kitchen",
+   "estilo": "warm contemporary, light \"cream luxe / soft organic\" variant",
+   "influencias": [
+    "organic modern",
+    "1970s sculptural"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "cream-on-cream marble and lacquer, fluted oak island, sculptural pedestal stools and pebble pendants",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-01",
+    "PEC-CQ-51",
+    "PEC-CQ-52",
+    "PEC-CQ-53",
+    "PEC-CQ-11"
+   ]
+  },
+  {
+   "id": "REF-CQ-16",
+   "espaco": "bedroom",
+   "estilo": "warm contemporary, terracotta / Mediterranean variant",
+   "influencias": [
+    "Mediterranean",
+    "Japandi"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "terracotta ribbed headboard band with LED, disc halo sconces, oak wardrobe wall with lit niche",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-54",
+    "PEC-CQ-55",
+    "PEC-CQ-56",
+    "PEC-CQ-46",
+    "PEC-CQ-48",
+    "PEC-CQ-41",
+    "PEC-CQ-22"
+   ]
+  },
+  {
+   "id": "REF-CQ-17",
+   "espaco": "bathroom",
+   "estilo": "warm contemporary / spa",
+   "influencias": [
+    "Mediterranean",
+    "hotel luxury"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "dark brown marble shower box, vein-cut travertine trough, white tub, sun through glazing",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-07",
+    "PEC-CQ-06",
+    "PEC-CQ-11",
+    "PEC-CQ-12",
+    "PEC-CQ-57",
+    "PEC-CQ-58"
+   ]
+  },
+  {
+   "id": "REF-CQ-18",
+   "espaco": "kitchen",
+   "estilo": "warm contemporary, \"warm minimal\" variant",
+   "influencias": [
+    "Belgian/Dutch minimalism"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "flush walnut wall washed from the ceiling, monolithic quartzite island, seamless floor",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-21",
+    "PEC-CQ-01",
+    "PEC-CQ-59"
+   ]
+  },
+  {
+   "id": "REF-CQ-19",
+   "espaco": "bedroom",
+   "estilo": "warm contemporary, rust/terracotta accent variant",
+   "influencias": [
+    "mid-century",
+    "boho-modern"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "dark walnut slat columns flanking the bed, woven dome sconces, rust accents, pouf trio",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-15",
+    "PEC-CQ-60",
+    "PEC-CQ-46",
+    "PEC-CQ-48",
+    "PEC-CQ-61",
+    "PEC-CQ-45"
+   ]
+  },
+  {
+   "id": "REF-CQ-20",
+   "espaco": "kitchen open to a lounge / banquette by the garden",
+   "estilo": "tropical-resort modern",
+   "influencias": [
+    "Balinese / Asian tropical",
+    "warm contemporary"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 2,
+   "assinatura": "tropical resort: arched steel glazing, amber-lit timber shelving, orange banquette, glossy marble",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-CQ-62",
+    "PEC-CQ-11",
+    "PEC-CQ-58"
+   ]
+  },
+  {
+   "id": "REF-CQ-21",
+   "espaco": "dining",
+   "estilo": "warm contemporary / organic modern",
+   "influencias": [
+    "mid-century modern",
+    "Japandi"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "round wood table on a drum pedestal, rust velvet shell chairs, folded linen wave pendant",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-16",
+    "PEC-CQ-24",
+    "PEC-CQ-63"
+   ]
+  },
+  {
+   "id": "REF-CQ-22",
+   "espaco": "bathroom",
+   "estilo": "warm contemporary, dark/black-accent variant",
+   "influencias": [
+    "hotel modern"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "black floating vanity on a light band, edge-lit mirror cabinets, walnut slats, lit double niche",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-07",
+    "PEC-CQ-10",
+    "PEC-CQ-11",
+    "PEC-CQ-15",
+    "PEC-CQ-12",
+    "PEC-CQ-64"
+   ]
+  },
+  {
+   "id": "REF-CQ-23",
+   "espaco": "bedroom (master)",
+   "estilo": "warm contemporary / organic modern",
+   "influencias": [
+    "hotel suite",
+    "1970s"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "reeded walnut headboard band with top LED, glass tube pendants, bouclé tub chairs, chevron oak",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-54",
+    "PEC-CQ-48",
+    "PEC-CQ-46",
+    "PEC-CQ-65",
+    "PEC-CQ-35",
+    "PEC-CQ-66",
+    "PEC-CQ-34",
+    "PEC-CQ-28"
+   ]
+  },
+  {
+   "id": "REF-CQ-24",
+   "espaco": "living room (media + fireplace corner, garden glazing)",
+   "estilo": "warm contemporary, \"dark luxe\" living variant",
+   "influencias": [
+    "Mediterranean",
+    "Brazilian/organic modern"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "walnut media wall with lit shelving, limestone fireplace column, wrap-frame bouclé armchair",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-67",
+    "PEC-CQ-42",
+    "PEC-CQ-17",
+    "PEC-CQ-18",
+    "PEC-CQ-58",
+    "PEC-CQ-68",
+    "PEC-CQ-22",
+    "PEC-CQ-11"
+   ]
+  },
+  {
+   "id": "REF-CQ-25",
+   "espaco": "bedroom",
+   "estilo": "warm contemporary / organic modern",
+   "influencias": [
+    "Scandinavian-alpine",
+    "1970s soft forms"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "soft-cornered plaster alcove, upholstered cocoon bed, brass dome sconces, walnut wardrobe with lit seat",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-69",
+    "PEC-CQ-70",
+    "PEC-CQ-40",
+    "PEC-CQ-71",
+    "PEC-CQ-56",
+    "PEC-CQ-45",
+    "PEC-CQ-34"
+   ]
+  },
+  {
+   "id": "REF-CQ-26",
+   "espaco": "bedroom",
+   "estilo": "warm contemporary, \"warm minimal\"",
+   "influencias": [
+    "hotel minimal"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "ceiling-step LED, walnut headboard band with LED, floating platform bed, lit curtain",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-54",
+    "PEC-CQ-46",
+    "PEC-CQ-48",
+    "PEC-CQ-05",
+    "PEC-CQ-28"
+   ]
+  },
+  {
+   "id": "REF-CQ-27",
+   "espaco": "bedroom (garden-facing)",
+   "estilo": "warm contemporary, light / Californian variant",
+   "influencias": [
+    "Mediterranean-natural",
+    "Japandi"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "timber-board ceiling running outside, light oak wardrobe, bouclé bench, concrete dome pendant",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-72",
+    "PEC-CQ-73",
+    "PEC-CQ-27",
+    "PEC-CQ-56",
+    "PEC-CQ-46",
+    "PEC-CQ-45",
+    "PEC-CQ-22",
+    "PEC-CQ-23"
+   ]
+  },
+  {
+   "id": "REF-CQ-28",
+   "espaco": "bathroom",
+   "estilo": "warm contemporary / spa",
+   "influencias": [
+    "autumnal styling"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "taupe shower wall with lit niche, backlit round mirror, walnut vanity on a light band, rust textiles",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-06",
+    "PEC-CQ-07",
+    "PEC-CQ-10",
+    "PEC-CQ-11",
+    "PEC-CQ-12",
+    "PEC-CQ-58",
+    "PEC-CQ-74"
+   ]
+  },
+  {
+   "id": "REF-CQ-29",
+   "espaco": "bathroom",
+   "estilo": "warm contemporary with wabi / warm-brutalist influence",
+   "influencias": [
+    "wabi-sabi",
+    "brutalist"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 2,
+   "assinatura": "trowelled microcement envelope, rough stone vessel bowls, walnut drawers, haloed mirror",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-CQ-07",
+    "PEC-CQ-74",
+    "PEC-CQ-10",
+    "PEC-CQ-12"
+   ]
+  },
+  {
+   "id": "REF-CQ-30",
+   "espaco": "bathroom",
+   "estilo": "warm contemporary / spa",
+   "influencias": [
+    "hotel spa"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "beige marble walk-in with ceiling rain head, LED slot and long lit niche, walnut vanity on light",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-07",
+    "PEC-CQ-10",
+    "PEC-CQ-11",
+    "PEC-CQ-12",
+    "PEC-CQ-74"
+   ]
+  },
+  {
+   "id": "REF-CQ-31",
+   "espaco": "living room (apartment)",
+   "estilo": "warm contemporary, \"warm minimal / attainable\"",
+   "influencias": [
+    "apartment contemporary"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "perimeter ceiling LED, freestanding walnut media unit on legs, round walnut drum table",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-05",
+    "PEC-CQ-32",
+    "PEC-CQ-17",
+    "PEC-CQ-18",
+    "PEC-CQ-33",
+    "PEC-CQ-75"
+   ]
+  },
+  {
+   "id": "REF-CQ-32",
+   "espaco": "living room",
+   "estilo": "warm contemporary / organic modern",
+   "influencias": [
+    "mid-century",
+    "Mediterranean"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "limewash shell with plastered beam, walnut storage wall, bouclé sofa, travertine table",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-18",
+    "PEC-CQ-31",
+    "PEC-CQ-42",
+    "PEC-CQ-76",
+    "PEC-CQ-57",
+    "PEC-CQ-43",
+    "PEC-CQ-22",
+    "PEC-CQ-45"
+   ]
+  },
+  {
+   "id": "REF-CQ-33",
+   "espaco": "dining (courtyard-facing)",
+   "estilo": "warm contemporary, desert / Southwest-modern variant",
+   "influencias": [
+    "Southwest / Mediterranean",
+    "wabi"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "thick oak slab table, bouclé shell chairs, linear plaster-bar pendant, colour-field canvas, courtyard",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-16",
+    "PEC-CQ-24",
+    "PEC-CQ-77",
+    "PEC-CQ-45",
+    "PEC-CQ-22"
+   ]
+  },
+  {
+   "id": "REF-CQ-34",
+   "espaco": "dining (double-height glazing, lake view)",
+   "estilo": "warm contemporary / organic modern",
+   "influencias": [
+    "Scandinavian",
+    "Italian"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "walnut pedestal table, bouclé chairs in walnut arms, pleated lantern pendants, oxblood sideboard",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-16",
+    "PEC-CQ-29",
+    "PEC-CQ-25",
+    "PEC-CQ-32",
+    "PEC-CQ-33",
+    "PEC-CQ-45"
+   ]
+  },
+  {
+   "id": "REF-CQ-35",
+   "espaco": "bedroom (master)",
+   "estilo": "warm contemporary / organic modern",
+   "influencias": [
+    "hotel suite"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "wide walnut headboard band with attached nightstands, linen drum pendants, bouclé bench, sun",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-54",
+    "PEC-CQ-48",
+    "PEC-CQ-46",
+    "PEC-CQ-65",
+    "PEC-CQ-73",
+    "PEC-CQ-45",
+    "PEC-CQ-28"
+   ]
+  },
+  {
+   "id": "REF-CQ-36",
+   "espaco": "bedroom (master)",
+   "estilo": "warm contemporary, sculptural \"organic luxe\" variant",
+   "influencias": [
+    "organic futurism / 1970s sculptural furniture"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 2,
+   "assinatura": "sculptural curved walnut bed with integrated bench, wave headboard, pebble wall panel, lit wardrobe",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-CQ-78",
+    "PEC-CQ-79",
+    "PEC-CQ-15",
+    "PEC-CQ-56",
+    "PEC-CQ-27",
+    "PEC-CQ-28"
+   ]
+  }
+ ]
+}

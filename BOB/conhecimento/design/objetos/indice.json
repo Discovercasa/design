@@ -1,0 +1,5236 @@
+{
+ "_doc": "Index of the pieces worth modelling found in the user's references (sheets = modelling briefs; nothing modelled yet — the user reviews first). Merged from objetos/_fragmentos/*.json.",
+ "gerado": "2026-11-27",
+ "total": 273,
+ "por_prioridade": {
+  "A": 74,
+  "B": 146,
+  "C": 53
+ },
+ "por_categoria": {
+  "camas-texteis": 9,
+  "iluminacao": 60,
+  "arquitetura": 36,
+  "decoracao": 20,
+  "carpintaria-cozinha": 28,
+  "cadeiras-bancos": 31,
+  "sofas-poltronas": 27,
+  "mesas": 33,
+  "tapetes": 8,
+  "casa-de-banho": 21
+ },
+ "objetos": [
+  {
+   "id": "PEC-BR-01",
+   "nome": "Floating plinth bed with recessed base (microcement or solid timber)",
+   "categoria": "camas-texteis",
+   "refs": [
+    "REF-BR-01",
+    "REF-BR-05",
+    "REF-BR-18",
+    "REF-BR-26",
+    "REF-BR-30"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/camas-texteis/PEC-BR-01.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-03",
+   "nome": "Recessed display niche headboard wall",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-BR-01"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "A",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-BR-03.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-05",
+   "nome": "Monolithic island (concrete / microcement / stone) with timber storage side",
+   "categoria": "carpintaria-cozinha",
+   "refs": [
+    "REF-BR-02",
+    "REF-BR-13",
+    "REF-BR-22",
+    "REF-BR-24",
+    "REF-BR-25",
+    "REF-BR-31",
+    "REF-BR-32",
+    "REF-BR-35"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/carpintaria-cozinha/PEC-BR-05.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-08",
+   "nome": "Curved bouclé modular sofa",
+   "categoria": "sofas-poltronas",
+   "refs": [
+    "REF-BR-03"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "A",
+   "complexidade": "alta",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/sofas-poltronas/PEC-BR-08.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-09",
+   "nome": "Travertine coffee table on drum legs",
+   "categoria": "mesas",
+   "refs": [
+    "REF-BR-03",
+    "REF-BR-14"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "A",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-BR-09.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-11",
+   "nome": "Tie-hole concrete fireplace wall with linear fire",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-BR-03"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-BR-11.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-17",
+   "nome": "Monolithic trough sink on a timber shelf / drawer unit",
+   "categoria": "casa-de-banho",
+   "refs": [
+    "REF-BR-04",
+    "REF-BR-10"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/casa-de-banho/PEC-BR-17.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-23",
+   "nome": "Headboard ledge with hidden LED",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-BR-05",
+    "REF-BR-30"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "A",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-BR-23.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-29",
+   "nome": "Low deep modular sofa",
+   "categoria": "sofas-poltronas",
+   "refs": [
+    "REF-BR-07",
+    "REF-BR-08",
+    "REF-BR-11",
+    "REF-BR-12",
+    "REF-BR-15",
+    "REF-BR-17",
+    "REF-BR-23",
+    "REF-BR-27",
+    "REF-BR-29",
+    "REF-BR-36"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/sofas-poltronas/PEC-BR-29.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-31",
+   "nome": "Ceiling cove / LED slot (wall-washing)",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-BR-07",
+    "REF-BR-28",
+    "REF-BR-29",
+    "REF-BR-30"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "A",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-BR-31.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-46",
+   "nome": "Sunken conversation pit / raised seating platform",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-BR-12"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-BR-46.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-55",
+   "nome": "Low floating concrete media bench (LED underglow or open log store)",
+   "categoria": "carpintaria-cozinha",
+   "refs": [
+    "REF-BR-15",
+    "REF-BR-17"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "A",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/carpintaria-cozinha/PEC-BR-55.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-01",
+   "nome": "Kitchen island family, warm contemporary",
+   "categoria": "carpintaria-cozinha",
+   "refs": [
+    "REF-CQ-01",
+    "REF-CQ-07",
+    "REF-CQ-08",
+    "REF-CQ-10",
+    "REF-CQ-14",
+    "REF-CQ-15",
+    "REF-CQ-18"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/carpintaria-cozinha/PEC-CQ-01.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-04",
+   "nome": "Stone-clad hood volume with flanking lit niches",
+   "categoria": "carpintaria-cozinha",
+   "refs": [
+    "REF-CQ-01",
+    "REF-CQ-07"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/carpintaria-cozinha/PEC-CQ-04.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-05",
+   "nome": "Perimeter / tray ceiling step with hidden LED cove",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-CQ-01",
+    "REF-CQ-05",
+    "REF-CQ-08",
+    "REF-CQ-11",
+    "REF-CQ-13",
+    "REF-CQ-14",
+    "REF-CQ-26",
+    "REF-CQ-31"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-CQ-05.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-06",
+   "nome": "Freestanding oval bathtub, stone or solid surface",
+   "categoria": "casa-de-banho",
+   "refs": [
+    "REF-CQ-02",
+    "REF-CQ-03",
+    "REF-CQ-17",
+    "REF-CQ-28"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/casa-de-banho/PEC-CQ-06.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-07",
+   "nome": "Floating vanity family: walnut or black body + thick stone top / trough",
+   "categoria": "casa-de-banho",
+   "refs": [
+    "REF-CQ-02",
+    "REF-CQ-03",
+    "REF-CQ-17",
+    "REF-CQ-22",
+    "REF-CQ-28",
+    "REF-CQ-29",
+    "REF-CQ-30"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/casa-de-banho/PEC-CQ-07.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-08",
+   "nome": "Fluted stone wall cladding, grazed from above",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-CQ-02"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-CQ-08.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-14",
+   "nome": "Floating handleless TV unit with LED above and below",
+   "categoria": "carpintaria-cozinha",
+   "refs": [
+    "REF-CQ-05",
+    "REF-CQ-11"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/carpintaria-cozinha/PEC-CQ-14.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-15",
+   "nome": "Vertical walnut slat panel family (full height)",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-CQ-05",
+    "REF-CQ-13",
+    "REF-CQ-19",
+    "REF-CQ-22",
+    "REF-CQ-36"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-CQ-15.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-16",
+   "nome": "Walnut / oak dining table family (racetrack, oval, round, slab)",
+   "categoria": "mesas",
+   "refs": [
+    "REF-CQ-06",
+    "REF-CQ-07",
+    "REF-CQ-08",
+    "REF-CQ-21",
+    "REF-CQ-33",
+    "REF-CQ-34"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-CQ-16.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-18",
+   "nome": "Low deep cream sofa family (plinth / bouclé modular / curvy / wood platform)",
+   "categoria": "sofas-poltronas",
+   "refs": [
+    "REF-CQ-04",
+    "REF-CQ-05",
+    "REF-CQ-08",
+    "REF-CQ-09",
+    "REF-CQ-11",
+    "REF-CQ-12",
+    "REF-CQ-14",
+    "REF-CQ-24",
+    "REF-CQ-31",
+    "REF-CQ-32"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/sofas-poltronas/PEC-CQ-18.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-19",
+   "nome": "Monolithic stone coffee table (marble block / dark stone drum)",
+   "categoria": "mesas",
+   "refs": [
+    "REF-CQ-04",
+    "REF-CQ-11"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-CQ-19.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-21",
+   "nome": "Full-height flush kitchen wall (walnut, or two-tone walnut + lacquer)",
+   "categoria": "carpintaria-cozinha",
+   "refs": [
+    "REF-CQ-04",
+    "REF-CQ-08",
+    "REF-CQ-18"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/carpintaria-cozinha/PEC-CQ-21.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-24",
+   "nome": "Curved-back upholstered dining chair (wood or metal legs)",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-CQ-06",
+    "REF-CQ-07",
+    "REF-CQ-21",
+    "REF-CQ-33"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/cadeiras-bancos/PEC-CQ-24.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-29",
+   "nome": "Bouclé dining chair in a bent walnut frame (with or without arms)",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-CQ-08",
+    "REF-CQ-34"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "alta",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/cadeiras-bancos/PEC-CQ-29.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-31",
+   "nome": "Travertine coffee table family (pebble on cylinders / rounded rectangle on slab legs)",
+   "categoria": "mesas",
+   "refs": [
+    "REF-CQ-09",
+    "REF-CQ-32"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-CQ-31.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-35",
+   "nome": "Tub / swivel armchair (velvet or bouclé)",
+   "categoria": "sofas-poltronas",
+   "refs": [
+    "REF-CQ-10",
+    "REF-CQ-14",
+    "REF-CQ-23"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/sofas-poltronas/PEC-CQ-35.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-42",
+   "nome": "Walnut feature wall family (fireplace / media / storage)",
+   "categoria": "carpintaria-cozinha",
+   "refs": [
+    "REF-CQ-12",
+    "REF-CQ-24",
+    "REF-CQ-32"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/carpintaria-cozinha/PEC-CQ-42.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-46",
+   "nome": "Low platform bed family (walnut / oak, wood or upholstered headboard)",
+   "categoria": "camas-texteis",
+   "refs": [
+    "REF-CQ-13",
+    "REF-CQ-16",
+    "REF-CQ-19",
+    "REF-CQ-23",
+    "REF-CQ-26",
+    "REF-CQ-27",
+    "REF-CQ-35"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/camas-texteis/PEC-CQ-46.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-47",
+   "nome": "Rough split-face stone feature panel, grazed",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-CQ-13"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-CQ-47.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-54",
+   "nome": "Headboard band family with LED on top (fluted terracotta / reeded walnut / flat walnut)",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-CQ-16",
+    "REF-CQ-23",
+    "REF-CQ-26",
+    "REF-CQ-35"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-CQ-54.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-56",
+   "nome": "Full-height wardrobe wall family (oak / walnut; lit niche, seat niche, glass doors)",
+   "categoria": "carpintaria-cozinha",
+   "refs": [
+    "REF-CQ-16",
+    "REF-CQ-25",
+    "REF-CQ-27",
+    "REF-CQ-36"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/carpintaria-cozinha/PEC-CQ-56.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-67",
+   "nome": "Bouclé lounge armchair in a bent walnut frame",
+   "categoria": "sofas-poltronas",
+   "refs": [
+    "REF-CQ-24"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "alta",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/sofas-poltronas/PEC-CQ-67.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-69",
+   "nome": "Soft-cornered plaster bed alcove",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-CQ-25"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-CQ-69.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-70",
+   "nome": "Fully upholstered rounded 'cocoon' bed",
+   "categoria": "camas-texteis",
+   "refs": [
+    "REF-CQ-25"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/camas-texteis/PEC-CQ-70.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-01",
+   "nome": "Low modular sofa on a recessed oak plinth (chaise / ottoman modules)",
+   "categoria": "sofas-poltronas",
+   "refs": [
+    "REF-MN-01",
+    "REF-MN-06",
+    "REF-MN-13",
+    "REF-MN-17",
+    "REF-MN-28",
+    "REF-MN-31"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/sofas-poltronas/PEC-MN-01.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-02",
+   "nome": "Woven natural-fibre pendant family (globe, wide dome, egg, bell, gourd, wave, coiled-rope drum)",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-MN-01",
+    "REF-MN-06",
+    "REF-MN-08",
+    "REF-MN-13",
+    "REF-MN-14",
+    "REF-MN-15",
+    "REF-MN-17",
+    "REF-MN-19",
+    "REF-MN-21",
+    "REF-MN-25",
+    "REF-MN-34",
+    "REF-MN-35",
+    "REF-MN-36"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-MN-02.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-03",
+   "nome": "Monolithic travertine coffee table (round drum, square block, round pedestal)",
+   "categoria": "mesas",
+   "refs": [
+    "REF-MN-06",
+    "REF-MN-01",
+    "REF-MN-28"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "A",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-MN-03.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-06",
+   "nome": "Wall niche with shelves and hidden LED (arched, square, stone-lined, shower ledge)",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-MN-01",
+    "REF-MN-06",
+    "REF-MN-08",
+    "REF-MN-09",
+    "REF-MN-10",
+    "REF-MN-13",
+    "REF-MN-18",
+    "REF-MN-23",
+    "REF-MN-24",
+    "REF-MN-27",
+    "REF-MN-30",
+    "REF-MN-33"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "A",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-MN-06.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-07",
+   "nome": "Ceiling-perimeter cove / shadow-gap LED (grazing light)",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-MN-21",
+    "REF-MN-01",
+    "REF-MN-15",
+    "REF-MN-18",
+    "REF-MN-30",
+    "REF-MN-33"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "A",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-MN-07.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-11",
+   "nome": "Large textured plaster dome pendant",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-MN-02",
+    "REF-MN-27"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "A",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-MN-11.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-12",
+   "nome": "Dining table, rounded oak top on a fluted drum base",
+   "categoria": "mesas",
+   "refs": [
+    "REF-MN-02",
+    "REF-MN-07",
+    "REF-MN-09"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-MN-12.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-13",
+   "nome": "Upholstered (boucle / linen) dining chair with a wrap or curved back on oak legs",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-MN-02",
+    "REF-MN-14",
+    "REF-MN-35",
+    "REF-MN-36"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/cadeiras-bancos/PEC-MN-13.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-14",
+   "nome": "Boucle tub armchair on oak legs (and oak-frame variant)",
+   "categoria": "sofas-poltronas",
+   "refs": [
+    "REF-MN-02",
+    "REF-MN-11",
+    "REF-MN-26"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/sofas-poltronas/PEC-MN-14.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-17",
+   "nome": "Oak slab kitchen with a stone (travertine) waterfall island",
+   "categoria": "carpintaria-cozinha",
+   "refs": [
+    "REF-MN-05",
+    "REF-MN-02",
+    "REF-MN-06",
+    "REF-MN-09",
+    "REF-MN-12",
+    "REF-MN-13",
+    "REF-MN-15",
+    "REF-MN-19",
+    "REF-MN-20",
+    "REF-MN-24",
+    "REF-MN-27",
+    "REF-MN-31",
+    "REF-MN-34",
+    "REF-MN-36"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "A",
+   "complexidade": "alta",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/carpintaria-cozinha/PEC-MN-17.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-18",
+   "nome": "Floating vanity: thick stone (or oak) top over an oak box",
+   "categoria": "casa-de-banho",
+   "refs": [
+    "REF-MN-22",
+    "REF-MN-03",
+    "REF-MN-18",
+    "REF-MN-23",
+    "REF-MN-30"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/casa-de-banho/PEC-MN-18.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-26",
+   "nome": "Travertine hourglass pendant with a leather band",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-MN-05"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "A",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-MN-26.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-30",
+   "nome": "Wood dining chair fully woven in rattan",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-MN-07",
+    "REF-MN-20"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "A",
+   "complexidade": "alta",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/cadeiras-bancos/PEC-MN-30.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-31",
+   "nome": "Linear woven pendant family (oval cord drum with bead fringe; horizontal mesh tube)",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-MN-07",
+    "REF-MN-24"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "A",
+   "complexidade": "alta",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-MN-31.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-36",
+   "nome": "Exposed timber ceiling beams on plaster",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-MN-35",
+    "REF-MN-08",
+    "REF-MN-10",
+    "REF-MN-15",
+    "REF-MN-25",
+    "REF-MN-36"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "A",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-MN-36.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-39",
+   "nome": "Sculpted plaster range hood",
+   "categoria": "carpintaria-cozinha",
+   "refs": [
+    "REF-MN-09",
+    "REF-MN-19",
+    "REF-MN-27",
+    "REF-MN-36"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "A",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/carpintaria-cozinha/PEC-MN-39.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-49",
+   "nome": "Raw stone feature wall (rubble / split-face)",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-MN-15",
+    "REF-MN-17",
+    "REF-MN-21"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-MN-49.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-51",
+   "nome": "Built-in plaster media / fireplace wall with lit niches",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-MN-17",
+    "REF-MN-28"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-MN-51.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-57",
+   "nome": "Alabaster globe wall sconce on a brass rod",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-MN-22"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "A",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-MN-57.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-59",
+   "nome": "Pleated linen flush ceiling light",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-MN-26"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-MN-59.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-01",
+   "nome": "floating oak vanity family",
+   "categoria": "casa-de-banho",
+   "refs": [
+    "REF-NC-01",
+    "REF-NC-20",
+    "REF-NC-21",
+    "REF-NC-27",
+    "REF-NC-33",
+    "REF-NC-37"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/casa-de-banho/PEC-NC-01.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-04",
+   "nome": "sofa family: low L-sofa / deep sofa in light fabric",
+   "categoria": "sofas-poltronas",
+   "refs": [
+    "REF-NC-02",
+    "REF-NC-08",
+    "REF-NC-10",
+    "REF-NC-29",
+    "REF-NC-30"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "A",
+   "complexidade": "alta",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/sofas-poltronas/PEC-NC-04.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-07",
+   "nome": "woven natural-fibre pendant family: rattan, seagrass, bell, dome, cone",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-NC-02",
+    "REF-NC-07",
+    "REF-NC-10",
+    "REF-NC-23",
+    "REF-NC-25",
+    "REF-NC-34"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-NC-07.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-08",
+   "nome": "deep modular sofa family in cream bouclé / linen",
+   "categoria": "sofas-poltronas",
+   "refs": [
+    "REF-NC-03",
+    "REF-NC-31"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "A",
+   "complexidade": "alta",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/sofas-poltronas/PEC-NC-08.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-09",
+   "nome": "stone block / cylinder table family: coffee, side, bedside",
+   "categoria": "mesas",
+   "refs": [
+    "REF-NC-03",
+    "REF-NC-07",
+    "REF-NC-11",
+    "REF-NC-31",
+    "REF-NC-36"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "A",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-NC-09.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-16",
+   "nome": "upholstered shell / tub dining chair family",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-NC-04",
+    "REF-NC-05",
+    "REF-NC-06",
+    "REF-NC-07",
+    "REF-NC-15",
+    "REF-NC-25",
+    "REF-NC-26",
+    "REF-NC-35"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/cadeiras-bancos/PEC-NC-16.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-18",
+   "nome": "handleless kitchen run family: two-tone, three-layer, white with oak niche, all-oak",
+   "categoria": "carpintaria-cozinha",
+   "refs": [
+    "REF-NC-04",
+    "REF-NC-07",
+    "REF-NC-11",
+    "REF-NC-12",
+    "REF-NC-14",
+    "REF-NC-16",
+    "REF-NC-18",
+    "REF-NC-24",
+    "REF-NC-25",
+    "REF-NC-32"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "A",
+   "complexidade": "alta",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/carpintaria-cozinha/PEC-NC-18.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-22",
+   "nome": "perimeter LED family: ceiling slot, cove, tray ceiling, curtain pocket, ceiling step",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-NC-05",
+    "REF-NC-13",
+    "REF-NC-17",
+    "REF-NC-19",
+    "REF-NC-26",
+    "REF-NC-27",
+    "REF-NC-31",
+    "REF-NC-32",
+    "REF-NC-33",
+    "REF-NC-35"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "A",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-NC-22.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-29",
+   "nome": "round oak dining table family: plain pedestal, fluted drum, splayed legs",
+   "categoria": "mesas",
+   "refs": [
+    "REF-NC-04",
+    "REF-NC-07",
+    "REF-NC-10",
+    "REF-NC-15",
+    "REF-NC-25"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-NC-29.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-32",
+   "nome": "exposed light-timber ceiling: rafters over boards",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-NC-08"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-NC-32.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-35",
+   "nome": "upholstered bed family: linen straight headboard, bouclé rounded, capsule two-lobe, low platform",
+   "categoria": "camas-texteis",
+   "refs": [
+    "REF-NC-09",
+    "REF-NC-17",
+    "REF-NC-22",
+    "REF-NC-23",
+    "REF-NC-34",
+    "REF-NC-36"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/camas-texteis/PEC-NC-35.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-43",
+   "nome": "kitchen island family: rounded end, waterfall, slatted or fluted oak face",
+   "categoria": "carpintaria-cozinha",
+   "refs": [
+    "REF-NC-11",
+    "REF-NC-12",
+    "REF-NC-14",
+    "REF-NC-15",
+    "REF-NC-16",
+    "REF-NC-18",
+    "REF-NC-24",
+    "REF-NC-32"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/carpintaria-cozinha/PEC-NC-43.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-50",
+   "nome": "oak-frame upholstered dining chair family",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-NC-13",
+    "REF-NC-28"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "A",
+   "complexidade": "alta",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/cadeiras-bancos/PEC-NC-50.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-51",
+   "nome": "organic textured \"pebble\" pendant",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-NC-13"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-NC-51.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-53",
+   "nome": "oak wall panelling family: fluted, slatted, half-height boarded",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-NC-14",
+    "REF-NC-15",
+    "REF-NC-16",
+    "REF-NC-19",
+    "REF-NC-22",
+    "REF-NC-24",
+    "REF-NC-32"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "A",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-NC-53.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-55",
+   "nome": "wall niche with hidden LED family: arched, rectangular, shower, built-in shelving",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-NC-17",
+    "REF-NC-21",
+    "REF-NC-31",
+    "REF-NC-33",
+    "REF-NC-36",
+    "REF-NC-37"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "A",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-NC-55.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-57",
+   "nome": "wide headboard panel with floating bedside drawers",
+   "categoria": "camas-texteis",
+   "refs": [
+    "REF-NC-19"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "A",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/camas-texteis/PEC-NC-57.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-60",
+   "nome": "Y-back oak dining chair with paper-cord seat",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-NC-29"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "A",
+   "complexidade": "alta",
+   "dimensoes": "conhecidas",
+   "design_reconhecivel": "CH24 Wishbone chair, Hans J. Wegner / Carl Hansen & Søn (ALTA)",
+   "ficheiro": "objetos/cadeiras-bancos/PEC-NC-60.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-02",
+   "nome": "Slim cylinder pendant (fibre-wrapped or black metal)",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-BR-01",
+    "REF-BR-30"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-BR-02.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-06",
+   "nome": "Woven-cord bar stool on slim dark legs",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-BR-02"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/cadeiras-bancos/PEC-BR-06.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-07",
+   "nome": "Floating shelf run (oak, black or stone) with optional LED underneath",
+   "categoria": "carpintaria-cozinha",
+   "refs": [
+    "REF-BR-02",
+    "REF-BR-24",
+    "REF-BR-25",
+    "REF-BR-27",
+    "REF-BR-29",
+    "REF-BR-35"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/carpintaria-cozinha/PEC-BR-07.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-10",
+   "nome": "Built-in shelving bay with integrated warm LED",
+   "categoria": "carpintaria-cozinha",
+   "refs": [
+    "REF-BR-03",
+    "REF-BR-05",
+    "REF-BR-15",
+    "REF-BR-30"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/carpintaria-cozinha/PEC-BR-10.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-12",
+   "nome": "Cognac leather lounge chair on a black tubular frame",
+   "categoria": "sofas-poltronas",
+   "refs": [
+    "REF-BR-03"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/sofas-poltronas/PEC-BR-12.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-14",
+   "nome": "Fringed hand-knotted wool rug (ivory with dark lines)",
+   "categoria": "tapetes",
+   "refs": [
+    "REF-BR-03"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/tapetes/PEC-BR-14.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-15",
+   "nome": "Indoor tree in a large planter (olive / ficus)",
+   "categoria": "decoracao",
+   "refs": [
+    "REF-BR-03",
+    "REF-BR-14",
+    "REF-BR-16",
+    "REF-BR-17",
+    "REF-BR-22",
+    "REF-BR-25",
+    "REF-BR-29",
+    "REF-BR-36"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "alta",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/decoracao/PEC-BR-15.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-18",
+   "nome": "Recessed wall niches (lit)",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-BR-04",
+    "REF-BR-10",
+    "REF-BR-11"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-BR-18.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-20",
+   "nome": "Stone / concrete block bench or cube",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-BR-05",
+    "REF-BR-17",
+    "REF-BR-23"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/cadeiras-bancos/PEC-BR-20.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-22",
+   "nome": "Tone-on-tone relief art (plaster or textile)",
+   "categoria": "decoracao",
+   "refs": [
+    "REF-BR-05",
+    "REF-BR-29"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/decoracao/PEC-BR-22.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-25",
+   "nome": "Full-height flush oak tall-unit wall",
+   "categoria": "carpintaria-cozinha",
+   "refs": [
+    "REF-BR-06",
+    "REF-BR-31",
+    "REF-BR-35"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/carpintaria-cozinha/PEC-BR-25.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-26",
+   "nome": "Timber-clad island with thick stone / concrete top",
+   "categoria": "carpintaria-cozinha",
+   "refs": [
+    "REF-BR-06",
+    "REF-BR-09"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/carpintaria-cozinha/PEC-BR-26.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-30",
+   "nome": "Monolithic stone coffee table (slab on recessed plinth or solid block)",
+   "categoria": "mesas",
+   "refs": [
+    "REF-BR-07",
+    "REF-BR-23",
+    "REF-BR-36"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-BR-30.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-32",
+   "nome": "Abstract art (large canvas, earth or monochrome)",
+   "categoria": "decoracao",
+   "refs": [
+    "REF-BR-07",
+    "REF-BR-14",
+    "REF-BR-18",
+    "REF-BR-23",
+    "REF-BR-30",
+    "REF-BR-36"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/decoracao/PEC-BR-32.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-33",
+   "nome": "Round concrete / stone pebble coffee table",
+   "categoria": "mesas",
+   "refs": [
+    "REF-BR-08"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-BR-33.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-34",
+   "nome": "Natural-fibre rug (jute / chunky wool)",
+   "categoria": "tapetes",
+   "refs": [
+    "REF-BR-05",
+    "REF-BR-08",
+    "REF-BR-17",
+    "REF-BR-26",
+    "REF-BR-27",
+    "REF-BR-29",
+    "REF-BR-30"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/tapetes/PEC-BR-34.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-35",
+   "nome": "Hand-woven jute wall hanging",
+   "categoria": "decoracao",
+   "refs": [
+    "REF-BR-08"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/decoracao/PEC-BR-35.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-36",
+   "nome": "Massive reclaimed-timber block coffee table",
+   "categoria": "mesas",
+   "refs": [
+    "REF-BR-11"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-BR-36.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-37",
+   "nome": "Live-edge solid-wood bar table on a trunk leg",
+   "categoria": "mesas",
+   "refs": [
+    "REF-BR-09"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-BR-37.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-39",
+   "nome": "Backlit round mirror (halo)",
+   "categoria": "casa-de-banho",
+   "refs": [
+    "REF-BR-10"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/casa-de-banho/PEC-BR-39.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-42",
+   "nome": "Rough timber slab bench on a recessed plinth",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-BR-11"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/cadeiras-bancos/PEC-BR-42.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-44",
+   "nome": "Low cord-woven lounge chair on a wooden frame",
+   "categoria": "sofas-poltronas",
+   "refs": [
+    "REF-BR-11"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/sofas-poltronas/PEC-BR-44.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-47",
+   "nome": "Suspended black steel mesh shelf rack",
+   "categoria": "carpintaria-cozinha",
+   "refs": [
+    "REF-BR-12"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/carpintaria-cozinha/PEC-BR-47.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-48",
+   "nome": "Matt black kitchen block",
+   "categoria": "carpintaria-cozinha",
+   "refs": [
+    "REF-BR-12",
+    "REF-BR-22"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/carpintaria-cozinha/PEC-BR-48.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-49",
+   "nome": "Large ribbed paper lantern pendant",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-BR-12"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-BR-49.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-50",
+   "nome": "Turned solid-wood spool stool",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-BR-13"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/cadeiras-bancos/PEC-BR-50.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-51",
+   "nome": "Overhead volume / wall cabinets in mineral finish with hidden LED",
+   "categoria": "carpintaria-cozinha",
+   "refs": [
+    "REF-BR-13",
+    "REF-BR-32"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/carpintaria-cozinha/PEC-BR-51.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-52",
+   "nome": "Cognac leather lounge chair (shell on black legs or swivel with ottoman)",
+   "categoria": "sofas-poltronas",
+   "refs": [
+    "REF-BR-14",
+    "REF-BR-36"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/sofas-poltronas/PEC-BR-52.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-53",
+   "nome": "Arc floor lamp with dome shade",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-BR-14",
+    "REF-BR-28"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-BR-53.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-54",
+   "nome": "Floating sideboard / media unit (walnut or oak)",
+   "categoria": "carpintaria-cozinha",
+   "refs": [
+    "REF-BR-14",
+    "REF-BR-28"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/carpintaria-cozinha/PEC-BR-54.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-56",
+   "nome": "Low walnut bed frame",
+   "categoria": "camas-texteis",
+   "refs": [
+    "REF-BR-16",
+    "REF-BR-21"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/camas-texteis/PEC-BR-56.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-58",
+   "nome": "Leather sling chair on a wooden frame",
+   "categoria": "sofas-poltronas",
+   "refs": [
+    "REF-BR-17",
+    "REF-BR-29"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/sofas-poltronas/PEC-BR-58.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-59",
+   "nome": "Vertical timber slat headboard panel",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-BR-18"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-BR-59.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-61",
+   "nome": "Floating double-board oak vanity with round vessel basin",
+   "categoria": "casa-de-banho",
+   "refs": [
+    "REF-BR-19"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/casa-de-banho/PEC-BR-61.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-62",
+   "nome": "Freestanding oval stone-resin bathtub",
+   "categoria": "casa-de-banho",
+   "refs": [
+    "REF-BR-19"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/casa-de-banho/PEC-BR-62.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-63",
+   "nome": "Timber vanity (thick floating block or trestle) with stone vessel basin",
+   "categoria": "casa-de-banho",
+   "refs": [
+    "REF-BR-20",
+    "REF-BR-33",
+    "REF-BR-34"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/casa-de-banho/PEC-BR-63.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-65",
+   "nome": "Solid wood dining table with thick slab legs",
+   "categoria": "mesas",
+   "refs": [
+    "REF-BR-22",
+    "REF-BR-25",
+    "REF-BR-27"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-BR-65.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-66",
+   "nome": "Black wire-frame dining chair",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-BR-22"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/cadeiras-bancos/PEC-BR-66.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-68",
+   "nome": "Upholstered pedestal stool on a four-star wooden base",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-BR-23"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/cadeiras-bancos/PEC-BR-68.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-69",
+   "nome": "Timber lattice screen door / panel",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-BR-25"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-BR-69.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-70",
+   "nome": "Y-back bent-wood dining chair with woven cord seat",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-BR-25"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "alta",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": "Wishbone / CH24 type, Hans J. Wegner (MÉDIA)",
+   "ficheiro": "objetos/cadeiras-bancos/PEC-BR-70.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-71",
+   "nome": "Linear skylight slot / light well",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-BR-04",
+    "REF-BR-06",
+    "REF-BR-13",
+    "REF-BR-25"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-BR-71.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-72",
+   "nome": "Free-standing plaster headboard partition",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-BR-26"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-BR-72.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-76",
+   "nome": "Concrete stair (cast or cantilevered treads) with slim steel handrail",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-BR-29",
+    "REF-BR-36"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-BR-76.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-78",
+   "nome": "Built-in timber window bench with cane front",
+   "categoria": "carpintaria-cozinha",
+   "refs": [
+    "REF-BR-31"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/carpintaria-cozinha/PEC-BR-78.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-80",
+   "nome": "Timber ceiling over mineral walls (boards / fine slats)",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-BR-09",
+    "REF-BR-17",
+    "REF-BR-19",
+    "REF-BR-32",
+    "REF-BR-35"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-BR-80.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-81",
+   "nome": "Pill-shaped stone wall sconce with metal cap",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-BR-33"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-BR-81.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-82",
+   "nome": "Black steel grid shower screen",
+   "categoria": "casa-de-banho",
+   "refs": [
+    "REF-BR-34"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/casa-de-banho/PEC-BR-82.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-02",
+   "nome": "Upholstered bar stool family (wood or metal frame)",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-CQ-01",
+    "REF-CQ-07",
+    "REF-CQ-14"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/cadeiras-bancos/PEC-CQ-02.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-03",
+   "nome": "Opal globe pendant with brass ring",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-CQ-01"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-CQ-03.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-09",
+   "nome": "Grooved walnut relief wall tiles (chevron)",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-CQ-02"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-CQ-09.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-10",
+   "nome": "Backlit mirror family (round or rectangular)",
+   "categoria": "casa-de-banho",
+   "refs": [
+    "REF-CQ-03",
+    "REF-CQ-22",
+    "REF-CQ-28",
+    "REF-CQ-29",
+    "REF-CQ-30"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/casa-de-banho/PEC-CQ-10.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-11",
+   "nome": "Recessed lit niche / lit open-shelf family",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-CQ-03",
+    "REF-CQ-11",
+    "REF-CQ-15",
+    "REF-CQ-17",
+    "REF-CQ-20",
+    "REF-CQ-22",
+    "REF-CQ-24",
+    "REF-CQ-28",
+    "REF-CQ-30"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-CQ-11.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-12",
+   "nome": "Wall-mounted tap set family (brushed bronze/brass, nickel, matte black)",
+   "categoria": "casa-de-banho",
+   "refs": [
+    "REF-CQ-02",
+    "REF-CQ-03",
+    "REF-CQ-17",
+    "REF-CQ-22",
+    "REF-CQ-28",
+    "REF-CQ-29",
+    "REF-CQ-30"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/casa-de-banho/PEC-CQ-12.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-17",
+   "nome": "Walnut coffee table family (thick top + recessed base or slab legs)",
+   "categoria": "mesas",
+   "refs": [
+    "REF-CQ-05",
+    "REF-CQ-08",
+    "REF-CQ-12",
+    "REF-CQ-14",
+    "REF-CQ-24",
+    "REF-CQ-31"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-CQ-17.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-20",
+   "nome": "Bent-slat wooden bench",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-CQ-04"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/cadeiras-bancos/PEC-CQ-20.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-22",
+   "nome": "Chunky natural-fibre rug family (jute / flecked wool)",
+   "categoria": "tapetes",
+   "refs": [
+    "REF-CQ-04",
+    "REF-CQ-07",
+    "REF-CQ-11",
+    "REF-CQ-16",
+    "REF-CQ-24",
+    "REF-CQ-27",
+    "REF-CQ-32",
+    "REF-CQ-33"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/tapetes/PEC-CQ-22.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-25",
+   "nome": "Paper / fabric lantern pendant family (oval, pleated, small bedside)",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-CQ-06",
+    "REF-CQ-13",
+    "REF-CQ-34"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-CQ-25.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-27",
+   "nome": "Dome pendant family (spun brass / textured concrete)",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-CQ-07",
+    "REF-CQ-27",
+    "REF-CQ-36"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-CQ-27.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-28",
+   "nome": "Curtain pocket with LED wash",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-CQ-08",
+    "REF-CQ-23",
+    "REF-CQ-26",
+    "REF-CQ-35",
+    "REF-CQ-36"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-CQ-28.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-30",
+   "nome": "Shallow brass dish pendant",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-CQ-08"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-CQ-30.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-32",
+   "nome": "Freestanding sideboard / TV unit family (walnut, carved fronts, coloured lacquer)",
+   "categoria": "carpintaria-cozinha",
+   "refs": [
+    "REF-CQ-09",
+    "REF-CQ-31",
+    "REF-CQ-34"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/carpintaria-cozinha/PEC-CQ-32.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-33",
+   "nome": "Table lamp family (opal globe on an arch base / mushroom)",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-CQ-09",
+    "REF-CQ-11",
+    "REF-CQ-31",
+    "REF-CQ-34"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-CQ-33.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-36",
+   "nome": "Coffee table with patinated metal half-drum ends",
+   "categoria": "mesas",
+   "refs": [
+    "REF-CQ-10"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-CQ-36.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-37",
+   "nome": "Marble pedestal side table",
+   "categoria": "mesas",
+   "refs": [
+    "REF-CQ-10"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-CQ-37.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-38",
+   "nome": "Bar stool with woven rush / paper-cord seat",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-CQ-10"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/cadeiras-bancos/PEC-CQ-38.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-40",
+   "nome": "Wall lamp with metal dome shade (swing-arm or fixed bedside)",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-CQ-10",
+    "REF-CQ-25"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-CQ-40.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-41",
+   "nome": "Wood-frame lounge armchair with loose cushions or cane",
+   "categoria": "sofas-poltronas",
+   "refs": [
+    "REF-CQ-11",
+    "REF-CQ-16"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/sofas-poltronas/PEC-CQ-41.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-43",
+   "nome": "Floor lamp with linen shade (arc or straight stem)",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-CQ-12",
+    "REF-CQ-32"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-CQ-43.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-48",
+   "nome": "Nightstand family (floating on the band / freestanding drawer)",
+   "categoria": "mesas",
+   "refs": [
+    "REF-CQ-13",
+    "REF-CQ-16",
+    "REF-CQ-19",
+    "REF-CQ-23",
+    "REF-CQ-26",
+    "REF-CQ-35"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-CQ-48.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-51",
+   "nome": "Upholstered pedestal bar stool with brass ring",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-CQ-15"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/cadeiras-bancos/PEC-CQ-51.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-52",
+   "nome": "Organic pebble pendant with textured shade",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-CQ-15"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-CQ-52.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-55",
+   "nome": "Disc wall sconce with halo",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-CQ-16"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-CQ-55.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-57",
+   "nome": "Vertical cylinder wall sconce (alabaster / opal, brass)",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-CQ-17",
+    "REF-CQ-32"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-CQ-57.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-60",
+   "nome": "Woven rattan dome wall sconce",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-CQ-19"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-CQ-60.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-62",
+   "nome": "Built-in window banquette with LED plinth",
+   "categoria": "carpintaria-cozinha",
+   "refs": [
+    "REF-CQ-20"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/carpintaria-cozinha/PEC-CQ-62.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-63",
+   "nome": "Folded linen 'wave' pendant",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-CQ-21"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-CQ-63.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-65",
+   "nome": "Cylinder pendant family (smoked glass tube / linen drum on a rod)",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-CQ-23",
+    "REF-CQ-35"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-CQ-65.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-66",
+   "nome": "Tall arched floor mirror",
+   "categoria": "decoracao",
+   "refs": [
+    "REF-CQ-23"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/decoracao/PEC-CQ-66.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-68",
+   "nome": "Dome-shade floor lamp",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-CQ-24"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-CQ-68.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-71",
+   "nome": "Round walnut drum nightstand",
+   "categoria": "mesas",
+   "refs": [
+    "REF-CQ-25"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-CQ-71.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-72",
+   "nome": "Timber-board ceiling (inside–outside)",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-CQ-27"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-CQ-72.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-73",
+   "nome": "Bouclé bench on a wood base",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-CQ-27",
+    "REF-CQ-35"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/cadeiras-bancos/PEC-CQ-73.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-74",
+   "nome": "Vessel basin family (honed stone / white ceramic / rough river stone)",
+   "categoria": "casa-de-banho",
+   "refs": [
+    "REF-CQ-02",
+    "REF-CQ-28",
+    "REF-CQ-29",
+    "REF-CQ-30"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/casa-de-banho/PEC-CQ-74.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-76",
+   "nome": "Moulded walnut shell lounge chair",
+   "categoria": "sofas-poltronas",
+   "refs": [
+    "REF-CQ-32"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "alta",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/sofas-poltronas/PEC-CQ-76.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-77",
+   "nome": "Linear plaster / stone bar pendant with bronze straps",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-CQ-33"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-CQ-77.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-78",
+   "nome": "Sculptural curved walnut bed with integrated bench and wave headboard",
+   "categoria": "camas-texteis",
+   "refs": [
+    "REF-CQ-36"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "alta",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/camas-texteis/PEC-CQ-78.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-79",
+   "nome": "Pebble-shaped textured wall panel",
+   "categoria": "decoracao",
+   "refs": [
+    "REF-CQ-36"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/decoracao/PEC-CQ-79.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-04",
+   "nome": "Wood-frame lounge chair with woven rattan / cord (folding and armed variants)",
+   "categoria": "sofas-poltronas",
+   "refs": [
+    "REF-MN-01",
+    "REF-MN-06",
+    "REF-MN-17",
+    "REF-MN-29",
+    "REF-MN-31"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "B",
+   "complexidade": "alta",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/sofas-poltronas/PEC-MN-04.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-05",
+   "nome": "Solid / turned wood side table and stool family (spool, drum, log stump, block stool)",
+   "categoria": "mesas",
+   "refs": [
+    "REF-MN-25",
+    "REF-MN-01",
+    "REF-MN-08",
+    "REF-MN-10",
+    "REF-MN-17",
+    "REF-MN-20",
+    "REF-MN-30",
+    "REF-MN-34"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-MN-05.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-08",
+   "nome": "Chunky hand-woven jute / wool rug and runner",
+   "categoria": "tapetes",
+   "refs": [
+    "REF-MN-16",
+    "REF-MN-01",
+    "REF-MN-02",
+    "REF-MN-06",
+    "REF-MN-17",
+    "REF-MN-25",
+    "REF-MN-26",
+    "REF-MN-27",
+    "REF-MN-28",
+    "REF-MN-31",
+    "REF-MN-36"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/tapetes/PEC-MN-08.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-09",
+   "nome": "Olive tree in a large pot",
+   "categoria": "decoracao",
+   "refs": [
+    "REF-MN-01",
+    "REF-MN-08",
+    "REF-MN-09",
+    "REF-MN-21",
+    "REF-MN-27",
+    "REF-MN-35"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "B",
+   "complexidade": "alta",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/decoracao/PEC-MN-09.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-10",
+   "nome": "Interior arched passage with a deep reveal",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-MN-09",
+    "REF-MN-01",
+    "REF-MN-25",
+    "REF-MN-36"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-MN-10.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-15",
+   "nome": "Oak fluted / reeded coffee table (round drum, rounded rectangle, block)",
+   "categoria": "mesas",
+   "refs": [
+    "REF-MN-04",
+    "REF-MN-02",
+    "REF-MN-13"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-MN-15.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-16",
+   "nome": "Oak counter stool family (saddle seat, upholstered round seat, boucle low back, backless)",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-MN-02",
+    "REF-MN-12",
+    "REF-MN-27",
+    "REF-MN-31",
+    "REF-MN-34"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/cadeiras-bancos/PEC-MN-16.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-19",
+   "nome": "Floating slatted teak shower bench",
+   "categoria": "casa-de-banho",
+   "refs": [
+    "REF-MN-03"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/casa-de-banho/PEC-MN-19.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-20",
+   "nome": "Backlit / recessed mirror with LED",
+   "categoria": "casa-de-banho",
+   "refs": [
+    "REF-MN-03",
+    "REF-MN-18",
+    "REF-MN-23"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/casa-de-banho/PEC-MN-20.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-21",
+   "nome": "Stone vessel basin (carved bowl, boulder, rough-hewn)",
+   "categoria": "casa-de-banho",
+   "refs": [
+    "REF-MN-30",
+    "REF-MN-03",
+    "REF-MN-32"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/casa-de-banho/PEC-MN-21.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-22",
+   "nome": "Sculptural rounded boucle lounge chair (boulder / blob)",
+   "categoria": "sofas-poltronas",
+   "refs": [
+    "REF-MN-04",
+    "REF-MN-28"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/sofas-poltronas/PEC-MN-22.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-24",
+   "nome": "Thin-framed mirror family (arched, rectangular, rounded rectangle; oak, black, brass)",
+   "categoria": "decoracao",
+   "refs": [
+    "REF-MN-04",
+    "REF-MN-10",
+    "REF-MN-16",
+    "REF-MN-22",
+    "REF-MN-32"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/decoracao/PEC-MN-24.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-27",
+   "nome": "Counter stool with a woven paper-cord seat (walnut or light oak)",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-MN-05",
+    "REF-MN-19",
+    "REF-MN-24"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/cadeiras-bancos/PEC-MN-27.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-28",
+   "nome": "Mineral pedestal side table (travertine, microcement)",
+   "categoria": "mesas",
+   "refs": [
+    "REF-MN-06",
+    "REF-MN-13",
+    "REF-MN-28"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-MN-28.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-29",
+   "nome": "Oak dining chair with a bent back rail and paper-cord seat",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-MN-12",
+    "REF-MN-06",
+    "REF-MN-09",
+    "REF-MN-13",
+    "REF-MN-24",
+    "REF-MN-31"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "B",
+   "complexidade": "alta",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": "possibly the CH24 'Wishbone' (H. J. Wegner) type (BAIXA-MÉDIA)",
+   "ficheiro": "objetos/cadeiras-bancos/PEC-MN-29.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-32",
+   "nome": "Textural wall art (plaster relief, fibre hanging)",
+   "categoria": "decoracao",
+   "refs": [
+    "REF-MN-07",
+    "REF-MN-29",
+    "REF-MN-34",
+    "REF-MN-35"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/decoracao/PEC-MN-32.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-34",
+   "nome": "Slouchy linen sofa / L-sectional with loose covers",
+   "categoria": "sofas-poltronas",
+   "refs": [
+    "REF-MN-08",
+    "REF-MN-20",
+    "REF-MN-21",
+    "REF-MN-34"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "B",
+   "complexidade": "alta",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/sofas-poltronas/PEC-MN-34.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-35",
+   "nome": "Solid-wood slab pieces on block legs (coffee table, bench)",
+   "categoria": "mesas",
+   "refs": [
+    "REF-MN-21",
+    "REF-MN-08",
+    "REF-MN-25"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-MN-35.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-37",
+   "nome": "Plastered staircase (solid balustrade or stringer wall, step lights)",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-MN-09",
+    "REF-MN-08",
+    "REF-MN-36"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "B",
+   "complexidade": "alta",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-MN-37.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-38",
+   "nome": "Terracotta and stoneware vessels (amphora, olive jar, jug, vases)",
+   "categoria": "decoracao",
+   "refs": [
+    "REF-MN-08",
+    "REF-MN-10",
+    "REF-MN-14",
+    "REF-MN-16",
+    "REF-MN-23",
+    "REF-MN-25",
+    "REF-MN-32",
+    "REF-MN-34",
+    "REF-MN-35",
+    "REF-MN-36"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/decoracao/PEC-MN-38.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-40",
+   "nome": "Freestanding oval stone-resin bathtub with floor-mounted filler",
+   "categoria": "casa-de-banho",
+   "refs": [
+    "REF-MN-10",
+    "REF-MN-23"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/casa-de-banho/PEC-MN-40.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-41",
+   "nome": "Rustic oak vanity with an open shelf (furniture style; stone or wood top)",
+   "categoria": "casa-de-banho",
+   "refs": [
+    "REF-MN-32",
+    "REF-MN-10"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/casa-de-banho/PEC-MN-41.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-43",
+   "nome": "Boucle capsule bench on a wood plinth",
+   "categoria": "sofas-poltronas",
+   "refs": [
+    "REF-MN-11"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/sofas-poltronas/PEC-MN-43.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-45",
+   "nome": "Upholstered bed with layered linen bedding",
+   "categoria": "camas-texteis",
+   "refs": [
+    "REF-MN-25",
+    "REF-MN-11",
+    "REF-MN-29"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "B",
+   "complexidade": "alta",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/camas-texteis/PEC-MN-45.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-46",
+   "nome": "Rustic solid-wood dining table (reclaimed planks; block legs or slab pedestals)",
+   "categoria": "mesas",
+   "refs": [
+    "REF-MN-14",
+    "REF-MN-12",
+    "REF-MN-20",
+    "REF-MN-24",
+    "REF-MN-35"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-MN-46.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-47",
+   "nome": "Woven seagrass / rope baskets and vessels",
+   "categoria": "decoracao",
+   "refs": [
+    "REF-MN-14",
+    "REF-MN-16",
+    "REF-MN-21",
+    "REF-MN-32",
+    "REF-MN-36"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/decoracao/PEC-MN-47.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-50",
+   "nome": "Unlined washed-linen curtain, full height",
+   "categoria": "camas-texteis",
+   "refs": [
+    "REF-MN-16",
+    "REF-MN-25"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/camas-texteis/PEC-MN-50.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-52",
+   "nome": "Solid log-slab drum coffee table",
+   "categoria": "mesas",
+   "refs": [
+    "REF-MN-17"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-MN-52.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-53",
+   "nome": "Recessed linear LED slot in the ceiling",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-MN-17"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-MN-53.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-54",
+   "nome": "Frameless textured (rippled) glass shower screen",
+   "categoria": "casa-de-banho",
+   "refs": [
+    "REF-MN-18"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/casa-de-banho/PEC-MN-54.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-60",
+   "nome": "Curved boucle sofa",
+   "categoria": "sofas-poltronas",
+   "refs": [
+    "REF-MN-26"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/sofas-poltronas/PEC-MN-60.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-61",
+   "nome": "Organic pebble-shaped oak coffee table on round legs",
+   "categoria": "mesas",
+   "refs": [
+    "REF-MN-26",
+    "REF-MN-31"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-MN-61.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-62",
+   "nome": "Stone mushroom table lamp",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-MN-26"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-MN-62.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-63",
+   "nome": "Arc floor lamp with a dome shade",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-MN-28"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-MN-63.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-64",
+   "nome": "Small matt ceramic bell pendant (low-hung)",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-MN-30"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-MN-64.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-03",
+   "nome": "mirror family: round, pill, soft rectangle; thin brass frame or LED backlight",
+   "categoria": "decoracao",
+   "refs": [
+    "REF-NC-01",
+    "REF-NC-17",
+    "REF-NC-20",
+    "REF-NC-21",
+    "REF-NC-27",
+    "REF-NC-33",
+    "REF-NC-37"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/decoracao/PEC-NC-03.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-05",
+   "nome": "round oak coffee table family: ring shelf, arched legs, thick legs",
+   "categoria": "mesas",
+   "refs": [
+    "REF-NC-02",
+    "REF-NC-04",
+    "REF-NC-29",
+    "REF-NC-30"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-NC-05.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-10",
+   "nome": "paper / fabric pleated pendant family: pumpkin and cone",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-NC-03",
+    "REF-NC-24"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-NC-10.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-11",
+   "nome": "lantern floor lamp: opal globe in a black metal frame",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-NC-03"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-NC-11.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-12",
+   "nome": "round bouclé lounge armchair (tub)",
+   "categoria": "sofas-poltronas",
+   "refs": [
+    "REF-NC-03",
+    "REF-NC-36"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/sofas-poltronas/PEC-NC-12.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-13",
+   "nome": "bar stool family: solid oak, bouclé + oak, upholstered + metal",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-NC-03",
+    "REF-NC-11",
+    "REF-NC-12",
+    "REF-NC-14",
+    "REF-NC-15",
+    "REF-NC-16",
+    "REF-NC-18",
+    "REF-NC-24",
+    "REF-NC-32"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/cadeiras-bancos/PEC-NC-13.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-17",
+   "nome": "small pendant family: glass globe, opal globe, matte dome, ceramic teardrop, slim rod",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-NC-04",
+    "REF-NC-11",
+    "REF-NC-16",
+    "REF-NC-17",
+    "REF-NC-19",
+    "REF-NC-30",
+    "REF-NC-32",
+    "REF-NC-36"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-NC-17.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-19",
+   "nome": "oak dining table family: oval on drums, racetrack on fluted drums, slab legs, straight legs",
+   "categoria": "mesas",
+   "refs": [
+    "REF-NC-05",
+    "REF-NC-13",
+    "REF-NC-26",
+    "REF-NC-28",
+    "REF-NC-29"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-NC-19.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-21",
+   "nome": "brass multi-light fitting family: orbit, branch, linear bar",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-NC-05",
+    "REF-NC-09",
+    "REF-NC-26",
+    "REF-NC-29"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "alta",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-NC-21.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-23",
+   "nome": "racetrack table on a single wide fluted pedestal (stone or oak)",
+   "categoria": "mesas",
+   "refs": [
+    "REF-NC-06",
+    "REF-NC-35"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-NC-23.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-25",
+   "nome": "opal disc / saucer pendant family",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-NC-06",
+    "REF-NC-11",
+    "REF-NC-18",
+    "REF-NC-28"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-NC-25.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-26",
+   "nome": "textured plaster relief artwork family",
+   "categoria": "decoracao",
+   "refs": [
+    "REF-NC-06",
+    "REF-NC-22",
+    "REF-NC-36"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/decoracao/PEC-NC-26.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-27",
+   "nome": "low oak sideboard: handleless or fluted",
+   "categoria": "carpintaria-cozinha",
+   "refs": [
+    "REF-NC-06",
+    "REF-NC-26",
+    "REF-NC-28",
+    "REF-NC-35"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/carpintaria-cozinha/PEC-NC-27.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-33",
+   "nome": "built-in plaster fireplace bench with log niches",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-NC-08"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-NC-33.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-36",
+   "nome": "bed-foot bench family: bouclé capsule / woven cord on oak",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-NC-09",
+    "REF-NC-34"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/cadeiras-bancos/PEC-NC-36.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-37",
+   "nome": "oak bedroom casework: bedside table, chest of drawers, dresser",
+   "categoria": "mesas",
+   "refs": [
+    "REF-NC-09",
+    "REF-NC-17",
+    "REF-NC-23",
+    "REF-NC-34"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-NC-37.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-38",
+   "nome": "table lamp family: ceramic base + linen shade; opal mushroom",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-NC-09",
+    "REF-NC-17",
+    "REF-NC-23",
+    "REF-NC-28",
+    "REF-NC-34",
+    "REF-NC-35"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-NC-38.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-40",
+   "nome": "oak and cane TV / media unit",
+   "categoria": "carpintaria-cozinha",
+   "refs": [
+    "REF-NC-10"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/carpintaria-cozinha/PEC-NC-40.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-52",
+   "nome": "wave-shaped fabric / paper pendant",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-NC-14"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-NC-52.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-54",
+   "nome": "layered translucent \"halo\" chandelier, round and linear",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-NC-15"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "alta",
+   "dimensoes": "desconhecidas",
+   "design_reconhecivel": "commercial product named in the file name of REF-NC-15 (no designer attribution)",
+   "ficheiro": "objetos/iluminacao/PEC-NC-54.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-56",
+   "nome": "light oak wardrobe with long bar pulls",
+   "categoria": "carpintaria-cozinha",
+   "refs": [
+    "REF-NC-17",
+    "REF-NC-34"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/carpintaria-cozinha/PEC-NC-56.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-58",
+   "nome": "petal mesh pendant",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-NC-22"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "alta",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-NC-58.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-59",
+   "nome": "lounge armchair with exposed wood frame",
+   "categoria": "sofas-poltronas",
+   "refs": [
+    "REF-NC-22",
+    "REF-NC-30"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "alta",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/sofas-poltronas/PEC-NC-59.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-04",
+   "nome": "Handmade earthenware vessels and floor vases with branches",
+   "categoria": "decoracao",
+   "refs": [
+    "REF-BR-01",
+    "REF-BR-04",
+    "REF-BR-08",
+    "REF-BR-11",
+    "REF-BR-12",
+    "REF-BR-13",
+    "REF-BR-14",
+    "REF-BR-15",
+    "REF-BR-19",
+    "REF-BR-20",
+    "REF-BR-23",
+    "REF-BR-25",
+    "REF-BR-26",
+    "REF-BR-27",
+    "REF-BR-30",
+    "REF-BR-31",
+    "REF-BR-33"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "C",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/decoracao/PEC-BR-04.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-13",
+   "nome": "Cylinder side table (smoked glass or black wire)",
+   "categoria": "mesas",
+   "refs": [
+    "REF-BR-03",
+    "REF-BR-28"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-BR-13.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-16",
+   "nome": "Branch pendant with opal globes",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-BR-03"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "C",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-BR-16.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-19",
+   "nome": "Rustic wooden stool (three-legged / round)",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-BR-04",
+    "REF-BR-12"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/cadeiras-bancos/PEC-BR-19.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-21",
+   "nome": "Round pouf / floor cushion (chunky knit or woven fibre)",
+   "categoria": "sofas-poltronas",
+   "refs": [
+    "REF-BR-05",
+    "REF-BR-08",
+    "REF-BR-26"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "C",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/sofas-poltronas/PEC-BR-21.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-24",
+   "nome": "Dome pendant",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-BR-02",
+    "REF-BR-05",
+    "REF-BR-20",
+    "REF-BR-24"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-BR-24.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-27",
+   "nome": "Upholstered bar stool on a steel or timber frame",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-BR-06",
+    "REF-BR-24",
+    "REF-BR-32"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "C",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/cadeiras-bancos/PEC-BR-27.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-28",
+   "nome": "Black steel floor-to-ceiling frame with shelf and TV",
+   "categoria": "carpintaria-cozinha",
+   "refs": [
+    "REF-BR-06"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/carpintaria-cozinha/PEC-BR-28.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-38",
+   "nome": "Carved-wood bar stool on a black wire frame",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-BR-09"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "C",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/cadeiras-bancos/PEC-BR-38.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-40",
+   "nome": "Stacked turned-wood stool / side table",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-BR-10"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/cadeiras-bancos/PEC-BR-40.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-41",
+   "nome": "Cylinder spots (surface, short drop or on a black track)",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-BR-10",
+    "REF-BR-13",
+    "REF-BR-17",
+    "REF-BR-22",
+    "REF-BR-28",
+    "REF-BR-34"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-BR-41.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-43",
+   "nome": "Woven fibre / wire lantern (pendant, floor or table)",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-BR-11",
+    "REF-BR-26",
+    "REF-BR-31"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "C",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-BR-43.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-45",
+   "nome": "Carved wooden figure sculptures",
+   "categoria": "decoracao",
+   "refs": [
+    "REF-BR-01",
+    "REF-BR-11"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "C",
+   "complexidade": "alta",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/decoracao/PEC-BR-45.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-57",
+   "nome": "Small black wall sconce",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-BR-16"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-BR-57.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-60",
+   "nome": "Solid timber block / stump side table",
+   "categoria": "mesas",
+   "refs": [
+    "REF-BR-18",
+    "REF-BR-26",
+    "REF-BR-27"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-BR-60.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-64",
+   "nome": "Cluster of black cone pendants",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-BR-22"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-BR-64.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-67",
+   "nome": "Backless wooden bar stool",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-BR-22",
+    "REF-BR-25"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/cadeiras-bancos/PEC-BR-67.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-73",
+   "nome": "Ceiling fan with timber blades",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-BR-26"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "C",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-BR-73.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-74",
+   "nome": "Patinated metal cone pendant",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-BR-27"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-BR-74.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-75",
+   "nome": "Low dark-wood coffee table with slab legs",
+   "categoria": "mesas",
+   "refs": [
+    "REF-BR-29"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-BR-75.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-77",
+   "nome": "Reclaimed-beam block stool",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-BR-31"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/cadeiras-bancos/PEC-BR-77.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-BR-79",
+   "nome": "Pendant with a visible filament bulb (clear glass globe or wire cage)",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-BR-19",
+    "REF-BR-32",
+    "REF-BR-34",
+    "REF-BR-36"
+   ],
+   "estilos": [
+    "brutalista"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-BR-79.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-13",
+   "nome": "Round mirror with thin metal frame",
+   "categoria": "decoracao",
+   "refs": [
+    "REF-CQ-02"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/decoracao/PEC-CQ-13.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-23",
+   "nome": "Olive tree in a tall planter",
+   "categoria": "decoracao",
+   "refs": [
+    "REF-CQ-04",
+    "REF-CQ-09",
+    "REF-CQ-27"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "C",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/decoracao/PEC-CQ-23.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-26",
+   "nome": "Hand-built organic ceramic vases",
+   "categoria": "decoracao",
+   "refs": [
+    "REF-CQ-06"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/decoracao/PEC-CQ-26.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-34",
+   "nome": "High-pile ivory rug",
+   "categoria": "tapetes",
+   "refs": [
+    "REF-CQ-09",
+    "REF-CQ-23",
+    "REF-CQ-25"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/tapetes/PEC-CQ-34.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-39",
+   "nome": "Brass fringe chandelier",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-CQ-10"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "C",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-CQ-39.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-44",
+   "nome": "Small box wall sconce (up/down)",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-CQ-12"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-CQ-44.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-45",
+   "nome": "Large abstract canvas in earth tones",
+   "categoria": "decoracao",
+   "refs": [
+    "REF-CQ-12",
+    "REF-CQ-19",
+    "REF-CQ-25",
+    "REF-CQ-27",
+    "REF-CQ-32",
+    "REF-CQ-33",
+    "REF-CQ-34",
+    "REF-CQ-35"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/decoracao/PEC-CQ-45.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-49",
+   "nome": "Clear glass globe pendant with filament lamp",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-CQ-14"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-CQ-49.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-50",
+   "nome": "Ceramic table lamp with linen shade",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-CQ-14"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-CQ-50.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-53",
+   "nome": "Carved-pile organic runner rug",
+   "categoria": "tapetes",
+   "refs": [
+    "REF-CQ-15"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/tapetes/PEC-CQ-53.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-58",
+   "nome": "Drum side table / tub-side stool (travertine, turned oak, tree stump)",
+   "categoria": "mesas",
+   "refs": [
+    "REF-CQ-03",
+    "REF-CQ-17",
+    "REF-CQ-20",
+    "REF-CQ-24",
+    "REF-CQ-28"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-CQ-58.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-59",
+   "nome": "Black surface-mounted twin spotlight",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-CQ-18"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-CQ-59.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-61",
+   "nome": "Round pouf trio (velvet / woven / stone-look)",
+   "categoria": "sofas-poltronas",
+   "refs": [
+    "REF-CQ-19"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/sofas-poltronas/PEC-CQ-61.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-64",
+   "nome": "Back-to-wall WC (generic, colour variants)",
+   "categoria": "casa-de-banho",
+   "refs": [
+    "REF-CQ-22"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/casa-de-banho/PEC-CQ-64.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-CQ-75",
+   "nome": "Faded / vintage-wash patterned rug or runner",
+   "categoria": "tapetes",
+   "refs": [
+    "REF-CQ-01",
+    "REF-CQ-31"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/tapetes/PEC-CQ-75.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-23",
+   "nome": "Pouf / ottoman family (braided jute, rattan, coiled rope, upholstered cube)",
+   "categoria": "sofas-poltronas",
+   "refs": [
+    "REF-MN-04",
+    "REF-MN-08",
+    "REF-MN-29",
+    "REF-MN-34"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/sofas-poltronas/PEC-MN-23.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-25",
+   "nome": "Vertical fluted / slatted wall panel",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-MN-18",
+    "REF-MN-04",
+    "REF-MN-31",
+    "REF-MN-34"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-MN-25.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-33",
+   "nome": "Carved stone bowl and stone vase (decor set)",
+   "categoria": "decoracao",
+   "refs": [
+    "REF-MN-07",
+    "REF-MN-35"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/decoracao/PEC-MN-33.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-42",
+   "nome": "Wall sconce, black arm with linen shade",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-MN-10"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-MN-42.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-44",
+   "nome": "Ceramic / stoneware table lamp with a linen shade",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-MN-11",
+    "REF-MN-25",
+    "REF-MN-29"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-MN-44.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-48",
+   "nome": "Built-in banquette / daybed under a window",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-MN-14"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "C",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-MN-48.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-55",
+   "nome": "Rattan ceiling fan with leaf-shaped blades",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-MN-20"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "C",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-MN-55.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-58",
+   "nome": "Bathroom fittings set (matt black / brushed brass)",
+   "categoria": "casa-de-banho",
+   "refs": [
+    "REF-MN-22",
+    "REF-MN-23",
+    "REF-MN-30",
+    "REF-MN-32",
+    "REF-MN-33"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "C",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/casa-de-banho/PEC-MN-58.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-65",
+   "nome": "Vertical opal tube wall sconce",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-MN-32"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-MN-65.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-66",
+   "nome": "Rattan bowl lounge chair",
+   "categoria": "sofas-poltronas",
+   "refs": [
+    "REF-MN-34"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "C",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/sofas-poltronas/PEC-MN-66.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-MN-67",
+   "nome": "Ceiling-hung black steel shelves",
+   "categoria": "carpintaria-cozinha",
+   "refs": [
+    "REF-MN-34"
+   ],
+   "estilos": [
+    "mediterraneo-natural"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/carpintaria-cozinha/PEC-MN-67.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-02",
+   "nome": "wall sconce family: opal cylinder or alabaster globe on brass",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-NC-01",
+    "REF-NC-20",
+    "REF-NC-37"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-NC-02.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-06",
+   "nome": "small stool family: round oak / rustic wood",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-NC-02",
+    "REF-NC-37"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/cadeiras-bancos/PEC-NC-06.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-28",
+   "nome": "pouf family: bouclé drum, braided seagrass",
+   "categoria": "sofas-poltronas",
+   "refs": [
+    "REF-NC-07",
+    "REF-NC-10"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/sofas-poltronas/PEC-NC-28.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-31",
+   "nome": "linen drum shade light family: floor lamp and pendant",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-NC-07",
+    "REF-NC-35"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-NC-31.md",
+   "ficha_existe": true
+  },
+  {
+   "id": "PEC-NC-61",
+   "nome": "rug family: chunky jute, loop/ribbed wool, shag, carved tone-on-tone, vintage",
+   "categoria": "tapetes",
+   "refs": [
+    "REF-NC-02",
+    "REF-NC-03",
+    "REF-NC-05",
+    "REF-NC-09",
+    "REF-NC-31",
+    "REF-NC-36",
+    "REF-NC-37"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/tapetes/PEC-NC-61.md",
+   "ficha_existe": true
+  }
+ ]
+}

@@ -72,6 +72,27 @@ Explain the conflict and offer an alternative; never hide a broken [OBR] behind 
 | `12-pecas-aprovadas.md` | (DC) | Catalogue of approved pieces, each with its approved close-up render and reference |
 | `estilos/<id>.md` | (DC) | One style sheet per style (template in `04-estilos.md`), written from the user's references |
 
+## Reference library — start here before any interior project (agent start-up)
+The user's reference images, analysed into permanent knowledge (skill `.claude/skills/analise-referencias/SKILL.md`,
+from the user's master prompt `fontes/design-interiores/prompt-analise-referencias.md`). Read only what the task needs:
+1. **Styles** — `design/estilos/<style>.md` (identity, fundamentals vs optional, palette with HEX≈, materials, forms,
+   lighting, small/large spaces, budget, in a DiscoverCasa house, outliers); register and status in `04-estilos.md`.
+2. **Images** — `design/referencias/catalogo.json` (every image: id `REF-<code>-NN`, file, style, space, signature,
+   relevance, objects) → one analysis per image `design/referencias/<folder>/REF-….md`. The images themselves stay local
+   (`_trabalho/referencias/`, never in Git — copyright).
+3. **Materials and lighting** — `design/biblioteca/materiais.md`, `design/biblioteca/iluminacao.md` (combinations and
+   lighting systems across styles, each with its REF ids and confidence).
+4. **Composition and adaptation** — `design/biblioteca/composicao.md`, `design/biblioteca/adaptacao.md` (small / medium /
+   large spaces, budget, transferable principles).
+5. **Pieces to model** — `design/objetos/indice.json` → `design/objetos/<category>/PEC-<code>-NN.md` (brief per piece,
+   priority A/B/C). Modelling starts only after the user reviewed the sheets (user 2026-11-27); approved models →
+   `12-pecas-aprovadas.md`.
+6. **Updating without duplicating** — a new image that confirms a principle adds its REF id to it; one that contradicts
+   keeps both with the context; confidence ALTA / MÉDIA / BAIXA always; a BAIXA hypothesis never becomes a guideline;
+   history in `design/referencias/historico.md`.
+7. **Using it** — real space → client → style sheet → libraries → catalogued pieces → adapt to the real size → an
+   original composition → review (agent task 2). Never fit a room to a reference.
+
 ## Writing in the book
 - A guideline goes into its topic file, tagged, as one short line: `- [TAG] <guideline> — <source: manual §x | user
   YYYY-MM-DD «quote» | lesson Ln>` (the manual's own text needs no source: the section heading says it).

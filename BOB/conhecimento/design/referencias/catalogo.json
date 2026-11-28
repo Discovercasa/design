@@ -1,0 +1,4880 @@
+{
+ "_doc": "Inventory of the user's interior reference images (images local only, never in Git).",
+ "gerado": "2026-11-27",
+ "total": 145,
+ "imagens": [
+  {
+   "id": "REF-BR-01",
+   "pasta": "brutalista",
+   "ficheiro": "0d8417354b3242d87f3f59f1cca479f6.jpg",
+   "caminho": "_trabalho/referencias/brutalista/0d8417354b3242d87f3f59f1cca479f6.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 86120,
+   "px": [
+    880,
+    1173
+   ],
+   "sha1": "b080ce076026",
+   "duplicado_de": null,
+   "espaco": "bedroom",
+   "estilo": "soft brutalism / wabi-sabi monochrome",
+   "influencias": [
+    "wabi-sabi",
+    "Japandi",
+    "Mediterranean \"cave\" plaster"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "monolithic grey plaster cell: plinth bed, display niche, two fibre pendants",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-01",
+    "PEC-BR-02",
+    "PEC-BR-03",
+    "PEC-BR-04",
+    "PEC-BR-45"
+   ],
+   "analise": "conhecimento/design/referencias/brutalista/REF-BR-01.md"
+  },
+  {
+   "id": "REF-BR-02",
+   "pasta": "brutalista",
+   "ficheiro": "11d71d76ef6948d7a271a0bec85999de.jpg",
+   "caminho": "_trabalho/referencias/brutalista/11d71d76ef6948d7a271a0bec85999de.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 100893,
+   "px": [
+    750,
+    745
+   ],
+   "sha1": "6137c269fc35",
+   "duplicado_de": null,
+   "espaco": "kitchen (open, with island)",
+   "estilo": "warm / Mediterranean brutalism",
+   "influencias": [
+    "Mediterranean modern",
+    "Japandi (oak + concrete)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "monolithic concrete island, oak drawers and floating oak shelves, olive grove view",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-05",
+    "PEC-BR-06",
+    "PEC-BR-07",
+    "PEC-BR-24"
+   ],
+   "analise": "conhecimento/design/referencias/brutalista/REF-BR-02.md"
+  },
+  {
+   "id": "REF-BR-03",
+   "pasta": "brutalista",
+   "ficheiro": "29dd40ce13b841f5fb0ae77d1aefab0c.jpg",
+   "caminho": "_trabalho/referencias/brutalista/29dd40ce13b841f5fb0ae77d1aefab0c.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 172742,
+   "px": [
+    736,
+    1307
+   ],
+   "sha1": "2b10f73722d3",
+   "duplicado_de": null,
+   "espaco": "living room (double-height urban loft)",
+   "estilo": "luxe urban brutalism",
+   "influencias": [
+    "contemporary warm luxury",
+    "Japandi (olive tree, bouclé)",
+    "industrial loft"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "loft: tie-hole concrete fireplace wall, backlit shelving, curved bouclé sofa",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-08",
+    "PEC-BR-09",
+    "PEC-BR-10",
+    "PEC-BR-11",
+    "PEC-BR-12",
+    "PEC-BR-13",
+    "PEC-BR-14",
+    "PEC-BR-15",
+    "PEC-BR-16"
+   ],
+   "analise": "conhecimento/design/referencias/brutalista/REF-BR-03.md"
+  },
+  {
+   "id": "REF-BR-04",
+   "pasta": "brutalista",
+   "ficheiro": "2a1365b6dfb05316b061ed92aec345d8.jpg",
+   "caminho": "_trabalho/referencias/brutalista/2a1365b6dfb05316b061ed92aec345d8.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 113244,
+   "px": [
+    736,
+    1104
+   ],
+   "sha1": "57f83f74b09a",
+   "duplicado_de": null,
+   "espaco": "bathroom (en-suite with walk-in shower)",
+   "estilo": "Mediterranean soft brutalism / wabi-sabi",
+   "influencias": [
+    "Mediterranean natural (arches, limestone, olive)",
+    "Japandi"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "sand microcement cave: trough sink, lit niches, skylit walk-in shower, crazy-paving floor",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-BR-17",
+    "PEC-BR-18",
+    "PEC-BR-19",
+    "PEC-BR-04",
+    "PEC-BR-71"
+   ],
+   "analise": "conhecimento/design/referencias/brutalista/REF-BR-04.md"
+  },
+  {
+   "id": "REF-BR-05",
+   "pasta": "brutalista",
+   "ficheiro": "380528c486b2ea398e38f21531f8684c.jpg",
+   "caminho": "_trabalho/referencias/brutalista/380528c486b2ea398e38f21531f8684c.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 102480,
+   "px": [
+    735,
+    919
+   ],
+   "sha1": "b917a379787f",
+   "duplicado_de": null,
+   "espaco": "bedroom",
+   "estilo": "soft brutalism, warm greige",
+   "influencias": [
+    "wabi-sabi (branches, black vases)",
+    "contemporary warm"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "concrete-panel wall with LED ledge, plinth bed, relief art, lit shelving",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-01",
+    "PEC-BR-10",
+    "PEC-BR-20",
+    "PEC-BR-21",
+    "PEC-BR-22",
+    "PEC-BR-23",
+    "PEC-BR-24",
+    "PEC-BR-34"
+   ],
+   "analise": "conhecimento/design/referencias/brutalista/REF-BR-05.md"
+  },
+  {
+   "id": "REF-BR-06",
+   "pasta": "brutalista",
+   "ficheiro": "398e6282b6ebb84feb770a710c1fd4f9.jpg",
+   "caminho": "_trabalho/referencias/brutalista/398e6282b6ebb84feb770a710c1fd4f9.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 105074,
+   "px": [
+    730,
+    1280
+   ],
+   "sha1": "24000e705eec",
+   "duplicado_de": null,
+   "espaco": "kitchen + corridor + living (open plan)",
+   "estilo": "warm minimal brutalism",
+   "influencias": [
+    "contemporary warm (oak, travertine)",
+    "tropical-modern patio"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "board-marked concrete ceiling, oak tall units, travertine floor, skylight",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-25",
+    "PEC-BR-26",
+    "PEC-BR-27",
+    "PEC-BR-28",
+    "PEC-BR-71"
+   ],
+   "analise": "conhecimento/design/referencias/brutalista/REF-BR-06.md"
+  },
+  {
+   "id": "REF-BR-07",
+   "pasta": "brutalista",
+   "ficheiro": "413110e3ddc6538e6c1bfba946b6c06b.jpg",
+   "caminho": "_trabalho/referencias/brutalista/413110e3ddc6538e6c1bfba946b6c06b.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 100720,
+   "px": [
+    736,
+    1104
+   ],
+   "sha1": "71fde09d82f8",
+   "duplicado_de": null,
+   "espaco": "living room (high-rise, floor-to-ceiling glazing)",
+   "estilo": "pure / urban brutalism",
+   "influencias": [
+    "minimal",
+    "Italian low-seating modern"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "board-formed concrete box, warm wall-washing cove, low grey sofa, marble slab table",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-29",
+    "PEC-BR-30",
+    "PEC-BR-31",
+    "PEC-BR-32"
+   ],
+   "analise": "conhecimento/design/referencias/brutalista/REF-BR-07.md"
+  },
+  {
+   "id": "REF-BR-08",
+   "pasta": "brutalista",
+   "ficheiro": "4d9c52e493b136e15492421c059c59e2.jpg",
+   "caminho": "_trabalho/referencias/brutalista/4d9c52e493b136e15492421c059c59e2.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 146857,
+   "px": [
+    672,
+    1200
+   ],
+   "sha1": "cd0393947a46",
+   "duplicado_de": null,
+   "espaco": "living room",
+   "estilo": "soft brutalism / wabi-sabi",
+   "influencias": [
+    "wabi-sabi",
+    "minimal Mediterranean"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "greige plaster shell, low linen sofa, chunky jute rug, pebble table, branches",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-29",
+    "PEC-BR-33",
+    "PEC-BR-21",
+    "PEC-BR-34",
+    "PEC-BR-35",
+    "PEC-BR-04"
+   ],
+   "analise": "conhecimento/design/referencias/brutalista/REF-BR-08.md"
+  },
+  {
+   "id": "REF-BR-09",
+   "pasta": "brutalista",
+   "ficheiro": "557b1e841e37dc33d6db5023d014e01d.jpg",
+   "caminho": "_trabalho/referencias/brutalista/557b1e841e37dc33d6db5023d014e01d.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 103988,
+   "px": [
+    736,
+    876
+   ],
+   "sha1": "a6e038318292",
+   "duplicado_de": null,
+   "espaco": "kitchen (with island and bar)",
+   "estilo": "rustic / tropical brutalism",
+   "influencias": [
+    "organic rustic",
+    "tropical modern",
+    "wabi-sabi"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 2,
+   "assinatura": "board-formed concrete wall, timber plank ceiling, reclaimed-wood units, live-edge bar",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-BR-26",
+    "PEC-BR-37",
+    "PEC-BR-38",
+    "PEC-BR-80"
+   ],
+   "analise": "conhecimento/design/referencias/brutalista/REF-BR-09.md"
+  },
+  {
+   "id": "REF-BR-10",
+   "pasta": "brutalista",
+   "ficheiro": "57655357546897b9adf7eb781354c37c.jpg",
+   "caminho": "_trabalho/referencias/brutalista/57655357546897b9adf7eb781354c37c.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 96458,
+   "px": [
+    735,
+    869
+   ],
+   "sha1": "2c715b6ba5ec",
+   "duplicado_de": null,
+   "espaco": "bathroom (double vanity wall)",
+   "estilo": "soft brutalism / wabi-sabi",
+   "influencias": [
+    "Mediterranean natural",
+    "Japandi (cane, turned wood)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "microcement alcove: double trough sink, backlit round mirrors, lit niche shelving, reclaimed oak",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-17",
+    "PEC-BR-18",
+    "PEC-BR-39",
+    "PEC-BR-40",
+    "PEC-BR-41"
+   ],
+   "analise": "conhecimento/design/referencias/brutalista/REF-BR-10.md"
+  },
+  {
+   "id": "REF-BR-11",
+   "pasta": "brutalista",
+   "ficheiro": "5b258e800783ec6a2e126678b956775f.jpg",
+   "caminho": "_trabalho/referencias/brutalista/5b258e800783ec6a2e126678b956775f.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 190747,
+   "px": [
+    1024,
+    1536
+   ],
+   "sha1": "a8485aa21084",
+   "duplicado_de": null,
+   "espaco": "living room (large, double height, glazed to a valley)",
+   "estilo": "rustic / wabi-sabi brutalism",
+   "influencias": [
+    "Tulum-style organic",
+    "rural stone house",
+    "ethnic decor"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "grey plaster with figure niches, dry-stone pier, dark beams, white low sofas, reclaimed timber tables",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-BR-29",
+    "PEC-BR-36",
+    "PEC-BR-42",
+    "PEC-BR-18",
+    "PEC-BR-43",
+    "PEC-BR-44",
+    "PEC-BR-45",
+    "PEC-BR-04"
+   ],
+   "analise": "conhecimento/design/referencias/brutalista/REF-BR-11.md"
+  },
+  {
+   "id": "REF-BR-12",
+   "pasta": "brutalista",
+   "ficheiro": "635a86d2e6bd12e086608c5c3937e509.jpg",
+   "caminho": "_trabalho/referencias/brutalista/635a86d2e6bd12e086608c5c3937e509.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 270242,
+   "px": [
+    1079,
+    1434
+   ],
+   "sha1": "3485e73af52a",
+   "duplicado_de": null,
+   "espaco": "living + kitchen (open plan, double height)",
+   "estilo": "industrial / tropical brutalism",
+   "influencias": [
+    "industrial loft (steel glazing, black)",
+    "1970s conversation pit",
+    "tropical modern"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "double-height concrete hall, sunken sage-corduroy pit, black kitchen, steel glazing",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-46",
+    "PEC-BR-29",
+    "PEC-BR-47",
+    "PEC-BR-48",
+    "PEC-BR-49",
+    "PEC-BR-19",
+    "PEC-BR-04"
+   ],
+   "analise": "conhecimento/design/referencias/brutalista/REF-BR-12.md"
+  },
+  {
+   "id": "REF-BR-13",
+   "pasta": "brutalista",
+   "ficheiro": "644675fce9e33048ff3dd16f0458f387.jpg",
+   "caminho": "_trabalho/referencias/brutalista/644675fce9e33048ff3dd16f0458f387.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 67301,
+   "px": [
+    736,
+    736
+   ],
+   "sha1": "96fd26302999",
+   "duplicado_de": null,
+   "espaco": "kitchen",
+   "estilo": "warm minimal brutalism",
+   "influencias": [
+    "Japandi",
+    "contemporary warm"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "microcement frame island with oak infill, floating overhead volume with LED, spool stools",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-05",
+    "PEC-BR-50",
+    "PEC-BR-51",
+    "PEC-BR-41",
+    "PEC-BR-04",
+    "PEC-BR-71"
+   ],
+   "analise": "conhecimento/design/referencias/brutalista/REF-BR-13.md"
+  },
+  {
+   "id": "REF-BR-14",
+   "pasta": "brutalista",
+   "ficheiro": "6b21991bcc4346e0072498ad5b961950.jpg",
+   "caminho": "_trabalho/referencias/brutalista/6b21991bcc4346e0072498ad5b961950.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 107904,
+   "px": [
+    736,
+    946
+   ],
+   "sha1": "38057dd4b225",
+   "duplicado_de": null,
+   "espaco": "living room (converted industrial loft)",
+   "estilo": "industrial brutalism",
+   "influencias": [
+    "industrial loft",
+    "mid-century modern (walnut sideboard, arc lamp)",
+    "contemporary warm"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "weathered raw concrete loft, grey sectional, travertine drum table, cognac shell chair, arc lamp",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-09",
+    "PEC-BR-52",
+    "PEC-BR-53",
+    "PEC-BR-54",
+    "PEC-BR-15",
+    "PEC-BR-32",
+    "PEC-BR-04"
+   ],
+   "analise": "conhecimento/design/referencias/brutalista/REF-BR-14.md"
+  },
+  {
+   "id": "REF-BR-15",
+   "pasta": "brutalista",
+   "ficheiro": "6b7319e5e4311cd0402d3e0c479d96c3.jpg",
+   "caminho": "_trabalho/referencias/brutalista/6b7319e5e4311cd0402d3e0c479d96c3.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 53284,
+   "px": [
+    512,
+    768
+   ],
+   "sha1": "4c13e1e4d902",
+   "duplicado_de": null,
+   "espaco": "living room (double height, with mezzanine)",
+   "estilo": "dark / moody brutalism",
+   "influencias": [
+    "contemporary luxury minimal"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "double-height concrete TV wall, floating concrete media bench with underglow, lit niche",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-55",
+    "PEC-BR-10",
+    "PEC-BR-29",
+    "PEC-BR-04"
+   ],
+   "analise": "conhecimento/design/referencias/brutalista/REF-BR-15.md"
+  },
+  {
+   "id": "REF-BR-16",
+   "pasta": "brutalista",
+   "ficheiro": "70b59696674aed64919e07056311d61c.jpg",
+   "caminho": "_trabalho/referencias/brutalista/70b59696674aed64919e07056311d61c.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 14972,
+   "px": [
+    236,
+    354
+   ],
+   "sha1": "b3c10490accc",
+   "duplicado_de": null,
+   "espaco": "bedroom",
+   "estilo": "light / Scandinavian brutalism",
+   "influencias": [
+    "Scandinavian minimal",
+    "Japandi"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 2,
+   "assinatura": "single raw-concrete bed wall in a white room, low walnut bed, black sconces",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-56",
+    "PEC-BR-57",
+    "PEC-BR-15"
+   ],
+   "analise": "conhecimento/design/referencias/brutalista/REF-BR-16.md"
+  },
+  {
+   "id": "REF-BR-17",
+   "pasta": "brutalista",
+   "ficheiro": "8e6c0057bcc48c35961a24e3af089fbe.jpg",
+   "caminho": "_trabalho/referencias/brutalista/8e6c0057bcc48c35961a24e3af089fbe.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 125299,
+   "px": [
+    736,
+    1308
+   ],
+   "sha1": "552fdfc0a92d",
+   "duplicado_de": null,
+   "espaco": "living room (large, high, open to a terrace and countryside)",
+   "estilo": "rural / Mediterranean brutalism",
+   "influencias": [
+    "Tuscan/rural farmhouse (stone, arches, timber ceiling)",
+    "wabi-sabi"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "rural concrete hall at golden hour: arched steel windows, stone wall, log bench, track spots",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-29",
+    "PEC-BR-55",
+    "PEC-BR-15",
+    "PEC-BR-58",
+    "PEC-BR-34",
+    "PEC-BR-20",
+    "PEC-BR-41",
+    "PEC-BR-80"
+   ],
+   "analise": "conhecimento/design/referencias/brutalista/REF-BR-17.md"
+  },
+  {
+   "id": "REF-BR-18",
+   "pasta": "brutalista",
+   "ficheiro": "97518c80586ac83a17dc641dfb709c4d.jpg",
+   "caminho": "_trabalho/referencias/brutalista/97518c80586ac83a17dc641dfb709c4d.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 219198,
+   "px": [
+    1200,
+    1352
+   ],
+   "sha1": "7bc74760a89c",
+   "duplicado_de": null,
+   "espaco": "bedroom",
+   "estilo": "warm brutalism (concrete + timber)",
+   "influencias": [
+    "tropical modern (slatted screen)",
+    "Japandi"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "board-formed concrete box, vertical timber slat headboard, floating timber bed, sun stripes",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-59",
+    "PEC-BR-01",
+    "PEC-BR-60",
+    "PEC-BR-32"
+   ],
+   "analise": "conhecimento/design/referencias/brutalista/REF-BR-18.md"
+  },
+  {
+   "id": "REF-BR-19",
+   "pasta": "brutalista",
+   "ficheiro": "983dcf9f4336b4e67ae0d4e625c93ed3.jpg",
+   "caminho": "_trabalho/referencias/brutalista/983dcf9f4336b4e67ae0d4e625c93ed3.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 60135,
+   "px": [
+    568,
+    888
+   ],
+   "sha1": "bdf9f3009042",
+   "duplicado_de": null,
+   "espaco": "bathroom",
+   "estilo": "Japandi / warm minimal with mineral slabs",
+   "influencias": [
+    "Japandi",
+    "Scandinavian",
+    "soft brutalism"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 2,
+   "assinatura": "stone-slab walls, oak ceiling and cladding, freestanding tub, floating oak vanity",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-BR-61",
+    "PEC-BR-62",
+    "PEC-BR-79",
+    "PEC-BR-04",
+    "PEC-BR-80"
+   ],
+   "analise": "conhecimento/design/referencias/brutalista/REF-BR-19.md"
+  },
+  {
+   "id": "REF-BR-20",
+   "pasta": "brutalista",
+   "ficheiro": "a16eb39e13ccefefe4009ec16c23d32d.jpg",
+   "caminho": "_trabalho/referencias/brutalista/a16eb39e13ccefefe4009ec16c23d32d.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 96368,
+   "px": [
+    736,
+    1104
+   ],
+   "sha1": "25aa7aa3abd3",
+   "duplicado_de": null,
+   "espaco": "bathroom / guest WC (detail view)",
+   "estilo": "warm brutalism",
+   "influencias": [
+    "wabi-sabi (dried grasses, stone bowl)",
+    "Japandi"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "porous concrete-look slabs, WC ledge, thick timber vanity block, stone vessel basin",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-63",
+    "PEC-BR-24",
+    "PEC-BR-04"
+   ],
+   "analise": "conhecimento/design/referencias/brutalista/REF-BR-20.md"
+  },
+  {
+   "id": "REF-BR-21",
+   "pasta": "brutalista",
+   "ficheiro": "a7a8502c19b73c6a3297a82a30294f83.jpg",
+   "caminho": "_trabalho/referencias/brutalista/a7a8502c19b73c6a3297a82a30294f83.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 77523,
+   "px": [
+    736,
+    736
+   ],
+   "sha1": "171f6a07e2bb",
+   "duplicado_de": null,
+   "espaco": "bedroom",
+   "estilo": "pure brutalism with mid-century wood",
+   "influencias": [
+    "mid-century modern",
+    "Scandinavian"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 2,
+   "assinatura": "concrete panel walls, dark walnut platform bed, corner glazing onto a forest",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-56"
+   ],
+   "analise": "conhecimento/design/referencias/brutalista/REF-BR-21.md"
+  },
+  {
+   "id": "REF-BR-22",
+   "pasta": "brutalista",
+   "ficheiro": "bf46d90bedc90ffb838cf61d5fd2dd7d.jpg",
+   "caminho": "_trabalho/referencias/brutalista/bf46d90bedc90ffb838cf61d5fd2dd7d.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 98013,
+   "px": [
+    735,
+    985
+   ],
+   "sha1": "53ceebea62cb",
+   "duplicado_de": null,
+   "espaco": "kitchen + dining (open plan, garden doors)",
+   "estilo": "industrial brutalism",
+   "influencias": [
+    "industrial loft",
+    "Scandinavian (oak table)",
+    "contemporary"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "coffered concrete beams, suspended black tracks, concrete island, oak table",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-05",
+    "PEC-BR-48",
+    "PEC-BR-41",
+    "PEC-BR-64",
+    "PEC-BR-65",
+    "PEC-BR-66",
+    "PEC-BR-67",
+    "PEC-BR-15"
+   ],
+   "analise": "conhecimento/design/referencias/brutalista/REF-BR-22.md"
+  },
+  {
+   "id": "REF-BR-23",
+   "pasta": "brutalista",
+   "ficheiro": "ce346c832d5ef6e55dc720f6313b0b4d.jpg",
+   "caminho": "_trabalho/referencias/brutalista/ce346c832d5ef6e55dc720f6313b0b4d.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 97714,
+   "px": [
+    735,
+    919
+   ],
+   "sha1": "dd0dd76601fe",
+   "duplicado_de": null,
+   "espaco": "living room (double height, glazed to a walled courtyard)",
+   "estilo": "pure brutalism, warm",
+   "influencias": [
+    "Japanese concrete modernism (Ando-like walls)",
+    "contemporary minimal"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "double-height in-situ concrete, sun diagonal, moss-green low sofa, travertine block table",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-29",
+    "PEC-BR-30",
+    "PEC-BR-20",
+    "PEC-BR-68",
+    "PEC-BR-04",
+    "PEC-BR-32"
+   ],
+   "analise": "conhecimento/design/referencias/brutalista/REF-BR-23.md"
+  },
+  {
+   "id": "REF-BR-24",
+   "pasta": "brutalista",
+   "ficheiro": "d106afa60867db9d454a13458e0833ca.jpg",
+   "caminho": "_trabalho/referencias/brutalista/d106afa60867db9d454a13458e0833ca.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 103963,
+   "px": [
+    736,
+    1104
+   ],
+   "sha1": "47227ffe8ad2",
+   "duplicado_de": null,
+   "espaco": "kitchen",
+   "estilo": "dark / moody brutalism",
+   "influencias": [
+    "industrial (enamel domes)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "dark concrete-panel room at night, waterfall concrete island, black domes, lit black shelf",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-05",
+    "PEC-BR-24",
+    "PEC-BR-07",
+    "PEC-BR-27"
+   ],
+   "analise": "conhecimento/design/referencias/brutalista/REF-BR-24.md"
+  },
+  {
+   "id": "REF-BR-25",
+   "pasta": "brutalista",
+   "ficheiro": "d3f66aebe93362cfe2262cb4f6285a3f.jpg",
+   "caminho": "_trabalho/referencias/brutalista/d3f66aebe93362cfe2262cb4f6285a3f.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 92967,
+   "px": [
+    736,
+    1104
+   ],
+   "sha1": "42c505269521",
+   "duplicado_de": null,
+   "espaco": "kitchen + dining (open to a patio and pool)",
+   "estilo": "tropical / Mediterranean soft brutalism",
+   "influencias": [
+    "tropical modern (lattice, breeze blocks, palms)",
+    "Mediterranean natural",
+    "Scandinavian (Y-back chairs)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "indoor-outdoor limestone kitchen, linear skylight, walnut units, lattice screen, pool",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-BR-05",
+    "PEC-BR-07",
+    "PEC-BR-69",
+    "PEC-BR-70",
+    "PEC-BR-67",
+    "PEC-BR-65",
+    "PEC-BR-71",
+    "PEC-BR-15",
+    "PEC-BR-04"
+   ],
+   "analise": "conhecimento/design/referencias/brutalista/REF-BR-25.md"
+  },
+  {
+   "id": "REF-BR-26",
+   "pasta": "brutalista",
+   "ficheiro": "d4d4690dc2022832da3bd06ad4aaaac5.jpg",
+   "caminho": "_trabalho/referencias/brutalista/d4d4690dc2022832da3bd06ad4aaaac5.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 134382,
+   "px": [
+    704,
+    1100
+   ],
+   "sha1": "0165eec490b6",
+   "duplicado_de": null,
+   "espaco": "bedroom (resort-like, warm climate)",
+   "estilo": "rustic / Tulum-style wabi-sabi brutalism",
+   "influencias": [
+    "wabi-sabi",
+    "Mexican/tropical rustic",
+    "ethnic textiles"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "raw concrete ceiling, plaster partition, wide timber platform bed, terracotta urns, fan",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-BR-01",
+    "PEC-BR-72",
+    "PEC-BR-04",
+    "PEC-BR-21",
+    "PEC-BR-34",
+    "PEC-BR-43",
+    "PEC-BR-60",
+    "PEC-BR-73"
+   ],
+   "analise": "conhecimento/design/referencias/brutalista/REF-BR-26.md"
+  },
+  {
+   "id": "REF-BR-27",
+   "pasta": "brutalista",
+   "ficheiro": "d8d4b1d70ea6686bb3305c3b48e572bf.jpg",
+   "caminho": "_trabalho/referencias/brutalista/d8d4b1d70ea6686bb3305c3b48e572bf.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 103399,
+   "px": [
+    564,
+    846
+   ],
+   "sha1": "5a720c15b202",
+   "duplicado_de": null,
+   "espaco": "living + kitchen + dining (open loft)",
+   "estilo": "rustic-industrial brutalism",
+   "influencias": [
+    "industrial loft",
+    "rustic farmhouse",
+    "wabi-sabi"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 2,
+   "assinatura": "rustic-industrial concrete loft, patinated pendants, reclaimed timber, glossy floor",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-BR-07",
+    "PEC-BR-74",
+    "PEC-BR-29",
+    "PEC-BR-60",
+    "PEC-BR-65",
+    "PEC-BR-34",
+    "PEC-BR-04"
+   ],
+   "analise": "conhecimento/design/referencias/brutalista/REF-BR-27.md"
+  },
+  {
+   "id": "REF-BR-28",
+   "pasta": "brutalista",
+   "ficheiro": "dbdc98debef28ebb208c8fcd29699fd0.jpg",
+   "caminho": "_trabalho/referencias/brutalista/dbdc98debef28ebb208c8fcd29699fd0.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 106250,
+   "px": [
+    675,
+    1200
+   ],
+   "sha1": "87b61b548645",
+   "duplicado_de": null,
+   "espaco": "living room",
+   "estilo": "contemporary grey brutalism",
+   "influencias": [
+    "commercial contemporary",
+    "minimal"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 2,
+   "assinatura": "concrete-panel TV wall with oak panels and vertical LED slot, track spots, grey sectional",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-54",
+    "PEC-BR-31",
+    "PEC-BR-41",
+    "PEC-BR-53",
+    "PEC-BR-13"
+   ],
+   "analise": "conhecimento/design/referencias/brutalista/REF-BR-28.md"
+  },
+  {
+   "id": "REF-BR-29",
+   "pasta": "brutalista",
+   "ficheiro": "dea561b8f4d5fb061ff4c644f4dae7a8.jpg",
+   "caminho": "_trabalho/referencias/brutalista/dea561b8f4d5fb061ff4c644f4dae7a8.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 151151,
+   "px": [
+    735,
+    1302
+   ],
+   "sha1": "9251f26d6911",
+   "duplicado_de": null,
+   "espaco": "living room (with stair, two storeys)",
+   "estilo": "warm urban brutalism",
+   "influencias": [
+    "contemporary warm",
+    "mid-century (leather chair, walnut)",
+    "biophilic (plants)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "cosy urban concrete: cast stair with LED soffit, cream bouclé sectional, oak shelf, plants",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-29",
+    "PEC-BR-58",
+    "PEC-BR-07",
+    "PEC-BR-75",
+    "PEC-BR-76",
+    "PEC-BR-31",
+    "PEC-BR-34",
+    "PEC-BR-22",
+    "PEC-BR-15"
+   ],
+   "analise": "conhecimento/design/referencias/brutalista/REF-BR-29.md"
+  },
+  {
+   "id": "REF-BR-30",
+   "pasta": "brutalista",
+   "ficheiro": "df4101132692878fdf2df59d73a8d707.jpg",
+   "caminho": "_trabalho/referencias/brutalista/df4101132692878fdf2df59d73a8d707.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 61893,
+   "px": [
+    736,
+    589
+   ],
+   "sha1": "5dc25011e470",
+   "duplicado_de": null,
+   "espaco": "bedroom (with open wardrobe)",
+   "estilo": "dark / hotel brutalism",
+   "influencias": [
+    "luxury hotel minimal"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "concrete panel box at night: perimeter cove, LED ledge, plinth bed, slim pendants, lit wardrobe",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-01",
+    "PEC-BR-23",
+    "PEC-BR-31",
+    "PEC-BR-02",
+    "PEC-BR-10",
+    "PEC-BR-32",
+    "PEC-BR-34",
+    "PEC-BR-04"
+   ],
+   "analise": "conhecimento/design/referencias/brutalista/REF-BR-30.md"
+  },
+  {
+   "id": "REF-BR-31",
+   "pasta": "brutalista",
+   "ficheiro": "e0646ca8d911e79e536647e85d45ddb3.jpg",
+   "caminho": "_trabalho/referencias/brutalista/e0646ca8d911e79e536647e85d45ddb3.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 67021,
+   "px": [
+    563,
+    835
+   ],
+   "sha1": "d0b07c618283",
+   "duplicado_de": null,
+   "espaco": "kitchen",
+   "estilo": "wabi-sabi / Japanese soft brutalism",
+   "influencias": [
+    "wabi-sabi",
+    "Japandi",
+    "rustic"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 2,
+   "assinatura": "taupe microcement shell, rustic oak tall units, concrete island, beam-block stools, woven pendants",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-BR-05",
+    "PEC-BR-25",
+    "PEC-BR-77",
+    "PEC-BR-43",
+    "PEC-BR-78",
+    "PEC-BR-04"
+   ],
+   "analise": "conhecimento/design/referencias/brutalista/REF-BR-31.md"
+  },
+  {
+   "id": "REF-BR-32",
+   "pasta": "brutalista",
+   "ficheiro": "e4ceafb3527d46d67c109db25ce43691.jpg",
+   "caminho": "_trabalho/referencias/brutalista/e4ceafb3527d46d67c109db25ce43691.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 149495,
+   "px": [
+    1098,
+    1142
+   ],
+   "sha1": "bef490237697",
+   "duplicado_de": null,
+   "espaco": "kitchen",
+   "estilo": "warm minimal brutalism",
+   "influencias": [
+    "contemporary warm luxury",
+    "Japandi"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 2,
+   "assinatura": "taupe concrete-look slab fronts, veined stone splash with LED, speckled waterfall island, slatted timber ceiling",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-05",
+    "PEC-BR-51",
+    "PEC-BR-27",
+    "PEC-BR-79",
+    "PEC-BR-80"
+   ],
+   "analise": "conhecimento/design/referencias/brutalista/REF-BR-32.md"
+  },
+  {
+   "id": "REF-BR-33",
+   "pasta": "brutalista",
+   "ficheiro": "e59e345d9bbc48a7a36bd566adfa9dca.webp",
+   "caminho": "_trabalho/referencias/brutalista/e59e345d9bbc48a7a36bd566adfa9dca.webp",
+   "formato": "webp",
+   "extensao_engana": false,
+   "bytes": 305370,
+   "px": [
+    1086,
+    1448
+   ],
+   "sha1": "81604ed37c21",
+   "duplicado_de": null,
+   "espaco": "bathroom (vanity wall)",
+   "estilo": "Mediterranean rustic",
+   "influencias": [
+    "Provençal/Mediterranean farmhouse",
+    "wabi-sabi"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "limewash and beams, reclaimed trestle vanity, travertine bowl, stone-and-brass sconces",
+   "encaixa": "nao",
+   "objetos": [
+    "PEC-BR-63",
+    "PEC-BR-81",
+    "PEC-BR-04"
+   ],
+   "analise": "conhecimento/design/referencias/brutalista/REF-BR-33.md"
+  },
+  {
+   "id": "REF-BR-34",
+   "pasta": "brutalista",
+   "ficheiro": "eac825000c1a0c60f6cda94f93ab3978.jpg",
+   "caminho": "_trabalho/referencias/brutalista/eac825000c1a0c60f6cda94f93ab3978.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 176232,
+   "px": [
+    1024,
+    1536
+   ],
+   "sha1": "e572e680470f",
+   "duplicado_de": null,
+   "espaco": "bathroom (small, with walk-in shower)",
+   "estilo": "industrial dark brutalism",
+   "influencias": [
+    "industrial (Crittall-type screen, cage pendant)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "dark microcement, black steel grid shower screen, basalt bowl on oak shelf, track and cage pendant",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-63",
+    "PEC-BR-82",
+    "PEC-BR-41",
+    "PEC-BR-79"
+   ],
+   "analise": "conhecimento/design/referencias/brutalista/REF-BR-34.md"
+  },
+  {
+   "id": "REF-BR-35",
+   "pasta": "brutalista",
+   "ficheiro": "f2581ed8d5cdcfceaa911b42ebae23d5.jpg",
+   "caminho": "_trabalho/referencias/brutalista/f2581ed8d5cdcfceaa911b42ebae23d5.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 87092,
+   "px": [
+    736,
+    1096
+   ],
+   "sha1": "8e7a7d86f2bc",
+   "duplicado_de": null,
+   "espaco": "kitchen",
+   "estilo": "warm forest brutalism",
+   "influencias": [
+    "Scandinavian cabin modern",
+    "Japandi"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "smoked oak box in a pine forest, concrete island, lit open shelves over a veined stone splash",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-05",
+    "PEC-BR-25",
+    "PEC-BR-07",
+    "PEC-BR-80"
+   ],
+   "analise": "conhecimento/design/referencias/brutalista/REF-BR-35.md"
+  },
+  {
+   "id": "REF-BR-36",
+   "pasta": "brutalista",
+   "ficheiro": "f32161351b46d7b3e0577fe5bb599292.jpg",
+   "caminho": "_trabalho/referencias/brutalista/f32161351b46d7b3e0577fe5bb599292.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 143123,
+   "px": [
+    736,
+    1104
+   ],
+   "sha1": "6d7a0691d202",
+   "duplicado_de": null,
+   "espaco": "living room (with stair and dining beyond)",
+   "estilo": "luxe urban brutalism",
+   "influencias": [
+    "contemporary luxury",
+    "mid-century (lounge chair)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "board-formed concrete hall, cantilevered stair, glass-globe cluster, black marble table, cognac lounge chair",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-29",
+    "PEC-BR-30",
+    "PEC-BR-52",
+    "PEC-BR-76",
+    "PEC-BR-79",
+    "PEC-BR-32",
+    "PEC-BR-15"
+   ],
+   "analise": "conhecimento/design/referencias/brutalista/REF-BR-36.md"
+  },
+  {
+   "id": "REF-CQ-01",
+   "pasta": "contemporaneo-quente",
+   "ficheiro": "05f8e8c5093341100d2f8e5e23b3e54e.jpg",
+   "caminho": "_trabalho/referencias/contemporaneo-quente/05f8e8c5093341100d2f8e5e23b3e54e.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 168100,
+   "px": [
+    1200,
+    2377
+   ],
+   "sha1": "b74514bb2208",
+   "duplicado_de": null,
+   "espaco": "kitchen (with island)",
+   "estilo": "warm contemporary",
+   "influencias": [
+    "transitional / \"organic modern\""
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "walnut cabinetry framing a stone hood, cove-lit tray ceiling",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-01",
+    "PEC-CQ-02",
+    "PEC-CQ-03",
+    "PEC-CQ-04",
+    "PEC-CQ-05",
+    "PEC-CQ-75"
+   ],
+   "analise": "conhecimento/design/referencias/contemporaneo-quente/REF-CQ-01.md"
+  },
+  {
+   "id": "REF-CQ-02",
+   "pasta": "contemporaneo-quente",
+   "ficheiro": "15dc2d6e0839b8d8fa3d5a98a1858e73.jpg",
+   "caminho": "_trabalho/referencias/contemporaneo-quente/15dc2d6e0839b8d8fa3d5a98a1858e73.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 95538,
+   "px": [
+    735,
+    915
+   ],
+   "sha1": "d206c48b8fef",
+   "duplicado_de": null,
+   "espaco": "bathroom",
+   "estilo": "warm contemporary / \"organic minimal\"",
+   "influencias": [
+    "Japandi",
+    "wellness-spa"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "grooved walnut relief wall + fluted stone shower, stone tub and vessel basin",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-06",
+    "PEC-CQ-07",
+    "PEC-CQ-08",
+    "PEC-CQ-09",
+    "PEC-CQ-12",
+    "PEC-CQ-13",
+    "PEC-CQ-74"
+   ],
+   "analise": "conhecimento/design/referencias/contemporaneo-quente/REF-CQ-02.md"
+  },
+  {
+   "id": "REF-CQ-03",
+   "pasta": "contemporaneo-quente",
+   "ficheiro": "15e842bcc7b5282b76b9ec0f86bc0857.jpg",
+   "caminho": "_trabalho/referencias/contemporaneo-quente/15e842bcc7b5282b76b9ec0f86bc0857.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 213909,
+   "px": [
+    736,
+    1307
+   ],
+   "sha1": "0b27b20cb037",
+   "duplicado_de": null,
+   "espaco": "bathroom",
+   "estilo": "warm contemporary",
+   "influencias": [
+    "Mediterranean / Californian",
+    "spa"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "glossy chestnut stacked tiles, travertine trough, dappled golden sun",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-06",
+    "PEC-CQ-07",
+    "PEC-CQ-10",
+    "PEC-CQ-11",
+    "PEC-CQ-12",
+    "PEC-CQ-58"
+   ],
+   "analise": "conhecimento/design/referencias/contemporaneo-quente/REF-CQ-03.md"
+  },
+  {
+   "id": "REF-CQ-04",
+   "pasta": "contemporaneo-quente",
+   "ficheiro": "1b42ce10c535e21f7b0b83beedada384.jpg",
+   "caminho": "_trabalho/referencias/contemporaneo-quente/1b42ce10c535e21f7b0b83beedada384.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 120544,
+   "px": [
+    736,
+    1104
+   ],
+   "sha1": "0ded5a7759d3",
+   "duplicado_de": null,
+   "espaco": "living room open to dining and kitchen",
+   "estilo": "warm contemporary / \"organic modern\"",
+   "influencias": [
+    "mid-century",
+    "Mediterranean"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "warm-wood kitchen wall, cream deep sofa, marble block table, low sun",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-18",
+    "PEC-CQ-19",
+    "PEC-CQ-20",
+    "PEC-CQ-21",
+    "PEC-CQ-22",
+    "PEC-CQ-23"
+   ],
+   "analise": "conhecimento/design/referencias/contemporaneo-quente/REF-CQ-04.md"
+  },
+  {
+   "id": "REF-CQ-05",
+   "pasta": "contemporaneo-quente",
+   "ficheiro": "24d375fb6d9c2c38a2227803b4988a7c.jpg",
+   "caminho": "_trabalho/referencias/contemporaneo-quente/24d375fb6d9c2c38a2227803b4988a7c.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 74048,
+   "px": [
+    736,
+    1104
+   ],
+   "sha1": "7cf01df5474e",
+   "duplicado_de": null,
+   "espaco": "living room (TV wall)",
+   "estilo": "warm contemporary, \"warm minimal\"",
+   "influencias": [
+    "Middle-East / Asian apartment contemporary"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "TV wall with perimeter LED step, floating unit with up/down light, walnut slat panel",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-05",
+    "PEC-CQ-14",
+    "PEC-CQ-15",
+    "PEC-CQ-17",
+    "PEC-CQ-18"
+   ],
+   "analise": "conhecimento/design/referencias/contemporaneo-quente/REF-CQ-05.md"
+  },
+  {
+   "id": "REF-CQ-06",
+   "pasta": "contemporaneo-quente",
+   "ficheiro": "304c4f2986ef70bf465d4dc287659b2b.jpg",
+   "caminho": "_trabalho/referencias/contemporaneo-quente/304c4f2986ef70bf465d4dc287659b2b.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 156463,
+   "px": [
+    1200,
+    1489
+   ],
+   "sha1": "cc79f94f2830",
+   "duplicado_de": null,
+   "espaco": "dining (high-angle product/editorial shot)",
+   "estilo": "warm contemporary / \"organic modern\"",
+   "influencias": [
+    "Japandi",
+    "Mediterranean"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "racetrack walnut table, curved upholstered chairs, oval paper lantern, sheer linen sun",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-16",
+    "PEC-CQ-24",
+    "PEC-CQ-25",
+    "PEC-CQ-26"
+   ],
+   "analise": "conhecimento/design/referencias/contemporaneo-quente/REF-CQ-06.md"
+  },
+  {
+   "id": "REF-CQ-07",
+   "pasta": "contemporaneo-quente",
+   "ficheiro": "313e796fa62bc7f607920b20cf00b989.jpg",
+   "caminho": "_trabalho/referencias/contemporaneo-quente/313e796fa62bc7f607920b20cf00b989.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 244168,
+   "px": [
+    1024,
+    1536
+   ],
+   "sha1": "cb3f033a9dd4",
+   "duplicado_de": null,
+   "espaco": "kitchen open to dining (garden beyond)",
+   "estilo": "warm contemporary, \"dark luxe\" variant",
+   "influencias": [
+    "Mediterranean",
+    "hotel lounge"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "marble-clad island with fluted walnut and LED, lit shelves, brass domes",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-01",
+    "PEC-CQ-02",
+    "PEC-CQ-04",
+    "PEC-CQ-16",
+    "PEC-CQ-24",
+    "PEC-CQ-27",
+    "PEC-CQ-22"
+   ],
+   "analise": "conhecimento/design/referencias/contemporaneo-quente/REF-CQ-07.md"
+  },
+  {
+   "id": "REF-CQ-08",
+   "pasta": "contemporaneo-quente",
+   "ficheiro": "3699b7332236a3ebaa995fef2fe0c06b.jpg",
+   "caminho": "_trabalho/referencias/contemporaneo-quente/3699b7332236a3ebaa995fef2fe0c06b.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 188579,
+   "px": [
+    1200,
+    1788
+   ],
+   "sha1": "111cb6ccda2e",
+   "duplicado_de": null,
+   "espaco": "living room open to kitchen and dining (city apartment)",
+   "estilo": "warm contemporary / \"quiet luxury\"",
+   "influencias": [
+    "Italian contemporary",
+    "modernist chairs"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "floating-ceiling LED line, walnut + taupe kitchen, Calacatta island, bouclé sofa",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-05",
+    "PEC-CQ-28",
+    "PEC-CQ-01",
+    "PEC-CQ-18",
+    "PEC-CQ-17",
+    "PEC-CQ-16",
+    "PEC-CQ-29",
+    "PEC-CQ-30",
+    "PEC-CQ-21"
+   ],
+   "analise": "conhecimento/design/referencias/contemporaneo-quente/REF-CQ-08.md"
+  },
+  {
+   "id": "REF-CQ-09",
+   "pasta": "contemporaneo-quente",
+   "ficheiro": "39ac5b98cfd29eada48b067dbfff8e1e.jpg",
+   "caminho": "_trabalho/referencias/contemporaneo-quente/39ac5b98cfd29eada48b067dbfff8e1e.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 107827,
+   "px": [
+    736,
+    1308
+   ],
+   "sha1": "e15f512296b4",
+   "duplicado_de": null,
+   "espaco": "living room (TV wall), night",
+   "estilo": "warm contemporary / \"organic modern\"",
+   "influencias": [
+    "1970s revival"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "curvy bouclé sofa, travertine pebble table, carved walnut unit, globe table lamps",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-18",
+    "PEC-CQ-31",
+    "PEC-CQ-32",
+    "PEC-CQ-33",
+    "PEC-CQ-34",
+    "PEC-CQ-23"
+   ],
+   "analise": "conhecimento/design/referencias/contemporaneo-quente/REF-CQ-09.md"
+  },
+  {
+   "id": "REF-CQ-10",
+   "pasta": "contemporaneo-quente",
+   "ficheiro": "3ad43b463a1b8a13fba861d1436b4046.jpg",
+   "caminho": "_trabalho/referencias/contemporaneo-quente/3ad43b463a1b8a13fba861d1436b4046.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 154136,
+   "px": [
+    736,
+    1104
+   ],
+   "sha1": "0c2cdbf7b00d",
+   "duplicado_de": null,
+   "espaco": "living room open to kitchen and dining",
+   "estilo": "warm contemporary, eclectic / 1970s-revival variant",
+   "influencias": [
+    "mid-century modern",
+    "Art-Deco-ish brass",
+    "collector's eclecticism"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 2,
+   "assinatura": "walnut kitchen with green quartzite, olive velvet, burgundy rug, herringbone",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-CQ-01",
+    "PEC-CQ-35",
+    "PEC-CQ-36",
+    "PEC-CQ-37",
+    "PEC-CQ-38",
+    "PEC-CQ-39",
+    "PEC-CQ-40"
+   ],
+   "analise": "conhecimento/design/referencias/contemporaneo-quente/REF-CQ-10.md"
+  },
+  {
+   "id": "REF-CQ-11",
+   "pasta": "contemporaneo-quente",
+   "ficheiro": "41a9a10c80404486a375aa517ee4ce37.jpg",
+   "caminho": "_trabalho/referencias/contemporaneo-quente/41a9a10c80404486a375aa517ee4ce37.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 131742,
+   "px": [
+    1000,
+    1500
+   ],
+   "sha1": "9472472d8bca",
+   "duplicado_de": null,
+   "espaco": "living room (TV wall)",
+   "estilo": "warm contemporary / Japandi-leaning",
+   "influencias": [
+    "Japandi",
+    "mid-century"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "low platform sofa, dark stone drum table, walnut media wall with lit niche and floating unit",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-18",
+    "PEC-CQ-19",
+    "PEC-CQ-14",
+    "PEC-CQ-11",
+    "PEC-CQ-41",
+    "PEC-CQ-33",
+    "PEC-CQ-22",
+    "PEC-CQ-05"
+   ],
+   "analise": "conhecimento/design/referencias/contemporaneo-quente/REF-CQ-11.md"
+  },
+  {
+   "id": "REF-CQ-12",
+   "pasta": "contemporaneo-quente",
+   "ficheiro": "454d1cf4aa65dbeffbba29ee7562f553.jpg",
+   "caminho": "_trabalho/referencias/contemporaneo-quente/454d1cf4aa65dbeffbba29ee7562f553.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 146359,
+   "px": [
+    896,
+    1200
+   ],
+   "sha1": "847014c97dbc",
+   "duplicado_de": null,
+   "espaco": "living room (fireplace wall)",
+   "estilo": "warm contemporary, mid-century-leaning",
+   "influencias": [
+    "mid-century modern",
+    "Californian"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "walnut board wall with linear fireplace, flanking shelves with sconces, arc lamps",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-42",
+    "PEC-CQ-43",
+    "PEC-CQ-44",
+    "PEC-CQ-17",
+    "PEC-CQ-18",
+    "PEC-CQ-45"
+   ],
+   "analise": "conhecimento/design/referencias/contemporaneo-quente/REF-CQ-12.md"
+  },
+  {
+   "id": "REF-CQ-13",
+   "pasta": "contemporaneo-quente",
+   "ficheiro": "49396a0768e0614f3d6eefdefb485e75.jpg",
+   "caminho": "_trabalho/referencias/contemporaneo-quente/49396a0768e0614f3d6eefdefb485e75.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 50722,
+   "px": [
+    736,
+    736
+   ],
+   "sha1": "97af03783e2d",
+   "duplicado_de": null,
+   "espaco": "bedroom",
+   "estilo": "warm contemporary with Japandi-zen influence",
+   "influencias": [
+    "Japandi",
+    "spa/hotel"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 3,
+   "assinatura": "rough stone headboard wall grazed by light, floating platform bed, lantern pendants",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-CQ-46",
+    "PEC-CQ-47",
+    "PEC-CQ-48",
+    "PEC-CQ-25",
+    "PEC-CQ-15",
+    "PEC-CQ-05"
+   ],
+   "analise": "conhecimento/design/referencias/contemporaneo-quente/REF-CQ-13.md"
+  },
+  {
+   "id": "REF-CQ-14",
+   "pasta": "contemporaneo-quente",
+   "ficheiro": "666f9198b519652e6a666c84e7f8a0c4.jpg",
+   "caminho": "_trabalho/referencias/contemporaneo-quente/666f9198b519652e6a666c84e7f8a0c4.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 129375,
+   "px": [
+    1024,
+    1536
+   ],
+   "sha1": "6babb63b5092",
+   "duplicado_de": null,
+   "espaco": "living room open to kitchen",
+   "estilo": "warm contemporary, \"family-standard\" version",
+   "influencias": [
+    "transitional"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "perimeter LED tray, waterfall island with LED, glass globes, tub chair",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-05",
+    "PEC-CQ-01",
+    "PEC-CQ-02",
+    "PEC-CQ-17",
+    "PEC-CQ-35",
+    "PEC-CQ-18",
+    "PEC-CQ-49",
+    "PEC-CQ-50"
+   ],
+   "analise": "conhecimento/design/referencias/contemporaneo-quente/REF-CQ-14.md"
+  },
+  {
+   "id": "REF-CQ-15",
+   "pasta": "contemporaneo-quente",
+   "ficheiro": "7101a3a08390458000acdb2701d97458.jpg",
+   "caminho": "_trabalho/referencias/contemporaneo-quente/7101a3a08390458000acdb2701d97458.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 200266,
+   "px": [
+    962,
+    1635
+   ],
+   "sha1": "7775000c4571",
+   "duplicado_de": null,
+   "espaco": "kitchen",
+   "estilo": "warm contemporary, light \"cream luxe / soft organic\" variant",
+   "influencias": [
+    "organic modern",
+    "1970s sculptural"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "cream-on-cream marble and lacquer, fluted oak island, sculptural pedestal stools and pebble pendants",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-01",
+    "PEC-CQ-51",
+    "PEC-CQ-52",
+    "PEC-CQ-53",
+    "PEC-CQ-11"
+   ],
+   "analise": "conhecimento/design/referencias/contemporaneo-quente/REF-CQ-15.md"
+  },
+  {
+   "id": "REF-CQ-16",
+   "pasta": "contemporaneo-quente",
+   "ficheiro": "790c7e64d4f5328fd44f904416928a17.jpg",
+   "caminho": "_trabalho/referencias/contemporaneo-quente/790c7e64d4f5328fd44f904416928a17.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 56416,
+   "px": [
+    736,
+    589
+   ],
+   "sha1": "7fa40b37d785",
+   "duplicado_de": null,
+   "espaco": "bedroom",
+   "estilo": "warm contemporary, terracotta / Mediterranean variant",
+   "influencias": [
+    "Mediterranean",
+    "Japandi"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "terracotta ribbed headboard band with LED, disc halo sconces, oak wardrobe wall with lit niche",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-54",
+    "PEC-CQ-55",
+    "PEC-CQ-56",
+    "PEC-CQ-46",
+    "PEC-CQ-48",
+    "PEC-CQ-41",
+    "PEC-CQ-22"
+   ],
+   "analise": "conhecimento/design/referencias/contemporaneo-quente/REF-CQ-16.md"
+  },
+  {
+   "id": "REF-CQ-17",
+   "pasta": "contemporaneo-quente",
+   "ficheiro": "8135d4acc8137554c2ba5c3e20f2041d.jpg",
+   "caminho": "_trabalho/referencias/contemporaneo-quente/8135d4acc8137554c2ba5c3e20f2041d.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 215294,
+   "px": [
+    736,
+    1306
+   ],
+   "sha1": "6d45f60bd2ff",
+   "duplicado_de": null,
+   "espaco": "bathroom",
+   "estilo": "warm contemporary / spa",
+   "influencias": [
+    "Mediterranean",
+    "hotel luxury"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "dark brown marble shower box, vein-cut travertine trough, white tub, sun through glazing",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-07",
+    "PEC-CQ-06",
+    "PEC-CQ-11",
+    "PEC-CQ-12",
+    "PEC-CQ-57",
+    "PEC-CQ-58"
+   ],
+   "analise": "conhecimento/design/referencias/contemporaneo-quente/REF-CQ-17.md"
+  },
+  {
+   "id": "REF-CQ-18",
+   "pasta": "contemporaneo-quente",
+   "ficheiro": "8759cbcd4c526dbf8c65f4bc354af74e.jpg",
+   "caminho": "_trabalho/referencias/contemporaneo-quente/8759cbcd4c526dbf8c65f4bc354af74e.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 60310,
+   "px": [
+    736,
+    913
+   ],
+   "sha1": "49b2825ae34d",
+   "duplicado_de": null,
+   "espaco": "kitchen",
+   "estilo": "warm contemporary, \"warm minimal\" variant",
+   "influencias": [
+    "Belgian/Dutch minimalism"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "flush walnut wall washed from the ceiling, monolithic quartzite island, seamless floor",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-21",
+    "PEC-CQ-01",
+    "PEC-CQ-59"
+   ],
+   "analise": "conhecimento/design/referencias/contemporaneo-quente/REF-CQ-18.md"
+  },
+  {
+   "id": "REF-CQ-19",
+   "pasta": "contemporaneo-quente",
+   "ficheiro": "8a5af757d24551b48a3006b88e0a28d3.jpg",
+   "caminho": "_trabalho/referencias/contemporaneo-quente/8a5af757d24551b48a3006b88e0a28d3.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 77844,
+   "px": [
+    736,
+    1104
+   ],
+   "sha1": "e68348a656b0",
+   "duplicado_de": null,
+   "espaco": "bedroom",
+   "estilo": "warm contemporary, rust/terracotta accent variant",
+   "influencias": [
+    "mid-century",
+    "boho-modern"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "dark walnut slat columns flanking the bed, woven dome sconces, rust accents, pouf trio",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-15",
+    "PEC-CQ-60",
+    "PEC-CQ-46",
+    "PEC-CQ-48",
+    "PEC-CQ-61",
+    "PEC-CQ-45"
+   ],
+   "analise": "conhecimento/design/referencias/contemporaneo-quente/REF-CQ-19.md"
+  },
+  {
+   "id": "REF-CQ-20",
+   "pasta": "contemporaneo-quente",
+   "ficheiro": "9880ae752a5c98011b29b783dd89cc30.jpg",
+   "caminho": "_trabalho/referencias/contemporaneo-quente/9880ae752a5c98011b29b783dd89cc30.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 220961,
+   "px": [
+    1080,
+    1350
+   ],
+   "sha1": "717526139cb4",
+   "duplicado_de": null,
+   "espaco": "kitchen open to a lounge / banquette by the garden",
+   "estilo": "tropical-resort modern",
+   "influencias": [
+    "Balinese / Asian tropical",
+    "warm contemporary"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 2,
+   "assinatura": "tropical resort: arched steel glazing, amber-lit timber shelving, orange banquette, glossy marble",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-CQ-62",
+    "PEC-CQ-11",
+    "PEC-CQ-58"
+   ],
+   "analise": "conhecimento/design/referencias/contemporaneo-quente/REF-CQ-20.md"
+  },
+  {
+   "id": "REF-CQ-21",
+   "pasta": "contemporaneo-quente",
+   "ficheiro": "a1d85dbe20a2647deaa4005bcf33f589.jpg",
+   "caminho": "_trabalho/referencias/contemporaneo-quente/a1d85dbe20a2647deaa4005bcf33f589.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 146707,
+   "px": [
+    736,
+    1104
+   ],
+   "sha1": "6d96eff7c641",
+   "duplicado_de": null,
+   "espaco": "dining",
+   "estilo": "warm contemporary / organic modern",
+   "influencias": [
+    "mid-century modern",
+    "Japandi"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "round wood table on a drum pedestal, rust velvet shell chairs, folded linen wave pendant",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-16",
+    "PEC-CQ-24",
+    "PEC-CQ-63"
+   ],
+   "analise": "conhecimento/design/referencias/contemporaneo-quente/REF-CQ-21.md"
+  },
+  {
+   "id": "REF-CQ-22",
+   "pasta": "contemporaneo-quente",
+   "ficheiro": "ad86efcf8b3575f47d7a647197f2255e.jpg",
+   "caminho": "_trabalho/referencias/contemporaneo-quente/ad86efcf8b3575f47d7a647197f2255e.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 89527,
+   "px": [
+    675,
+    1200
+   ],
+   "sha1": "df6f78443710",
+   "duplicado_de": null,
+   "espaco": "bathroom",
+   "estilo": "warm contemporary, dark/black-accent variant",
+   "influencias": [
+    "hotel modern"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "black floating vanity on a light band, edge-lit mirror cabinets, walnut slats, lit double niche",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-07",
+    "PEC-CQ-10",
+    "PEC-CQ-11",
+    "PEC-CQ-15",
+    "PEC-CQ-12",
+    "PEC-CQ-64"
+   ],
+   "analise": "conhecimento/design/referencias/contemporaneo-quente/REF-CQ-22.md"
+  },
+  {
+   "id": "REF-CQ-23",
+   "pasta": "contemporaneo-quente",
+   "ficheiro": "aee9d94125a9e9bbf9b6da9fcdf57098.jpg",
+   "caminho": "_trabalho/referencias/contemporaneo-quente/aee9d94125a9e9bbf9b6da9fcdf57098.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 109139,
+   "px": [
+    896,
+    1200
+   ],
+   "sha1": "4ae68a0772be",
+   "duplicado_de": null,
+   "espaco": "bedroom (master)",
+   "estilo": "warm contemporary / organic modern",
+   "influencias": [
+    "hotel suite",
+    "1970s"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "reeded walnut headboard band with top LED, glass tube pendants, bouclé tub chairs, chevron oak",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-54",
+    "PEC-CQ-48",
+    "PEC-CQ-46",
+    "PEC-CQ-65",
+    "PEC-CQ-35",
+    "PEC-CQ-66",
+    "PEC-CQ-34",
+    "PEC-CQ-28"
+   ],
+   "analise": "conhecimento/design/referencias/contemporaneo-quente/REF-CQ-23.md"
+  },
+  {
+   "id": "REF-CQ-24",
+   "pasta": "contemporaneo-quente",
+   "ficheiro": "b047acdd6b1955354c7c50436f425786.jpg",
+   "caminho": "_trabalho/referencias/contemporaneo-quente/b047acdd6b1955354c7c50436f425786.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 223088,
+   "px": [
+    1024,
+    1536
+   ],
+   "sha1": "ef3cd95f6e7d",
+   "duplicado_de": null,
+   "espaco": "living room (media + fireplace corner, garden glazing)",
+   "estilo": "warm contemporary, \"dark luxe\" living variant",
+   "influencias": [
+    "Mediterranean",
+    "Brazilian/organic modern"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "walnut media wall with lit shelving, limestone fireplace column, wrap-frame bouclé armchair",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-67",
+    "PEC-CQ-42",
+    "PEC-CQ-17",
+    "PEC-CQ-18",
+    "PEC-CQ-58",
+    "PEC-CQ-68",
+    "PEC-CQ-22",
+    "PEC-CQ-11"
+   ],
+   "analise": "conhecimento/design/referencias/contemporaneo-quente/REF-CQ-24.md"
+  },
+  {
+   "id": "REF-CQ-25",
+   "pasta": "contemporaneo-quente",
+   "ficheiro": "bef031e277f5eef7b64fee4bef88d443.jpg",
+   "caminho": "_trabalho/referencias/contemporaneo-quente/bef031e277f5eef7b64fee4bef88d443.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 94871,
+   "px": [
+    736,
+    1104
+   ],
+   "sha1": "b82eb9592572",
+   "duplicado_de": null,
+   "espaco": "bedroom",
+   "estilo": "warm contemporary / organic modern",
+   "influencias": [
+    "Scandinavian-alpine",
+    "1970s soft forms"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "soft-cornered plaster alcove, upholstered cocoon bed, brass dome sconces, walnut wardrobe with lit seat",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-69",
+    "PEC-CQ-70",
+    "PEC-CQ-40",
+    "PEC-CQ-71",
+    "PEC-CQ-56",
+    "PEC-CQ-45",
+    "PEC-CQ-34"
+   ],
+   "analise": "conhecimento/design/referencias/contemporaneo-quente/REF-CQ-25.md"
+  },
+  {
+   "id": "REF-CQ-26",
+   "pasta": "contemporaneo-quente",
+   "ficheiro": "ca77b2d0db834b8fa592ab5762167a3c.jpg",
+   "caminho": "_trabalho/referencias/contemporaneo-quente/ca77b2d0db834b8fa592ab5762167a3c.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 81746,
+   "px": [
+    736,
+    1098
+   ],
+   "sha1": "534097f83e0f",
+   "duplicado_de": null,
+   "espaco": "bedroom",
+   "estilo": "warm contemporary, \"warm minimal\"",
+   "influencias": [
+    "hotel minimal"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "ceiling-step LED, walnut headboard band with LED, floating platform bed, lit curtain",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-54",
+    "PEC-CQ-46",
+    "PEC-CQ-48",
+    "PEC-CQ-05",
+    "PEC-CQ-28"
+   ],
+   "analise": "conhecimento/design/referencias/contemporaneo-quente/REF-CQ-26.md"
+  },
+  {
+   "id": "REF-CQ-27",
+   "pasta": "contemporaneo-quente",
+   "ficheiro": "d9a390764e71bd2ca14d351c92e0f50b.jpg",
+   "caminho": "_trabalho/referencias/contemporaneo-quente/d9a390764e71bd2ca14d351c92e0f50b.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 142326,
+   "px": [
+    736,
+    1134
+   ],
+   "sha1": "4a2a4860c24b",
+   "duplicado_de": null,
+   "espaco": "bedroom (garden-facing)",
+   "estilo": "warm contemporary, light / Californian variant",
+   "influencias": [
+    "Mediterranean-natural",
+    "Japandi"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "timber-board ceiling running outside, light oak wardrobe, bouclé bench, concrete dome pendant",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-72",
+    "PEC-CQ-73",
+    "PEC-CQ-27",
+    "PEC-CQ-56",
+    "PEC-CQ-46",
+    "PEC-CQ-45",
+    "PEC-CQ-22",
+    "PEC-CQ-23"
+   ],
+   "analise": "conhecimento/design/referencias/contemporaneo-quente/REF-CQ-27.md"
+  },
+  {
+   "id": "REF-CQ-28",
+   "pasta": "contemporaneo-quente",
+   "ficheiro": "d9e0fdbd3f7d5c6e6f6fb77ed8a0d7e8.jpg",
+   "caminho": "_trabalho/referencias/contemporaneo-quente/d9e0fdbd3f7d5c6e6f6fb77ed8a0d7e8.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 151134,
+   "px": [
+    736,
+    805
+   ],
+   "sha1": "711b6d51824b",
+   "duplicado_de": null,
+   "espaco": "bathroom",
+   "estilo": "warm contemporary / spa",
+   "influencias": [
+    "autumnal styling"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "taupe shower wall with lit niche, backlit round mirror, walnut vanity on a light band, rust textiles",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-06",
+    "PEC-CQ-07",
+    "PEC-CQ-10",
+    "PEC-CQ-11",
+    "PEC-CQ-12",
+    "PEC-CQ-58",
+    "PEC-CQ-74"
+   ],
+   "analise": "conhecimento/design/referencias/contemporaneo-quente/REF-CQ-28.md"
+  },
+  {
+   "id": "REF-CQ-29",
+   "pasta": "contemporaneo-quente",
+   "ficheiro": "de6a3a1ef384cf1bdd2195c955e7bdb0.jpg",
+   "caminho": "_trabalho/referencias/contemporaneo-quente/de6a3a1ef384cf1bdd2195c955e7bdb0.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 170126,
+   "px": [
+    1079,
+    1616
+   ],
+   "sha1": "d9a67f131588",
+   "duplicado_de": null,
+   "espaco": "bathroom",
+   "estilo": "warm contemporary with wabi / warm-brutalist influence",
+   "influencias": [
+    "wabi-sabi",
+    "brutalist"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 2,
+   "assinatura": "trowelled microcement envelope, rough stone vessel bowls, walnut drawers, haloed mirror",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-CQ-07",
+    "PEC-CQ-74",
+    "PEC-CQ-10",
+    "PEC-CQ-12"
+   ],
+   "analise": "conhecimento/design/referencias/contemporaneo-quente/REF-CQ-29.md"
+  },
+  {
+   "id": "REF-CQ-30",
+   "pasta": "contemporaneo-quente",
+   "ficheiro": "download (1).png",
+   "caminho": "_trabalho/referencias/contemporaneo-quente/download (1).png",
+   "formato": "png",
+   "extensao_engana": false,
+   "bytes": 3578995,
+   "px": [
+    1152,
+    2048
+   ],
+   "sha1": "7aa7be340317",
+   "duplicado_de": null,
+   "espaco": "bathroom",
+   "estilo": "warm contemporary / spa",
+   "influencias": [
+    "hotel spa"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "beige marble walk-in with ceiling rain head, LED slot and long lit niche, walnut vanity on light",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-07",
+    "PEC-CQ-10",
+    "PEC-CQ-11",
+    "PEC-CQ-12",
+    "PEC-CQ-74"
+   ],
+   "analise": "conhecimento/design/referencias/contemporaneo-quente/REF-CQ-30.md"
+  },
+  {
+   "id": "REF-CQ-31",
+   "pasta": "contemporaneo-quente",
+   "ficheiro": "download.png",
+   "caminho": "_trabalho/referencias/contemporaneo-quente/download.png",
+   "formato": "png",
+   "extensao_engana": false,
+   "bytes": 2883761,
+   "px": [
+    1152,
+    2048
+   ],
+   "sha1": "b5f417b5e050",
+   "duplicado_de": null,
+   "espaco": "living room (apartment)",
+   "estilo": "warm contemporary, \"warm minimal / attainable\"",
+   "influencias": [
+    "apartment contemporary"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "perimeter ceiling LED, freestanding walnut media unit on legs, round walnut drum table",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-05",
+    "PEC-CQ-32",
+    "PEC-CQ-17",
+    "PEC-CQ-18",
+    "PEC-CQ-33",
+    "PEC-CQ-75"
+   ],
+   "analise": "conhecimento/design/referencias/contemporaneo-quente/REF-CQ-31.md"
+  },
+  {
+   "id": "REF-CQ-32",
+   "pasta": "contemporaneo-quente",
+   "ficheiro": "e59504ac2d3696e13be22ffc81a88852.jpg",
+   "caminho": "_trabalho/referencias/contemporaneo-quente/e59504ac2d3696e13be22ffc81a88852.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 131386,
+   "px": [
+    736,
+    1097
+   ],
+   "sha1": "7593e30c6e9c",
+   "duplicado_de": null,
+   "espaco": "living room",
+   "estilo": "warm contemporary / organic modern",
+   "influencias": [
+    "mid-century",
+    "Mediterranean"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "limewash shell with plastered beam, walnut storage wall, bouclé sofa, travertine table",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-18",
+    "PEC-CQ-31",
+    "PEC-CQ-42",
+    "PEC-CQ-76",
+    "PEC-CQ-57",
+    "PEC-CQ-43",
+    "PEC-CQ-22",
+    "PEC-CQ-45"
+   ],
+   "analise": "conhecimento/design/referencias/contemporaneo-quente/REF-CQ-32.md"
+  },
+  {
+   "id": "REF-CQ-33",
+   "pasta": "contemporaneo-quente",
+   "ficheiro": "e81e214f889da5e3ec972ecb95873973.jpg",
+   "caminho": "_trabalho/referencias/contemporaneo-quente/e81e214f889da5e3ec972ecb95873973.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 265562,
+   "px": [
+    1200,
+    1600
+   ],
+   "sha1": "8cd9c4fc1684",
+   "duplicado_de": null,
+   "espaco": "dining (courtyard-facing)",
+   "estilo": "warm contemporary, desert / Southwest-modern variant",
+   "influencias": [
+    "Southwest / Mediterranean",
+    "wabi"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "thick oak slab table, bouclé shell chairs, linear plaster-bar pendant, colour-field canvas, courtyard",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-16",
+    "PEC-CQ-24",
+    "PEC-CQ-77",
+    "PEC-CQ-45",
+    "PEC-CQ-22"
+   ],
+   "analise": "conhecimento/design/referencias/contemporaneo-quente/REF-CQ-33.md"
+  },
+  {
+   "id": "REF-CQ-34",
+   "pasta": "contemporaneo-quente",
+   "ficheiro": "f12bec82ec566f20c481f91e4ebb7ed7.jpg",
+   "caminho": "_trabalho/referencias/contemporaneo-quente/f12bec82ec566f20c481f91e4ebb7ed7.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 128455,
+   "px": [
+    736,
+    1104
+   ],
+   "sha1": "d5a487506ae0",
+   "duplicado_de": null,
+   "espaco": "dining (double-height glazing, lake view)",
+   "estilo": "warm contemporary / organic modern",
+   "influencias": [
+    "Scandinavian",
+    "Italian"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "walnut pedestal table, bouclé chairs in walnut arms, pleated lantern pendants, oxblood sideboard",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-16",
+    "PEC-CQ-29",
+    "PEC-CQ-25",
+    "PEC-CQ-32",
+    "PEC-CQ-33",
+    "PEC-CQ-45"
+   ],
+   "analise": "conhecimento/design/referencias/contemporaneo-quente/REF-CQ-34.md"
+  },
+  {
+   "id": "REF-CQ-35",
+   "pasta": "contemporaneo-quente",
+   "ficheiro": "fbaacf1d4afedbdd4dcc0b6d21091a9f.jpg",
+   "caminho": "_trabalho/referencias/contemporaneo-quente/fbaacf1d4afedbdd4dcc0b6d21091a9f.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 244737,
+   "px": [
+    1024,
+    1536
+   ],
+   "sha1": "600e3cb9b5ed",
+   "duplicado_de": null,
+   "espaco": "bedroom (master)",
+   "estilo": "warm contemporary / organic modern",
+   "influencias": [
+    "hotel suite"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "wide walnut headboard band with attached nightstands, linen drum pendants, bouclé bench, sun",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-CQ-54",
+    "PEC-CQ-48",
+    "PEC-CQ-46",
+    "PEC-CQ-65",
+    "PEC-CQ-73",
+    "PEC-CQ-45",
+    "PEC-CQ-28"
+   ],
+   "analise": "conhecimento/design/referencias/contemporaneo-quente/REF-CQ-35.md"
+  },
+  {
+   "id": "REF-CQ-36",
+   "pasta": "contemporaneo-quente",
+   "ficheiro": "feec62baf43e866eeb8e2c86bb1a87e1.jpg",
+   "caminho": "_trabalho/referencias/contemporaneo-quente/feec62baf43e866eeb8e2c86bb1a87e1.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 141018,
+   "px": [
+    736,
+    785
+   ],
+   "sha1": "61b28be165ec",
+   "duplicado_de": null,
+   "espaco": "bedroom (master)",
+   "estilo": "warm contemporary, sculptural \"organic luxe\" variant",
+   "influencias": [
+    "organic futurism / 1970s sculptural furniture"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 2,
+   "assinatura": "sculptural curved walnut bed with integrated bench, wave headboard, pebble wall panel, lit wardrobe",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-CQ-78",
+    "PEC-CQ-79",
+    "PEC-CQ-15",
+    "PEC-CQ-56",
+    "PEC-CQ-27",
+    "PEC-CQ-28"
+   ],
+   "analise": "conhecimento/design/referencias/contemporaneo-quente/REF-CQ-36.md"
+  },
+  {
+   "id": "REF-MN-01",
+   "pasta": "mediterraneo-natural",
+   "ficheiro": "00aa1ce72658335cb27c05f164f240aa.jpg",
+   "caminho": "_trabalho/referencias/mediterraneo-natural/00aa1ce72658335cb27c05f164f240aa.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 105997,
+   "px": [
+    735,
+    1105
+   ],
+   "sha1": "121475bc0629",
+   "duplicado_de": null,
+   "espaco": "living room (dining glimpsed through an arch on the right)",
+   "estilo": "Mediterranean contemporary / \"Mediterranean minimal\"",
+   "influencias": [
+    "Japandi calm",
+    "Wabi-sabi textures"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "Living room · arched glazing to a patio, plaster shell, low cream sofa, woven globe",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-MN-01",
+    "PEC-MN-02",
+    "PEC-MN-03",
+    "PEC-MN-04",
+    "PEC-MN-05",
+    "PEC-MN-06",
+    "PEC-MN-07",
+    "PEC-MN-08",
+    "PEC-MN-09",
+    "PEC-MN-10"
+   ],
+   "analise": "conhecimento/design/referencias/mediterraneo-natural/REF-MN-01.md"
+  },
+  {
+   "id": "REF-MN-02",
+   "pasta": "mediterraneo-natural",
+   "ficheiro": "026053729f3a7af898b8e2f8e08c0281.jpg",
+   "caminho": "_trabalho/referencias/mediterraneo-natural/026053729f3a7af898b8e2f8e08c0281.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 156567,
+   "px": [
+    1122,
+    1402
+   ],
+   "sha1": "060c68b4e77a",
+   "duplicado_de": null,
+   "espaco": "open plan — dining (foreground), kitchen with island (back left), living (right), arched passage to a hall",
+   "estilo": "warm contemporary with Mediterranean touches",
+   "influencias": [
+    "Japandi",
+    "\"organic modern\""
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 3,
+   "assinatura": "Open kitchen-dining-living · oak, travertine island, bouclé curves, dome pendant",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-MN-11",
+    "PEC-MN-12",
+    "PEC-MN-13",
+    "PEC-MN-14",
+    "PEC-MN-15",
+    "PEC-MN-16",
+    "PEC-MN-17",
+    "PEC-MN-08"
+   ],
+   "analise": "conhecimento/design/referencias/mediterraneo-natural/REF-MN-02.md"
+  },
+  {
+   "id": "REF-MN-03",
+   "pasta": "mediterraneo-natural",
+   "ficheiro": "17a9fb3b8b6c3e144cc522b1f55b73b1.jpg",
+   "caminho": "_trabalho/referencias/mediterraneo-natural/17a9fb3b8b6c3e144cc522b1f55b73b1.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 245974,
+   "px": [
+    1080,
+    1748
+   ],
+   "sha1": "7e6347410825",
+   "duplicado_de": null,
+   "espaco": "bathroom (vanity + walk-in shower)",
+   "estilo": "organic spa / natural minimal",
+   "influencias": [
+    "Mediterranean stone",
+    "Japandi",
+    "biophilic"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 3,
+   "assinatura": "Bathroom · greige stone box, walk-in shower, floating teak bench, dappled sun",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-MN-18",
+    "PEC-MN-19",
+    "PEC-MN-20",
+    "PEC-MN-21"
+   ],
+   "analise": "conhecimento/design/referencias/mediterraneo-natural/REF-MN-03.md"
+  },
+  {
+   "id": "REF-MN-04",
+   "pasta": "mediterraneo-natural",
+   "ficheiro": "1c953f758b025993263efce438e28f1e.jpg",
+   "caminho": "_trabalho/referencias/mediterraneo-natural/1c953f758b025993263efce438e28f1e.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 178994,
+   "px": [
+    1170,
+    1546
+   ],
+   "sha1": "f6aa956af154",
+   "duplicado_de": null,
+   "espaco": "bedroom with a small sitting corner",
+   "estilo": "neutral transitional / \"modern organic\" catalogue look",
+   "influencias": [
+    "glam (brass chandelier, crown mouldings)",
+    "Scandinavian"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 1,
+   "assinatura": "Bedroom · neutral transitional, fluted panels, bouclé armchair, brass globe chandelier",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-MN-22",
+    "PEC-MN-15",
+    "PEC-MN-23",
+    "PEC-MN-24",
+    "PEC-MN-25"
+   ],
+   "analise": "conhecimento/design/referencias/mediterraneo-natural/REF-MN-04.md"
+  },
+  {
+   "id": "REF-MN-05",
+   "pasta": "mediterraneo-natural",
+   "ficheiro": "24a53819b83fb87afd5bfaacc121c732.jpg",
+   "caminho": "_trabalho/referencias/mediterraneo-natural/24a53819b83fb87afd5bfaacc121c732.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 230861,
+   "px": [
+    1254,
+    1254
+   ],
+   "sha1": "8ed9a5249620",
+   "duplicado_de": null,
+   "espaco": "kitchen with island",
+   "estilo": "Mediterranean minimal / \"travertine quiet luxury\"",
+   "influencias": [
+    "Japandi (restraint, oak)",
+    "Danish craft (cord stools)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "Kitchen · travertine and light oak, three travertine pendants, rush-seat stools",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-MN-17",
+    "PEC-MN-26",
+    "PEC-MN-27"
+   ],
+   "analise": "conhecimento/design/referencias/mediterraneo-natural/REF-MN-05.md"
+  },
+  {
+   "id": "REF-MN-06",
+   "pasta": "mediterraneo-natural",
+   "ficheiro": "30a47c2b7ce5bb2d820e24668418b9df.jpg",
+   "caminho": "_trabalho/referencias/mediterraneo-natural/30a47c2b7ce5bb2d820e24668418b9df.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 185465,
+   "px": [
+    1060,
+    1484
+   ],
+   "sha1": "829dd0ff07d5",
+   "duplicado_de": null,
+   "espaco": "open plan — living (front), dining (left), kitchen (back), patio with an olive tree (right)",
+   "estilo": "Mediterranean minimal, \"Ibiza / Mallorca villa\"",
+   "influencias": [
+    "wabi-sabi",
+    "Japandi"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "Open living-dining-kitchen · limewash shell, travertine blocks, golden sun through an olive tree",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-MN-01",
+    "PEC-MN-03",
+    "PEC-MN-28",
+    "PEC-MN-02",
+    "PEC-MN-04",
+    "PEC-MN-29",
+    "PEC-MN-17",
+    "PEC-MN-06",
+    "PEC-MN-08"
+   ],
+   "analise": "conhecimento/design/referencias/mediterraneo-natural/REF-MN-06.md"
+  },
+  {
+   "id": "REF-MN-07",
+   "pasta": "mediterraneo-natural",
+   "ficheiro": "357abbd6a1de4853ace070d0730fe3c0.jpg",
+   "caminho": "_trabalho/referencias/mediterraneo-natural/357abbd6a1de4853ace070d0730fe3c0.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 122321,
+   "px": [
+    1000,
+    1000
+   ],
+   "sha1": "dcee1a4ac730",
+   "duplicado_de": null,
+   "espaco": "dining room open to a sea-view terrace",
+   "estilo": "coastal resort Mediterranean / tropical",
+   "influencias": [
+    "Balinese / Tulum craft (fibre, beads)"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 2,
+   "assinatura": "Dining · sea-view resort, woven chairs, linear fibre pendant with glowing bead fringe",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-MN-12",
+    "PEC-MN-30",
+    "PEC-MN-31",
+    "PEC-MN-32",
+    "PEC-MN-33"
+   ],
+   "analise": "conhecimento/design/referencias/mediterraneo-natural/REF-MN-07.md"
+  },
+  {
+   "id": "REF-MN-08",
+   "pasta": "mediterraneo-natural",
+   "ficheiro": "382a741238ed52a5739f5679e2739ef4.jpg",
+   "caminho": "_trabalho/referencias/mediterraneo-natural/382a741238ed52a5739f5679e2739ef4.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 148668,
+   "px": [
+    736,
+    1318
+   ],
+   "sha1": "b8679638aff3",
+   "duplicado_de": null,
+   "espaco": "living room (dining and a sculpted stair behind)",
+   "estilo": "rustic Mediterranean / \"Ibiza finca\"",
+   "influencias": [
+    "Provençal farmhouse",
+    "wabi-sabi"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "Living room · finca: log beams, plaster niches, arched glazing to dry hills, jute and linen",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-MN-34",
+    "PEC-MN-35",
+    "PEC-MN-23",
+    "PEC-MN-02",
+    "PEC-MN-06",
+    "PEC-MN-36",
+    "PEC-MN-37",
+    "PEC-MN-38",
+    "PEC-MN-09",
+    "PEC-MN-05"
+   ],
+   "analise": "conhecimento/design/referencias/mediterraneo-natural/REF-MN-08.md"
+  },
+  {
+   "id": "REF-MN-09",
+   "pasta": "mediterraneo-natural",
+   "ficheiro": "3904d14af714eb94bb35be1b3d1e7326.jpg",
+   "caminho": "_trabalho/referencias/mediterraneo-natural/3904d14af714eb94bb35be1b3d1e7326.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 102088,
+   "px": [
+    736,
+    1104
+   ],
+   "sha1": "cdb2d863d933",
+   "duplicado_de": null,
+   "espaco": "circulation / dining corner with views into the kitchen, a coffee niche and the stair",
+   "estilo": "modern Mediterranean",
+   "influencias": [
+    "Californian Spanish revival (simplified)",
+    "Scandinavian (chairs, oak)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "Hall / open plan · enfilade of arches, sculpted plaster hood, lit stair, sun stripes",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-MN-10",
+    "PEC-MN-39",
+    "PEC-MN-37",
+    "PEC-MN-06",
+    "PEC-MN-12",
+    "PEC-MN-29",
+    "PEC-MN-17",
+    "PEC-MN-09"
+   ],
+   "analise": "conhecimento/design/referencias/mediterraneo-natural/REF-MN-09.md"
+  },
+  {
+   "id": "REF-MN-10",
+   "pasta": "mediterraneo-natural",
+   "ficheiro": "66515fde2b0099f1b2e7879080067f62.jpg",
+   "caminho": "_trabalho/referencias/mediterraneo-natural/66515fde2b0099f1b2e7879080067f62.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 129220,
+   "px": [
+    736,
+    1104
+   ],
+   "sha1": "c3883a441c3a",
+   "duplicado_de": null,
+   "espaco": "bathroom (tub, shower, WC, vanity)",
+   "estilo": "rustic-modern Mediterranean, Tuscan/Californian",
+   "influencias": [
+    "farmhouse (vanity)",
+    "Spanish revival (arches)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "Bathroom · Tuscan-Mediterranean: beams, arched window over a freestanding tub, travertine",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-MN-36",
+    "PEC-MN-40",
+    "PEC-MN-41",
+    "PEC-MN-24",
+    "PEC-MN-42",
+    "PEC-MN-06",
+    "PEC-MN-38",
+    "PEC-MN-05"
+   ],
+   "analise": "conhecimento/design/referencias/mediterraneo-natural/REF-MN-10.md"
+  },
+  {
+   "id": "REF-MN-11",
+   "pasta": "mediterraneo-natural",
+   "ficheiro": "6ad3d2754c5f75f5d9c9cab8f8400a2d.jpg",
+   "caminho": "_trabalho/referencias/mediterraneo-natural/6ad3d2754c5f75f5d9c9cab8f8400a2d.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 148754,
+   "px": [
+    1024,
+    1358
+   ],
+   "sha1": "3d51054d0b99",
+   "duplicado_de": null,
+   "espaco": "bedroom with an armchair",
+   "estilo": "soft neutral minimal / \"organic modern\" catalogue look",
+   "influencias": [
+    "Scandinavian",
+    "light glam (brass chandelier)"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 1,
+   "assinatura": "Bedroom · soft cream minimal, bouclé capsule bench, brass globe chandelier",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-MN-43",
+    "PEC-MN-44",
+    "PEC-MN-45",
+    "PEC-MN-14"
+   ],
+   "analise": "conhecimento/design/referencias/mediterraneo-natural/REF-MN-11.md"
+  },
+  {
+   "id": "REF-MN-12",
+   "pasta": "mediterraneo-natural",
+   "ficheiro": "86c82c16899a91678692f64f60379a7c.jpg",
+   "caminho": "_trabalho/referencias/mediterraneo-natural/86c82c16899a91678692f64f60379a7c.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 131792,
+   "px": [
+    800,
+    1200
+   ],
+   "sha1": "a93af059b684",
+   "duplicado_de": null,
+   "espaco": "kitchen + dining, seen from a gallery above",
+   "estilo": "warm organic modern",
+   "influencias": [
+    "Mediterranean (stone, sun, olive-like tree)",
+    "Scandinavian (chairs)"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 2,
+   "assinatura": "Kitchen and dining from above · walnut, quartzite waterfall island, reclaimed oak table, double-height glazing",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-MN-17",
+    "PEC-MN-46",
+    "PEC-MN-29",
+    "PEC-MN-16"
+   ],
+   "analise": "conhecimento/design/referencias/mediterraneo-natural/REF-MN-12.md"
+  },
+  {
+   "id": "REF-MN-13",
+   "pasta": "mediterraneo-natural",
+   "ficheiro": "8a26776dd3d33cb2d006d04f0b292059.jpg",
+   "caminho": "_trabalho/referencias/mediterraneo-natural/8a26776dd3d33cb2d006d04f0b292059.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 175297,
+   "px": [
+    1024,
+    1024
+   ],
+   "sha1": "e48c2c00d2e0",
+   "duplicado_de": null,
+   "espaco": "open plan — living (front right), dining (left), kitchen with island (back)",
+   "estilo": "desert modern / Mexican minimal (\"Tulum / Oaxaca\")",
+   "influencias": [
+    "Mediterranean",
+    "wabi-sabi"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 2,
+   "assinatura": "Open plan · earthen plaster, reeded-oak island, woven bells, desert garden",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-MN-17",
+    "PEC-MN-15",
+    "PEC-MN-28",
+    "PEC-MN-02",
+    "PEC-MN-01",
+    "PEC-MN-29",
+    "PEC-MN-06"
+   ],
+   "analise": "conhecimento/design/referencias/mediterraneo-natural/REF-MN-13.md"
+  },
+  {
+   "id": "REF-MN-14",
+   "pasta": "mediterraneo-natural",
+   "ficheiro": "8a4525c85a38bf1607aa0f4e01097e98.jpg",
+   "caminho": "_trabalho/referencias/mediterraneo-natural/8a4525c85a38bf1607aa0f4e01097e98.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 112510,
+   "px": [
+    736,
+    736
+   ],
+   "sha1": "f6434315bd30",
+   "duplicado_de": null,
+   "espaco": "dining area in an open living space (lounge and built-in banquette behind)",
+   "estilo": "Ibiza boho-rustic",
+   "influencias": [
+    "wabi-sabi",
+    "Balearic finca"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "Dining · Ibiza boho: reclaimed timber table, bouclé armchairs, seagrass baskets, green beams",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-MN-46",
+    "PEC-MN-13",
+    "PEC-MN-02",
+    "PEC-MN-47",
+    "PEC-MN-38",
+    "PEC-MN-48"
+   ],
+   "analise": "conhecimento/design/referencias/mediterraneo-natural/REF-MN-14.md"
+  },
+  {
+   "id": "REF-MN-15",
+   "pasta": "mediterraneo-natural",
+   "ficheiro": "9b15f679b8fb7df048b9b06efa07e99d.jpg",
+   "caminho": "_trabalho/referencias/mediterraneo-natural/9b15f679b8fb7df048b9b06efa07e99d.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 83282,
+   "px": [
+    736,
+    1104
+   ],
+   "sha1": "c87b5f76249e",
+   "duplicado_de": null,
+   "espaco": "kitchen (island, back run, view to a pool terrace)",
+   "estilo": "modern Mediterranean, Balearic",
+   "influencias": [
+    "minimal",
+    "wabi-sabi"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "Kitchen · Mallorca: stone-front island, oak uppers with LED, cove, rubble-stone wall, rope pendants",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-MN-17",
+    "PEC-MN-02",
+    "PEC-MN-07",
+    "PEC-MN-36",
+    "PEC-MN-49"
+   ],
+   "analise": "conhecimento/design/referencias/mediterraneo-natural/REF-MN-15.md"
+  },
+  {
+   "id": "REF-MN-16",
+   "pasta": "mediterraneo-natural",
+   "ficheiro": "a3dd3a929ede2f46d56c8737d505438a.jpg",
+   "caminho": "_trabalho/referencias/mediterraneo-natural/a3dd3a929ede2f46d56c8737d505438a.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 79784,
+   "px": [
+    736,
+    920
+   ],
+   "sha1": "89f6186a9bc6",
+   "duplicado_de": null,
+   "espaco": "hall / corridor",
+   "estilo": "wabi-sabi minimal",
+   "influencias": [
+    "Mediterranean (limewash, fibres)",
+    "Japandi"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 2,
+   "assinatura": "Corridor · limewash, wide oak boards, frayed jute runner, linen curtain, woven vessel",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-MN-08",
+    "PEC-MN-47",
+    "PEC-MN-38",
+    "PEC-MN-50",
+    "PEC-MN-24"
+   ],
+   "analise": "conhecimento/design/referencias/mediterraneo-natural/REF-MN-16.md"
+  },
+  {
+   "id": "REF-MN-17",
+   "pasta": "mediterraneo-natural",
+   "ficheiro": "a8f449db645bfc08cfba08687db49090.jpg",
+   "caminho": "_trabalho/referencias/mediterraneo-natural/a8f449db645bfc08cfba08687db49090.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 192763,
+   "px": [
+    736,
+    1104
+   ],
+   "sha1": "a13bc55e79cf",
+   "duplicado_de": null,
+   "espaco": "open living room with dining and terrace (sea view)",
+   "estilo": "luxury Mediterranean villa",
+   "influencias": [
+    "organic modern",
+    "coastal"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "Living room · villa at sunset: lit plaster media wall with fireplace, log-slab table, jute, rattan",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-MN-51",
+    "PEC-MN-52",
+    "PEC-MN-05",
+    "PEC-MN-01",
+    "PEC-MN-04",
+    "PEC-MN-02",
+    "PEC-MN-53",
+    "PEC-MN-49",
+    "PEC-MN-08"
+   ],
+   "analise": "conhecimento/design/referencias/mediterraneo-natural/REF-MN-17.md"
+  },
+  {
+   "id": "REF-MN-18",
+   "pasta": "mediterraneo-natural",
+   "ficheiro": "ac6fd8fea4576a41648192c4deecf9ca.jpg",
+   "caminho": "_trabalho/referencias/mediterraneo-natural/ac6fd8fea4576a41648192c4deecf9ca.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 119711,
+   "px": [
+    735,
+    911
+   ],
+   "sha1": "f27b4584a193",
+   "duplicado_de": null,
+   "espaco": "bathroom (vanity + walk-in shower)",
+   "estilo": "warm minimal spa / hotel bathroom",
+   "influencias": [
+    "Mediterranean (stone tones)",
+    "Japandi (slats)"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 2,
+   "assinatura": "Bathroom · warm spa: rippled-glass shower screen, floating stone vanity, layered LED",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-MN-18",
+    "PEC-MN-20",
+    "PEC-MN-25",
+    "PEC-MN-54",
+    "PEC-MN-06",
+    "PEC-MN-07"
+   ],
+   "analise": "conhecimento/design/referencias/mediterraneo-natural/REF-MN-18.md"
+  },
+  {
+   "id": "REF-MN-19",
+   "pasta": "mediterraneo-natural",
+   "ficheiro": "b2ae2a6852d6f207b703449d5a0610c5.jpg",
+   "caminho": "_trabalho/referencias/mediterraneo-natural/b2ae2a6852d6f207b703449d5a0610c5.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 91136,
+   "px": [
+    735,
+    1104
+   ],
+   "sha1": "015bf3c7cb67",
+   "duplicado_de": null,
+   "espaco": "kitchen with island (tall room, clerestory windows)",
+   "estilo": "modern Mediterranean / organic",
+   "influencias": [
+    "Californian organic modern",
+    "Japandi"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "Kitchen · tall plaster hood, open oak shelves, waterfall stone island, open-weave rattan pendants",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-MN-39",
+    "PEC-MN-17",
+    "PEC-MN-27",
+    "PEC-MN-02"
+   ],
+   "analise": "conhecimento/design/referencias/mediterraneo-natural/REF-MN-19.md"
+  },
+  {
+   "id": "REF-MN-20",
+   "pasta": "mediterraneo-natural",
+   "ficheiro": "b2f571b8553ebe30504240783ee44ef0.jpg",
+   "caminho": "_trabalho/referencias/mediterraneo-natural/b2f571b8553ebe30504240783ee44ef0.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 108567,
+   "px": [
+    736,
+    1104
+   ],
+   "sha1": "fec994b452a2",
+   "duplicado_de": null,
+   "espaco": "open plan — living (foreground), dining (right), kitchen (back)",
+   "estilo": "coastal / tropical modern",
+   "influencias": [
+    "Mediterranean (limestone floor, linen)",
+    "resort"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 2,
+   "assinatura": "Open plan · coastal modern: white linen sofa, rattan leaf fan, teak kitchen, root side table",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-MN-34",
+    "PEC-MN-55",
+    "PEC-MN-17",
+    "PEC-MN-46",
+    "PEC-MN-30",
+    "PEC-MN-05"
+   ],
+   "analise": "conhecimento/design/referencias/mediterraneo-natural/REF-MN-20.md"
+  },
+  {
+   "id": "REF-MN-21",
+   "pasta": "mediterraneo-natural",
+   "ficheiro": "b4753aa83523e2b04853769e0562004b.jpg",
+   "caminho": "_trabalho/referencias/mediterraneo-natural/b4753aa83523e2b04853769e0562004b.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 87155,
+   "px": [
+    586,
+    1015
+   ],
+   "sha1": "4b8bde3c079a",
+   "duplicado_de": null,
+   "espaco": "living room",
+   "estilo": "modern Mediterranean / organic",
+   "influencias": [
+    "wabi-sabi"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "Living room · split-stone feature wall grazed by LED, wavy rattan pendants, solid oak table",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-MN-49",
+    "PEC-MN-07",
+    "PEC-MN-02",
+    "PEC-MN-35",
+    "PEC-MN-47",
+    "PEC-MN-34",
+    "PEC-MN-09"
+   ],
+   "analise": "conhecimento/design/referencias/mediterraneo-natural/REF-MN-21.md"
+  },
+  {
+   "id": "REF-MN-22",
+   "pasta": "mediterraneo-natural",
+   "ficheiro": "b5cd7d59df18569755e13ec924d68fc3.webp",
+   "caminho": "_trabalho/referencias/mediterraneo-natural/b5cd7d59df18569755e13ec924d68fc3.webp",
+   "formato": "webp",
+   "extensao_engana": false,
+   "bytes": 326638,
+   "px": [
+    1086,
+    1448
+   ],
+   "sha1": "94870d90cab5",
+   "duplicado_de": null,
+   "espaco": "bathroom (vanity wall, detail view)",
+   "estilo": "warm refined minimal / modern Mediterranean",
+   "influencias": [
+    "Scandinavian restraint (hence also in the nordico-claro folder)",
+    "quiet luxury"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "Bathroom vanity · fluted oak drawer, thick beige marble, brushed brass, alabaster globe sconce",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-MN-18",
+    "PEC-MN-57",
+    "PEC-MN-24",
+    "PEC-MN-58"
+   ],
+   "analise": "conhecimento/design/referencias/mediterraneo-natural/REF-MN-22.md"
+  },
+  {
+   "id": "REF-MN-23",
+   "pasta": "mediterraneo-natural",
+   "ficheiro": "ba7b36559e0b855ff13de569029995b9.jpg",
+   "caminho": "_trabalho/referencias/mediterraneo-natural/ba7b36559e0b855ff13de569029995b9.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 203621,
+   "px": [
+    1024,
+    1536
+   ],
+   "sha1": "22436c6d4a44",
+   "duplicado_de": null,
+   "espaco": "bathroom (double vanity, walk-in shower, freestanding tub)",
+   "estilo": "modern Mediterranean spa",
+   "influencias": [
+    "minimal hotel",
+    "wabi-sabi"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "Bathroom · vein-cut travertine box, long floating oak vanity, four warm LED lines, olive garden",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-MN-18",
+    "PEC-MN-20",
+    "PEC-MN-06",
+    "PEC-MN-40",
+    "PEC-MN-58",
+    "PEC-MN-38"
+   ],
+   "analise": "conhecimento/design/referencias/mediterraneo-natural/REF-MN-23.md"
+  },
+  {
+   "id": "REF-MN-24",
+   "pasta": "mediterraneo-natural",
+   "ficheiro": "c518c47dfc3d68c8ec3d4c5fad05991a.jpg",
+   "caminho": "_trabalho/referencias/mediterraneo-natural/c518c47dfc3d68c8ec3d4c5fad05991a.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 114923,
+   "px": [
+    736,
+    1104
+   ],
+   "sha1": "022bbceabf2b",
+   "duplicado_de": null,
+   "espaco": "kitchen with island, dining table in the foreground, opening to a terrace",
+   "estilo": "modern Mediterranean, Tuscan-Balearic",
+   "influencias": [
+    "wabi-sabi"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "Kitchen · travertine block island and floor, oak wall with lit stone niche, woven tube pendant",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-MN-17",
+    "PEC-MN-31",
+    "PEC-MN-27",
+    "PEC-MN-06",
+    "PEC-MN-46",
+    "PEC-MN-29"
+   ],
+   "analise": "conhecimento/design/referencias/mediterraneo-natural/REF-MN-24.md"
+  },
+  {
+   "id": "REF-MN-25",
+   "pasta": "mediterraneo-natural",
+   "ficheiro": "cbaac61cc72734a1b70d2d0465d44ad9.jpg",
+   "caminho": "_trabalho/referencias/mediterraneo-natural/cbaac61cc72734a1b70d2d0465d44ad9.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 114864,
+   "px": [
+    736,
+    981
+   ],
+   "sha1": "a1c50ce616ce",
+   "duplicado_de": null,
+   "espaco": "bedroom with an ensuite seen through an arch",
+   "estilo": "modern Mediterranean, Ibiza",
+   "influencias": [
+    "wabi-sabi"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "Bedroom · limewash, beam, arched ensuite, low linen bed, woven bedside pendant, jute",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-MN-45",
+    "PEC-MN-05",
+    "PEC-MN-35",
+    "PEC-MN-02",
+    "PEC-MN-44",
+    "PEC-MN-10",
+    "PEC-MN-36",
+    "PEC-MN-08",
+    "PEC-MN-38",
+    "PEC-MN-50"
+   ],
+   "analise": "conhecimento/design/referencias/mediterraneo-natural/REF-MN-25.md"
+  },
+  {
+   "id": "REF-MN-26",
+   "pasta": "mediterraneo-natural",
+   "ficheiro": "d6cf525675e1cd9a6696e749a3ca029d.webp",
+   "caminho": "_trabalho/referencias/mediterraneo-natural/d6cf525675e1cd9a6696e749a3ca029d.webp",
+   "formato": "webp",
+   "extensao_engana": false,
+   "bytes": 359306,
+   "px": [
+    1086,
+    1448
+   ],
+   "sha1": "60c3eb66bd34",
+   "duplicado_de": null,
+   "espaco": "living room",
+   "estilo": "warm organic modern",
+   "influencias": [
+    "Mediterranean (plaster, olive branches, jute)",
+    "Japandi"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 2,
+   "assinatura": "Living room · pleated linen ceiling light, curved bouclé sofa, pebble oak table, mushroom lamp",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-MN-59",
+    "PEC-MN-60",
+    "PEC-MN-61",
+    "PEC-MN-62",
+    "PEC-MN-14",
+    "PEC-MN-08"
+   ],
+   "analise": "conhecimento/design/referencias/mediterraneo-natural/REF-MN-26.md"
+  },
+  {
+   "id": "REF-MN-27",
+   "pasta": "mediterraneo-natural",
+   "ficheiro": "da2b899ea09b058ad1e7ed9849d46590.jpg",
+   "caminho": "_trabalho/referencias/mediterraneo-natural/da2b899ea09b058ad1e7ed9849d46590.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 113384,
+   "px": [
+    736,
+    1104
+   ],
+   "sha1": "98040432ca59",
+   "duplicado_de": null,
+   "espaco": "kitchen with island",
+   "estilo": "modern Mediterranean",
+   "influencias": [
+    "Moroccan (zellige)",
+    "Californian organic"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "Kitchen · plaster ceiling and hood, zellige, fluted oak, quartzite waterfall island, plaster domes",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-MN-39",
+    "PEC-MN-17",
+    "PEC-MN-11",
+    "PEC-MN-16",
+    "PEC-MN-06",
+    "PEC-MN-09",
+    "PEC-MN-08"
+   ],
+   "analise": "conhecimento/design/referencias/mediterraneo-natural/REF-MN-27.md"
+  },
+  {
+   "id": "REF-MN-28",
+   "pasta": "mediterraneo-natural",
+   "ficheiro": "da7564ecda2077e5b83e58551275f14f.jpg",
+   "caminho": "_trabalho/referencias/mediterraneo-natural/da7564ecda2077e5b83e58551275f14f.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 214715,
+   "px": [
+    1024,
+    1536
+   ],
+   "sha1": "1f25eb1f958a",
+   "duplicado_de": null,
+   "espaco": "living room (dining table in the foreground)",
+   "estilo": "warm minimal, \"Scandi-Mediterranean\"",
+   "influencias": [
+    "Nordic (oak, lake view, arc lamp)",
+    "Mediterranean (travertine, plaster, olive)"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 3,
+   "assinatura": "Living room · plaster chimney breast with fire, lit shelf alcove, travertine pedestal tables, arc lamp",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-MN-51",
+    "PEC-MN-03",
+    "PEC-MN-28",
+    "PEC-MN-01",
+    "PEC-MN-22",
+    "PEC-MN-63",
+    "PEC-MN-08"
+   ],
+   "analise": "conhecimento/design/referencias/mediterraneo-natural/REF-MN-28.md"
+  },
+  {
+   "id": "REF-MN-29",
+   "pasta": "mediterraneo-natural",
+   "ficheiro": "dbcffd1ab5dbdd46f213dd2f03c938b3.jpg",
+   "caminho": "_trabalho/referencias/mediterraneo-natural/dbcffd1ab5dbdd46f213dd2f03c938b3.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 123067,
+   "px": [
+    1024,
+    1024
+   ],
+   "sha1": "5ad8f3a05276",
+   "duplicado_de": null,
+   "espaco": "bedroom with a reading corner, garden doors",
+   "estilo": "Californian coastal modern",
+   "influencias": [
+    "Mediterranean (palette, fibres)",
+    "resort"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 2,
+   "assinatura": "Bedroom · Californian coastal: low bouclé bed, fibre-art diptych, twin ottomans, oak credenza",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-MN-45",
+    "PEC-MN-32",
+    "PEC-MN-23",
+    "PEC-MN-04",
+    "PEC-MN-44"
+   ],
+   "analise": "conhecimento/design/referencias/mediterraneo-natural/REF-MN-29.md"
+  },
+  {
+   "id": "REF-MN-30",
+   "pasta": "mediterraneo-natural",
+   "ficheiro": "ddfbb9b94827149828f1952bf7a21750.jpg",
+   "caminho": "_trabalho/referencias/mediterraneo-natural/ddfbb9b94827149828f1952bf7a21750.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 88030,
+   "px": [
+    736,
+    1318
+   ],
+   "sha1": "c283b67c8a8f",
+   "duplicado_de": null,
+   "espaco": "bathroom (vanity + open walk-in shower recess)",
+   "estilo": "wabi-sabi Mediterranean spa",
+   "influencias": [
+    "Moroccan hammam (tadelakt)",
+    "Japandi"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "Bathroom · seamless tadelakt / microcement, boulder basin on oak slab, low ceramic pendants, lit recesses",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-MN-21",
+    "PEC-MN-18",
+    "PEC-MN-64",
+    "PEC-MN-06",
+    "PEC-MN-07",
+    "PEC-MN-05",
+    "PEC-MN-58"
+   ],
+   "analise": "conhecimento/design/referencias/mediterraneo-natural/REF-MN-30.md"
+  },
+  {
+   "id": "REF-MN-31",
+   "pasta": "mediterraneo-natural",
+   "ficheiro": "e14475fc0af4ab75b74fe0f4aeb8d590.jpg",
+   "caminho": "_trabalho/referencias/mediterraneo-natural/e14475fc0af4ab75b74fe0f4aeb8d590.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 142868,
+   "px": [
+    736,
+    1104
+   ],
+   "sha1": "5f20896a7f88",
+   "duplicado_de": null,
+   "espaco": "open plan — living (front), breakfast bar and kitchen (back), dining (left)",
+   "estilo": "warm minimal, Japandi-Mediterranean",
+   "influencias": [
+    "Japandi (slats, paper lantern)",
+    "Mediterranean (stone, olive, jute)"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 2,
+   "assinatura": "Open plan from above · compact kitchen with slatted oak and stone, L-sofa, pebble table, jute",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-MN-17",
+    "PEC-MN-25",
+    "PEC-MN-01",
+    "PEC-MN-61",
+    "PEC-MN-04",
+    "PEC-MN-16",
+    "PEC-MN-29",
+    "PEC-MN-08"
+   ],
+   "analise": "conhecimento/design/referencias/mediterraneo-natural/REF-MN-31.md"
+  },
+  {
+   "id": "REF-MN-32",
+   "pasta": "mediterraneo-natural",
+   "ficheiro": "e4536a7dc232f46fbfabf099619d12f3.jpg",
+   "caminho": "_trabalho/referencias/mediterraneo-natural/e4536a7dc232f46fbfabf099619d12f3.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 119284,
+   "px": [
+    768,
+    1376
+   ],
+   "sha1": "04c02103b6ef",
+   "duplicado_de": null,
+   "espaco": "bathroom (double vanity, sea view)",
+   "estilo": "coastal Mediterranean",
+   "influencias": [
+    "wabi-sabi",
+    "Scandinavian simplicity"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "Bathroom · coastal: knotty oak double vanity, rough-hewn stone basins, brass spouts, seagrass baskets",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-MN-41",
+    "PEC-MN-21",
+    "PEC-MN-24",
+    "PEC-MN-65",
+    "PEC-MN-47",
+    "PEC-MN-58",
+    "PEC-MN-38"
+   ],
+   "analise": "conhecimento/design/referencias/mediterraneo-natural/REF-MN-32.md"
+  },
+  {
+   "id": "REF-MN-33",
+   "pasta": "mediterraneo-natural",
+   "ficheiro": "ea6fe33dd4face53ce4048eba066654d.jpg",
+   "caminho": "_trabalho/referencias/mediterraneo-natural/ea6fe33dd4face53ce4048eba066654d.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 118972,
+   "px": [
+    1200,
+    2083
+   ],
+   "sha1": "a23a2e4c345d",
+   "duplicado_de": null,
+   "espaco": "walk-in shower (detail)",
+   "estilo": "warm minimal spa",
+   "influencias": [
+    "Mediterranean/Moroccan (handmade glossy tile)",
+    "hotel minimal"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 2,
+   "assinatura": "Shower · vertical glossy handmade tiles, full-width lit ledge niche, cove LED, brushed brass",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-MN-06",
+    "PEC-MN-07",
+    "PEC-MN-58"
+   ],
+   "analise": "conhecimento/design/referencias/mediterraneo-natural/REF-MN-33.md"
+  },
+  {
+   "id": "REF-MN-34",
+   "pasta": "mediterraneo-natural",
+   "ficheiro": "f61c7eadb910da0d00b1e92cfd3c2098.jpg",
+   "caminho": "_trabalho/referencias/mediterraneo-natural/f61c7eadb910da0d00b1e92cfd3c2098.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 118462,
+   "px": [
+    736,
+    1104
+   ],
+   "sha1": "d3ec9ba9ad58",
+   "duplicado_de": null,
+   "espaco": "open plan — kitchen bar (left), living (right)",
+   "estilo": "desert modern / Tulum earth",
+   "influencias": [
+    "Mediterranean",
+    "wabi-sabi",
+    "boho"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 2,
+   "assinatura": "Open plan · Tulum earth: clay plaster cave, microcement bar, stump tables, giant woven pendant",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-MN-17",
+    "PEC-MN-02",
+    "PEC-MN-05",
+    "PEC-MN-23",
+    "PEC-MN-66",
+    "PEC-MN-67",
+    "PEC-MN-32",
+    "PEC-MN-38",
+    "PEC-MN-34",
+    "PEC-MN-16",
+    "PEC-MN-25"
+   ],
+   "analise": "conhecimento/design/referencias/mediterraneo-natural/REF-MN-34.md"
+  },
+  {
+   "id": "REF-MN-35",
+   "pasta": "mediterraneo-natural",
+   "ficheiro": "f77f1380f95b723af407cf9d11f9861c.jpg",
+   "caminho": "_trabalho/referencias/mediterraneo-natural/f77f1380f95b723af407cf9d11f9861c.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 191650,
+   "px": [
+    736,
+    1307
+   ],
+   "sha1": "6b4b7b7bbad5",
+   "duplicado_de": null,
+   "espaco": "dining room opening to a courtyard",
+   "estilo": "rustic Mediterranean luxe, Provence / Tuscany",
+   "influencias": [
+    "farmhouse",
+    "organic modern (bouclé)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "Dining · Provençal luxe: reclaimed beams, tumbled travertine, slab-pedestal table, gourd pendants, courtyard",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-MN-36",
+    "PEC-MN-46",
+    "PEC-MN-13",
+    "PEC-MN-02",
+    "PEC-MN-32",
+    "PEC-MN-09",
+    "PEC-MN-38",
+    "PEC-MN-33"
+   ],
+   "analise": "conhecimento/design/referencias/mediterraneo-natural/REF-MN-35.md"
+  },
+  {
+   "id": "REF-MN-36",
+   "pasta": "mediterraneo-natural",
+   "ficheiro": "ff80d8488c6b1334532fad721412a8ea.jpg",
+   "caminho": "_trabalho/referencias/mediterraneo-natural/ff80d8488c6b1334532fad721412a8ea.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 142335,
+   "px": [
+    736,
+    1104
+   ],
+   "sha1": "a5d907c33be5",
+   "duplicado_de": null,
+   "espaco": "open kitchen + dining, staircase",
+   "estilo": "modern Mediterranean / warm farmhouse",
+   "influencias": [
+    "Scandinavian (light oak)",
+    "farmhouse"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 2,
+   "assinatura": "Kitchen-dining · family Mediterranean: beams, plastered stair with arch, plaster hood, rattan pendants, jute",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-MN-36",
+    "PEC-MN-37",
+    "PEC-MN-10",
+    "PEC-MN-39",
+    "PEC-MN-17",
+    "PEC-MN-02",
+    "PEC-MN-13",
+    "PEC-MN-47",
+    "PEC-MN-08",
+    "PEC-MN-38"
+   ],
+   "analise": "conhecimento/design/referencias/mediterraneo-natural/REF-MN-36.md"
+  },
+  {
+   "id": "REF-NC-01",
+   "pasta": "nordico-claro",
+   "ficheiro": "020ff6517809fd440953a0db2f67f328.jpg",
+   "caminho": "_trabalho/referencias/nordico-claro/020ff6517809fd440953a0db2f67f328.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 73601,
+   "px": [
+    736,
+    1104
+   ],
+   "sha1": "c07a84a6fa4b",
+   "duplicado_de": null,
+   "espaco": "bathroom (compact, walk-in shower + vanity + WC)",
+   "estilo": "warm Nordic / soft minimal",
+   "influencias": [
+    "Japandi (oak + warm beige)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "warm-white tile box, floating light-oak vanity, round mirror between two opal sconces",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-01",
+    "PEC-NC-02",
+    "PEC-NC-03"
+   ],
+   "analise": "conhecimento/design/referencias/nordico-claro/REF-NC-01.md"
+  },
+  {
+   "id": "REF-NC-02",
+   "pasta": "nordico-claro",
+   "ficheiro": "08b567f9d8db8b3ef42fae6db3ba4963.jpg",
+   "caminho": "_trabalho/referencias/nordico-claro/08b567f9d8db8b3ef42fae6db3ba4963.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 76084,
+   "px": [
+    736,
+    1075
+   ],
+   "sha1": "62beed200d5f",
+   "duplicado_de": null,
+   "espaco": "living room open to a kitchen",
+   "estilo": "classic light Scandinavian",
+   "influencias": [
+    "none strong (a touch of classic cornice)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "white box, pale oak boards, sheer linen and full daylight",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-04",
+    "PEC-NC-05",
+    "PEC-NC-06",
+    "PEC-NC-07",
+    "PEC-NC-61"
+   ],
+   "analise": "conhecimento/design/referencias/nordico-claro/REF-NC-02.md"
+  },
+  {
+   "id": "REF-NC-03",
+   "pasta": "nordico-claro",
+   "ficheiro": "16aaf283d096771b94ab220a489a5653.jpg",
+   "caminho": "_trabalho/referencias/nordico-claro/16aaf283d096771b94ab220a489a5653.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 170785,
+   "px": [
+    1086,
+    1448
+   ],
+   "sha1": "32e295351bd7",
+   "duplicado_de": null,
+   "espaco": "living room open to a kitchen with island",
+   "estilo": "warm Nordic / Japandi",
+   "influencias": [
+    "Japanese paper lamps",
+    "\"quiet luxury\" travertine"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "cream bouclé modular sofa, travertine block table, paper lanterns",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-NC-08",
+    "PEC-NC-09",
+    "PEC-NC-10",
+    "PEC-NC-11",
+    "PEC-NC-12",
+    "PEC-NC-13",
+    "PEC-NC-61"
+   ],
+   "analise": "conhecimento/design/referencias/nordico-claro/REF-NC-03.md"
+  },
+  {
+   "id": "REF-NC-04",
+   "pasta": "nordico-claro",
+   "ficheiro": "1b57fb4aaf0a1198af135c60ce4a42dd.jpg",
+   "caminho": "_trabalho/referencias/nordico-claro/1b57fb4aaf0a1198af135c60ce4a42dd.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 82882,
+   "px": [
+    736,
+    1104
+   ],
+   "sha1": "f80c21b7578c",
+   "duplicado_de": null,
+   "espaco": "living room, dining and kitchen in one narrow room",
+   "estilo": "warm Nordic",
+   "influencias": [
+    "Japandi softness"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "two-tone oak/cream kitchen, round oak tables, glass globes",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-05",
+    "PEC-NC-16",
+    "PEC-NC-17",
+    "PEC-NC-18",
+    "PEC-NC-29"
+   ],
+   "analise": "conhecimento/design/referencias/nordico-claro/REF-NC-04.md"
+  },
+  {
+   "id": "REF-NC-05",
+   "pasta": "nordico-claro",
+   "ficheiro": "24d9ea818d9664140788ed431e8bc50e.jpg",
+   "caminho": "_trabalho/referencias/nordico-claro/24d9ea818d9664140788ed431e8bc50e.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 73146,
+   "px": [
+    736,
+    1104
+   ],
+   "sha1": "32db783d188b",
+   "duplicado_de": null,
+   "espaco": "dining room",
+   "estilo": "warm contemporary minimal",
+   "influencias": [
+    "Nordic (oak, cream)",
+    "mid-century (globe chandelier)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "oval oak table, bouclé armchairs, brass orbit chandelier, washed perimeter walls",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-NC-16",
+    "PEC-NC-19",
+    "PEC-NC-21",
+    "PEC-NC-22",
+    "PEC-NC-61"
+   ],
+   "analise": "conhecimento/design/referencias/nordico-claro/REF-NC-05.md"
+  },
+  {
+   "id": "REF-NC-06",
+   "pasta": "nordico-claro",
+   "ficheiro": "2a9d18d3fdc51ff99c5997cd1b14870f.jpg",
+   "caminho": "_trabalho/referencias/nordico-claro/2a9d18d3fdc51ff99c5997cd1b14870f.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 134360,
+   "px": [
+    1000,
+    1500
+   ],
+   "sha1": "0fe9de72eea8",
+   "duplicado_de": null,
+   "espaco": "dining room",
+   "estilo": "warm minimal / \"quiet luxury\"",
+   "influencias": [
+    "Nordic palette",
+    "classic tray ceiling"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "cream stone racetrack table on a fluted pedestal, saucer pendant, plaster relief art",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-NC-16",
+    "PEC-NC-23",
+    "PEC-NC-25",
+    "PEC-NC-26",
+    "PEC-NC-27"
+   ],
+   "analise": "conhecimento/design/referencias/nordico-claro/REF-NC-06.md"
+  },
+  {
+   "id": "REF-NC-07",
+   "pasta": "nordico-claro",
+   "ficheiro": "40aadca5dc13b21ce4731b3ac2f269af.jpg",
+   "caminho": "_trabalho/referencias/nordico-claro/40aadca5dc13b21ce4731b3ac2f269af.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 78174,
+   "px": [
+    736,
+    1104
+   ],
+   "sha1": "3f580b3b002d",
+   "duplicado_de": null,
+   "espaco": "living room + round dining + kitchen wall",
+   "estilo": "warm minimal / Japandi",
+   "influencias": [
+    "Nordic (light oak, cream)",
+    "contemporary (black appliances, linear ceiling slots)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "stone monolith table, bouclé pouf, woven cone pendant, greige kitchen",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-NC-07",
+    "PEC-NC-09",
+    "PEC-NC-16",
+    "PEC-NC-18",
+    "PEC-NC-28",
+    "PEC-NC-29",
+    "PEC-NC-31"
+   ],
+   "analise": "conhecimento/design/referencias/nordico-claro/REF-NC-07.md"
+  },
+  {
+   "id": "REF-NC-08",
+   "pasta": "nordico-claro",
+   "ficheiro": "42d141559a8c4476e347f49e8f7da0b5.jpg",
+   "caminho": "_trabalho/referencias/nordico-claro/42d141559a8c4476e347f49e8f7da0b5.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 162742,
+   "px": [
+    896,
+    1344
+   ],
+   "sha1": "cbc417dc58eb",
+   "duplicado_de": null,
+   "espaco": "large living room (double height, sloped roof) open to the kitchen",
+   "estilo": "Nordic-Mediterranean minimal",
+   "influencias": [
+    "Ibiza/Mediterranean plaster",
+    "Alpine/Nordic timber roof"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 3,
+   "assinatura": "light rafters, white plaster, long fireplace bench",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-NC-04",
+    "PEC-NC-32",
+    "PEC-NC-33"
+   ],
+   "analise": "conhecimento/design/referencias/nordico-claro/REF-NC-08.md"
+  },
+  {
+   "id": "REF-NC-09",
+   "pasta": "nordico-claro",
+   "ficheiro": "46931f996b3392cb24e3b4043a9f0261.jpg",
+   "caminho": "_trabalho/referencias/nordico-claro/46931f996b3392cb24e3b4043a9f0261.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 96891,
+   "px": [
+    736,
+    1104
+   ],
+   "sha1": "83bd4176e062",
+   "duplicado_de": null,
+   "espaco": "bedroom (master, large, opening to a garden)",
+   "estilo": "soft warm Nordic",
+   "influencias": [
+    "contemporary \"neutral luxe\" (brass chandelier)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "ivory layers, upholstered headboard, bouclé bench, brass globe chandelier, garden glazing",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-21",
+    "PEC-NC-35",
+    "PEC-NC-36",
+    "PEC-NC-37",
+    "PEC-NC-38",
+    "PEC-NC-61"
+   ],
+   "analise": "conhecimento/design/referencias/nordico-claro/REF-NC-09.md"
+  },
+  {
+   "id": "REF-NC-10",
+   "pasta": "nordico-claro",
+   "ficheiro": "4698ed51c2611d4103cc25e25cfb00b6.jpg",
+   "caminho": "_trabalho/referencias/nordico-claro/4698ed51c2611d4103cc25e25cfb00b6.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 128481,
+   "px": [
+    736,
+    1104
+   ],
+   "sha1": "07c4ac85bcac",
+   "duplicado_de": null,
+   "espaco": "living room (medium, TV wall)",
+   "estilo": "Scandi-boho",
+   "influencias": [
+    "boho (natural fibres, terracotta/rust, pampas)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "Scandi-boho: cream sectional, fluted oak drum table, seagrass dome pendant, rust accents",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-NC-04",
+    "PEC-NC-07",
+    "PEC-NC-28",
+    "PEC-NC-29",
+    "PEC-NC-40"
+   ],
+   "analise": "conhecimento/design/referencias/nordico-claro/REF-NC-10.md"
+  },
+  {
+   "id": "REF-NC-11",
+   "pasta": "nordico-claro",
+   "ficheiro": "48954eeba3bc6f3ea83c82b95e604100.jpg",
+   "caminho": "_trabalho/referencias/nordico-claro/48954eeba3bc6f3ea83c82b95e604100.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 92843,
+   "px": [
+    576,
+    1024
+   ],
+   "sha1": "2c54d951fcca",
+   "duplicado_de": null,
+   "espaco": "kitchen open to dining and living",
+   "estilo": "warm minimal",
+   "influencias": [
+    "Nordic (light oak floor, simplicity)",
+    "\"soft luxury\" (curves, stone)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "greige rounded island, travertine-look top, lit oak niche, bouclé stools",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-NC-09",
+    "PEC-NC-13",
+    "PEC-NC-17",
+    "PEC-NC-18",
+    "PEC-NC-25",
+    "PEC-NC-43"
+   ],
+   "analise": "conhecimento/design/referencias/nordico-claro/REF-NC-11.md"
+  },
+  {
+   "id": "REF-NC-12",
+   "pasta": "nordico-claro",
+   "ficheiro": "576d163c759f9a39749d94d3f04888cf.jpg",
+   "caminho": "_trabalho/referencias/nordico-claro/576d163c759f9a39749d94d3f04888cf.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 74487,
+   "px": [
+    736,
+    1104
+   ],
+   "sha1": "624961c3fd05",
+   "duplicado_de": null,
+   "espaco": "kitchen (large, open)",
+   "estilo": "contemporary minimal with Nordic warmth",
+   "influencias": [
+    "modern Italian kitchen (sintered stone, linear light)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "light-stone waterfall island with oak seating face, oak band of wall units, black linear pendant",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-NC-13",
+    "PEC-NC-18",
+    "PEC-NC-43"
+   ],
+   "analise": "conhecimento/design/referencias/nordico-claro/REF-NC-12.md"
+  },
+  {
+   "id": "REF-NC-13",
+   "pasta": "nordico-claro",
+   "ficheiro": "6fef15897dc7522517ca9e05fd25b6a7.jpg",
+   "caminho": "_trabalho/referencias/nordico-claro/6fef15897dc7522517ca9e05fd25b6a7.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 92045,
+   "px": [
+    736,
+    1104
+   ],
+   "sha1": "357587da4afd",
+   "duplicado_de": null,
+   "espaco": "dining room",
+   "estilo": "Japandi / warm Nordic",
+   "influencias": [
+    "wabi-sabi (textured organic pendants)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "long oak racetrack table, wrapped oak-frame chairs, three organic \"pebble\" pendants",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-19",
+    "PEC-NC-22",
+    "PEC-NC-50",
+    "PEC-NC-51"
+   ],
+   "analise": "conhecimento/design/referencias/nordico-claro/REF-NC-13.md"
+  },
+  {
+   "id": "REF-NC-14",
+   "pasta": "nordico-claro",
+   "ficheiro": "940f17dc59957019c9da653bea150b68.jpg",
+   "caminho": "_trabalho/referencias/nordico-claro/940f17dc59957019c9da653bea150b68.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 86173,
+   "px": [
+    736,
+    1113
+   ],
+   "sha1": "367226ffcd48",
+   "duplicado_de": null,
+   "espaco": "kitchen with island",
+   "estilo": "warm Japandi / warm Nordic",
+   "influencias": [
+    "Mediterranean warmth (palm, sun)",
+    "organic modern"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "fluted oak wall over a lit shelf, ribbed tile backsplash, wave pendant, bouclé stools",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-NC-13",
+    "PEC-NC-18",
+    "PEC-NC-43",
+    "PEC-NC-52",
+    "PEC-NC-53"
+   ],
+   "analise": "conhecimento/design/referencias/nordico-claro/REF-NC-14.md"
+  },
+  {
+   "id": "REF-NC-15",
+   "pasta": "nordico-claro",
+   "ficheiro": "Elegant_Brass_Alabaster_Chandelier_Layered_Halo_Pendant_Light_5.webp",
+   "caminho": "_trabalho/referencias/nordico-claro/Elegant_Brass_Alabaster_Chandelier_Layered_Halo_Pendant_Light_5.webp",
+   "formato": "webp",
+   "extensao_engana": false,
+   "bytes": 73046,
+   "px": [
+    713,
+    713
+   ],
+   "sha1": "a85403c3ae9e",
+   "duplicado_de": null,
+   "espaco": "living + dining + kitchen; the image is a seller's lifestyle render for a pendant light (the file name is the product listing title), not a pure product cut-out",
+   "estilo": "warm contemporary with Nordic base",
+   "influencias": [
+    "\"soft glam\" (brass + alabaster)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "layered \"alabaster halo\" brass chandeliers, marble island, oak slat screen",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-NC-13",
+    "PEC-NC-16",
+    "PEC-NC-29",
+    "PEC-NC-43",
+    "PEC-NC-53",
+    "PEC-NC-54"
+   ],
+   "analise": "conhecimento/design/referencias/nordico-claro/REF-NC-15.md"
+  },
+  {
+   "id": "REF-NC-16",
+   "pasta": "nordico-claro",
+   "ficheiro": "a073b811a0c08c39abf7c6770b85b458.jpg",
+   "caminho": "_trabalho/referencias/nordico-claro/a073b811a0c08c39abf7c6770b85b458.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 146693,
+   "px": [
+    1125,
+    1704
+   ],
+   "sha1": "cdd0141cb581",
+   "duplicado_de": null,
+   "espaco": "kitchen (L-shaped run + island)",
+   "estilo": "warm Nordic / Japandi",
+   "influencias": [
+    "English \"soft colour\" kitchens (sage)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "sage-green wall units, oak base units, warm limestone top and backsplash, fluted island face",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-13",
+    "PEC-NC-17",
+    "PEC-NC-18",
+    "PEC-NC-43",
+    "PEC-NC-53"
+   ],
+   "analise": "conhecimento/design/referencias/nordico-claro/REF-NC-16.md"
+  },
+  {
+   "id": "REF-NC-17",
+   "pasta": "nordico-claro",
+   "ficheiro": "a169b739ede17d4e5358bb57067a9212.jpg",
+   "caminho": "_trabalho/referencias/nordico-claro/a169b739ede17d4e5358bb57067a9212.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 50949,
+   "px": [
+    735,
+    588
+   ],
+   "sha1": "c9059c219755",
+   "duplicado_de": null,
+   "espaco": "bedroom (large, with dressing corner)",
+   "estilo": "soft \"curvy\" warm Nordic",
+   "influencias": [
+    "organic modern (arches, rounded corners)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "rounded bouclé bed, lit arched niche, perimeter cove, rounded oak furniture",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-03",
+    "PEC-NC-17",
+    "PEC-NC-22",
+    "PEC-NC-35",
+    "PEC-NC-37",
+    "PEC-NC-38",
+    "PEC-NC-55",
+    "PEC-NC-56"
+   ],
+   "analise": "conhecimento/design/referencias/nordico-claro/REF-NC-17.md"
+  },
+  {
+   "id": "REF-NC-18",
+   "pasta": "nordico-claro",
+   "ficheiro": "aaa32ba20a4587c9b8bab60f45e6271e.jpg",
+   "caminho": "_trabalho/referencias/nordico-claro/aaa32ba20a4587c9b8bab60f45e6271e.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 66292,
+   "px": [
+    800,
+    1280
+   ],
+   "sha1": "cb4028e53f42",
+   "duplicado_de": null,
+   "espaco": "kitchen with island (large, very bright)",
+   "estilo": "Nordic minimal — the cool/white end",
+   "influencias": [
+    "contemporary minimal"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "white handleless wall with an oak-lined open niche, white stone waterfall island, oak stools",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-13",
+    "PEC-NC-18",
+    "PEC-NC-25",
+    "PEC-NC-43"
+   ],
+   "analise": "conhecimento/design/referencias/nordico-claro/REF-NC-18.md"
+  },
+  {
+   "id": "REF-NC-19",
+   "pasta": "nordico-claro",
+   "ficheiro": "b2023259444d9594b86e9e0d0c478d5c.jpg",
+   "caminho": "_trabalho/referencias/nordico-claro/b2023259444d9594b86e9e0d0c478d5c.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 115201,
+   "px": [
+    1200,
+    1200
+   ],
+   "sha1": "016170b744e8",
+   "duplicado_de": null,
+   "espaco": "bedroom (medium)",
+   "estilo": "Nordic minimal / Japandi",
+   "influencias": [
+    "Japanese restraint (low bed, slats)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "wide oak headboard panel with floating bedsides, teardrop pendants, tray-ceiling cove, slatted wall",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-17",
+    "PEC-NC-22",
+    "PEC-NC-53",
+    "PEC-NC-57"
+   ],
+   "analise": "conhecimento/design/referencias/nordico-claro/REF-NC-19.md"
+  },
+  {
+   "id": "REF-NC-20",
+   "pasta": "nordico-claro",
+   "ficheiro": "b5cd7d59df18569755e13ec924d68fc3.webp",
+   "caminho": "_trabalho/referencias/nordico-claro/b5cd7d59df18569755e13ec924d68fc3.webp",
+   "formato": "webp",
+   "extensao_engana": false,
+   "bytes": 326638,
+   "px": [
+    1086,
+    1448
+   ],
+   "sha1": "94870d90cab5",
+   "duplicado_de": "REF-MN-22",
+   "espaco": "bathroom (vanity wall)",
+   "estilo": "warm Mediterranean-natural with Nordic joinery",
+   "influencias": [
+    "Nordic (light fluted oak)",
+    "Mediterranean (beige marble, olive, sun)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "fluted oak floating vanity, beige marble block basin, alabaster globe sconce (duplicate)",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-NC-01",
+    "PEC-NC-02",
+    "PEC-NC-03"
+   ],
+   "analise": "conhecimento/design/referencias/nordico-claro/REF-NC-20.md"
+  },
+  {
+   "id": "REF-NC-21",
+   "pasta": "nordico-claro",
+   "ficheiro": "be87341f91e5daa32fd8555283c611e7.jpg",
+   "caminho": "_trabalho/referencias/nordico-claro/be87341f91e5daa32fd8555283c611e7.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 36017,
+   "px": [
+    621,
+    621
+   ],
+   "sha1": "1ec5b02d034a",
+   "duplicado_de": null,
+   "espaco": "bathroom (medium, bath + walk-in shower + vanity)",
+   "estilo": "warm Nordic / Japandi spa",
+   "influencias": [
+    "hotel spa"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "warm beige tile box, freestanding bath, lit niche, floating oak vanity with under-glow",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-01",
+    "PEC-NC-03",
+    "PEC-NC-55"
+   ],
+   "analise": "conhecimento/design/referencias/nordico-claro/REF-NC-21.md"
+  },
+  {
+   "id": "REF-NC-22",
+   "pasta": "nordico-claro",
+   "ficheiro": "c43c452620c5ebc6d99947eaac6113be.jpg",
+   "caminho": "_trabalho/referencias/nordico-claro/c43c452620c5ebc6d99947eaac6113be.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 94005,
+   "px": [
+    736,
+    883
+   ],
+   "sha1": "63b0fb8e1ae9",
+   "duplicado_de": null,
+   "espaco": "bedroom",
+   "estilo": "Japandi / warm Nordic",
+   "influencias": [
+    "wabi-sabi (lime plaster, relief art)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "half-height oak panelling lit on top, textured plaster wall, capsule headboard, petal pendant",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-26",
+    "PEC-NC-35",
+    "PEC-NC-53",
+    "PEC-NC-58",
+    "PEC-NC-59"
+   ],
+   "analise": "conhecimento/design/referencias/nordico-claro/REF-NC-22.md"
+  },
+  {
+   "id": "REF-NC-23",
+   "pasta": "nordico-claro",
+   "ficheiro": "d896a20db5b861b007d2f2b3fa6ad882.jpg",
+   "caminho": "_trabalho/referencias/nordico-claro/d896a20db5b861b007d2f2b3fa6ad882.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 68431,
+   "px": [
+    736,
+    1104
+   ],
+   "sha1": "5417ae744f3f",
+   "duplicado_de": null,
+   "espaco": "bedroom (small-medium)",
+   "estilo": "classic warm Scandinavian",
+   "influencias": [
+    "farmhouse-light (landscape print, black rod)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "linen headboard bed, oak bedsides, gourd lamps, rattan dome pendant, landscape print",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-07",
+    "PEC-NC-35",
+    "PEC-NC-37",
+    "PEC-NC-38"
+   ],
+   "analise": "conhecimento/design/referencias/nordico-claro/REF-NC-23.md"
+  },
+  {
+   "id": "REF-NC-24",
+   "pasta": "nordico-claro",
+   "ficheiro": "de5655df36d02737f7b2fb03e53690aa.jpg",
+   "caminho": "_trabalho/referencias/nordico-claro/de5655df36d02737f7b2fb03e53690aa.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 107082,
+   "px": [
+    736,
+    1104
+   ],
+   "sha1": "f81c1fd7551c",
+   "duplicado_de": null,
+   "espaco": "kitchen with island",
+   "estilo": "warm Nordic / Japandi",
+   "influencias": [
+    "craft (solid stools, pleated shades)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "cream wall units, oak base and tall units, diagonal stone backsplash, slatted oak island, pleated pendants",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-10",
+    "PEC-NC-13",
+    "PEC-NC-18",
+    "PEC-NC-43",
+    "PEC-NC-53"
+   ],
+   "analise": "conhecimento/design/referencias/nordico-claro/REF-NC-24.md"
+  },
+  {
+   "id": "REF-NC-25",
+   "pasta": "nordico-claro",
+   "ficheiro": "download (1).png",
+   "caminho": "_trabalho/referencias/nordico-claro/download (1).png",
+   "formato": "png",
+   "extensao_engana": false,
+   "bytes": 2073672,
+   "px": [
+    1152,
+    2048
+   ],
+   "sha1": "c7e44a8ce25e",
+   "duplicado_de": null,
+   "espaco": "kitchen (L-shaped) + dining corner",
+   "estilo": "warm Nordic",
+   "influencias": [
+    "Japandi (woven pendants)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "cream + oak band kitchen, three lit seagrass bell pendants, round oak table",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-07",
+    "PEC-NC-16",
+    "PEC-NC-18",
+    "PEC-NC-29"
+   ],
+   "analise": "conhecimento/design/referencias/nordico-claro/REF-NC-25.md"
+  },
+  {
+   "id": "REF-NC-26",
+   "pasta": "nordico-claro",
+   "ficheiro": "download.png",
+   "caminho": "_trabalho/referencias/nordico-claro/download.png",
+   "formato": "png",
+   "extensao_engana": false,
+   "bytes": 2690368,
+   "px": [
+    1152,
+    2048
+   ],
+   "sha1": "032a6bf6bbd2",
+   "duplicado_de": null,
+   "espaco": "dining room",
+   "estilo": "warm contemporary with Nordic base",
+   "influencias": [
+    "\"neutral luxe\" (gold-leaf art, brass)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "oak slab-leg table, cut-out-back chairs, brass bar with opal globes, tray cove + curtain wash",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-NC-16",
+    "PEC-NC-19",
+    "PEC-NC-21",
+    "PEC-NC-22",
+    "PEC-NC-27"
+   ],
+   "analise": "conhecimento/design/referencias/nordico-claro/REF-NC-26.md"
+  },
+  {
+   "id": "REF-NC-27",
+   "pasta": "nordico-claro",
+   "ficheiro": "e07220c54596a42e5d0f50740b717c3b.jpg",
+   "caminho": "_trabalho/referencias/nordico-claro/e07220c54596a42e5d0f50740b717c3b.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 59666,
+   "px": [
+    736,
+    1097
+   ],
+   "sha1": "3d5fbc0ea47e",
+   "duplicado_de": null,
+   "espaco": "bathroom (vanity + walk-in shower)",
+   "estilo": "warm Nordic spa",
+   "influencias": [
+    "contemporary (matte black fittings)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "backlit round mirror, floating oak vanity with under-glow, oak shelves, black fittings",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-01",
+    "PEC-NC-03",
+    "PEC-NC-22"
+   ],
+   "analise": "conhecimento/design/referencias/nordico-claro/REF-NC-27.md"
+  },
+  {
+   "id": "REF-NC-28",
+   "pasta": "nordico-claro",
+   "ficheiro": "e9e7645b9c77e8ab024aab79b82c8896.jpg",
+   "caminho": "_trabalho/referencias/nordico-claro/e9e7645b9c77e8ab024aab79b82c8896.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 139069,
+   "px": [
+    941,
+    1672
+   ],
+   "sha1": "153593d056a1",
+   "duplicado_de": null,
+   "espaco": "dining room",
+   "estilo": "Japandi / warm Nordic",
+   "influencias": [
+    "classic cornice architecture"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "oak racetrack table on fluted drums, oak-frame padded chairs, opal saucer pendant, fluted sideboard",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-19",
+    "PEC-NC-25",
+    "PEC-NC-27",
+    "PEC-NC-38",
+    "PEC-NC-50"
+   ],
+   "analise": "conhecimento/design/referencias/nordico-claro/REF-NC-28.md"
+  },
+  {
+   "id": "REF-NC-29",
+   "pasta": "nordico-claro",
+   "ficheiro": "eaf53a926d04b44803c6b03a5154b48d.webp",
+   "caminho": "_trabalho/referencias/nordico-claro/eaf53a926d04b44803c6b03a5154b48d.webp",
+   "formato": "webp",
+   "extensao_engana": false,
+   "bytes": 46166,
+   "px": [
+    1080,
+    1080
+   ],
+   "sha1": "1104cb4c3646",
+   "duplicado_de": null,
+   "espaco": "dining area open to the living room",
+   "estilo": "classic Danish / Scandinavian",
+   "influencias": [
+    "mid-century Danish design"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "Y-back oak chairs with cord seats, brass bar with cream domes, white sheers, cool light",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-04",
+    "PEC-NC-05",
+    "PEC-NC-19",
+    "PEC-NC-21",
+    "PEC-NC-60"
+   ],
+   "analise": "conhecimento/design/referencias/nordico-claro/REF-NC-29.md"
+  },
+  {
+   "id": "REF-NC-30",
+   "pasta": "nordico-claro",
+   "ficheiro": "ed0b642392bf4162a4135b1dbe7745e5.jpg",
+   "caminho": "_trabalho/referencias/nordico-claro/ed0b642392bf4162a4135b1dbe7745e5.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 94097,
+   "px": [
+    736,
+    1104
+   ],
+   "sha1": "b9551a4aac8e",
+   "duplicado_de": null,
+   "espaco": "living room (double height) + kitchen + dining under a mezzanine",
+   "estilo": "contemporary Nordic",
+   "influencias": [
+    "minimal architecture (white planes, glass balustrade)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "white volumes, mezzanine, deep white sofa, oak kitchen and dining beyond",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-04",
+    "PEC-NC-05",
+    "PEC-NC-17",
+    "PEC-NC-59"
+   ],
+   "analise": "conhecimento/design/referencias/nordico-claro/REF-NC-30.md"
+  },
+  {
+   "id": "REF-NC-31",
+   "pasta": "nordico-claro",
+   "ficheiro": "f04d7faa860c6ca73fe220c3e889d6d9.jpg",
+   "caminho": "_trabalho/referencias/nordico-claro/f04d7faa860c6ca73fe220c3e889d6d9.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 132621,
+   "px": [
+    736,
+    1308
+   ],
+   "sha1": "ee33c4daa1f0",
+   "duplicado_de": null,
+   "espaco": "living room open to a kitchen",
+   "estilo": "warm minimal / Mediterranean-Nordic",
+   "influencias": [
+    "Mediterranean (olive garden, plaster, pale stone floor)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "deep cream sectional, stone block table, lit plaster niche shelves, glowing ceiling step",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-NC-08",
+    "PEC-NC-09",
+    "PEC-NC-22",
+    "PEC-NC-55",
+    "PEC-NC-61"
+   ],
+   "analise": "conhecimento/design/referencias/nordico-claro/REF-NC-31.md"
+  },
+  {
+   "id": "REF-NC-32",
+   "pasta": "nordico-claro",
+   "ficheiro": "f347c1aeb4b5a3e8f97bd75feb870acb.jpg",
+   "caminho": "_trabalho/referencias/nordico-claro/f347c1aeb4b5a3e8f97bd75feb870acb.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 90929,
+   "px": [
+    980,
+    1078
+   ],
+   "sha1": "19019077e2fc",
+   "duplicado_de": null,
+   "espaco": "kitchen (large, high ceiling)",
+   "estilo": "Nordic minimal luxe",
+   "influencias": [
+    "contemporary luxury (brass, wine wall, coffer)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "white wall of tall units, fluted oak wall units, white waterfall island with toe-kick glow, brass rods",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-13",
+    "PEC-NC-17",
+    "PEC-NC-18",
+    "PEC-NC-22",
+    "PEC-NC-43",
+    "PEC-NC-53"
+   ],
+   "analise": "conhecimento/design/referencias/nordico-claro/REF-NC-32.md"
+  },
+  {
+   "id": "REF-NC-33",
+   "pasta": "nordico-claro",
+   "ficheiro": "f4f319eca8447cc25422ac7f67d16405.jpg",
+   "caminho": "_trabalho/referencias/nordico-claro/f4f319eca8447cc25422ac7f67d16405.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 178335,
+   "px": [
+    1024,
+    1536
+   ],
+   "sha1": "7f8fd47b4078",
+   "duplicado_de": null,
+   "espaco": "bathroom (medium; vanity, wall-hung WC, walk-in shower)",
+   "estilo": "warm Nordic spa",
+   "influencias": [
+    "Japandi (baskets, jute)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "long floating oak vanity with open shelf and under-glow, backlit mirror, lit shower niche, black fittings",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-01",
+    "PEC-NC-03",
+    "PEC-NC-22",
+    "PEC-NC-55"
+   ],
+   "analise": "conhecimento/design/referencias/nordico-claro/REF-NC-33.md"
+  },
+  {
+   "id": "REF-NC-34",
+   "pasta": "nordico-claro",
+   "ficheiro": "f7e0281ddb03e3da642cbd2eae4e0c99.jpg",
+   "caminho": "_trabalho/referencias/nordico-claro/f7e0281ddb03e3da642cbd2eae4e0c99.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 82002,
+   "px": [
+    736,
+    981
+   ],
+   "sha1": "b6787c02b80a",
+   "duplicado_de": null,
+   "espaco": "bedroom (medium-large)",
+   "estilo": "classic warm Scandinavian",
+   "influencias": [
+    "farmhouse-light (landscape painting, panel door, cornice)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "light oak wardrobe wall, woven-cord bench, rattan dome pendant, sage and oatmeal textiles",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-07",
+    "PEC-NC-35",
+    "PEC-NC-36",
+    "PEC-NC-37",
+    "PEC-NC-38",
+    "PEC-NC-56"
+   ],
+   "analise": "conhecimento/design/referencias/nordico-claro/REF-NC-34.md"
+  },
+  {
+   "id": "REF-NC-35",
+   "pasta": "nordico-claro",
+   "ficheiro": "fada9d4e91fc678c8139fea4bdd05b43.jpg",
+   "caminho": "_trabalho/referencias/nordico-claro/fada9d4e91fc678c8139fea4bdd05b43.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 96094,
+   "px": [
+    736,
+    1307
+   ],
+   "sha1": "974bda92043e",
+   "duplicado_de": null,
+   "espaco": "dining room",
+   "estilo": "warm Nordic / neutral luxe",
+   "influencias": [
+    "hospitality styling (set table, gold cutlery)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "oak racetrack on a fluted drum, tub chairs, linen drum pendant, tray-ceiling cove",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-NC-16",
+    "PEC-NC-22",
+    "PEC-NC-23",
+    "PEC-NC-27",
+    "PEC-NC-31",
+    "PEC-NC-38"
+   ],
+   "analise": "conhecimento/design/referencias/nordico-claro/REF-NC-35.md"
+  },
+  {
+   "id": "REF-NC-36",
+   "pasta": "nordico-claro",
+   "ficheiro": "fd366fea612a556a42ad66f709ee8c59.jpg",
+   "caminho": "_trabalho/referencias/nordico-claro/fd366fea612a556a42ad66f709ee8c59.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 35691,
+   "px": [
+    690,
+    494
+   ],
+   "sha1": "200abe2a0022",
+   "duplicado_de": null,
+   "espaco": "bedroom (large)",
+   "estilo": "warm minimal / wabi-sabi Japandi",
+   "influencias": [
+    "Mediterranean (lime plaster, arched opening)"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 2,
+   "assinatura": "monochrome greige plaster, low bed, dome pendants, drum bedsides, lit niche shelves, arch",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-NC-09",
+    "PEC-NC-12",
+    "PEC-NC-17",
+    "PEC-NC-26",
+    "PEC-NC-35",
+    "PEC-NC-55",
+    "PEC-NC-61"
+   ],
+   "analise": "conhecimento/design/referencias/nordico-claro/REF-NC-36.md"
+  },
+  {
+   "id": "REF-NC-37",
+   "pasta": "nordico-claro",
+   "ficheiro": "ff037e3c82d71f34d6b71c0fe9971609.jpg",
+   "caminho": "_trabalho/referencias/nordico-claro/ff037e3c82d71f34d6b71c0fe9971609.jpg",
+   "formato": "jpeg",
+   "extensao_engana": false,
+   "bytes": 74777,
+   "px": [
+    736,
+    981
+   ],
+   "sha1": "4607c622648b",
+   "duplicado_de": null,
+   "espaco": "bathroom (narrow, vanity + walk-in shower)",
+   "estilo": "organic warm minimal / wabi-sabi",
+   "influencias": [
+    "Mediterranean (plaster, stone)",
+    "antique (faded rug, rustic stool)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "lime-plaster walls, stone-clad shower with lit niche, oak vanity with thick marble top, brass, vintage rug",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-NC-01",
+    "PEC-NC-02",
+    "PEC-NC-03",
+    "PEC-NC-06",
+    "PEC-NC-55",
+    "PEC-NC-61"
+   ],
+   "analise": "conhecimento/design/referencias/nordico-claro/REF-NC-37.md"
+  }
+ ],
+ "analisadas": 145
+}

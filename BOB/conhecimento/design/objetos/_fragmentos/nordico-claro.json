@@ -1,0 +1,877 @@
+{
+ "pasta": "nordico-claro",
+ "objetos": [
+  {
+   "id": "PEC-NC-01",
+   "nome": "floating oak vanity family",
+   "categoria": "casa-de-banho",
+   "refs": [
+    "REF-NC-01",
+    "REF-NC-20",
+    "REF-NC-21",
+    "REF-NC-27",
+    "REF-NC-33",
+    "REF-NC-37"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/casa-de-banho/PEC-NC-01.md"
+  },
+  {
+   "id": "PEC-NC-02",
+   "nome": "wall sconce family: opal cylinder or alabaster globe on brass",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-NC-01",
+    "REF-NC-20",
+    "REF-NC-37"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-NC-02.md"
+  },
+  {
+   "id": "PEC-NC-03",
+   "nome": "mirror family: round, pill, soft rectangle; thin brass frame or LED backlight",
+   "categoria": "decoracao",
+   "refs": [
+    "REF-NC-01",
+    "REF-NC-17",
+    "REF-NC-20",
+    "REF-NC-21",
+    "REF-NC-27",
+    "REF-NC-33",
+    "REF-NC-37"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/decoracao/PEC-NC-03.md"
+  },
+  {
+   "id": "PEC-NC-04",
+   "nome": "sofa family: low L-sofa / deep sofa in light fabric",
+   "categoria": "sofas-poltronas",
+   "refs": [
+    "REF-NC-02",
+    "REF-NC-08",
+    "REF-NC-10",
+    "REF-NC-29",
+    "REF-NC-30"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "A",
+   "complexidade": "alta",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/sofas-poltronas/PEC-NC-04.md"
+  },
+  {
+   "id": "PEC-NC-05",
+   "nome": "round oak coffee table family: ring shelf, arched legs, thick legs",
+   "categoria": "mesas",
+   "refs": [
+    "REF-NC-02",
+    "REF-NC-04",
+    "REF-NC-29",
+    "REF-NC-30"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-NC-05.md"
+  },
+  {
+   "id": "PEC-NC-06",
+   "nome": "small stool family: round oak / rustic wood",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-NC-02",
+    "REF-NC-37"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/cadeiras-bancos/PEC-NC-06.md"
+  },
+  {
+   "id": "PEC-NC-07",
+   "nome": "woven natural-fibre pendant family: rattan, seagrass, bell, dome, cone",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-NC-02",
+    "REF-NC-07",
+    "REF-NC-10",
+    "REF-NC-23",
+    "REF-NC-25",
+    "REF-NC-34"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-NC-07.md"
+  },
+  {
+   "id": "PEC-NC-08",
+   "nome": "deep modular sofa family in cream bouclé / linen",
+   "categoria": "sofas-poltronas",
+   "refs": [
+    "REF-NC-03",
+    "REF-NC-31"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "A",
+   "complexidade": "alta",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/sofas-poltronas/PEC-NC-08.md"
+  },
+  {
+   "id": "PEC-NC-09",
+   "nome": "stone block / cylinder table family: coffee, side, bedside",
+   "categoria": "mesas",
+   "refs": [
+    "REF-NC-03",
+    "REF-NC-07",
+    "REF-NC-11",
+    "REF-NC-31",
+    "REF-NC-36"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "A",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-NC-09.md"
+  },
+  {
+   "id": "PEC-NC-10",
+   "nome": "paper / fabric pleated pendant family: pumpkin and cone",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-NC-03",
+    "REF-NC-24"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-NC-10.md"
+  },
+  {
+   "id": "PEC-NC-11",
+   "nome": "lantern floor lamp: opal globe in a black metal frame",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-NC-03"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-NC-11.md"
+  },
+  {
+   "id": "PEC-NC-12",
+   "nome": "round bouclé lounge armchair (tub)",
+   "categoria": "sofas-poltronas",
+   "refs": [
+    "REF-NC-03",
+    "REF-NC-36"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/sofas-poltronas/PEC-NC-12.md"
+  },
+  {
+   "id": "PEC-NC-13",
+   "nome": "bar stool family: solid oak, bouclé + oak, upholstered + metal",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-NC-03",
+    "REF-NC-11",
+    "REF-NC-12",
+    "REF-NC-14",
+    "REF-NC-15",
+    "REF-NC-16",
+    "REF-NC-18",
+    "REF-NC-24",
+    "REF-NC-32"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/cadeiras-bancos/PEC-NC-13.md"
+  },
+  {
+   "id": "PEC-NC-16",
+   "nome": "upholstered shell / tub dining chair family",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-NC-04",
+    "REF-NC-05",
+    "REF-NC-06",
+    "REF-NC-07",
+    "REF-NC-15",
+    "REF-NC-25",
+    "REF-NC-26",
+    "REF-NC-35"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/cadeiras-bancos/PEC-NC-16.md"
+  },
+  {
+   "id": "PEC-NC-17",
+   "nome": "small pendant family: glass globe, opal globe, matte dome, ceramic teardrop, slim rod",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-NC-04",
+    "REF-NC-11",
+    "REF-NC-16",
+    "REF-NC-17",
+    "REF-NC-19",
+    "REF-NC-30",
+    "REF-NC-32",
+    "REF-NC-36"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-NC-17.md"
+  },
+  {
+   "id": "PEC-NC-18",
+   "nome": "handleless kitchen run family: two-tone, three-layer, white with oak niche, all-oak",
+   "categoria": "carpintaria-cozinha",
+   "refs": [
+    "REF-NC-04",
+    "REF-NC-07",
+    "REF-NC-11",
+    "REF-NC-12",
+    "REF-NC-14",
+    "REF-NC-16",
+    "REF-NC-18",
+    "REF-NC-24",
+    "REF-NC-25",
+    "REF-NC-32"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "A",
+   "complexidade": "alta",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/carpintaria-cozinha/PEC-NC-18.md"
+  },
+  {
+   "id": "PEC-NC-19",
+   "nome": "oak dining table family: oval on drums, racetrack on fluted drums, slab legs, straight legs",
+   "categoria": "mesas",
+   "refs": [
+    "REF-NC-05",
+    "REF-NC-13",
+    "REF-NC-26",
+    "REF-NC-28",
+    "REF-NC-29"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-NC-19.md"
+  },
+  {
+   "id": "PEC-NC-21",
+   "nome": "brass multi-light fitting family: orbit, branch, linear bar",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-NC-05",
+    "REF-NC-09",
+    "REF-NC-26",
+    "REF-NC-29"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "alta",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-NC-21.md"
+  },
+  {
+   "id": "PEC-NC-22",
+   "nome": "perimeter LED family: ceiling slot, cove, tray ceiling, curtain pocket, ceiling step",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-NC-05",
+    "REF-NC-13",
+    "REF-NC-17",
+    "REF-NC-19",
+    "REF-NC-26",
+    "REF-NC-27",
+    "REF-NC-31",
+    "REF-NC-32",
+    "REF-NC-33",
+    "REF-NC-35"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "A",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-NC-22.md"
+  },
+  {
+   "id": "PEC-NC-23",
+   "nome": "racetrack table on a single wide fluted pedestal (stone or oak)",
+   "categoria": "mesas",
+   "refs": [
+    "REF-NC-06",
+    "REF-NC-35"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-NC-23.md"
+  },
+  {
+   "id": "PEC-NC-25",
+   "nome": "opal disc / saucer pendant family",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-NC-06",
+    "REF-NC-11",
+    "REF-NC-18",
+    "REF-NC-28"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-NC-25.md"
+  },
+  {
+   "id": "PEC-NC-26",
+   "nome": "textured plaster relief artwork family",
+   "categoria": "decoracao",
+   "refs": [
+    "REF-NC-06",
+    "REF-NC-22",
+    "REF-NC-36"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/decoracao/PEC-NC-26.md"
+  },
+  {
+   "id": "PEC-NC-27",
+   "nome": "low oak sideboard: handleless or fluted",
+   "categoria": "carpintaria-cozinha",
+   "refs": [
+    "REF-NC-06",
+    "REF-NC-26",
+    "REF-NC-28",
+    "REF-NC-35"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/carpintaria-cozinha/PEC-NC-27.md"
+  },
+  {
+   "id": "PEC-NC-28",
+   "nome": "pouf family: bouclé drum, braided seagrass",
+   "categoria": "sofas-poltronas",
+   "refs": [
+    "REF-NC-07",
+    "REF-NC-10"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/sofas-poltronas/PEC-NC-28.md"
+  },
+  {
+   "id": "PEC-NC-29",
+   "nome": "round oak dining table family: plain pedestal, fluted drum, splayed legs",
+   "categoria": "mesas",
+   "refs": [
+    "REF-NC-04",
+    "REF-NC-07",
+    "REF-NC-10",
+    "REF-NC-15",
+    "REF-NC-25"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-NC-29.md"
+  },
+  {
+   "id": "PEC-NC-31",
+   "nome": "linen drum shade light family: floor lamp and pendant",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-NC-07",
+    "REF-NC-35"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-NC-31.md"
+  },
+  {
+   "id": "PEC-NC-32",
+   "nome": "exposed light-timber ceiling: rafters over boards",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-NC-08"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-NC-32.md"
+  },
+  {
+   "id": "PEC-NC-33",
+   "nome": "built-in plaster fireplace bench with log niches",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-NC-08"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-NC-33.md"
+  },
+  {
+   "id": "PEC-NC-35",
+   "nome": "upholstered bed family: linen straight headboard, bouclé rounded, capsule two-lobe, low platform",
+   "categoria": "camas-texteis",
+   "refs": [
+    "REF-NC-09",
+    "REF-NC-17",
+    "REF-NC-22",
+    "REF-NC-23",
+    "REF-NC-34",
+    "REF-NC-36"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/camas-texteis/PEC-NC-35.md"
+  },
+  {
+   "id": "PEC-NC-36",
+   "nome": "bed-foot bench family: bouclé capsule / woven cord on oak",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-NC-09",
+    "REF-NC-34"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/cadeiras-bancos/PEC-NC-36.md"
+  },
+  {
+   "id": "PEC-NC-37",
+   "nome": "oak bedroom casework: bedside table, chest of drawers, dresser",
+   "categoria": "mesas",
+   "refs": [
+    "REF-NC-09",
+    "REF-NC-17",
+    "REF-NC-23",
+    "REF-NC-34"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-NC-37.md"
+  },
+  {
+   "id": "PEC-NC-38",
+   "nome": "table lamp family: ceramic base + linen shade; opal mushroom",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-NC-09",
+    "REF-NC-17",
+    "REF-NC-23",
+    "REF-NC-28",
+    "REF-NC-34",
+    "REF-NC-35"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-NC-38.md"
+  },
+  {
+   "id": "PEC-NC-40",
+   "nome": "oak and cane TV / media unit",
+   "categoria": "carpintaria-cozinha",
+   "refs": [
+    "REF-NC-10"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/carpintaria-cozinha/PEC-NC-40.md"
+  },
+  {
+   "id": "PEC-NC-43",
+   "nome": "kitchen island family: rounded end, waterfall, slatted or fluted oak face",
+   "categoria": "carpintaria-cozinha",
+   "refs": [
+    "REF-NC-11",
+    "REF-NC-12",
+    "REF-NC-14",
+    "REF-NC-15",
+    "REF-NC-16",
+    "REF-NC-18",
+    "REF-NC-24",
+    "REF-NC-32"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/carpintaria-cozinha/PEC-NC-43.md"
+  },
+  {
+   "id": "PEC-NC-50",
+   "nome": "oak-frame upholstered dining chair family",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-NC-13",
+    "REF-NC-28"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "A",
+   "complexidade": "alta",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/cadeiras-bancos/PEC-NC-50.md"
+  },
+  {
+   "id": "PEC-NC-51",
+   "nome": "organic textured \"pebble\" pendant",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-NC-13"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-NC-51.md"
+  },
+  {
+   "id": "PEC-NC-52",
+   "nome": "wave-shaped fabric / paper pendant",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-NC-14"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-NC-52.md"
+  },
+  {
+   "id": "PEC-NC-53",
+   "nome": "oak wall panelling family: fluted, slatted, half-height boarded",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-NC-14",
+    "REF-NC-15",
+    "REF-NC-16",
+    "REF-NC-19",
+    "REF-NC-22",
+    "REF-NC-24",
+    "REF-NC-32"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "A",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-NC-53.md"
+  },
+  {
+   "id": "PEC-NC-54",
+   "nome": "layered translucent \"halo\" chandelier, round and linear",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-NC-15"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "alta",
+   "dimensoes": "desconhecidas",
+   "design_reconhecivel": "commercial product named in the file name of REF-NC-15 (no designer attribution)",
+   "ficheiro": "objetos/iluminacao/PEC-NC-54.md"
+  },
+  {
+   "id": "PEC-NC-55",
+   "nome": "wall niche with hidden LED family: arched, rectangular, shower, built-in shelving",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-NC-17",
+    "REF-NC-21",
+    "REF-NC-31",
+    "REF-NC-33",
+    "REF-NC-36",
+    "REF-NC-37"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "A",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-NC-55.md"
+  },
+  {
+   "id": "PEC-NC-56",
+   "nome": "light oak wardrobe with long bar pulls",
+   "categoria": "carpintaria-cozinha",
+   "refs": [
+    "REF-NC-17",
+    "REF-NC-34"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/carpintaria-cozinha/PEC-NC-56.md"
+  },
+  {
+   "id": "PEC-NC-57",
+   "nome": "wide headboard panel with floating bedside drawers",
+   "categoria": "camas-texteis",
+   "refs": [
+    "REF-NC-19"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "A",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/camas-texteis/PEC-NC-57.md"
+  },
+  {
+   "id": "PEC-NC-58",
+   "nome": "petal mesh pendant",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-NC-22"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "alta",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-NC-58.md"
+  },
+  {
+   "id": "PEC-NC-59",
+   "nome": "lounge armchair with exposed wood frame",
+   "categoria": "sofas-poltronas",
+   "refs": [
+    "REF-NC-22",
+    "REF-NC-30"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "B",
+   "complexidade": "alta",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/sofas-poltronas/PEC-NC-59.md"
+  },
+  {
+   "id": "PEC-NC-60",
+   "nome": "Y-back oak dining chair with paper-cord seat",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-NC-29"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "A",
+   "complexidade": "alta",
+   "dimensoes": "conhecidas",
+   "design_reconhecivel": "CH24 Wishbone chair, Hans J. Wegner / Carl Hansen & Søn (ALTA)",
+   "ficheiro": "objetos/cadeiras-bancos/PEC-NC-60.md"
+  },
+  {
+   "id": "PEC-NC-61",
+   "nome": "rug family: chunky jute, loop/ribbed wool, shag, carved tone-on-tone, vintage",
+   "categoria": "tapetes",
+   "refs": [
+    "REF-NC-02",
+    "REF-NC-03",
+    "REF-NC-05",
+    "REF-NC-09",
+    "REF-NC-31",
+    "REF-NC-36",
+    "REF-NC-37"
+   ],
+   "estilos": [
+    "nordico-claro"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/tapetes/PEC-NC-61.md"
+  }
+ ]
+}

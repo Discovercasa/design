@@ -1,0 +1,758 @@
+{
+ "pasta": "brutalista",
+ "imagens": [
+  {
+   "id": "REF-BR-01",
+   "espaco": "bedroom",
+   "estilo": "soft brutalism / wabi-sabi monochrome",
+   "influencias": [
+    "wabi-sabi",
+    "Japandi",
+    "Mediterranean \"cave\" plaster"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "monolithic grey plaster cell: plinth bed, display niche, two fibre pendants",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-01",
+    "PEC-BR-02",
+    "PEC-BR-03",
+    "PEC-BR-04",
+    "PEC-BR-45"
+   ]
+  },
+  {
+   "id": "REF-BR-02",
+   "espaco": "kitchen (open, with island)",
+   "estilo": "warm / Mediterranean brutalism",
+   "influencias": [
+    "Mediterranean modern",
+    "Japandi (oak + concrete)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "monolithic concrete island, oak drawers and floating oak shelves, olive grove view",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-05",
+    "PEC-BR-06",
+    "PEC-BR-07",
+    "PEC-BR-24"
+   ]
+  },
+  {
+   "id": "REF-BR-03",
+   "espaco": "living room (double-height urban loft)",
+   "estilo": "luxe urban brutalism",
+   "influencias": [
+    "contemporary warm luxury",
+    "Japandi (olive tree, bouclé)",
+    "industrial loft"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "loft: tie-hole concrete fireplace wall, backlit shelving, curved bouclé sofa",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-08",
+    "PEC-BR-09",
+    "PEC-BR-10",
+    "PEC-BR-11",
+    "PEC-BR-12",
+    "PEC-BR-13",
+    "PEC-BR-14",
+    "PEC-BR-15",
+    "PEC-BR-16"
+   ]
+  },
+  {
+   "id": "REF-BR-04",
+   "espaco": "bathroom (en-suite with walk-in shower)",
+   "estilo": "Mediterranean soft brutalism / wabi-sabi",
+   "influencias": [
+    "Mediterranean natural (arches, limestone, olive)",
+    "Japandi"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "sand microcement cave: trough sink, lit niches, skylit walk-in shower, crazy-paving floor",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-BR-17",
+    "PEC-BR-18",
+    "PEC-BR-19",
+    "PEC-BR-04",
+    "PEC-BR-71"
+   ]
+  },
+  {
+   "id": "REF-BR-05",
+   "espaco": "bedroom",
+   "estilo": "soft brutalism, warm greige",
+   "influencias": [
+    "wabi-sabi (branches, black vases)",
+    "contemporary warm"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "concrete-panel wall with LED ledge, plinth bed, relief art, lit shelving",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-01",
+    "PEC-BR-10",
+    "PEC-BR-20",
+    "PEC-BR-21",
+    "PEC-BR-22",
+    "PEC-BR-23",
+    "PEC-BR-24",
+    "PEC-BR-34"
+   ]
+  },
+  {
+   "id": "REF-BR-06",
+   "espaco": "kitchen + corridor + living (open plan)",
+   "estilo": "warm minimal brutalism",
+   "influencias": [
+    "contemporary warm (oak, travertine)",
+    "tropical-modern patio"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "board-marked concrete ceiling, oak tall units, travertine floor, skylight",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-25",
+    "PEC-BR-26",
+    "PEC-BR-27",
+    "PEC-BR-28",
+    "PEC-BR-71"
+   ]
+  },
+  {
+   "id": "REF-BR-07",
+   "espaco": "living room (high-rise, floor-to-ceiling glazing)",
+   "estilo": "pure / urban brutalism",
+   "influencias": [
+    "minimal",
+    "Italian low-seating modern"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "board-formed concrete box, warm wall-washing cove, low grey sofa, marble slab table",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-29",
+    "PEC-BR-30",
+    "PEC-BR-31",
+    "PEC-BR-32"
+   ]
+  },
+  {
+   "id": "REF-BR-08",
+   "espaco": "living room",
+   "estilo": "soft brutalism / wabi-sabi",
+   "influencias": [
+    "wabi-sabi",
+    "minimal Mediterranean"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "greige plaster shell, low linen sofa, chunky jute rug, pebble table, branches",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-29",
+    "PEC-BR-33",
+    "PEC-BR-21",
+    "PEC-BR-34",
+    "PEC-BR-35",
+    "PEC-BR-04"
+   ]
+  },
+  {
+   "id": "REF-BR-09",
+   "espaco": "kitchen (with island and bar)",
+   "estilo": "rustic / tropical brutalism",
+   "influencias": [
+    "organic rustic",
+    "tropical modern",
+    "wabi-sabi"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 2,
+   "assinatura": "board-formed concrete wall, timber plank ceiling, reclaimed-wood units, live-edge bar",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-BR-26",
+    "PEC-BR-37",
+    "PEC-BR-38",
+    "PEC-BR-80"
+   ]
+  },
+  {
+   "id": "REF-BR-10",
+   "espaco": "bathroom (double vanity wall)",
+   "estilo": "soft brutalism / wabi-sabi",
+   "influencias": [
+    "Mediterranean natural",
+    "Japandi (cane, turned wood)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "microcement alcove: double trough sink, backlit round mirrors, lit niche shelving, reclaimed oak",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-17",
+    "PEC-BR-18",
+    "PEC-BR-39",
+    "PEC-BR-40",
+    "PEC-BR-41"
+   ]
+  },
+  {
+   "id": "REF-BR-11",
+   "espaco": "living room (large, double height, glazed to a valley)",
+   "estilo": "rustic / wabi-sabi brutalism",
+   "influencias": [
+    "Tulum-style organic",
+    "rural stone house",
+    "ethnic decor"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "grey plaster with figure niches, dry-stone pier, dark beams, white low sofas, reclaimed timber tables",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-BR-29",
+    "PEC-BR-36",
+    "PEC-BR-42",
+    "PEC-BR-18",
+    "PEC-BR-43",
+    "PEC-BR-44",
+    "PEC-BR-45",
+    "PEC-BR-04"
+   ]
+  },
+  {
+   "id": "REF-BR-12",
+   "espaco": "living + kitchen (open plan, double height)",
+   "estilo": "industrial / tropical brutalism",
+   "influencias": [
+    "industrial loft (steel glazing, black)",
+    "1970s conversation pit",
+    "tropical modern"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "double-height concrete hall, sunken sage-corduroy pit, black kitchen, steel glazing",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-46",
+    "PEC-BR-29",
+    "PEC-BR-47",
+    "PEC-BR-48",
+    "PEC-BR-49",
+    "PEC-BR-19",
+    "PEC-BR-04"
+   ]
+  },
+  {
+   "id": "REF-BR-13",
+   "espaco": "kitchen",
+   "estilo": "warm minimal brutalism",
+   "influencias": [
+    "Japandi",
+    "contemporary warm"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "microcement frame island with oak infill, floating overhead volume with LED, spool stools",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-05",
+    "PEC-BR-50",
+    "PEC-BR-51",
+    "PEC-BR-41",
+    "PEC-BR-04",
+    "PEC-BR-71"
+   ]
+  },
+  {
+   "id": "REF-BR-14",
+   "espaco": "living room (converted industrial loft)",
+   "estilo": "industrial brutalism",
+   "influencias": [
+    "industrial loft",
+    "mid-century modern (walnut sideboard, arc lamp)",
+    "contemporary warm"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "weathered raw concrete loft, grey sectional, travertine drum table, cognac shell chair, arc lamp",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-09",
+    "PEC-BR-52",
+    "PEC-BR-53",
+    "PEC-BR-54",
+    "PEC-BR-15",
+    "PEC-BR-32",
+    "PEC-BR-04"
+   ]
+  },
+  {
+   "id": "REF-BR-15",
+   "espaco": "living room (double height, with mezzanine)",
+   "estilo": "dark / moody brutalism",
+   "influencias": [
+    "contemporary luxury minimal"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "double-height concrete TV wall, floating concrete media bench with underglow, lit niche",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-55",
+    "PEC-BR-10",
+    "PEC-BR-29",
+    "PEC-BR-04"
+   ]
+  },
+  {
+   "id": "REF-BR-16",
+   "espaco": "bedroom",
+   "estilo": "light / Scandinavian brutalism",
+   "influencias": [
+    "Scandinavian minimal",
+    "Japandi"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 2,
+   "assinatura": "single raw-concrete bed wall in a white room, low walnut bed, black sconces",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-56",
+    "PEC-BR-57",
+    "PEC-BR-15"
+   ]
+  },
+  {
+   "id": "REF-BR-17",
+   "espaco": "living room (large, high, open to a terrace and countryside)",
+   "estilo": "rural / Mediterranean brutalism",
+   "influencias": [
+    "Tuscan/rural farmhouse (stone, arches, timber ceiling)",
+    "wabi-sabi"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "rural concrete hall at golden hour: arched steel windows, stone wall, log bench, track spots",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-29",
+    "PEC-BR-55",
+    "PEC-BR-15",
+    "PEC-BR-58",
+    "PEC-BR-34",
+    "PEC-BR-20",
+    "PEC-BR-41",
+    "PEC-BR-80"
+   ]
+  },
+  {
+   "id": "REF-BR-18",
+   "espaco": "bedroom",
+   "estilo": "warm brutalism (concrete + timber)",
+   "influencias": [
+    "tropical modern (slatted screen)",
+    "Japandi"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "board-formed concrete box, vertical timber slat headboard, floating timber bed, sun stripes",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-59",
+    "PEC-BR-01",
+    "PEC-BR-60",
+    "PEC-BR-32"
+   ]
+  },
+  {
+   "id": "REF-BR-19",
+   "espaco": "bathroom",
+   "estilo": "Japandi / warm minimal with mineral slabs",
+   "influencias": [
+    "Japandi",
+    "Scandinavian",
+    "soft brutalism"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 2,
+   "assinatura": "stone-slab walls, oak ceiling and cladding, freestanding tub, floating oak vanity",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-BR-61",
+    "PEC-BR-62",
+    "PEC-BR-79",
+    "PEC-BR-04",
+    "PEC-BR-80"
+   ]
+  },
+  {
+   "id": "REF-BR-20",
+   "espaco": "bathroom / guest WC (detail view)",
+   "estilo": "warm brutalism",
+   "influencias": [
+    "wabi-sabi (dried grasses, stone bowl)",
+    "Japandi"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "porous concrete-look slabs, WC ledge, thick timber vanity block, stone vessel basin",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-63",
+    "PEC-BR-24",
+    "PEC-BR-04"
+   ]
+  },
+  {
+   "id": "REF-BR-21",
+   "espaco": "bedroom",
+   "estilo": "pure brutalism with mid-century wood",
+   "influencias": [
+    "mid-century modern",
+    "Scandinavian"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 2,
+   "assinatura": "concrete panel walls, dark walnut platform bed, corner glazing onto a forest",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-56"
+   ]
+  },
+  {
+   "id": "REF-BR-22",
+   "espaco": "kitchen + dining (open plan, garden doors)",
+   "estilo": "industrial brutalism",
+   "influencias": [
+    "industrial loft",
+    "Scandinavian (oak table)",
+    "contemporary"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "coffered concrete beams, suspended black tracks, concrete island, oak table",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-05",
+    "PEC-BR-48",
+    "PEC-BR-41",
+    "PEC-BR-64",
+    "PEC-BR-65",
+    "PEC-BR-66",
+    "PEC-BR-67",
+    "PEC-BR-15"
+   ]
+  },
+  {
+   "id": "REF-BR-23",
+   "espaco": "living room (double height, glazed to a walled courtyard)",
+   "estilo": "pure brutalism, warm",
+   "influencias": [
+    "Japanese concrete modernism (Ando-like walls)",
+    "contemporary minimal"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "double-height in-situ concrete, sun diagonal, moss-green low sofa, travertine block table",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-29",
+    "PEC-BR-30",
+    "PEC-BR-20",
+    "PEC-BR-68",
+    "PEC-BR-04",
+    "PEC-BR-32"
+   ]
+  },
+  {
+   "id": "REF-BR-24",
+   "espaco": "kitchen",
+   "estilo": "dark / moody brutalism",
+   "influencias": [
+    "industrial (enamel domes)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "dark concrete-panel room at night, waterfall concrete island, black domes, lit black shelf",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-05",
+    "PEC-BR-24",
+    "PEC-BR-07",
+    "PEC-BR-27"
+   ]
+  },
+  {
+   "id": "REF-BR-25",
+   "espaco": "kitchen + dining (open to a patio and pool)",
+   "estilo": "tropical / Mediterranean soft brutalism",
+   "influencias": [
+    "tropical modern (lattice, breeze blocks, palms)",
+    "Mediterranean natural",
+    "Scandinavian (Y-back chairs)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "indoor-outdoor limestone kitchen, linear skylight, walnut units, lattice screen, pool",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-BR-05",
+    "PEC-BR-07",
+    "PEC-BR-69",
+    "PEC-BR-70",
+    "PEC-BR-67",
+    "PEC-BR-65",
+    "PEC-BR-71",
+    "PEC-BR-15",
+    "PEC-BR-04"
+   ]
+  },
+  {
+   "id": "REF-BR-26",
+   "espaco": "bedroom (resort-like, warm climate)",
+   "estilo": "rustic / Tulum-style wabi-sabi brutalism",
+   "influencias": [
+    "wabi-sabi",
+    "Mexican/tropical rustic",
+    "ethnic textiles"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "raw concrete ceiling, plaster partition, wide timber platform bed, terracotta urns, fan",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-BR-01",
+    "PEC-BR-72",
+    "PEC-BR-04",
+    "PEC-BR-21",
+    "PEC-BR-34",
+    "PEC-BR-43",
+    "PEC-BR-60",
+    "PEC-BR-73"
+   ]
+  },
+  {
+   "id": "REF-BR-27",
+   "espaco": "living + kitchen + dining (open loft)",
+   "estilo": "rustic-industrial brutalism",
+   "influencias": [
+    "industrial loft",
+    "rustic farmhouse",
+    "wabi-sabi"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 2,
+   "assinatura": "rustic-industrial concrete loft, patinated pendants, reclaimed timber, glossy floor",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-BR-07",
+    "PEC-BR-74",
+    "PEC-BR-29",
+    "PEC-BR-60",
+    "PEC-BR-65",
+    "PEC-BR-34",
+    "PEC-BR-04"
+   ]
+  },
+  {
+   "id": "REF-BR-28",
+   "espaco": "living room",
+   "estilo": "contemporary grey brutalism",
+   "influencias": [
+    "commercial contemporary",
+    "minimal"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 2,
+   "assinatura": "concrete-panel TV wall with oak panels and vertical LED slot, track spots, grey sectional",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-54",
+    "PEC-BR-31",
+    "PEC-BR-41",
+    "PEC-BR-53",
+    "PEC-BR-13"
+   ]
+  },
+  {
+   "id": "REF-BR-29",
+   "espaco": "living room (with stair, two storeys)",
+   "estilo": "warm urban brutalism",
+   "influencias": [
+    "contemporary warm",
+    "mid-century (leather chair, walnut)",
+    "biophilic (plants)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "cosy urban concrete: cast stair with LED soffit, cream bouclé sectional, oak shelf, plants",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-29",
+    "PEC-BR-58",
+    "PEC-BR-07",
+    "PEC-BR-75",
+    "PEC-BR-76",
+    "PEC-BR-31",
+    "PEC-BR-34",
+    "PEC-BR-22",
+    "PEC-BR-15"
+   ]
+  },
+  {
+   "id": "REF-BR-30",
+   "espaco": "bedroom (with open wardrobe)",
+   "estilo": "dark / hotel brutalism",
+   "influencias": [
+    "luxury hotel minimal"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "concrete panel box at night: perimeter cove, LED ledge, plinth bed, slim pendants, lit wardrobe",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-01",
+    "PEC-BR-23",
+    "PEC-BR-31",
+    "PEC-BR-02",
+    "PEC-BR-10",
+    "PEC-BR-32",
+    "PEC-BR-34",
+    "PEC-BR-04"
+   ]
+  },
+  {
+   "id": "REF-BR-31",
+   "espaco": "kitchen",
+   "estilo": "wabi-sabi / Japanese soft brutalism",
+   "influencias": [
+    "wabi-sabi",
+    "Japandi",
+    "rustic"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 2,
+   "assinatura": "taupe microcement shell, rustic oak tall units, concrete island, beam-block stools, woven pendants",
+   "encaixa": "parcial",
+   "objetos": [
+    "PEC-BR-05",
+    "PEC-BR-25",
+    "PEC-BR-77",
+    "PEC-BR-43",
+    "PEC-BR-78",
+    "PEC-BR-04"
+   ]
+  },
+  {
+   "id": "REF-BR-32",
+   "espaco": "kitchen",
+   "estilo": "warm minimal brutalism",
+   "influencias": [
+    "contemporary warm luxury",
+    "Japandi"
+   ],
+   "confianca": "MÉDIA",
+   "relevancia": 2,
+   "assinatura": "taupe concrete-look slab fronts, veined stone splash with LED, speckled waterfall island, slatted timber ceiling",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-05",
+    "PEC-BR-51",
+    "PEC-BR-27",
+    "PEC-BR-79",
+    "PEC-BR-80"
+   ]
+  },
+  {
+   "id": "REF-BR-33",
+   "espaco": "bathroom (vanity wall)",
+   "estilo": "Mediterranean rustic",
+   "influencias": [
+    "Provençal/Mediterranean farmhouse",
+    "wabi-sabi"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 2,
+   "assinatura": "limewash and beams, reclaimed trestle vanity, travertine bowl, stone-and-brass sconces",
+   "encaixa": "nao",
+   "objetos": [
+    "PEC-BR-63",
+    "PEC-BR-81",
+    "PEC-BR-04"
+   ]
+  },
+  {
+   "id": "REF-BR-34",
+   "espaco": "bathroom (small, with walk-in shower)",
+   "estilo": "industrial dark brutalism",
+   "influencias": [
+    "industrial (Crittall-type screen, cage pendant)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "dark microcement, black steel grid shower screen, basalt bowl on oak shelf, track and cage pendant",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-63",
+    "PEC-BR-82",
+    "PEC-BR-41",
+    "PEC-BR-79"
+   ]
+  },
+  {
+   "id": "REF-BR-35",
+   "espaco": "kitchen",
+   "estilo": "warm forest brutalism",
+   "influencias": [
+    "Scandinavian cabin modern",
+    "Japandi"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "smoked oak box in a pine forest, concrete island, lit open shelves over a veined stone splash",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-05",
+    "PEC-BR-25",
+    "PEC-BR-07",
+    "PEC-BR-80"
+   ]
+  },
+  {
+   "id": "REF-BR-36",
+   "espaco": "living room (with stair and dining beyond)",
+   "estilo": "luxe urban brutalism",
+   "influencias": [
+    "contemporary luxury",
+    "mid-century (lounge chair)"
+   ],
+   "confianca": "ALTA",
+   "relevancia": 3,
+   "assinatura": "board-formed concrete hall, cantilevered stair, glass-globe cluster, black marble table, cognac lounge chair",
+   "encaixa": "sim",
+   "objetos": [
+    "PEC-BR-29",
+    "PEC-BR-30",
+    "PEC-BR-52",
+    "PEC-BR-76",
+    "PEC-BR-79",
+    "PEC-BR-32",
+    "PEC-BR-15"
+   ]
+  }
+ ]
+}

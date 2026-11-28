@@ -1,0 +1,1412 @@
+{
+ "pasta": "contemporaneo-quente",
+ "gerado": "2026-11-28",
+ "total": 79,
+ "objetos": [
+  {
+   "id": "PEC-CQ-01",
+   "nome": "Kitchen island family, warm contemporary",
+   "categoria": "carpintaria-cozinha",
+   "refs": [
+    "REF-CQ-01",
+    "REF-CQ-07",
+    "REF-CQ-08",
+    "REF-CQ-10",
+    "REF-CQ-14",
+    "REF-CQ-15",
+    "REF-CQ-18"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/carpintaria-cozinha/PEC-CQ-01.md"
+  },
+  {
+   "id": "PEC-CQ-02",
+   "nome": "Upholstered bar stool family (wood or metal frame)",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-CQ-01",
+    "REF-CQ-07",
+    "REF-CQ-14"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/cadeiras-bancos/PEC-CQ-02.md"
+  },
+  {
+   "id": "PEC-CQ-03",
+   "nome": "Opal globe pendant with brass ring",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-CQ-01"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-CQ-03.md"
+  },
+  {
+   "id": "PEC-CQ-04",
+   "nome": "Stone-clad hood volume with flanking lit niches",
+   "categoria": "carpintaria-cozinha",
+   "refs": [
+    "REF-CQ-01",
+    "REF-CQ-07"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/carpintaria-cozinha/PEC-CQ-04.md"
+  },
+  {
+   "id": "PEC-CQ-05",
+   "nome": "Perimeter / tray ceiling step with hidden LED cove",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-CQ-01",
+    "REF-CQ-05",
+    "REF-CQ-08",
+    "REF-CQ-11",
+    "REF-CQ-13",
+    "REF-CQ-14",
+    "REF-CQ-26",
+    "REF-CQ-31"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-CQ-05.md"
+  },
+  {
+   "id": "PEC-CQ-06",
+   "nome": "Freestanding oval bathtub, stone or solid surface",
+   "categoria": "casa-de-banho",
+   "refs": [
+    "REF-CQ-02",
+    "REF-CQ-03",
+    "REF-CQ-17",
+    "REF-CQ-28"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/casa-de-banho/PEC-CQ-06.md"
+  },
+  {
+   "id": "PEC-CQ-07",
+   "nome": "Floating vanity family: walnut or black body + thick stone top / trough",
+   "categoria": "casa-de-banho",
+   "refs": [
+    "REF-CQ-02",
+    "REF-CQ-03",
+    "REF-CQ-17",
+    "REF-CQ-22",
+    "REF-CQ-28",
+    "REF-CQ-29",
+    "REF-CQ-30"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/casa-de-banho/PEC-CQ-07.md"
+  },
+  {
+   "id": "PEC-CQ-08",
+   "nome": "Fluted stone wall cladding, grazed from above",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-CQ-02"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-CQ-08.md"
+  },
+  {
+   "id": "PEC-CQ-09",
+   "nome": "Grooved walnut relief wall tiles (chevron)",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-CQ-02"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-CQ-09.md"
+  },
+  {
+   "id": "PEC-CQ-10",
+   "nome": "Backlit mirror family (round or rectangular)",
+   "categoria": "casa-de-banho",
+   "refs": [
+    "REF-CQ-03",
+    "REF-CQ-22",
+    "REF-CQ-28",
+    "REF-CQ-29",
+    "REF-CQ-30"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/casa-de-banho/PEC-CQ-10.md"
+  },
+  {
+   "id": "PEC-CQ-11",
+   "nome": "Recessed lit niche / lit open-shelf family",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-CQ-03",
+    "REF-CQ-11",
+    "REF-CQ-15",
+    "REF-CQ-17",
+    "REF-CQ-20",
+    "REF-CQ-22",
+    "REF-CQ-24",
+    "REF-CQ-28",
+    "REF-CQ-30"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-CQ-11.md"
+  },
+  {
+   "id": "PEC-CQ-12",
+   "nome": "Wall-mounted tap set family (brushed bronze/brass, nickel, matte black)",
+   "categoria": "casa-de-banho",
+   "refs": [
+    "REF-CQ-02",
+    "REF-CQ-03",
+    "REF-CQ-17",
+    "REF-CQ-22",
+    "REF-CQ-28",
+    "REF-CQ-29",
+    "REF-CQ-30"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/casa-de-banho/PEC-CQ-12.md"
+  },
+  {
+   "id": "PEC-CQ-13",
+   "nome": "Round mirror with thin metal frame",
+   "categoria": "decoracao",
+   "refs": [
+    "REF-CQ-02"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/decoracao/PEC-CQ-13.md"
+  },
+  {
+   "id": "PEC-CQ-14",
+   "nome": "Floating handleless TV unit with LED above and below",
+   "categoria": "carpintaria-cozinha",
+   "refs": [
+    "REF-CQ-05",
+    "REF-CQ-11"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/carpintaria-cozinha/PEC-CQ-14.md"
+  },
+  {
+   "id": "PEC-CQ-15",
+   "nome": "Vertical walnut slat panel family (full height)",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-CQ-05",
+    "REF-CQ-13",
+    "REF-CQ-19",
+    "REF-CQ-22",
+    "REF-CQ-36"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-CQ-15.md"
+  },
+  {
+   "id": "PEC-CQ-16",
+   "nome": "Walnut / oak dining table family (racetrack, oval, round, slab)",
+   "categoria": "mesas",
+   "refs": [
+    "REF-CQ-06",
+    "REF-CQ-07",
+    "REF-CQ-08",
+    "REF-CQ-21",
+    "REF-CQ-33",
+    "REF-CQ-34"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-CQ-16.md"
+  },
+  {
+   "id": "PEC-CQ-17",
+   "nome": "Walnut coffee table family (thick top + recessed base or slab legs)",
+   "categoria": "mesas",
+   "refs": [
+    "REF-CQ-05",
+    "REF-CQ-08",
+    "REF-CQ-12",
+    "REF-CQ-14",
+    "REF-CQ-24",
+    "REF-CQ-31"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-CQ-17.md"
+  },
+  {
+   "id": "PEC-CQ-18",
+   "nome": "Low deep cream sofa family (plinth / bouclé modular / curvy / wood platform)",
+   "categoria": "sofas-poltronas",
+   "refs": [
+    "REF-CQ-04",
+    "REF-CQ-05",
+    "REF-CQ-08",
+    "REF-CQ-09",
+    "REF-CQ-11",
+    "REF-CQ-12",
+    "REF-CQ-14",
+    "REF-CQ-24",
+    "REF-CQ-31",
+    "REF-CQ-32"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/sofas-poltronas/PEC-CQ-18.md"
+  },
+  {
+   "id": "PEC-CQ-19",
+   "nome": "Monolithic stone coffee table (marble block / dark stone drum)",
+   "categoria": "mesas",
+   "refs": [
+    "REF-CQ-04",
+    "REF-CQ-11"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-CQ-19.md"
+  },
+  {
+   "id": "PEC-CQ-20",
+   "nome": "Bent-slat wooden bench",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-CQ-04"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/cadeiras-bancos/PEC-CQ-20.md"
+  },
+  {
+   "id": "PEC-CQ-21",
+   "nome": "Full-height flush kitchen wall (walnut, or two-tone walnut + lacquer)",
+   "categoria": "carpintaria-cozinha",
+   "refs": [
+    "REF-CQ-04",
+    "REF-CQ-08",
+    "REF-CQ-18"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/carpintaria-cozinha/PEC-CQ-21.md"
+  },
+  {
+   "id": "PEC-CQ-22",
+   "nome": "Chunky natural-fibre rug family (jute / flecked wool)",
+   "categoria": "tapetes",
+   "refs": [
+    "REF-CQ-04",
+    "REF-CQ-07",
+    "REF-CQ-11",
+    "REF-CQ-16",
+    "REF-CQ-24",
+    "REF-CQ-27",
+    "REF-CQ-32",
+    "REF-CQ-33"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/tapetes/PEC-CQ-22.md"
+  },
+  {
+   "id": "PEC-CQ-23",
+   "nome": "Olive tree in a tall planter",
+   "categoria": "decoracao",
+   "refs": [
+    "REF-CQ-04",
+    "REF-CQ-09",
+    "REF-CQ-27"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "C",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/decoracao/PEC-CQ-23.md"
+  },
+  {
+   "id": "PEC-CQ-24",
+   "nome": "Curved-back upholstered dining chair (wood or metal legs)",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-CQ-06",
+    "REF-CQ-07",
+    "REF-CQ-21",
+    "REF-CQ-33"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/cadeiras-bancos/PEC-CQ-24.md"
+  },
+  {
+   "id": "PEC-CQ-25",
+   "nome": "Paper / fabric lantern pendant family (oval, pleated, small bedside)",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-CQ-06",
+    "REF-CQ-13",
+    "REF-CQ-34"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-CQ-25.md"
+  },
+  {
+   "id": "PEC-CQ-26",
+   "nome": "Hand-built organic ceramic vases",
+   "categoria": "decoracao",
+   "refs": [
+    "REF-CQ-06"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/decoracao/PEC-CQ-26.md"
+  },
+  {
+   "id": "PEC-CQ-27",
+   "nome": "Dome pendant family (spun brass / textured concrete)",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-CQ-07",
+    "REF-CQ-27",
+    "REF-CQ-36"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-CQ-27.md"
+  },
+  {
+   "id": "PEC-CQ-28",
+   "nome": "Curtain pocket with LED wash",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-CQ-08",
+    "REF-CQ-23",
+    "REF-CQ-26",
+    "REF-CQ-35",
+    "REF-CQ-36"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-CQ-28.md"
+  },
+  {
+   "id": "PEC-CQ-29",
+   "nome": "Bouclé dining chair in a bent walnut frame (with or without arms)",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-CQ-08",
+    "REF-CQ-34"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "alta",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/cadeiras-bancos/PEC-CQ-29.md"
+  },
+  {
+   "id": "PEC-CQ-30",
+   "nome": "Shallow brass dish pendant",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-CQ-08"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-CQ-30.md"
+  },
+  {
+   "id": "PEC-CQ-31",
+   "nome": "Travertine coffee table family (pebble on cylinders / rounded rectangle on slab legs)",
+   "categoria": "mesas",
+   "refs": [
+    "REF-CQ-09",
+    "REF-CQ-32"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-CQ-31.md"
+  },
+  {
+   "id": "PEC-CQ-32",
+   "nome": "Freestanding sideboard / TV unit family (walnut, carved fronts, coloured lacquer)",
+   "categoria": "carpintaria-cozinha",
+   "refs": [
+    "REF-CQ-09",
+    "REF-CQ-31",
+    "REF-CQ-34"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/carpintaria-cozinha/PEC-CQ-32.md"
+  },
+  {
+   "id": "PEC-CQ-33",
+   "nome": "Table lamp family (opal globe on an arch base / mushroom)",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-CQ-09",
+    "REF-CQ-11",
+    "REF-CQ-31",
+    "REF-CQ-34"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-CQ-33.md"
+  },
+  {
+   "id": "PEC-CQ-34",
+   "nome": "High-pile ivory rug",
+   "categoria": "tapetes",
+   "refs": [
+    "REF-CQ-09",
+    "REF-CQ-23",
+    "REF-CQ-25"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/tapetes/PEC-CQ-34.md"
+  },
+  {
+   "id": "PEC-CQ-35",
+   "nome": "Tub / swivel armchair (velvet or bouclé)",
+   "categoria": "sofas-poltronas",
+   "refs": [
+    "REF-CQ-10",
+    "REF-CQ-14",
+    "REF-CQ-23"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/sofas-poltronas/PEC-CQ-35.md"
+  },
+  {
+   "id": "PEC-CQ-36",
+   "nome": "Coffee table with patinated metal half-drum ends",
+   "categoria": "mesas",
+   "refs": [
+    "REF-CQ-10"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-CQ-36.md"
+  },
+  {
+   "id": "PEC-CQ-37",
+   "nome": "Marble pedestal side table",
+   "categoria": "mesas",
+   "refs": [
+    "REF-CQ-10"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-CQ-37.md"
+  },
+  {
+   "id": "PEC-CQ-38",
+   "nome": "Bar stool with woven rush / paper-cord seat",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-CQ-10"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/cadeiras-bancos/PEC-CQ-38.md"
+  },
+  {
+   "id": "PEC-CQ-39",
+   "nome": "Brass fringe chandelier",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-CQ-10"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "C",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-CQ-39.md"
+  },
+  {
+   "id": "PEC-CQ-40",
+   "nome": "Wall lamp with metal dome shade (swing-arm or fixed bedside)",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-CQ-10",
+    "REF-CQ-25"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-CQ-40.md"
+  },
+  {
+   "id": "PEC-CQ-41",
+   "nome": "Wood-frame lounge armchair with loose cushions or cane",
+   "categoria": "sofas-poltronas",
+   "refs": [
+    "REF-CQ-11",
+    "REF-CQ-16"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/sofas-poltronas/PEC-CQ-41.md"
+  },
+  {
+   "id": "PEC-CQ-42",
+   "nome": "Walnut feature wall family (fireplace / media / storage)",
+   "categoria": "carpintaria-cozinha",
+   "refs": [
+    "REF-CQ-12",
+    "REF-CQ-24",
+    "REF-CQ-32"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/carpintaria-cozinha/PEC-CQ-42.md"
+  },
+  {
+   "id": "PEC-CQ-43",
+   "nome": "Floor lamp with linen shade (arc or straight stem)",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-CQ-12",
+    "REF-CQ-32"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-CQ-43.md"
+  },
+  {
+   "id": "PEC-CQ-44",
+   "nome": "Small box wall sconce (up/down)",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-CQ-12"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-CQ-44.md"
+  },
+  {
+   "id": "PEC-CQ-45",
+   "nome": "Large abstract canvas in earth tones",
+   "categoria": "decoracao",
+   "refs": [
+    "REF-CQ-12",
+    "REF-CQ-19",
+    "REF-CQ-25",
+    "REF-CQ-27",
+    "REF-CQ-32",
+    "REF-CQ-33",
+    "REF-CQ-34",
+    "REF-CQ-35"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/decoracao/PEC-CQ-45.md"
+  },
+  {
+   "id": "PEC-CQ-46",
+   "nome": "Low platform bed family (walnut / oak, wood or upholstered headboard)",
+   "categoria": "camas-texteis",
+   "refs": [
+    "REF-CQ-13",
+    "REF-CQ-16",
+    "REF-CQ-19",
+    "REF-CQ-23",
+    "REF-CQ-26",
+    "REF-CQ-27",
+    "REF-CQ-35"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/camas-texteis/PEC-CQ-46.md"
+  },
+  {
+   "id": "PEC-CQ-47",
+   "nome": "Rough split-face stone feature panel, grazed",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-CQ-13"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-CQ-47.md"
+  },
+  {
+   "id": "PEC-CQ-48",
+   "nome": "Nightstand family (floating on the band / freestanding drawer)",
+   "categoria": "mesas",
+   "refs": [
+    "REF-CQ-13",
+    "REF-CQ-16",
+    "REF-CQ-19",
+    "REF-CQ-23",
+    "REF-CQ-26",
+    "REF-CQ-35"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-CQ-48.md"
+  },
+  {
+   "id": "PEC-CQ-49",
+   "nome": "Clear glass globe pendant with filament lamp",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-CQ-14"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-CQ-49.md"
+  },
+  {
+   "id": "PEC-CQ-50",
+   "nome": "Ceramic table lamp with linen shade",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-CQ-14"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-CQ-50.md"
+  },
+  {
+   "id": "PEC-CQ-51",
+   "nome": "Upholstered pedestal bar stool with brass ring",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-CQ-15"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/cadeiras-bancos/PEC-CQ-51.md"
+  },
+  {
+   "id": "PEC-CQ-52",
+   "nome": "Organic pebble pendant with textured shade",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-CQ-15"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-CQ-52.md"
+  },
+  {
+   "id": "PEC-CQ-53",
+   "nome": "Carved-pile organic runner rug",
+   "categoria": "tapetes",
+   "refs": [
+    "REF-CQ-15"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/tapetes/PEC-CQ-53.md"
+  },
+  {
+   "id": "PEC-CQ-54",
+   "nome": "Headboard band family with LED on top (fluted terracotta / reeded walnut / flat walnut)",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-CQ-16",
+    "REF-CQ-23",
+    "REF-CQ-26",
+    "REF-CQ-35"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-CQ-54.md"
+  },
+  {
+   "id": "PEC-CQ-55",
+   "nome": "Disc wall sconce with halo",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-CQ-16"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-CQ-55.md"
+  },
+  {
+   "id": "PEC-CQ-56",
+   "nome": "Full-height wardrobe wall family (oak / walnut; lit niche, seat niche, glass doors)",
+   "categoria": "carpintaria-cozinha",
+   "refs": [
+    "REF-CQ-16",
+    "REF-CQ-25",
+    "REF-CQ-27",
+    "REF-CQ-36"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/carpintaria-cozinha/PEC-CQ-56.md"
+  },
+  {
+   "id": "PEC-CQ-57",
+   "nome": "Vertical cylinder wall sconce (alabaster / opal, brass)",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-CQ-17",
+    "REF-CQ-32"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-CQ-57.md"
+  },
+  {
+   "id": "PEC-CQ-58",
+   "nome": "Drum side table / tub-side stool (travertine, turned oak, tree stump)",
+   "categoria": "mesas",
+   "refs": [
+    "REF-CQ-03",
+    "REF-CQ-17",
+    "REF-CQ-20",
+    "REF-CQ-24",
+    "REF-CQ-28"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-CQ-58.md"
+  },
+  {
+   "id": "PEC-CQ-59",
+   "nome": "Black surface-mounted twin spotlight",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-CQ-18"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-CQ-59.md"
+  },
+  {
+   "id": "PEC-CQ-60",
+   "nome": "Woven rattan dome wall sconce",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-CQ-19"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-CQ-60.md"
+  },
+  {
+   "id": "PEC-CQ-61",
+   "nome": "Round pouf trio (velvet / woven / stone-look)",
+   "categoria": "sofas-poltronas",
+   "refs": [
+    "REF-CQ-19"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/sofas-poltronas/PEC-CQ-61.md"
+  },
+  {
+   "id": "PEC-CQ-62",
+   "nome": "Built-in window banquette with LED plinth",
+   "categoria": "carpintaria-cozinha",
+   "refs": [
+    "REF-CQ-20"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/carpintaria-cozinha/PEC-CQ-62.md"
+  },
+  {
+   "id": "PEC-CQ-63",
+   "nome": "Folded linen 'wave' pendant",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-CQ-21"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-CQ-63.md"
+  },
+  {
+   "id": "PEC-CQ-64",
+   "nome": "Back-to-wall WC (generic, colour variants)",
+   "categoria": "casa-de-banho",
+   "refs": [
+    "REF-CQ-22"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/casa-de-banho/PEC-CQ-64.md"
+  },
+  {
+   "id": "PEC-CQ-65",
+   "nome": "Cylinder pendant family (smoked glass tube / linen drum on a rod)",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-CQ-23",
+    "REF-CQ-35"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-CQ-65.md"
+  },
+  {
+   "id": "PEC-CQ-66",
+   "nome": "Tall arched floor mirror",
+   "categoria": "decoracao",
+   "refs": [
+    "REF-CQ-23"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/decoracao/PEC-CQ-66.md"
+  },
+  {
+   "id": "PEC-CQ-67",
+   "nome": "Bouclé lounge armchair in a bent walnut frame",
+   "categoria": "sofas-poltronas",
+   "refs": [
+    "REF-CQ-24"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "alta",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/sofas-poltronas/PEC-CQ-67.md"
+  },
+  {
+   "id": "PEC-CQ-68",
+   "nome": "Dome-shade floor lamp",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-CQ-24"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-CQ-68.md"
+  },
+  {
+   "id": "PEC-CQ-69",
+   "nome": "Soft-cornered plaster bed alcove",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-CQ-25"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-CQ-69.md"
+  },
+  {
+   "id": "PEC-CQ-70",
+   "nome": "Fully upholstered rounded 'cocoon' bed",
+   "categoria": "camas-texteis",
+   "refs": [
+    "REF-CQ-25"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "A",
+   "complexidade": "media",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/camas-texteis/PEC-CQ-70.md"
+  },
+  {
+   "id": "PEC-CQ-71",
+   "nome": "Round walnut drum nightstand",
+   "categoria": "mesas",
+   "refs": [
+    "REF-CQ-25"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/mesas/PEC-CQ-71.md"
+  },
+  {
+   "id": "PEC-CQ-72",
+   "nome": "Timber-board ceiling (inside–outside)",
+   "categoria": "arquitetura",
+   "refs": [
+    "REF-CQ-27"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/arquitetura/PEC-CQ-72.md"
+  },
+  {
+   "id": "PEC-CQ-73",
+   "nome": "Bouclé bench on a wood base",
+   "categoria": "cadeiras-bancos",
+   "refs": [
+    "REF-CQ-27",
+    "REF-CQ-35"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/cadeiras-bancos/PEC-CQ-73.md"
+  },
+  {
+   "id": "PEC-CQ-74",
+   "nome": "Vessel basin family (honed stone / white ceramic / rough river stone)",
+   "categoria": "casa-de-banho",
+   "refs": [
+    "REF-CQ-02",
+    "REF-CQ-28",
+    "REF-CQ-29",
+    "REF-CQ-30"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/casa-de-banho/PEC-CQ-74.md"
+  },
+  {
+   "id": "PEC-CQ-75",
+   "nome": "Faded / vintage-wash patterned rug or runner",
+   "categoria": "tapetes",
+   "refs": [
+    "REF-CQ-01",
+    "REF-CQ-31"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "C",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/tapetes/PEC-CQ-75.md"
+  },
+  {
+   "id": "PEC-CQ-76",
+   "nome": "Moulded walnut shell lounge chair",
+   "categoria": "sofas-poltronas",
+   "refs": [
+    "REF-CQ-32"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "alta",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/sofas-poltronas/PEC-CQ-76.md"
+  },
+  {
+   "id": "PEC-CQ-77",
+   "nome": "Linear plaster / stone bar pendant with bronze straps",
+   "categoria": "iluminacao",
+   "refs": [
+    "REF-CQ-33"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/iluminacao/PEC-CQ-77.md"
+  },
+  {
+   "id": "PEC-CQ-78",
+   "nome": "Sculptural curved walnut bed with integrated bench and wave headboard",
+   "categoria": "camas-texteis",
+   "refs": [
+    "REF-CQ-36"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "alta",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/camas-texteis/PEC-CQ-78.md"
+  },
+  {
+   "id": "PEC-CQ-79",
+   "nome": "Pebble-shaped textured wall panel",
+   "categoria": "decoracao",
+   "refs": [
+    "REF-CQ-36"
+   ],
+   "estilos": [
+    "contemporaneo-quente"
+   ],
+   "prioridade": "B",
+   "complexidade": "baixa",
+   "dimensoes": "estimadas",
+   "design_reconhecivel": null,
+   "ficheiro": "objetos/decoracao/PEC-CQ-79.md"
+  }
+ ]
+}
