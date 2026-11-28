@@ -30,12 +30,12 @@ def mats_cq():
     }
 
 
-def almofada_solta(nome, lado, mat, semente=0, espessura=0.03, cheio=0.085):
+def almofada_solta(nome, lado, mat, semente=0, espessura=0.03, cheio=0.085, largura=None, altura=None, repuxo=0.085,
+                   perfil=2.6):
     """A throw pillow built lying flat (front/back panels = top/bottom, seam on the perimeter), origin at its centre;
     stand it up by rotating about x."""
-    c = G.almofada(nome, lado, lado, espessura, 0.013, crown=cheio, crown_baixo=cheio, bulge=0.0, seam=0.002,
-                   seam_largura=0.05, rugas=0.007, semente=semente, res=44, edge_frac=0.12, repuxo=0.085,
-                   perfil=3.2)
+    c = G.almofada(nome, largura or lado, altura or lado, espessura, 0.013, crown=cheio, crown_baixo=cheio,
+                   bulge=0.0, rugas=0.007, semente=semente, res=48, edge_frac=0.12, repuxo=repuxo, perfil=perfil)
     for v in c.data.vertices:                    # recentre on z (built from the bottom)
         v.co.z -= espessura / 2
     M.aplicar(c, mat)
@@ -63,26 +63,33 @@ def sofa_baixo(nome="CQ_sofa_baixo", largura=2.30, prof=1.00, mats=None):
     ])
     corpo.location.z = plinto_h; M.aplicar(corpo, mats["linho"]); partes.append(corpo)
     n, interior = 2, largura - 2 * braco
+    topo_assento = deck_top + 0.19 + 0.02            # seat cushion + crown
+    esp_enc, cheio_enc, alt_enc, incl_enc = 0.035, 0.12, 0.42, math.radians(8)
+    t_enc = esp_enc + 2 * cheio_enc
+    y_enc = (hd - 0.20) - (t_enc / 2) * math.cos(incl_enc) + 0.012        # back belly on the back panel
+    z_enc = topo_assento + (alt_enc / 2) * math.cos(incl_enc) - 0.02      # lower edge sunk 2 cm into the seat
     w = interior / n
     for i in range(n):
         x = -interior / 2 + w * (i + 0.5)
-        sc = G.almofada(f"{nome}_assento{i}", w - 0.008, prof - 0.24, 0.19, 0.09, crown=0.032, crown_baixo=0.008,
-                        bulge=0.004, rugas=0.006, perfil=2.3, semente=10 + i)
+        # seat cushions as in the zoomed REF-CQ-04: a box cushion with tight edges (r ≈ 3 cm, not 9), a gently domed
+        # top, an almost vertical front with vertical puckers (user 2026-11-28: corners «demasiado rounded»)
+        sc = G.almofada(f"{nome}_assento{i}", w - 0.008, prof - 0.24, 0.19, 0.035, crown=0.042, crown_baixo=0.006,
+                        bulge=0.015, rugas=0.003, pregas=0.0032, perfil=2.0, semente=10 + i)
         sc.location = (x, -0.11, deck_top); M.aplicar(sc, mats["linho"]); partes.append(sc)
-        # back cushions: rectangular, upright, leaning a little on the straight back
-        bc = G.almofada(f"{nome}_encosto{i}", w - 0.012, 0.22, 0.40, 0.10, crown=0.035, crown_baixo=0.035,
-                        bulge=0.02, rugas=0.006, perfil=2.2, semente=20 + i)
-        bc.location = (x, hd - 0.20 - 0.11, deck_top + 0.17)
-        bc.rotation_euler = (math.radians(-7), 0, 0)
-        M.aplicar(bc, mats["linho"]); partes.append(bc)
+        # back cushions are big knife-edge cushions (two panels sewn at the perimeter): thin crisp edge, full belly,
+        # pointed top corners, leaning ≈ 8° on the straight back
+        bc = almofada_solta(f"{nome}_encosto{i}", 1.0, mats["linho"], semente=20 + i, espessura=esp_enc,
+                            cheio=cheio_enc, largura=w - 0.012, altura=alt_enc, repuxo=0.035, perfil=2.2)
+        bc.location = (x, y_enc, z_enc)
+        bc.rotation_euler = (math.radians(90) - incl_enc, 0, 0)
+        partes.append(bc)
     # throw pillows placed by contact, not by eye (user 2026-11-28: they collided with the sofa and each other):
     # each rests its lower edge on the seat and leans its back belly on the back cushion — or on the pillow behind —
     # with ≈ 1 cm of soft compression.
     inclin = math.radians(20)                         # from vertical
     esp, cheio = 0.03, 0.085
     t = esp + 2 * cheio                               # pillow thickness at its belly
-    topo_assento = deck_top + 0.19 + 0.025            # seat cushion + crown
-    frente_encosto = hd - 0.31 - 0.11 - 0.012         # back-cushion front at pillow height (belly, lean)
+    frente_encosto = y_enc - (t_enc / 2) * math.cos(incl_enc)   # the back cushions' front belly
     aperto, afundar = 0.012, 0.015
 
     def pousar(k, x, mk, s, rz, apoio_y):

@@ -26,7 +26,7 @@ def _param(p, inner, half, edge_frac):
 
 def almofada(nome, sx, sy, sz, r, crown=0.0, crown_baixo=None, bulge=0.0, seam=0.0, seam_largura=0.05,
              rugas=0.0, semente=0, res=48, edge_frac=0.46, colecao=None, subdiv=1, frente=0.0, repuxo=0.0,
-             perfil=2.0, seam_baixo=True):
+             perfil=2.0, seam_baixo=True, pregas=0.0):
     """A tailored cushion / upholstered block of size sx × sy × sz (x width, y depth, z height), edge radius r.
     crown: how much the top swells (m); crown_baixo: the bottom (default crown × 0.25); bulge: the sides;
     seam: depth of the seam groove on the top (and bottom, seam_baixo) perimeter; rugas: wrinkle amplitude (m);
@@ -76,6 +76,9 @@ def almofada(nome, sx, sy, sz, r, crown=0.0, crown_baixo=None, bulge=0.0, seam=0
             # creases gather towards the corners of the boxing, flatter on the panels
             canto = (1 - ux * 0.7) * (1 - uy * 0.7)
             off += rugas * w * (0.35 + 0.65 * (1 - abs(n.z))) * (0.6 + 0.8 * canto)
+        if pregas:   # vertical puckers on the boxing, like the gathered front of a filled seat cushion (REF-CQ-04)
+            pl = noise.noise(Vector((pos.x * 38.0, pos.y * 38.0, pos.z * 3.0)) + seed * 1.7)
+            off += pregas * pl * (1 - abs(n.z)) * (0.5 + 0.5 * uz)
         p2 = pos + n * off
         if repuxo:   # pillows: the edges pull in between the corners as the belly fills (concave sides, 'ears')
             p2.x *= 1 - repuxo * (1 - (c.y / iy) ** 2 if iy > 1e-6 else 1)

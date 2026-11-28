@@ -93,3 +93,14 @@ Entry format:
   modelled as grooves on these cushions (they read as ridges) — Applies when: upholstered frames and cushions of the
   warm/minimal styles — Exceptions: visible piping or tailored seams as a chosen detail, shown in the reference.
 - Filed in: `05-pecas.md` §8.2.
+
+### L9 — 2026-11-28 — CQ sofa cushions' corners — recurring principle
+- Problem: «os corners das almofadas que fazem parte do sofá … estão bastante diferentes e demasiado rounded, usa a imagem
+  de referência e da zoom nos detalhes»
+- Correction: zoom into the reference before modelling a piece's details: REF-CQ-04's seat cushions are box cushions
+  with tight edges (r ≈ 3 cm), a domed top and vertical puckers on the front; its back cushions are knife-edge cushions
+  (thin perimeter, full belly, pointed corners). Rebuilt that way.
+- Resulting guideline: [TEC] read the reference zoomed in (crops ×3–×4) before modelling, and match the cushion
+  construction (box vs knife-edge), edge radius and corners to it — soft does not mean round everywhere — Applies when:
+  every upholstered piece — Exceptions: none.
+- Filed in: `.claude/skills/analise-referencias/SKILL.md` (zoom crops) — pending; this lesson.

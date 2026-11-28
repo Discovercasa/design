@@ -1406,3 +1406,10 @@ circled; the close-up with the back cushions and the seat-cushion bottom edge ci
   overlapping rounded blocks fused by a voxel remesh, lightly smoothed); seam grooves removed from the sofa cushions;
   the cushion swelling now fades smoothly over the rounded edges (it stopped at the face boundary and left a fine
   crease line along every edge — the «saliências»). Quick previews of the back and the close-up sent.
+> os corners das almofadas que fazem parte do sofá não das que estão pousadas estão bastante diferentes e demasiado rounded, usa a imagem de referência e da zoom nos detalhes
+- Fact (user): the sofa's own cushions (seat and back, not the throw pillows) have corners very different from the
+  reference and far too rounded; zoom into the reference.
+- Done: zoomed REF-CQ-04 (crops ×3–×4): seat cushions are box cushions with tight edges (r ≈ 3 cm), a gently domed top
+  and an almost vertical front with vertical puckers; back cushions are big knife-edge cushions (thin crisp perimeter,
+  full belly, pointed top corners). Rebuilt both that way (`pecas_cq.sofa_baixo`; `geometria.almofada` gains `pregas`);
+  close-up beside the zoomed reference sent. Filed: `design/11-licoes.md` L9.
