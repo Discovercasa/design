@@ -1380,3 +1380,20 @@ the wall/ceiling above the wall cabinets)
 > não, a textura e a grossura das almofadas do sofá ainda não estão boas e o cadeirão no sítio de sentar tem tipo um relevo que não permitiria a ninguém sentar lá de resto está bom o cadeirão
 - Verdict (user) on piece 1: not approved yet — sofa cushions: texture and thickness not good yet; armchair: the seat has
   a relief nobody could sit on; the rest of the armchair is good. Filed: `design/11-licoes.md` L4, L5.
+> cadeirão aprovado. O sofá precisa de ajustes, selecionei algumas partes que estão erradas como por exemplo aquelas saliências que tem nas laterais e nas beiras das almofadas que não é suposto existirem. Para além disso as almofadas da parte superior que encostam a traseira do sofá estão mal e a parte de trás do sofá é suposto ser reta e a almofada encosta lá tal como na imagem de referência. As almofadas têm um aspeto muito sólido devem parecer mais "fluffy" tal como é suposto de uma almofada. Com isto das almofadas refiro-me tanto as que estão a servir de adorno como as que assentam na estrutura do sofá diretamente
+(with two annotated captures: the overall view with the arm sides, the seat-cushion front edge and the right back corner
+circled; the close-up with the back cushions and the seat-cushion bottom edge circled)
+- Verdict (user): armchair approved; sofa: remove the bulges on the arm sides and cushion edges; the sofa back must be
+  straight with the back cushions leaning on it, as in REF-CQ-04; all cushions (scatter and seat/back) must look fluffy,
+  not solid. Filed: `design/11-licoes.md` L6, L7; `05-pecas.md` §8.2 (fluffy cushions, straight back).
+- Found while fixing: the white slab floating in front of the sofa in the user's capture was the armchair's seat cushion —
+  an edit had cut the line that gave it its material and parent, so it sat at the room origin; the approved armchair
+  was showing only its body (seat ≈ 0,31). Seat restored (bouclé, full width, ≈ 0,44); the render now warns about any
+  part with no material or no parent (lesson L7). Told the user.
+> tens imagem de como ficou ?
+- Sent: the overall v3 view (final quality).
+> as almofadas que estão pousadas no sofá estão a colidir com o sofá e umas com as outras e a parte de trás do sofá mandas-me um print disso, não precisa de ter qualidade é mais para te poder guiar melhor
+- Fact (user): the throw pillows intersect the sofa and each other; wants a quick capture of the sofa's back.
+- Done: the pillows are placed by contact (lower edge on the seat, back belly leaning on the back cushion or on the
+  pillow behind, ≈ 1 cm soft compression) — `pecas_cq.sofa_baixo`; a back-view camera `sofa_tras` (back wall hidden) in
+  `render_peca.py`; quick previews of the back and of the pillows sent.

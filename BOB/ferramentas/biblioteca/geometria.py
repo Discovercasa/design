@@ -25,10 +25,12 @@ def _param(p, inner, half, edge_frac):
 
 
 def almofada(nome, sx, sy, sz, r, crown=0.0, crown_baixo=None, bulge=0.0, seam=0.0, seam_largura=0.05,
-             rugas=0.0, semente=0, res=48, edge_frac=0.46, colecao=None, subdiv=1, frente=0.0, repuxo=0.0):
+             rugas=0.0, semente=0, res=48, edge_frac=0.46, colecao=None, subdiv=1, frente=0.0, repuxo=0.0,
+             perfil=2.0, seam_baixo=True):
     """A tailored cushion / upholstered block of size sx × sy × sz (x width, y depth, z height), edge radius r.
     crown: how much the top swells (m); crown_baixo: the bottom (default crown × 0.25); bulge: the sides;
-    seam: depth of the seam groove on the top and bottom perimeters; rugas: wrinkle amplitude (m)."""
+    seam: depth of the seam groove on the top (and bottom, seam_baixo) perimeter; rugas: wrinkle amplitude (m);
+    perfil: shape of the swelling — 2 a dome, 3–4 a full 'fluffy' belly that stays high and falls near the edges."""
     hx, hy, hz = sx / 2, sy / 2, sz / 2
     r = min(r, hx * 0.98, hy * 0.98, hz * 0.98)
     ix, iy, iz = hx - r, hy - r, hz - r
@@ -48,9 +50,9 @@ def almofada(nome, sx, sy, sz, r, crown=0.0, crown_baixo=None, bulge=0.0, seam=0
         n = d.normalized()
         pos = c + n * r
         # filling: each face swells in its middle, fading to the edges
-        ux = 1 - (c.x / ix) ** 2 if ix > 1e-6 else 1
-        uy = 1 - (c.y / iy) ** 2 if iy > 1e-6 else 1
-        uz = 1 - (c.z / iz) ** 2 if iz > 1e-6 else 1
+        ux = 1 - abs(c.x / ix) ** perfil if ix > 1e-6 else 1
+        uy = 1 - abs(c.y / iy) ** perfil if iy > 1e-6 else 1
+        uz = 1 - abs(c.z / iz) ** perfil if iz > 1e-6 else 1
         top = max(n.z, 0.0) * ux * uy * crown
         bot = max(-n.z, 0.0) * ux * uy * cb
         side = (abs(n.x) * uy * uz + abs(n.y) * ux * uz) * bulge
@@ -61,11 +63,11 @@ def almofada(nome, sx, sy, sz, r, crown=0.0, crown_baixo=None, bulge=0.0, seam=0
         # seam groove where the top / bottom panel meets the boxing (half-way round the edge arc)
         if seam > 0:
             horiz = math.hypot(n.x, n.y)
-            if horiz > 0.15 and abs(n.z) > 0.15:
+            if horiz > 0.15 and abs(n.z) > 0.15 and (seam_baixo or n.z > 0):
                 ang = math.atan2(abs(n.z), horiz)
                 g = (ang - math.pi / 4) / (seam_largura * 4)
-                # a groove with a slight puff on each side, like a sewn seam pulling the fabric
-                off -= seam * (math.exp(-g * g) - 0.35 * math.exp(-((abs(g) - 1.8) ** 2) * 1.5))
+                # a plain sewn groove — no puff beside it (the puffs read as lips, user 2026-11-28)
+                off -= seam * math.exp(-g * g)
         if rugas > 0:
             w = (noise.noise(pos * 7.0 + seed) * 0.6 + noise.noise(pos * 19.0 + seed) * 0.3
                  + noise.noise(pos * 45.0 + seed) * 0.1)

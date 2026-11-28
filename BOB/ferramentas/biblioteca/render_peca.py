@@ -178,6 +178,7 @@ def cena_cq_sala(sc):
         camara(sc, "cadeirao", (0.35, 0.55, 0.98), (1.80, -0.38, 0.40), 42, (1100, 1400)) + ("REF-CQ-24",),
         camara(sc, "cadeirao_tras", (2.75, -2.05, 1.05), (1.75, -0.30, 0.40), 40, (1100, 1400)) + ("REF-CQ-24",),
         camara(sc, "sofa_perto", (-0.55, -0.55, 0.92), (0.15, 0.95, 0.42), 40, (1400, 1000)) + ("REF-CQ-04",),
+        camara(sc, "sofa_tras", (1.35, 3.7, 1.45), (0.0, 1.05, 0.45), 30, (1400, 1000)) + (None,),
     ]
 
 
@@ -191,18 +192,28 @@ def main():
     amostras = 48 if a.pre else a.amostras
     gpu(sc, amostras)
     cams = CENAS[a.cena](sc)
+    # check: every library part has a material and belongs to its piece (a lost part rendered as a white slab at the
+    # origin on 2026-11-28 — lesson L7)
+    for o in sc.objects:
+        if o.type in ("MESH", "CURVE") and not o.hide_render and o.name.startswith(("CQ_", "BR_", "MN_", "NC_")):
+            if not o.data.materials or o.parent is None:
+                print(f"AVISO peça solta ou sem material: {o.name} (material={bool(o.data.materials)}, "
+                      f"pai={o.parent.name if o.parent else None})")
     os.makedirs(a.saida, exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(a.saida, a.cena + ".blend"))
     for (co, (rx, ry), rid) in cams:
         if a.so and co.name != a.so:
             continue
         sc.camera = co
+        fundo = sc.objects.get("parede_fundo")
+        if fundo:                                   # the back view sees through the wall behind the sofa
+            fundo.hide_render = co.name == "sofa_tras"
         f = 0.5 if a.pre else 1.0
         sc.render.resolution_x, sc.render.resolution_y = int(rx * f), int(ry * f)
         png = os.path.join(a.saida, f"{a.cena}_{co.name}.png")
         sc.render.filepath = png
         bpy.ops.render.render(write_still=True)
-        ref = ref_de(rid)
+        ref = ref_de(rid) if rid else None
         if ref and os.path.exists(ref):
             lado_a_lado(png, ref, os.path.join(a.saida, f"{a.cena}_{co.name}_vs_ref.png"))
         print("RENDER", png)

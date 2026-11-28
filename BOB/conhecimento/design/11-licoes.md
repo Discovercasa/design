@@ -60,3 +60,23 @@ Entry format:
 - Resulting guideline: a seat must be sittable — full width between the arms, below their top, no ridges; check it in
   the front close-up before showing — Applies when: any armchair/sofa — Exceptions: none.
 - Filed in: none (execution error); the check goes into the agent's review list.
+
+### L6 — 2026-11-28 — CQ sofa (PEC-CQ-18) v2 — recurring principle (to confirm)
+- Problem: «aquelas saliências que tem nas laterais e nas beiras das almofadas que não é suposto existirem … a parte de
+  trás do sofá é suposto ser reta e a almofada encosta lá … As almofadas têm um aspeto muito sólido devem parecer mais
+  "fluffy"» (annotated captures: arm sides, seat-cushion front/bottom edge, back cushions).
+- Context: seam modelled as a groove with a puff each side (read as lips), side bulge on the arms, a low back panel with
+  back cushions rising above it in a wavy line, strong linen relief (read as plaster).
+- Correction: plain seam groove, top edge only on seat cushions, no bulge on the arms; a straight upholstered back panel
+  as high as the back cushions, which stand upright and lean ≈ 7° on it; 'fluffy' profile (a full belly that falls near
+  the edges, `perfil` 3) on seat, back and throw cushions; softer linen (less relief, more sheen).
+- Resulting guideline: [EST] contemporary deep sofas: clean arms, straight back panel, upright back cushions leaning on
+  it; cushions read soft — full belly, soft edges, no ridges or lips, fabric relief subtle — Applies when: upholstered
+  pieces of the warm/minimal styles — Exceptions: tufted, piped or tailored designs on purpose.
+- Filed in: `05-pecas.md` §8.2.
+
+### L7 — 2026-11-28 — CQ armchair seat lost — execution error (found by Claude in the user's capture)
+- Problem: a white slab floated in front of the sofa; it was the armchair's seat with no material and no parent (an edit
+  turned the rest of the line into a comment).
+- Correction: seat restored; `render_peca.py` prints «AVISO peça solta ou sem material» for any such part.
+- Resulting guideline: before showing a render, look for objects that do not belong (the check does it). Filed in: none.

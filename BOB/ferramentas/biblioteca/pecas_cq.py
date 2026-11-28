@@ -17,10 +17,10 @@ from . import materiais as M
 def mats_cq():
     return {
         # the weave is scaled up (0,9 m tile) so the slubby linen reads at 1–3 m, as in REF-CQ-04 (lesson L4)
-        "linho": M.textura("CQ_linho_creme", "rough_linen", 0.9, tinta="#DED1BD", rug_add=0.1, normal=3.2, sheen=0.45,
-                           variacao=0.26),
-        "linho_taupe": M.textura("CQ_linho_taupe", "rough_linen", 0.9, tinta="#A08F7C", rug_add=0.1, normal=3.2,
-                                 sheen=0.45, variacao=0.26),
+        "linho": M.textura("CQ_linho_creme", "rough_linen", 0.75, tinta="#DED1BD", rug_add=0.14, normal=1.5, sheen=0.7,
+                           variacao=0.2),
+        "linho_taupe": M.textura("CQ_linho_taupe", "rough_linen", 0.75, tinta="#A08F7C", rug_add=0.14, normal=1.5,
+                                 sheen=0.7, variacao=0.2),
         "veludo_oliva": M.textura("CQ_veludo_oliva", "velour_velvet", 0.28, tinta="#575236", rug_add=0.25, normal=0.8,
                                   sheen=0.45),
         "boucle": M.boucle("CQ_boucle_taupe", "#56412F", "#9A7E62", laco_mm=7.0, relevo=1.0),
@@ -30,11 +30,12 @@ def mats_cq():
     }
 
 
-def almofada_solta(nome, lado, mat, semente=0, espessura=0.022, cheio=0.07):
+def almofada_solta(nome, lado, mat, semente=0, espessura=0.03, cheio=0.085):
     """A throw pillow built lying flat (front/back panels = top/bottom, seam on the perimeter), origin at its centre;
     stand it up by rotating about x."""
-    c = G.almofada(nome, lado, lado, espessura, 0.010, crown=cheio, crown_baixo=cheio, bulge=0.0, seam=0.003,
-                   seam_largura=0.05, rugas=0.006, semente=semente, res=44, edge_frac=0.12, repuxo=0.07)
+    c = G.almofada(nome, lado, lado, espessura, 0.013, crown=cheio, crown_baixo=cheio, bulge=0.0, seam=0.002,
+                   seam_largura=0.05, rugas=0.007, semente=semente, res=44, edge_frac=0.12, repuxo=0.085,
+                   perfil=3.2)
     for v in c.data.vertices:                    # recentre on z (built from the bottom)
         v.co.z -= espessura / 2
     M.aplicar(c, mat)
@@ -42,41 +43,62 @@ def almofada_solta(nome, lado, mat, semente=0, espessura=0.022, cheio=0.07):
 
 
 def sofa_baixo(nome="CQ_sofa_baixo", largura=2.30, prof=1.00, mats=None):
-    """Two big seat cushions, plump back cushions leaning back, thick rounded arms, recessed plinth in shadow."""
+    """Low deep sofa as REF-CQ-04: a straight upholstered back panel as high as the back cushions, which lean on it;
+    clean rounded arms (no bulges); thick fluffy seat cushions with a seam on the top edge only; recessed plinth.
+    User 2026-11-28: no bulges on the arms or cushion edges, the back straight, cushions «mais fluffy»."""
     mats = mats or mats_cq()
     partes = []
-    braco, plinto_h, deck_top = 0.22, 0.07, 0.25
+    braco, plinto_h, deck_top, costas_top = 0.22, 0.07, 0.25, 0.73
     hw, hd = largura / 2, prof / 2
     pl = G.bloco(nome + "_plinto", largura - 0.14, prof - 0.14, plinto_h, 0.006)
     M.aplicar(pl, mats["carvalho_escuro"]); partes.append(pl)
-    dk = G.almofada(nome + "_base", largura, prof, deck_top - plinto_h, 0.04, crown=0.004, bulge=0.008, rugas=0.0015,
-                    res=18, semente=1)
+    dk = G.almofada(nome + "_base", largura, prof, deck_top - plinto_h, 0.035, rugas=0.001, res=18, semente=1)
     dk.location.z = plinto_h; M.aplicar(dk, mats["linho"]); partes.append(dk)
+    # straight back panel, full width between the arms, flat top
+    bp = G.almofada(nome + "_costas", largura - 2 * braco + 0.02, 0.20, costas_top - plinto_h, 0.04, rugas=0.0012,
+                    res=24, semente=2)
+    bp.location = (0, hd - 0.10, plinto_h); M.aplicar(bp, mats["linho"]); partes.append(bp)
+    # arms: clean rounded blocks, flush with the front and back
     for s, nm in ((-1, "E"), (1, "D")):
-        a = G.almofada(f"{nome}_braco{nm}", braco, prof, 0.59 - plinto_h, 0.08, crown=0.014, bulge=0.012,
-                       seam=0.005, seam_largura=0.06, rugas=0.003, semente=3 + s)
+        a = G.almofada(f"{nome}_braco{nm}", braco, prof, 0.62 - plinto_h, 0.075, crown=0.004, rugas=0.0015,
+                       res=30, semente=3 + s)
         a.location = (s * (hw - braco / 2), 0, plinto_h); M.aplicar(a, mats["linho"]); partes.append(a)
-    bp = G.almofada(nome + "_costas", largura - 2 * braco, 0.16, 0.55 - deck_top, 0.05, crown=0.01, bulge=0.006)
-    bp.location = (0, hd - 0.08, deck_top); M.aplicar(bp, mats["linho"]); partes.append(bp)
     n, interior = 2, largura - 2 * braco
     w = interior / n
     for i in range(n):
         x = -interior / 2 + w * (i + 0.5)
-        # thick plump seat cushions (≈ 19 cm, very round edges) — lesson L4
-        sc = G.almofada(f"{nome}_assento{i}", w - 0.006, prof - 0.22, 0.19, 0.085, crown=0.03, crown_baixo=0.0,
-                        bulge=0.026, seam=0.008, seam_largura=0.045, rugas=0.008, semente=10 + i, frente=0.014)
-        sc.location = (x, -0.10, deck_top); M.aplicar(sc, mats["linho"]); partes.append(sc)
-        bc = G.almofada(f"{nome}_encosto{i}", w - 0.010, 0.27, 0.46, 0.11, crown=0.06, bulge=0.03, seam=0.007,
-                        seam_largura=0.045, rugas=0.009, semente=20 + i)
-        bc.location = (x, hd - 0.31, deck_top + 0.17)
-        bc.rotation_euler = (math.radians(-14), 0, math.radians((i - 0.5) * 2))
+        sc = G.almofada(f"{nome}_assento{i}", w - 0.008, prof - 0.24, 0.19, 0.09, crown=0.035, crown_baixo=0.0,
+                        bulge=0.012, seam=0.004, seam_largura=0.04, seam_baixo=False, rugas=0.006, perfil=3.0,
+                        semente=10 + i)
+        sc.location = (x, -0.11, deck_top); M.aplicar(sc, mats["linho"]); partes.append(sc)
+        # back cushions: rectangular, upright, leaning a little on the straight back
+        bc = G.almofada(f"{nome}_encosto{i}", w - 0.012, 0.22, 0.40, 0.10, crown=0.05, crown_baixo=0.05,
+                        bulge=0.018, seam=0.004, seam_largura=0.04, rugas=0.007, perfil=3.0, semente=20 + i)
+        bc.location = (x, hd - 0.20 - 0.11, deck_top + 0.17)
+        bc.rotation_euler = (math.radians(-7), 0, 0)
         M.aplicar(bc, mats["linho"]); partes.append(bc)
-    soltas = [(-0.72, "linho_taupe", 0.50, 7), (-0.36, "veludo_oliva", 0.45, -5), (0.78, "linho", 0.52, -8)]
-    for k, (x, mk, s, rz) in enumerate(soltas):
-        c = almofada_solta(f"{nome}_solta{k}", s, mats[mk], semente=40 + k)
-        c.location = (x, hd - 0.50, deck_top + 0.17 + s * 0.44)
-        c.rotation_euler = (math.radians(66), math.radians(rz * 0.4), math.radians(rz))
+    # throw pillows placed by contact, not by eye (user 2026-11-28: they collided with the sofa and each other):
+    # each rests its lower edge on the seat and leans its back belly on the back cushion — or on the pillow behind —
+    # with ≈ 1 cm of soft compression.
+    inclin = math.radians(20)                         # from vertical
+    esp, cheio = 0.03, 0.085
+    t = esp + 2 * cheio                               # pillow thickness at its belly
+    topo_assento = deck_top + 0.19 + 0.025            # seat cushion + crown
+    frente_encosto = hd - 0.31 - 0.11 - 0.012         # back-cushion front at pillow height (belly, lean)
+    aperto, afundar = 0.012, 0.015
+
+    def pousar(k, x, mk, s, rz, apoio_y):
+        c = almofada_solta(f"{nome}_solta{k}", s, mats[mk], semente=40 + k, espessura=esp, cheio=cheio)
+        yc = apoio_y - (t / 2) * math.cos(inclin) + aperto
+        zc = topo_assento + (s / 2) * math.cos(inclin) - afundar
+        c.location = (x, yc, zc)
+        c.rotation_euler = (math.radians(90) - inclin, 0, math.radians(rz))
         partes.append(c)
+        return yc - (t / 2) * math.cos(inclin)        # its front belly: where a pillow in front can lean
+
+    frente = pousar(0, -0.64, "linho_taupe", 0.50, 5, frente_encosto)
+    pousar(1, -0.42, "veludo_oliva", 0.42, -4, frente)              # layered in front of the taupe one
+    pousar(2, 0.66, "linho", 0.52, -6, frente_encosto)
     return G.juntar(nome, partes)
 
 
@@ -126,5 +148,6 @@ def cadeirao_moldura(nome="CQ_cadeirao_moldura", largura=0.92, prof=0.86, mats=N
     # the seat fills the whole width between the rolls (sides tucked under them), below their top — lesson L5
     seat = G.almofada(nome + "_assento", inner_w - 0.02, inner_d - 0.04, 0.13, 0.06, crown=0.014,
                       crown_baixo=0.0, bulge=0.014, seam=0.005, rugas=0.002, semente=60)
-    seat.location = (0, -0.015, 0.30)       # its front stands 3–4 cm proud of the recessed body, in shadow below; M.aplicar(seat, mats["boucle"]); partes.append(seat)
+    # its front stands 3–4 cm proud of the recessed body, in shadow below
+    seat.location = (0, -0.015, 0.30); M.aplicar(seat, mats["boucle"]); partes.append(seat)
     return G.juntar(nome, partes)

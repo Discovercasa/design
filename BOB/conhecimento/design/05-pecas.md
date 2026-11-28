@@ -24,6 +24,9 @@ estilo não encaixar com o outro».
 - [EST] Sag subtle and consistent with use — never deform every sofa by default.
 - [TEC] Creases and folds come from how the fabric behaves, not random deformation.
 - [TEC] Feet, plinth and contact areas sit correctly on the floor.
+- (DC) [EST] Cushions read soft: a full belly that falls near the edges, soft edges, no ridges or lips at the seams,
+  subtle fabric relief; deep contemporary sofas have clean arms and a straight back panel with the back cushions
+  leaning on it — lesson L6 (user 2026-11-28).
 
 ## 8.3 Kitchens and joinery
 - [TEC] Thickness of fronts, sides, shelves and worktops as in the design or product.
