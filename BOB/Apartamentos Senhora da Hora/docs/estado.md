@@ -1,13 +1,25 @@
 # Apartamentos Senhora da Hora — status
 
 ## ▶ Where we stopped (2026-12-01)
-**Stage 1 approved with corrections** (user 2026-12-01: answers below; «aumenta um pouco a accuracy do envolvimento e
-podes prosseguir»). The surroundings were rebuilt from the Google Maps road map at known scale (roads, sidewalks,
-footpaths; lawns from the satellite; buildings checked against the map's footprints) and the corrected sketch sent.
-**Now: stage 2** (plans and furniture). Rebuild the sketch: `blender -b --factory-startup --python
-ferramentas/apartamentos/sitio_blender.py -- "Apartamentos Senhora da Hora"` (~20 s; `--arvores_satelite` re-reads the
-canopy), then `python ferramentas/apartamentos/pagina_esboco.py "Apartamentos Senhora da Hora"`. Data: `dados/sitio.json`
-(local; regenerate it only through the sketch tools, it holds the satellite trees). Method: `conhecimento/levantamento-sitio.md`.
+**Stage 2 delivered, waiting for the user's approval of the layouts** and the decisions below. `modelos/plantas/
+Plantas.html` (sent): per variant (T3 current, T3 proposal, T2, T1) the dimensioned plan with the furniture, the grey
+3D (dollhouse cut at 1,3 m) and the automatic checks — **the three proposals pass with zero findings**; the T3 current
+state shows the flat's real problems (as filmed). Plans: `dados/plantas.json` (the page's apartments corrected by the
+facade: T1 windows and position N 12,45–20,45, T2 balcony door and balcony room, the T3 kitchen opening above the
+counter, sill 0,9); furniture: `dados/mobiliario.json` (designer-interiores; `_notas` short, `_notas_designer` full).
+Rebuild: `python ferramentas/apartamentos/plantas.py "Apartamentos Senhora da Hora"` (checks + plans) after
+`blender -b --factory-startup --python ferramentas/apartamentos/apartamento_blender.py -- "Apartamentos Senhora da Hora"`
+(grey 3D, ~15 s). Stage 1 (sketch) approved with corrections; its tools: `sitio_blender.py`, `pagina_esboco.py`.
+
+### Decisions for the user (stage 2)
+1. T3 proposal, quarto 1: bed 1,50 × 1,90 on the outer wall (1,60 does not fit with two bedside tables and a free door)?
+2. T3 proposal, WC 2: keep the bath (family) or a level shower like WC 1?
+3. T3: quarto 2 (12,2 m²) is larger than the master bedroom (8,8 m²) — swap their uses?
+4. T1: a round table for three (a fourth chair closes the way into the living room) — acceptable?
+5. T3 current state: the hall shoe cabinet as the page placed it blocks the corridor (0,33 m) — where is it really (video)?
+Also open: the T3 hall-to-corridor passage is ~0,74 m between walls (check on site, measures ±5 %); the kitchen opening
+(I9p) needs an engineer (the wall may be structural); the rulebook has no minimalist style sheet yet — write one in
+stage 3 (ideally from the user's reference images).
 
 ## Site facts measured in stage 1 (satellite at known scale, Street View back-projection, Google Earth camera solved)
 - **The volumetry page is stretched**: building 37,2 × 18,9 m there; real **33,6 × 18,3 m** (11 % along, 3 % across).

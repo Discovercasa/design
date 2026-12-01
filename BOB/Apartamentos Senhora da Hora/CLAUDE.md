@@ -32,6 +32,8 @@ extracted), `referencias/` (Google Earth and Street View captures: Google's copy
 | `dados/volumetria.json`, `dados/t1.html`… | its data in metres (`ferramentas/apartamentos/extrair_volumetria.py`) and each apartment page decoded — **its site plan is stretched 11 %: use `sitio.json`** |
 | `dados/sitio.json` | **the site as measured** (stage 1): building, facade grids, terrain, neighbours, roads, trees, cameras of the references |
 | `referencias/google_earth/`, `street_view/`, `street_view_zoom/`, `satelite/` | captures, one file per view (name says where from; satellite names carry the scale) |
+| `dados/plantas.json`, `dados/mobiliario.json` | stage 2: the apartments' plans corrected by the facade; the furniture per variant (t3_atual, t3_proposta, t2, t1) |
+| `modelos/plantas/` | stage 2: `Plantas.html` (plans, grey 3D, checks), SVGs, GLBs (`plantas.py`, `apartamento_blender.py`) |
 | `modelos/esboco/` | the site sketch: `esboco.glb`, renders, comparisons, `Esboco_sitio.html` (`sitio_blender.py`, `pagina_esboco.py`) |
 
 ## Method
