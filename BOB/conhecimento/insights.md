@@ -291,7 +291,7 @@ he answers (`metodo-construtivo.md`). Condensed 2026-10-28 (history in git).
   by us (external models/textures allowed if they fit); every piece respects its room's dimensions; no overlapping or
   colliding objects; bigger project, so no renders that need redoing; the user suggests sketch first, then the heavy work, and
   asks for Claude's recommendation. Done: Google Earth web has photogrammetric 3D; first references saved locally (not in
-  Git: Google imagery) in `_trabalho/apartamentos-sdh/google_earth/`; a hidden browser pane made Google Earth very slow, so the full
+  Git: Google imagery) in `Apartamentos Senhora da Hora/referencias/google_earth/`; a hidden browser pane made Google Earth very slow, so the full
   set (all sides + Street View) is pending. Recommendation (the staged plan from `design/13-pagina-3d-realista.md`, staged
   approval for large projects): sketch/massing + room schedule with dimensions first (cheap, approve), then collision-checked
   layouts per apartment, then materials/lighting calibrated on ONE room against references, and only then the heavy renders
@@ -301,11 +301,23 @@ he answers (`metodo-construtivo.md`). Condensed 2026-10-28 (history in git).
   REAL but without plans, so rev4's positions/plans are the working data (accuracy unknown: state this risk; supersedes
   "invented as examples" above); T3 current state + proposal; deliverable ONE page + ONE 3D (building view, enter each of the
   3 apartments, 360° inside, back to the building to choose another); styles warm contemporary + minimalist, for a potential
-  buyer. Street View: 6 west-side prints saved locally (`_trabalho/apartamentos-sdh/street_view/`); east side, entrance and
+  buyer. Street View: 6 west-side prints saved locally (`Apartamentos Senhora da Hora/referencias/street_view/`; shown to the user 2026-12-01); east side, entrance and
   south end missing. Observed: cream/beige render, aluminium windows with white shutters, 7 levels; neighbours light beige brick
   with concrete balcony boxes, green frames, some dark grey stone base: the rev4 plain-grey neighbours to be corrected in
   stage 1. Still open: both styles per apartment (switch) or one each; hosting (single file would far exceed 30 MiB and
   burden phones; recommended: load each apartment on entry, hosted behind a private link); how to get the missing street views.
+  **Update 2026-12-01 (later):** styles and hosting ANSWERED (see registo): one style per apartment, no switch; Claude's
+  assignment (user may change): T3 warm contemporary (family flat, 3 bedrooms), T2 minimalist, T1 warm contemporary (the style
+  proven on the extending-table page). Hosting: the hub's Páginas (an obra «Apartamentos Senhora da Hora»), maximum
+  super-realistic quality, renders must not come out with errors. Project folder now `Apartamentos Senhora da Hora/` (own
+  `CLAUDE.md`, `docs/estado.md`; tool `ferramentas/apartamentos/extrair_volumetria.py` writes `dados/volumetria.json` in metres).
+  **Suggestion (technical):** the hub opens a page as one HTML from memory (`public/js/hub/dados.js` `urlPagina`), so a page
+  that loads each apartment only when entered needs a small hub extension (the page asks the hub for short-lived links to its
+  other files) — stage 6; check the storage per-file limit. **Quality gates before any bake** (automatic): pieces inside
+  their rooms by real mesh, no overlaps (BVH, 2 mm), nothing floating, door swings / windows / passages free (≥ 0,90 / 0,80 m),
+  scale and texture checks; after the bake: lightmap islands, page vs Cycles numbers, 360° cameras; then a designer-interiores
+  review before the user (written in the project's `docs/estado.md`). Still open: table leaf 500 mm; T2/T1 measures to confirm
+  with the owner before stage 5; missing street views (east side, entrance, south end).
 - **2026-11-27** — Extending-table page (ultra-realistic, file for the user only). Technical: (a) Cycles light units,
   verified by a test render: sun strength S = irradiance S; point/spot power P → intensity P/(4π); so three.js (physical
   units) takes the same numbers (sun intensity = S, spot = P/4π) and lightmaps ×π·K. (b) Baking split for interactive

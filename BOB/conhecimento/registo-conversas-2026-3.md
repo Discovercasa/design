@@ -1503,7 +1503,7 @@ window; the book title is garbled, a typical sign of an AI-generated image — C
   owner; current state + renovation proposal; 9 rooms, ~74 m²); T2 on the 2nd floor (~66 m²) and T1 on the 5th floor (~50 m²):
   their positions and plans are INVENTED as examples in rev4.
 - Done: Google Earth web has photogrammetric 3D for the area; first reference captures saved locally (not in Git: Google
-  imagery) in `_trabalho/apartamentos-sdh/google_earth/` (top views, 3D views from the south and east). The in-app browser pane was
+  imagery) in `Apartamentos Senhora da Hora/referencias/google_earth/` (moved there later the same day; top views, 3D views from the south and east). The in-app browser pane was
   hidden, which made Google Earth very slow; the full set (all sides + Street View) is pending.
 - Pending decisions asked of the user: project name for the repo (no address); deliverables (which pages, how many); whether T2/T1
   are real apartments (plans to be supplied) or illustrative; style direction per apartment; T3 current state + proposal or
@@ -1533,7 +1533,7 @@ window; the book title is garbled, a typical sign of an AI-generated image — C
   Ambiguous: both styles in every apartment (switch) or one per apartment (Claude is asking). (6) The user asked to see the
   Street View prints before starting.
 - Street View prints (done): 6 prints from the street on the building's west side (west facade, oblique NE and SE, the north
-  neighbour, the street south and west), local only in `_trabalho/apartamentos-sdh/street_view/` (Google imagery, never in
+  neighbour, the street south and west), local only in `Apartamentos Senhora da Hora/referencias/street_view/` (Google imagery, never in
   Git). Method that worked with the hidden browser pane: the Maps Street View link resolves a panorama, then its static
   thumbnail (1024×576) per heading. More panoramas could not be resolved while hidden: the east side (T3/T2 facade), the
   entrance and the south end are still missing.
@@ -1546,3 +1546,27 @@ window; the book title is garbled, a typical sign of an AI-generated image — C
   limit and heavy on phones; Claude recommends one page/one 3D loading each apartment only when entered, which needs hosting
   with a private link); how to get the missing street views (browser pane visible, or the user's Chrome); the table leaf
   500 mm question still open.
+
+### 2026-12-01 — Answers on styles and hosting; quality demand [Apartamentos Senhora da Hora]
+> 1. Não aplica um estilo a um e um estilo a outra e depois o que te sentires mais confiante usa no T1
+> 2. Sim aloja nas páginas do HUB. Quero qualidade máxima e super-realista. Daí ser importante os renders não saírem com erros
+- Context: answers to Claude's two questions (styles: both in every apartment with a switch, or one each?; hosting: hub Páginas
+  or a private Claude page?). Closes the two pending items of the entry above (styles; hosting). The user also saw the
+  Street View prints (asked for them first): that pending item is closed.
+- Facts: (1) one style per apartment, no switch; the user leaves the T3/T2 assignment and the T1 choice to Claude. Claude's
+  assignment (2026-12-01, the user may change it): T3 warm contemporary (the family flat, 3 bedrooms), T2 minimalist, T1 warm
+  contemporary (the style proven on the extending-table page). (2) Hosting: the hub's Páginas, an obra «Apartamentos Senhora
+  da Hora». (3) Quality: maximum, super-realistic; renders must not come out with errors → automatic quality gates before any
+  bake (pieces inside their rooms by real mesh, no overlaps — BVH, 2 mm —, nothing floating, door swings / windows / passages
+  free ≥ 0,90 / 0,80 m, scale and texture checks; after the bake: lightmap islands, page vs Cycles numbers, 360° cameras) and
+  a designer-interiores review before the user; written in `Apartamentos Senhora da Hora/docs/estado.md`.
+- Project folder (same day): `Apartamentos Senhora da Hora/` in `BOB/`; `CLAUDE.md` and `docs/estado.md` in Git; `desenhos/`
+  (source volumetry page), `dados/`, `referencias/google_earth/`, `referencias/street_view/`, `modelos/` git-ignored. Captures
+  moved from `_trabalho/apartamentos-sdh/`. New tool `ferramentas/apartamentos/extrair_volumetria.py` (reads the volumetry
+  page, writes `dados/volumetria.json` in metres, decodes each embedded apartment page).
+- Technical note: the hub opens a page as one HTML from memory (`public/js/hub/dados.js` `urlPagina`); a page loading each
+  apartment only when entered needs a small hub extension (the page asks the hub for short-lived links to its other files) —
+  stage 6; the storage per-file limit is to be checked.
+- Filed in: `insights.md` → 2026-12-01 item (update: decisions, gates, hosting note); project docs by the caller.
+  Still open: extension-leaf size of the table (500 mm?); T2/T1 measures to confirm with the owner before stage 5; missing
+  street views (east side, entrance, south end).

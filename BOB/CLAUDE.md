@@ -43,6 +43,7 @@ DiscoverCasa projects from any device.
 | `conhecimento/posto-render.md` | render stations: any PC, started from the hub (first: the user's home PC, RTX 2060); setup, checks, phases | setting up or working on a station; GPU-heavy jobs |
 | `conhecimento/insights.md` | our technical insights and suggestions to the user, dated, with status (user 2026-10-21) | before advising; add each new insight |
 | `Construção Sobral/` | Loteamento Sobral project (16 houses + warehouse), has its own `CLAUDE.md` (paused 2026-10-15; two-storey houses, "estará para avançar brevemente" — 2026-10-20) | any work on that project |
+| `Apartamentos Senhora da Hora/` | three real apartments for sale in an existing building (not a DC build): interior design + one page (building → apartment 3D → 360° → back) in the hub's Páginas; has its own `CLAUDE.md` (started 2026-12-01) | any work on that project |
 | `Construção Torres Vedras/` | house already built — model it from the architecture and compare with the real materials (current focus) | any work on that project |
 | `configurador/` | the client's IKEA-style house configurator (Product vision 4; built into `public/build-your-house/`): spec, Kreativ study | configurator work |
 | `ferramentas/` | Python / PowerShell / Blender tools | via the skills below |

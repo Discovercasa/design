@@ -31,3 +31,9 @@ configurador/web/public/motor/
 # client drawings and source PDFs: this repo is PUBLIC, they stay on the PC only (user 2026-10-30, 2026-11-05)
 *.dwfx
 *.pdf
+# Apartamentos Senhora da Hora (2026-12-01): the client's pages, the measured apartments, Google imagery (copyright) and
+# the models stay on the PC; only CLAUDE.md and docs/ (no address) are in Git
+Apartamentos Senhora da Hora/desenhos/
+Apartamentos Senhora da Hora/dados/
+Apartamentos Senhora da Hora/referencias/
+Apartamentos Senhora da Hora/modelos/
