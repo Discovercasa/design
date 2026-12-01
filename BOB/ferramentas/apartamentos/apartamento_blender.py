@@ -111,7 +111,10 @@ def construir(var, corte=None):
         v = ap["varanda"]
         bm = bmesh.new()
         caixa(bm, v["x"][0], v["z"][0], v["x"][1], v["z"][1], -0.2, 0.0)
-        caixa(bm, v["x"][0], v["z"][1] - 0.12, v["x"][1], v["z"][1], 0.0, v.get("parapeito", 1.1))
+        e, h = 0.10, v.get("parapeito", 1.1)              # parapets on the three open sides (front and both ends)
+        caixa(bm, v["x"][0], v["z"][1] - e, v["x"][1], v["z"][1], 0.0, h)
+        caixa(bm, v["x"][0], v["z"][0], v["x"][0] + e, v["z"][1] - e, 0.0, h)
+        caixa(bm, v["x"][1] - e, v["z"][0], v["x"][1], v["z"][1] - e, 0.0, h)
         objeto(var + "_varanda", bm, "#e7e2d6", col)
     for p in MOB[var]:
         if corte and p["y"][0] > corte:            # the dollhouse view: what hangs above the cut goes, tall pieces are cut

@@ -108,7 +108,7 @@ async function modulos() {
 async function iniciar(L) {
   const { THREE } = L;
   const vista = $('#vista');
-  const R = new THREE.WebGLRenderer({ antialias: true });
+  const R = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true });   // the ground layers lie cm apart: no flicker when far
   R.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   R.outputColorSpace = THREE.SRGBColorSpace;
   R.toneMapping = THREE.NoToneMapping;
@@ -117,7 +117,7 @@ async function iniciar(L) {
   const cena = new THREE.Scene();
   cena.background = new THREE.Color(0xdfe6ec);
   cena.fog = new THREE.Fog(0xdfe6ec, 260, 620);
-  const cam = new THREE.PerspectiveCamera(40, 1, 0.5, 2000);
+  const cam = new THREE.PerspectiveCamera(40, 1, 1.0, 2000);
   const ctl = new L.OrbitControls(cam, R.domElement);
   ctl.enableDamping = true; ctl.maxPolarAngle = Math.PI * 0.49; ctl.minDistance = 4; ctl.maxDistance = 420;
   cena.add(new THREE.HemisphereLight(0xf2f5f8, 0xb7b09f, 1.6));

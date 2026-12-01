@@ -177,3 +177,10 @@ Entry format:
 - Resulting guideline: a balcony is centred on one door opening and never half covers a window; build balconies from the
   door openings of the facade grid, not from the balcony column of Street View alone. Applies when: any facade or building
   model with balconies. Same verdict: roads and neighbouring buildings must match the map (see `insights.md` 2026-12-01).
+
+### L19 — 2026-12-01 — Senhora da Hora T2 grey 3D, balcony with a gap — execution error (user verdict)
+- Verdict (user, 2026-12-01): «a varanda está afastadas da parede, tem tipo um gap ou um buraco.» (circled in the T2 grey 3D).
+- Cause: the model drew only the front parapet; the open sides had none, so the balcony read as detached from the wall.
+- Resulting guideline: a balcony in a 3D model needs its parapets on every open side (front and both sides); a front-only
+  parapet reads as a gap. Check each balcony in a close view from the side before delivering. Applies when: any building
+  or apartment model with balconies or terraces.

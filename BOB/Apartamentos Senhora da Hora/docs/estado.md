@@ -11,15 +11,13 @@ Rebuild: `python ferramentas/apartamentos/plantas.py "Apartamentos Senhora da Ho
 `blender -b --factory-startup --python ferramentas/apartamentos/apartamento_blender.py -- "Apartamentos Senhora da Hora"`
 (grey 3D, ~15 s). Stage 1 (sketch) approved with corrections; its tools: `sitio_blender.py`, `pagina_esboco.py`.
 
-### Decisions for the user (stage 2)
-1. T3 proposal, quarto 1: bed 1,50 × 1,90 on the outer wall (1,60 does not fit with two bedside tables and a free door)?
-2. T3 proposal, WC 2: keep the bath (family) or a level shower like WC 1?
-3. T3: quarto 2 (12,2 m²) is larger than the master bedroom (8,8 m²) — swap their uses?
-4. T1: a round table for three (a fourth chair closes the way into the living room) — acceptable?
-5. T3 current state: the hall shoe cabinet as the page placed it blocks the corridor (0,33 m) — where is it really (video)?
-Also open: the T3 hall-to-corridor passage is ~0,74 m between walls (check on site, measures ±5 %); the kitchen opening
-(I9p) needs an engineer (the wall may be structural); the rulebook has no minimalist style sheet yet — write one in
-stage 3 (ideally from the user's reference images).
+### Stage 2 decisions (user 2026-12-01: «As plantas parecem-me todas bem», then the answers)
+1. T3 proposal, quarto 1: a 1,60 bed with ONE bedside table. 2. T3 WC 2 keeps the bath. 3. T3 rooms keep their uses
+(no swap). 4. T1: a table for three, rectangular. 5. T3 current state: the hall shoe cabinet goes where the T3 proposal
+puts the hall wardrobe. Also fixed: the T2 balcony drawn with parapets on all three open sides (it read as a gap); the
+sketch's road surfaces no longer flicker when zoomed out. «prossegue» → stage 3 (style boards).
+Still open: the T3 hall-to-corridor passage ~0,74 m between walls (check on site); the kitchen opening (I9p) needs an
+engineer; no minimalist style sheet yet (write it in stage 3, ideally from the user's reference images).
 
 ## Site facts measured in stage 1 (satellite at known scale, Street View back-projection, Google Earth camera solved)
 - **The volumetry page is stretched**: building 37,2 × 18,9 m there; real **33,6 × 18,3 m** (11 % along, 3 % across).

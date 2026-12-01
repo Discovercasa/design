@@ -373,15 +373,15 @@ def superficies_dos_mapas():
     ruas &= ~edif
     cam = dilatar(cam, 1) & ~ruas & ~edif
     pas = dilatar(ruas, 5) & ~ruas & ~edif & val
-    superficie("passeios", pas, "#e3e0d8", 0.04, tela, amin=4)
-    superficie("caminhos", cam, "#d8d2c4", 0.05, tela, amin=2)
-    superficie("ruas", ruas, "#6c6f72", 0.06, tela, amin=20)
+    superficie("passeios", pas, "#e3e0d8", 0.06, tela, amin=4)
+    superficie("caminhos", cam, "#d8d2c4", 0.08, tela, amin=2)
+    superficie("ruas", ruas, "#6c6f72", 0.10, tela, amin=20)
     if D.get("satelites"):
         relva, _ = mosaico(D["satelites"], lambda a: (a[..., 1] > a[..., 0] * 1.03) & (a[..., 1] > a[..., 2] * 1.10)
                            & ((a[..., 0] + a[..., 1] + a[..., 2]) / 3 > 72) & ((a[..., 0] + a[..., 1] + a[..., 2]) / 3 < 158), tela)
         relva = dilatar(erodir(dilatar(erodir(relva, 2), 2), 0), 0)
         relva = erodir(dilatar(relva, 3), 3) & ~dilatar(ruas | cam | edif | pas, 1)
-        superficie("relva", relva, "#93a37a", 0.02, tela, amin=15)
+        superficie("relva", relva, "#93a37a", 0.03, tela, amin=15)
     print("superfícies dos mapas: ok", flush=True)
 
 
@@ -411,18 +411,18 @@ def terreno():
     linhas = Lote("linhas", mat("linha", "#f1f0ea"), COL["terreno"])
     for k in D["estacionamento"]:
         c = k["contorno"]
-        poligono_drapeado(est, c, 0.05)
+        poligono_drapeado(est, c, 0.12)
         e0, e1 = min(p[0] for p in c), max(p[0] for p in c)
         n0, n1 = min(p[1] for p in c), max(p[1] for p in c)
         if k["linhas"] == "E":
             x = e0
             while x <= e1 + 1e-6:
-                faixa(linhas, (x, n0), (x, n1), 0.12, 0.07)
+                faixa(linhas, (x, n0), (x, n1), 0.12, 0.14)
                 x += 2.5
         else:
             y = n0
             while y <= n1 + 1e-6:
-                faixa(linhas, (e0, y), (e1, y), 0.12, 0.07)
+                faixa(linhas, (e0, y), (e1, y), 0.12, 0.14)
                 y += 2.5
     est.fechar()
     linhas.fechar()

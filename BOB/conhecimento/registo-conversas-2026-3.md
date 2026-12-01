@@ -1589,3 +1589,23 @@ window; the book title is garbled, a typical sign of an AI-generated image — C
   - (3) estado.md: the T2 has a balcony; balconies are now centred on one door each, never half over a window (caller to add); `conhecimento/design/11-licoes.md` → L18.
   - (4) estado.md: T1 in the middle of the west facade confirmed (caller to add).
   - (5) estado.md: roads, footpaths and lawns rebuilt (roads, sidewalks and paths from the Google Maps road map at known scale, lawns from the satellite, buildings checked against the map's footprints: 2 removed, 4 corrected); «podes prosseguir» = go on to stage 2 without another approval of the sketch (caller to add); `conhecimento/insights.md` → 2026-12-01 item on the road map layer; `11-licoes.md` → L18.
+
+### 2026-12-01 — Reply to the stage 2 delivery: plans, grey 3D, checks, and the five decisions [Apartamentos Senhora da Hora]
+> Quando se dá zoom out a textura da estrada fica bugada mas muito melhor a accuracy.
+> As plantas parecem-me todas bem única coisa que vi de errado foi o que assinalei no segundo screenshot, a varanda está afastadas da parede, tem tipo um gap ou um buraco.
+>
+> 1. Usa a cama de 1,60 e apenas uma mesa de cabeceira.
+> 2. fica com a banheira
+> 3. Não mantêm como está
+> 4. Pode ser mesa para 3 mas quero uma mesa retangular
+> 5.  A sapateira/roupeiro que colocaste na parte do T3 Proposta a beira do hall parece-me a solução ideal. prossegue com essa
+- Context: answer to the stage 2 delivery (`Plantas.html`: plans with furniture, grey 3D, automatic checks) and its five «Decisions for the user (stage 2)» in `estado.md`. Two screenshots came with it: the sketch page zoomed out, and the T2 grey 3D with the balcony circled (kept locally, not in Git).
+- Filed in (the caller writes estado.md):
+  - Road texture flickers when zoomed out, accuracy much better: `estado.md` → stage 1 sketch fix (ground layers further apart + logarithmic depth buffer); the surroundings' accuracy is accepted.
+  - Plans «all fine», except the T2 balcony drawn away from the wall (gap/hole): cause = the grey 3D drew only the front parapet; now front and both sides. `estado.md`; `conhecimento/design/11-licoes.md` → L19.
+  - (1) T3 proposal, quarto 1: bed 1,60 with ONE bedside table (decided; replaces the proposed 1,50 × 1,90): `estado.md` decision log; `dados/mobiliario.json` to change (caller).
+  - (2) T3 proposal, WC 2: keeps the bath: `estado.md`.
+  - (3) T3: quarto 2 and master bedroom keep their uses, no swap («Não mantêm como está» read as «no, keep as is»): `estado.md`.
+  - (4) T1: table for three, rectangular (not round): `estado.md`; `mobiliario.json` to change.
+  - (5) T3 current state: the hall shoe cabinet goes where the T3 proposal puts the hall wardrobe (the user's preferred spot): `estado.md`; `mobiliario.json` to change.
+  - «prossegue com essa» = go on (with that solution, and on to stage 3, the style boards): `estado.md` → stage 2 approved.
