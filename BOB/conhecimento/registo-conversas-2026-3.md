@@ -1630,3 +1630,8 @@ window; the book title is garbled, a typical sign of an AI-generated image — C
 > as almofadas traseiras estão demasiado finas, repara bem na imagem de referência
 - Fact (user): the back cushions are too thin. Done: thicker back cushions as REF-CQ-04 (≈ 12 cm boxing at the edge,
   ≈ 27 cm at the belly, rounded top edge, corners pinched); close-up beside the zoomed reference sent. Filed: L9 updated.
+- Request (from the hub session, relaying the user: «Coordena com ela»): for «Apartamentos Senhora da Hora» stage 4 (T3
+  pilot living room + open kitchen) this session makes the loose pieces, lighting and decoration in the CQ library;
+  the hub session keeps the shell, built-in joinery, windows/doors, light, bake, page and placement. Accepted; the sofa
+  gained `altura` and `assentos` parameters (the pilot's envelope 2,05 × 0,95 × 0,768 on the rug, seat 0,44); the kitchen
+  leaves this session's five pieces (joinery is the hub session's). Order of the remaining pieces: asked the user.

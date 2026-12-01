@@ -42,8 +42,8 @@ def almofada_solta(nome, lado, mat, semente=0, espessura=0.03, cheio=0.085, larg
     return c
 
 
-def sofa_baixo(nome="CQ_sofa_baixo", largura=2.30, prof=1.00, mats=None):
-    """Low deep sofa as REF-CQ-04: a straight upholstered back panel as high as the back cushions, which lean on it;
+def sofa_baixo(nome="CQ_sofa_baixo", largura=2.30, prof=1.00, mats=None, altura=0.88, assentos=2):
+    """Low deep sofa as REF-CQ-04 (largura × prof × altura overall, `assentos` seat cushions): a straight upholstered back panel as high as the back cushions, which lean on it;
     clean rounded arms (no bulges); thick fluffy seat cushions with a seam on the top edge only; recessed plinth.
     User 2026-11-28: no bulges on the arms or cushion edges, the back straight, cushions «mais fluffy»."""
     mats = mats or mats_cq()
@@ -62,11 +62,12 @@ def sofa_baixo(nome="CQ_sofa_baixo", largura=2.30, prof=1.00, mats=None):
         (largura - braco, prof - 0.02, deck_top - plinto_h, 0.035, (0, 0, 0)),
     ])
     corpo.location.z = plinto_h; M.aplicar(corpo, mats["linho"]); partes.append(corpo)
-    n, interior = 2, largura - 2 * braco
+    n, interior = assentos, largura - 2 * braco
     topo_assento = deck_top + 0.19 + 0.02            # seat cushion + crown
     # thick back cushions (user 2026-11-28: «demasiado finas»): ≈ 12 cm boxing at the edge, ≈ 27 cm at the belly,
     # rounded top edge, corners still pinched to a point — as REF-CQ-04 zoomed
-    esp_enc, cheio_enc, alt_enc, incl_enc = 0.12, 0.075, 0.45, math.radians(8)
+    esp_enc, cheio_enc, incl_enc = 0.12, 0.075, math.radians(8)
+    alt_enc = (altura - topo_assento + 0.02) / math.cos(incl_enc)     # back cushions fill up to the overall height
     t_enc = esp_enc + 2 * cheio_enc
     y_enc = (hd - 0.20) - (t_enc / 2) * math.cos(incl_enc) + 0.012        # back belly on the back panel
     z_enc = topo_assento + (alt_enc / 2) * math.cos(incl_enc) - 0.02      # lower edge sunk 2 cm into the seat
@@ -103,9 +104,10 @@ def sofa_baixo(nome="CQ_sofa_baixo", largura=2.30, prof=1.00, mats=None):
         partes.append(c)
         return yc - (t / 2) * math.cos(inclin)        # its front belly: where a pillow in front can lean
 
-    frente = pousar(0, -0.64, "linho_taupe", 0.50, 5, frente_encosto)
-    pousar(1, -0.42, "veludo_oliva", 0.42, -4, frente)              # layered in front of the taupe one
-    pousar(2, 0.66, "linho", 0.52, -6, frente_encosto)
+    k = interior / 1.86                               # pillow positions scale with the seat width
+    frente = pousar(0, -0.64 * k, "linho_taupe", 0.50, 5, frente_encosto)
+    pousar(1, -0.42 * k, "veludo_oliva", 0.42, -4, frente)          # layered in front of the taupe one
+    pousar(2, 0.66 * k, "linho", 0.52, -6, frente_encosto)
     return G.juntar(nome, partes)
 
 
