@@ -1509,3 +1509,40 @@ window; the book title is garbled, a typical sign of an AI-generated image — C
   are real apartments (plans to be supplied) or illustrative; style direction per apartment; T3 current state + proposal or
   proposal only; the extension-leaf size of the table («500 mm?») still open.
 - Filed in: `insights.md` → 2026-12-01 item.
+
+### 2026-12-01 — Answers on the staged plan: name, real apartments, deliverable, styles [Apartamentos Senhora da Hora]
+> mostra-me os prints do street view antes de começar
+>
+> 1.  Sim esse nome está ótimo
+> 2. sim são apartamentos reais mas segue as medidas da página fornecida não tenho as plantas comigo
+> 3. Ambos
+> 4. eu quero tudo na mesma página e no mesmo 3D tal como está na página e que seja possivel navegar da vista exterior do prédio para cada apartamento. No fundo é termos a visão do prédio e os apartamentos que temos disponíveis neste caso esses 3 que foram fornecidos e podermos entrar neles ver o apartamento em questão em 3D e depois poder navegar através das vistas 360 dentro deles. Deve ser possível também voltar para a vista do prédio para voltar a escolher que apartamento entrar.
+> 5. Faz um contemporâneo quente e um minimalista. Potencial comprador.
+- Context: answers to Claude's 7-stage plan (0 survey; 1 grey site sketch beside Google Earth; 2 dimensioned plans + furniture
+  layout with automatic checks (nothing outside its room, no overlaps, doors/windows free, passages ≥ 0.80–0.90 m) + grey 3D
+  per apartment; 3 style board per apartment; 4 one pilot room at the table-page quality; 5 production of the 3 apartments,
+  each baked once; 6 exterior textures and delivery) and its six questions: (1) repo name «Apartamentos Senhora da Hora»;
+  (2) T2/T1 real or illustrative; (3) T3 current state + proposal or proposal only; (4) pages; (5) styles and for whom;
+  (6) start with stage 0 + site sketch.
+- Facts: (1) name approved; the repo project folder follows it. (2) T2 and T1 are REAL apartments, but no plans exist: the
+  measurements of the volumetry page (rev4) are the working data. This supersedes the earlier note that their plans were
+  "invented as examples" (2026-12-01 entry above): positions/plans in rev4 are now to be followed, accuracy unknown (risk).
+  (3) T3: both current state and proposal. (4) Deliverable: ONE page and ONE 3D, as in the volumetry page: the building's
+  exterior with the available apartments (these 3); enter each, see it in 3D, navigate its 360° views, and go back to the
+  building view to choose another. (5) Two styles, warm contemporary and minimalist; target: a potential buyer.
+  Ambiguous: both styles in every apartment (switch) or one per apartment (Claude is asking). (6) The user asked to see the
+  Street View prints before starting.
+- Street View prints (done): 6 prints from the street on the building's west side (west facade, oblique NE and SE, the north
+  neighbour, the street south and west), local only in `_trabalho/apartamentos-sdh/street_view/` (Google imagery, never in
+  Git). Method that worked with the hidden browser pane: the Maps Street View link resolves a panorama, then its static
+  thumbnail (1024×576) per heading. More panoramas could not be resolved while hidden: the east side (T3/T2 facade), the
+  entrance and the south end are still missing.
+- Observations (prints + Google Earth): our building: cream/beige render with lighter rendered panels between windows,
+  aluminium windows with white roller shutters, 7 levels. Neighbours: mostly light beige brick, concrete balcony boxes, green
+  window frames, some dark grey stone cladding at the base; cobbled parking along the street, street trees, hedges. The
+  volumetry page painted the neighbours plain grey: to correct in stage 1.
+- Filed in: `insights.md` → 2026-12-01 item (decisions, pending). Pending: styles switch vs per apartment; hosting (one
+  self-contained file with building + 3 apartments + T3 current state + styles + 360° views would be far above the 30 MiB
+  limit and heavy on phones; Claude recommends one page/one 3D loading each apartment only when entered, which needs hosting
+  with a private link); how to get the missing street views (browser pane visible, or the user's Chrome); the table leaf
+  500 mm question still open.

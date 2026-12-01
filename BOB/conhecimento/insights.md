@@ -297,7 +297,15 @@ he answers (`metodo-construtivo.md`). Condensed 2026-10-28 (history in git).
   layouts per apartment, then materials/lighting calibrated on ONE room against references, and only then the heavy renders
   once. Open (asked of the user): repo project name; deliverables (pages, how many); T2/T1 real (plans to come) or
   illustrative; style per apartment; T3 current state + proposal or proposal only; table leaf 500 mm still unanswered. Status:
-  plan not yet delivered to the user.
+  plan delivered (7 stages) and answered 2026-12-01 (see registo): name «Apartamentos Senhora da Hora» approved; T2/T1 are
+  REAL but without plans, so rev4's positions/plans are the working data (accuracy unknown: state this risk; supersedes
+  "invented as examples" above); T3 current state + proposal; deliverable ONE page + ONE 3D (building view, enter each of the
+  3 apartments, 360° inside, back to the building to choose another); styles warm contemporary + minimalist, for a potential
+  buyer. Street View: 6 west-side prints saved locally (`_trabalho/apartamentos-sdh/street_view/`); east side, entrance and
+  south end missing. Observed: cream/beige render, aluminium windows with white shutters, 7 levels; neighbours light beige brick
+  with concrete balcony boxes, green frames, some dark grey stone base: the rev4 plain-grey neighbours to be corrected in
+  stage 1. Still open: both styles per apartment (switch) or one each; hosting (single file would far exceed 30 MiB and
+  burden phones; recommended: load each apartment on entry, hosted behind a private link); how to get the missing street views.
 - **2026-11-27** — Extending-table page (ultra-realistic, file for the user only). Technical: (a) Cycles light units,
   verified by a test render: sun strength S = irradiance S; point/spot power P → intensity P/(4π); so three.js (physical
   units) takes the same numbers (sun intensity = S, spot = P/4π) and lightmaps ×π·K. (b) Baking split for interactive
