@@ -1609,3 +1609,12 @@ window; the book title is garbled, a typical sign of an AI-generated image — C
   - (4) T1: table for three, rectangular (not round): `estado.md`; `mobiliario.json` to change.
   - (5) T3 current state: the hall shoe cabinet goes where the T3 proposal puts the hall wardrobe (the user's preferred spot): `estado.md`; `mobiliario.json` to change.
   - «prossegue com essa» = go on (with that solution, and on to stage 3, the style boards): `estado.md` → stage 2 approved.
+
+### 2026-12-01 — Reply to the stage 3 delivery: styles approved, CC0 downloads authorised [Apartamentos Senhora da Hora]
+> Aprovo e autorizo
+- Context: answer to the caller's question «Aprovas os estilos e autorizas descarregar o travertino e a juta (CC0, ~20 MB)?» in the stage 3 delivery (style boards). The closing message also asked for minimalist reference images + four questions and whether to show a T3 ceiling drop; the user answered none of these.
+- Filed in (the caller writes estado.md):
+  - The three styles are approved for this project: T3 warm contemporary (light + walnut + rust), T1 warm contemporary darker (sunset), T2 warm minimalist: `estado.md` decision log. The sheet `conhecimento/design/estilos/minimalista.md` stays a draft (no references sent, its four questions unanswered: keep the draft's defaults until the user answers): status note added in `conhecimento/design/04-estilos.md` (register row) and in the sheet's header.
+  - Downloads authorised and done 2026-12-01: ambientCG `Travertine009` 2K (CC0, 6,2 MB of maps) and Poly Haven `hessian_230` 2k (CC0, 11,3 MB) into the local asset library `_trabalho/assets/polyhaven/` (not in Git): `estado.md`.
+  - T3 ceiling drop: not answered → keep the ceiling as it is (default) unless the user asks: `estado.md`.
+  - Next: stage 4, pilot room = the T3 living room: `estado.md`.

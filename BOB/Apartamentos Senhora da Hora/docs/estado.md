@@ -1,19 +1,25 @@
 # Apartamentos Senhora da Hora — status
 
 ## ▶ Where we stopped (2026-12-01)
-**Stage 3 delivered, waiting for the user's approval of the styles**: `modelos/estilos/Quadros_estilo.html` (sent) —
-per apartment the idea, palette, materials with real CC0 samples (re-tinted to our colour where the texture gives only
-relief) and the hero pieces. Spec: `dados/estilos.json` (designer-interiores; T3 warm contemporary light + walnut + rust,
-family flat; T1 warm contemporary darker/enveloping, sunset; T2 warm minimalist). New DRAFT style sheet
-`conhecimento/design/estilos/minimalista.md` (to confirm with the user's references). Rebuild the boards:
-`blender -b --factory-startup --python ferramentas/apartamentos/quadro_estilos.py -- "Apartamentos Senhora da Hora"`.
-Pending from the user: approval of the styles; OK to download two CC0 assets (ambientCG `Travertine009` 2K-JPG ~9 MB —
-travertine-look tiles and stone; Poly Haven `hessian_230` 2k ~11 MB — jute rugs); 5–10 reference images of the
-minimalism they like + its four questions (warm Japandi or crisp contemporary; pale oak or almost no wood; black lines
-yes/no; an accent colour — the page's petrol blue — or none); whether to show the T3 option of a 0,12 m ceiling drop for
-grazing light on the limewash wall. Most hero pieces are ours to model (stage 4); the local CC0 models are only the
-ceramics, dry branches and a stand-in plant.
-Stage 2 (layouts) approved with decisions below; stage 1 (sketch) approved with corrections.
+**Stage 3 approved** (user: «Aprovo e autorizo»): the three styles as on `modelos/estilos/Quadros_estilo.html`; the two
+CC0 textures downloaded into the local library (ambientCG `Travertine009` 2K, Poly Haven `hessian_230` 2k) and linked in
+`dados/estilos.json`. The minimalist sheet stays a draft with its defaults (no references sent yet); the T3 ceiling stays
+as it is (no drop). Spec and boards: `dados/estilos.json`, `quadro_estilos.py`.
+
+**Next: stage 4, the pilot room (the T3 living room + its open kitchen), at the extending-table quality** — plan:
+1. The room shell from `plantas.json` (T3, "pro" walls): walls with openings, floor, ceiling, skirting, the east window
+   (aluminium frame, glass, roller-shutter box), doors (white lacquer, walnut frames per the spec), the kitchen opening
+   above the counter; materials from `estilos.json` with the CC0 textures at real size.
+2. The pieces of the living room and kitchen at the layout's positions (`mobiliario.json` t3_proposta): sofa (PEC-CQ-18),
+   oval walnut dining table 1,80 × 0,90 and chairs, travertine coffee table (PEC-CQ-31), TV wall, sideboard, lamps,
+   rug, ceramics; the L kitchen (walnut fronts, quartzite top, fridge column). The warm-contemporary piece library
+   (`ferramentas/biblioteca/`, PEC-CQ-xx) is being built in the session «Interiores realistas por estilos (Páginas)»
+   (its `pecas_cq.py` has uncommitted work — never commit or edit it from here): reuse its pieces, coordinate who makes
+   the missing ones.
+3. Outside the window: the real view — the east garden trees and the neighbours from the site sketch (`sitio.json`).
+4. Light per `13-pagina-3d-realista.md`: evening reference (the east facade has no late sun) with the lamps on, and day;
+   bake, white balance, box-projected reflections; one 360° view; page + Cycles stills compared with numbers.
+5. Review by designer-interiores before the user; the gate is «the look».
 
 ### Stage 2 decisions (user 2026-12-01: «As plantas parecem-me todas bem», then the answers)
 1. T3 proposal, quarto 1: a 1,60 bed with ONE bedside table. 2. T3 WC 2 keeps the bath. 3. T3 rooms keep their uses

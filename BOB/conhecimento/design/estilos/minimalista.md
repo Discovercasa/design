@@ -1,5 +1,5 @@
 # Minimalista (quente) — style sheet
-Status: **rascunho — a confirmar com as referências do utilizador** · Folder: none yet (to create:
+Status: **rascunho — a confirmar com as referências do utilizador** (2026-12-01: approved by the user as a draft for `Apartamentos Senhora da Hora`, «Aprovo e autorizo»; no references sent, the four questions unanswered: defaults kept) · Folder: none yet (to create:
 `_trabalho/referencias/minimalista/`, 5–10 images, then the skill `analise-referencias` rewrites this sheet) · Written:
 2026-12-01 by the agent `designer-interiores` for the T2 of `Apartamentos Senhora da Hora` (style assignment of
 2026-12-01: T2 = minimalist) **without the user's own references**: a synthesis of the minimal ends of the four analysed
