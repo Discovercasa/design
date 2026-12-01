@@ -1,15 +1,19 @@
 # Apartamentos Senhora da Hora — status
 
 ## ▶ Where we stopped (2026-12-01)
-**Stage 2 delivered, waiting for the user's approval of the layouts** and the decisions below. `modelos/plantas/
-Plantas.html` (sent): per variant (T3 current, T3 proposal, T2, T1) the dimensioned plan with the furniture, the grey
-3D (dollhouse cut at 1,3 m) and the automatic checks — **the three proposals pass with zero findings**; the T3 current
-state shows the flat's real problems (as filmed). Plans: `dados/plantas.json` (the page's apartments corrected by the
-facade: T1 windows and position N 12,45–20,45, T2 balcony door and balcony room, the T3 kitchen opening above the
-counter, sill 0,9); furniture: `dados/mobiliario.json` (designer-interiores; `_notas` short, `_notas_designer` full).
-Rebuild: `python ferramentas/apartamentos/plantas.py "Apartamentos Senhora da Hora"` (checks + plans) after
-`blender -b --factory-startup --python ferramentas/apartamentos/apartamento_blender.py -- "Apartamentos Senhora da Hora"`
-(grey 3D, ~15 s). Stage 1 (sketch) approved with corrections; its tools: `sitio_blender.py`, `pagina_esboco.py`.
+**Stage 3 delivered, waiting for the user's approval of the styles**: `modelos/estilos/Quadros_estilo.html` (sent) —
+per apartment the idea, palette, materials with real CC0 samples (re-tinted to our colour where the texture gives only
+relief) and the hero pieces. Spec: `dados/estilos.json` (designer-interiores; T3 warm contemporary light + walnut + rust,
+family flat; T1 warm contemporary darker/enveloping, sunset; T2 warm minimalist). New DRAFT style sheet
+`conhecimento/design/estilos/minimalista.md` (to confirm with the user's references). Rebuild the boards:
+`blender -b --factory-startup --python ferramentas/apartamentos/quadro_estilos.py -- "Apartamentos Senhora da Hora"`.
+Pending from the user: approval of the styles; OK to download two CC0 assets (ambientCG `Travertine009` 2K-JPG ~9 MB —
+travertine-look tiles and stone; Poly Haven `hessian_230` 2k ~11 MB — jute rugs); 5–10 reference images of the
+minimalism they like + its four questions (warm Japandi or crisp contemporary; pale oak or almost no wood; black lines
+yes/no; an accent colour — the page's petrol blue — or none); whether to show the T3 option of a 0,12 m ceiling drop for
+grazing light on the limewash wall. Most hero pieces are ours to model (stage 4); the local CC0 models are only the
+ceramics, dry branches and a stand-in plant.
+Stage 2 (layouts) approved with decisions below; stage 1 (sketch) approved with corrections.
 
 ### Stage 2 decisions (user 2026-12-01: «As plantas parecem-me todas bem», then the answers)
 1. T3 proposal, quarto 1: a 1,60 bed with ONE bedside table. 2. T3 WC 2 keeps the bath. 3. T3 rooms keep their uses

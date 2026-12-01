@@ -4,6 +4,9 @@ How DiscoverCasa designs and draws interiors: composition, measures, styles, pie
 library for the page 3D, the 360° tour, AR and VR. Kept by the agent `designer-interiores`
 (`.claude/agents/designer-interiores.md`). Hub: Páginas, checkpoint 44 «Interiores realistas por estilos».
 
+**Version 1.4, 2026-12-01** — new draft style sheet `estilos/minimalista.md` (warm minimal), written without the user's
+references for the T2 of `Apartamentos Senhora da Hora` from the minimal ends of the four analysed folders; status
+«rascunho — a confirmar com as referências do utilizador» (register in `04-estilos.md`).
 **Version 1.3, 2026-12-01** — new `13-pagina-3d-realista.md`: the method and tricks behind the extending-table page,
 the first page the user rated clearly above the rest («i liked the quality of this one a lot more !!»): the late-afternoon
 look, bake what stays / render what moves, AgX + white balance in Blender and the page, box-projected and normalised
