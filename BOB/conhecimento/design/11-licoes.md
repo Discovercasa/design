@@ -170,3 +170,10 @@ Entry format:
   garden depth, bake vs real-time light, AgX + white balance, box-projected and normalised reflections, references under the
   same conditions, calibration with numbers, budgets, staged approval for large projects) is in `13-pagina-3d-realista.md`;
   use it as the quality bar for new pages. Applies when: any client or showcase page.
+
+### L18 — 2026-12-01 — Senhora da Hora site sketch, balconies half over windows — execution error (user verdict)
+- Verdict (user, 2026-12-01): «algumas varandas estão no meio das janelas o que não faz sentido.» (circled in the top-view
+  screenshot of the stage 1 sketch).
+- Resulting guideline: a balcony is centred on one door opening and never half covers a window; build balconies from the
+  door openings of the facade grid, not from the balcony column of Street View alone. Applies when: any facade or building
+  model with balconies. Same verdict: roads and neighbouring buildings must match the map (see `insights.md` 2026-12-01).

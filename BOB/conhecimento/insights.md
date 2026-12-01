@@ -286,6 +286,12 @@ he answers (`metodo-construtivo.md`). Condensed 2026-10-28 (history in git).
   within 0,3 m once moved to the north end; the T1's did not (check each against the facade grid before stage 5;
   `Apartamentos Senhora da Hora/docs/estado.md`). Supersedes "about 37 × 19 m" in the project item below. Status: **aplicado**
   (stage 1 site plan corrected; the user said «Sim, avança» to stage 1, see registo).
+- **2026-12-01** — The road map layer of Google Maps (basemap=roadmap) gives roads and building footprints at a known
+  scale: better than a client's volumetry page or tracing by eye. Roads are extracted by colour and footpaths separated
+  from roads by width; lawns come from the satellite. A user-visible check (a top view of the sketch next to the map)
+  caught what the satellite comparison hid (buildings in the middle of roads, a road through a building, badly connected
+  roads, road textures in the middle of nowhere: 2 buildings removed, 4 corrected). Do this check before showing a site
+  sketch. Status: **aplicado** (stage 1 sketch rebuilt; the user answered «podes prosseguir», see registo).
 
 ## Recorded, not yet told (raise when it fits)
 - **2026-12-01** — NEW PROJECT, «the Senhora da Hora apartments project» (not a DiscoverCasa house build; name for the repo

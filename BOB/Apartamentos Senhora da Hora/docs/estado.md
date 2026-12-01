@@ -1,38 +1,42 @@
 # Apartamentos Senhora da Hora — status
 
 ## ▶ Where we stopped (2026-12-01)
-**Stage 1 delivered, waiting for the user's approval of the surroundings** (gate) and answers to the open questions
-below. The sketch page (`modelos/esboco/Esboco_sitio.html`: 3D with the GE/Street View viewpoints and the three
-apartments, comparisons with a slider) and `folha_comparacao.jpg` were sent to the user; nothing interior modelled yet.
-Rebuild: `blender -b --factory-startup --python ferramentas/apartamentos/sitio_blender.py -- "Apartamentos Senhora da Hora"`
-(17 s), then `python ferramentas/apartamentos/pagina_esboco.py "Apartamentos Senhora da Hora"`. Data: `dados/sitio.json`
-(local). Method: `conhecimento/levantamento-sitio.md`. Next, once approved: stage 2 (plans and furniture).
+**Stage 1 approved with corrections** (user 2026-12-01: answers below; «aumenta um pouco a accuracy do envolvimento e
+podes prosseguir»). The surroundings were rebuilt from the Google Maps road map at known scale (roads, sidewalks,
+footpaths; lawns from the satellite; buildings checked against the map's footprints) and the corrected sketch sent.
+**Now: stage 2** (plans and furniture). Rebuild the sketch: `blender -b --factory-startup --python
+ferramentas/apartamentos/sitio_blender.py -- "Apartamentos Senhora da Hora"` (~20 s; `--arvores_satelite` re-reads the
+canopy), then `python ferramentas/apartamentos/pagina_esboco.py "Apartamentos Senhora da Hora"`. Data: `dados/sitio.json`
+(local; regenerate it only through the sketch tools, it holds the satellite trees). Method: `conhecimento/levantamento-sitio.md`.
 
 ## Site facts measured in stage 1 (satellite at known scale, Street View back-projection, Google Earth camera solved)
 - **The volumetry page is stretched**: building 37,2 × 18,9 m there; real **33,6 × 18,3 m** (11 % along, 3 % across).
-  The whole site plan was corrected (scale 0,968 E / 0,90 N) and the neighbours redrawn on the satellite; the T3
-  (measured on site) keeps its size; the **T2 now sits at the north end, N 23,15–33,6**; the T1 is assumed at
-  N 13,1–21,1 on the west facade (to confirm).
+  The whole site plan was corrected (scale 0,968 E / 0,90 N), the neighbours redrawn on the satellite and checked against
+  the road map's footprints, the page's roads replaced by the road map's; the T3 (measured on site) keeps its size; the
+  **T2 now sits at the north end, N 23,15–33,6**; the **T1 at N 13,1–21,1** on the west facade (confirmed by the user).
 - **7 levels, 2,9 m floor to floor** (page: 2,85), R/C floor +0,4 above the west street; a **blind band ~3 m at the top**
-  (parapet top ~23,8 m above the west street) — open question.
+  (parapet top ~23,8 m above the west street): **a technical attic floor with storage** (user 2026-12-01).
 - **West facade** (grey-beige render): main plane with three columns of light spandrel panels (N 7,1–9,6, 12,8–17,1,
   23,9–26,8) between window rows; both end bays recessed ~1,1 m (N 0–3,7 and 29,6–33,6). **East facade** (warm cream):
-  stacked projecting balconies with solid parapets (N 9,2–11,9, 15,9–19,0, 23,6–25,7), a continuous ledge at the
+  stacked projecting balconies with solid parapets, **each centred on one door** (N 9,2–11,9 door 9,8–11,4; 15,9–19,0
+  door 16,6–18,3; 24,1–26,3 door 24,4–26,0 = the T2's balcony, user-confirmed), a continuous ledge at the
   level-1 slab, the R/C in the same plane, a **basement visible** below it. South end: two window columns (E ~5,6 and
   ~11,9 — the T3's south window). North end against the red-roof neighbour except E > 12 (the T2's north windows).
 - **The ground on the east side is ~1,9 m lower** than the west street: the T3's windows are ~2,3 m above the garden
-  and the parking (estimated transition E 6–14 m) — open question.
+  and the parking (estimated transition E 6–14 m) — an estimate; the user does not know and finds it of little relevance.
 - The page's T2 windows on the east facade match Street View within ~0,3 m once the T2 sits at the north end; the
   T1's do not (real: 2,6 m and 1,5 m wide, 1,3 m apart; page: 2,4 and 1,6 m, 2,2 m apart) — adjust the T1 plan in stage 2.
 - Surroundings added (not in the page): five tall brick buildings to the north (8–10 floors), terraced houses to the
-  west; 284 trees from the satellite canopy (the east garden trees reach the 5th floor).
+  west; ~295 trees from the satellite canopy (6–10 m; the south-east garden's 12–17 m, as in Google Earth). Not yet
+  modelled: the hospital complex beyond the ring road to the south-east (orange roofs) and the houses north of the
+  northern streets.
 
-## Open questions (asked with the sketch, 2026-12-01)
-1. The ~3 m blind band at the top: only a parapet, or a technical floor / attic?
-2. Is the east side really ~2 m below the west street (basement visible)?
-3. Does the T2 have a balcony (Street View shows a balcony column in its zone; the page draws none)?
-4. T1: is it in the middle of the west facade (N 13–21 m from the south end)? Its windows differ from the page.
-5. Any neighbour or road missing or wrong (floors, material)?
+## Answers to the stage 1 questions (user 2026-12-01)
+1. The blind band at the top is a technical attic floor with storage. 2. East ground ~2 m lower: unknown, of little
+relevance — keep the estimate. 3. The T2 has a balcony; balconies must not sit in the middle of windows (fixed: each is
+centred on one door, and the sketch tool warns when a window is half behind a balcony). 4. T1 in the middle of the west
+facade: yes. 5. The surroundings were too inaccurate (roads not matching, buildings on roads, a road through a
+building, badly connected roads, road surfaces in the middle of nowhere) → rebuilt from the road map.
 
 ## Stages and approval gates (renders only from stage 4; everything before is cheap to change)
 | # | Stage | Delivered to the user | Gate |

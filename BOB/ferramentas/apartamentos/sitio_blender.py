@@ -8,6 +8,8 @@ terrain's two levels — and renders from the same viewpoints as the reference c
       <projeto>     the project folder: dados/sitio.json, referencias/ (the captures named in sitio.json "camaras")
       output        <projeto>/modelos/esboco/: esboco.glb, render_<camara>.png/.jpg, comparacao_<camara>.jpg (reference |
                     sketch), verificacao.txt (the automatic checks)
+      roads, sidewalks, footpaths and lawns come from the map captures (sitio.json "mapas": Google Maps road map;
+                    "satelites": the satellite) when present, else from sitio.json "ruas"/"verde"
       --arvores_satelite  read the tree canopies from the satellite captures (sitio.json "satelites") and write
                     them into sitio.json "arvores" (once; later runs reuse them)
       --sem_render  model, checks and GLB only;  --guardar  also save esboco.blend
@@ -193,25 +195,218 @@ def poligono_drapeado(lote, contorno, dz, passo=2.0):
     bm.free()
 
 
+# ---------------------------------------------------------------- surfaces read from the map captures
+# Google Maps captures at one scale (sitio.json "mapas": the road map; "satelites": the satellite), pasted into one
+# raster; each surface is a mask -> its boundary loops -> simplified polygons (with holes) -> triangles draped on the
+# terrain. "ui": screenshot rectangles hidden by the Maps interface (ignored).
+UI_MAPS = [[0, 0, 58, 450], [16, 8, 334, 54], [336, 8, 390, 54], [380, 410, 478, 444], [0, 0, 800, 4]]
+
+
+def _tela():
+    caps = D.get("mapas", []) + D.get("satelites", [])
+    m = caps[0]["m_px"]
+    e0 = min(c["centro"][0] - 400 * m for c in caps)
+    e1 = max(c["centro"][0] + 400 * m for c in caps)
+    n0 = min(c["centro"][1] - 225 * m for c in caps)
+    n1 = max(c["centro"][1] + 225 * m for c in caps)
+    return e0, n1, int(round((e1 - e0) / m)), int(round((n1 - n0) / m)), m
+
+
+def mosaico(lista, classificar, tela):
+    """OR of classificar(image) over the captures, on the common raster (rows top-down); also where any is valid."""
+    E0, N1, W, H, m = tela
+    masc, val = np.zeros((H, W), bool), np.zeros((H, W), bool)
+    for s in lista:
+        a = pixels(os.path.join(PROJ, "referencias", s["ref"]))[::-1] * 255
+        h, w = a.shape[:2]
+        x0 = int(round((s["centro"][0] - w / 2 * m - E0) / m))
+        y0 = int(round((N1 - s["centro"][1] - h / 2 * m) / m))
+        v = np.ones((h, w), bool)
+        for u0, v0, u1, v1 in s.get("ui", UI_MAPS):
+            v[v0:v1, u0:u1] = False
+        ys, xs = slice(max(0, y0), min(H, y0 + h)), slice(max(0, x0), min(W, x0 + w))
+        ts = (slice(ys.start - y0, ys.stop - y0), slice(xs.start - x0, xs.stop - x0))
+        masc[ys, xs] |= classificar(a)[ts] & v[ts]
+        val[ys, xs] |= v[ts]
+    return masc, val
+
+
+def dilatar(m, r):
+    out = m.copy()
+    H, W = m.shape
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1):
+            if dx * dx + dy * dy > r * r or (dx == 0 and dy == 0):
+                continue
+            out[max(0, dy):H - max(0, -dy), max(0, dx):W - max(0, -dx)] |= m[max(0, -dy):H - max(0, dy), max(0, -dx):W - max(0, dx)]
+    return out
+
+
+def erodir(m, r):
+    return ~dilatar(~m, r)
+
+
+def _rdp(p, tol):
+    """Ramer-Douglas-Peucker on an open polyline (numpy array of points)."""
+    manter = np.zeros(len(p), bool)
+    manter[0] = manter[-1] = True
+    pilha = [(0, len(p) - 1)]
+    while pilha:
+        i, j = pilha.pop()
+        if j <= i + 1:
+            continue
+        a, b = p[i], p[j]
+        ab = b - a
+        L = np.hypot(*ab)
+        seg = p[i + 1:j] - a
+        d = np.abs(ab[0] * seg[:, 1] - ab[1] * seg[:, 0]) / L if L > 1e-9 else np.hypot(seg[:, 0], seg[:, 1])
+        k = int(np.argmax(d))
+        if d[k] > tol:
+            manter[i + 1 + k] = True
+            pilha += [(i, i + 1 + k), (i + 1 + k, j)]
+    return p[manter]
+
+
+def lacos(m, tol=0.9):
+    """Boundary loops of a boolean raster (rows top-down) in raster corner coordinates, simplified."""
+    p = np.zeros((m.shape[0] + 2, m.shape[1] + 2), bool)
+    p[1:-1, 1:-1] = m
+    nxt = {}
+    r, c = np.nonzero(p[1:-1, 1:-1] & ~p[:-2, 1:-1])           # top edges
+    for y, x in zip(r, c):
+        nxt.setdefault((x, y), []).append((x + 1, y))
+    r, c = np.nonzero(p[1:-1, 1:-1] & ~p[1:-1, 2:])            # right edges
+    for y, x in zip(r, c):
+        nxt.setdefault((x + 1, y), []).append((x + 1, y + 1))
+    r, c = np.nonzero(p[1:-1, 1:-1] & ~p[2:, 1:-1])            # bottom edges
+    for y, x in zip(r, c):
+        nxt.setdefault((x + 1, y + 1), []).append((x, y + 1))
+    r, c = np.nonzero(p[1:-1, 1:-1] & ~p[1:-1, :-2])           # left edges
+    for y, x in zip(r, c):
+        nxt.setdefault((x, y + 1), []).append((x, y))
+    out = []
+    while nxt:
+        ini = next(iter(nxt))
+        laco, q = [ini], ini
+        while True:
+            lst = nxt.get(q)
+            if not lst:
+                break
+            q2 = lst.pop()
+            if not lst:
+                del nxt[q]
+            if q2 == ini:
+                break
+            laco.append(q2)
+            q = q2
+        if len(laco) >= 4:
+            a = np.array(laco, dtype=float)
+            k = int(np.argmax(np.hypot(*(a - a[0]).T)))
+            s = np.vstack([_rdp(a[:k + 1], tol), _rdp(np.vstack([a[k:], a[:1]]), tol)[1:-1]])
+            if len(s) >= 3:
+                out.append(s)
+    return out
+
+
+def superficie(nome, m, cor, dz, tela, amin=2.0, tol=0.9):
+    """A drapped surface object from a mask: loops (outer and holes, even-odd), triangulated, cut at the terrain's
+    break lines so every face follows it."""
+    from mathutils.geometry import tessellate_polygon
+    E0, N1, W, H, mp = tela
+    polis = []
+    for s in lacos(m, tol):                       # outer loops are anticlockwise in E/N (area > 0), holes clockwise
+        pts = [(E0 + x * mp, N1 - y * mp) for x, y in s]
+        a = area(pts)
+        if (a > 0 and a >= amin) or (a < 0 and -a >= 1.0):
+            polis.append(pts)
+    if not polis:
+        return None
+    tri = tessellate_polygon([[Vector((e, n, 0)) for e, n in p] for p in polis])
+    bm = bmesh.new()
+    vs = [bm.verts.new((e, n, 0)) for p in polis for e, n in p]
+    for t in tri:
+        try:
+            bm.faces.new((vs[t[0]], vs[t[1]], vs[t[2]]))
+        except ValueError:
+            pass
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+    for x in (TE0, TE1):
+        g = bm.verts[:] + bm.edges[:] + bm.faces[:]
+        bmesh.ops.bisect_plane(bm, geom=g, plane_co=(x, 0, 0), plane_no=(1, 0, 0))
+    for v in bm.verts:
+        v.co.z = cota(v.co.x, v.co.y) + dz
+    for f in bm.faces:
+        if f.normal.z < 0:
+            f.normal_flip()
+    return objeto(nome, bm, mat(nome, cor, rug=0.95), COL["terreno"])
+
+
+def raster_edificios(tela, folga=0.0):
+    E0, N1, W, H, m = tela
+    r = np.zeros((H, W), bool)
+    for c in [PR["contorno"]] + [v["contorno"] for v in D["vizinhos"]]:
+        e0, e1 = min(p[0] for p in c) - folga, max(p[0] for p in c) + folga
+        n0, n1 = min(p[1] for p in c) - folga, max(p[1] for p in c) + folga
+        r[max(0, int((N1 - n1) / m)):max(0, int(np.ceil((N1 - n0) / m))), max(0, int((e0 - E0) / m)):max(0, int(np.ceil((e1 - E0) / m)))] = True
+    return r
+
+
+def superficies_dos_mapas():
+    tela = _tela()
+    m = tela[4]
+    ruas, val = mosaico(D["mapas"], lambda a: (a[..., 2] - a[..., 0] >= 20) & (a[..., 0] >= 140) & (a[..., 0] <= 188), tela)
+    cam, _ = mosaico(D["mapas"], lambda a: (a[..., 2] - a[..., 0] >= 12) & (a[..., 0] > 188) & (a[..., 0] < 228), tela)
+    edif = raster_edificios(tela)
+    ruas = erodir(dilatar(ruas, 5), 5)                  # closing: the street names written on the roads
+    largas = dilatar(erodir(ruas, 4), 4)                # opening: what is narrower than ~2.6 m is a footpath
+    cam |= ruas & ~largas
+    ruas = largas
+    for i, v in enumerate([{"nome": "prédio", "contorno": PR["contorno"]}] + D["vizinhos"]):
+        c = v["contorno"]
+        r = np.zeros_like(ruas)
+        e0, e1 = min(p[0] for p in c), max(p[0] for p in c)
+        n0, n1 = min(p[1] for p in c), max(p[1] for p in c)
+        r[int((tela[1] - n1) / m):int((tela[1] - n0) / m), int((e0 - tela[0]) / m):int((e1 - tela[0]) / m)] = True
+        a = (r & ruas).sum() * m * m
+        if a > 3:
+            AVISOS.append(f"{v['nome']}: {a:.0f} m² em cima de rua (mapa)")
+    ruas &= ~edif
+    cam = dilatar(cam, 1) & ~ruas & ~edif
+    pas = dilatar(ruas, 5) & ~ruas & ~edif & val
+    superficie("passeios", pas, "#e3e0d8", 0.04, tela, amin=4)
+    superficie("caminhos", cam, "#d8d2c4", 0.05, tela, amin=2)
+    superficie("ruas", ruas, "#6c6f72", 0.06, tela, amin=20)
+    if D.get("satelites"):
+        relva, _ = mosaico(D["satelites"], lambda a: (a[..., 1] > a[..., 0] * 1.03) & (a[..., 1] > a[..., 2] * 1.10)
+                           & ((a[..., 0] + a[..., 1] + a[..., 2]) / 3 > 72) & ((a[..., 0] + a[..., 1] + a[..., 2]) / 3 < 158), tela)
+        relva = dilatar(erodir(dilatar(erodir(relva, 2), 2), 0), 0)
+        relva = erodir(dilatar(relva, 3), 3) & ~dilatar(ruas | cam | edif | pas, 1)
+        superficie("relva", relva, "#93a37a", 0.02, tela, amin=15)
+    print("superfícies dos mapas: ok", flush=True)
+
+
 def terreno():
-    E = [-130, TE0, TE1, 150]
-    N = [-75, 105]
+    E = [D.get("extensao_E", [-130, 150])[0], TE0, TE1, D.get("extensao_E", [-130, 150])[1]]
+    N = D.get("extensao_N", [-75, 105])
     chao = Lote("chao", mat("chao", "#cfcbbf"), COL["terreno"])
     for i in range(3):
         chao.quad([(E[i], N[0], cota(E[i])), (E[i + 1], N[0], cota(E[i + 1])), (E[i + 1], N[1], cota(E[i + 1])), (E[i], N[1], cota(E[i]))])
     chao.fechar()
-    verde = Lote("verde", mat("relvado", "#93a37a"), COL["terreno"])
-    for g in D["verde"]:
-        poligono_drapeado(verde, g, 0.03)
-    verde.fechar()
-    ruas = Lote("ruas", mat("asfalto", "#6c6f72", rug=0.95), COL["terreno"])
-    passeios = Lote("passeios", mat("passeio", "#e3e0d8"), COL["terreno"])
-    for r in D["ruas"]:
-        for a, b in zip(r["eixo"], r["eixo"][1:]):
-            faixa(passeios, a, b, r["largura"] + 3.2, 0.04)
-            faixa(ruas, a, b, r["largura"], 0.06)
-    passeios.fechar()
-    ruas.fechar()
+    if D.get("mapas"):
+        superficies_dos_mapas()
+    else:
+        verde = Lote("verde", mat("relvado", "#93a37a"), COL["terreno"])
+        for g in D["verde"]:
+            poligono_drapeado(verde, g, 0.03)
+        verde.fechar()
+        ruas = Lote("ruas", mat("asfalto", "#6c6f72", rug=0.95), COL["terreno"])
+        passeios = Lote("passeios", mat("passeio", "#e3e0d8"), COL["terreno"])
+        for r in D["ruas"]:
+            for a, b in zip(r["eixo"], r["eixo"][1:]):
+                faixa(passeios, a, b, r["largura"] + 3.2, 0.04)
+                faixa(ruas, a, b, r["largura"], 0.06)
+        passeios.fechar()
+        ruas.fechar()
     est = Lote("estacionamento", mat("cubos", "#8a8781", rug=0.95), COL["terreno"])
     linhas = Lote("linhas", mat("linha", "#f1f0ea"), COL["terreno"])
     for k in D["estacionamento"]:
@@ -410,7 +605,7 @@ def intersetam(a, b):
 # ---------------------------------------------------------------- trees
 def arvores_do_satelite(contornos):
     """Tree canopies read from the satellite captures (sitio.json "satelites": top views at a known scale): dark green
-    pixels, in cells of ~1.5 m, filled with overlapping crowns 5 m apart; none on a building (+1 m). Heights 7-12 m,
+    pixels, in cells of ~1.5 m, filled with overlapping crowns 5 m apart; none on a building (+1 m). Heights 6-10 m,
     12-17 m inside sitio.json "zonas_arvores_altas" ([E0, E1, N0, N1] boxes, from the Google Earth 3D views). Replaces
     sitio.json "arvores" (written back, so the model no longer needs the images)."""
     rng = np.random.default_rng(7)
@@ -437,7 +632,7 @@ def arvores_do_satelite(contornos):
         if all((E - e) ** 2 + (N - n) ** 2 > 5.0 ** 2 for e, n, _, _ in feitas):
             alta = any(z[0] < E < z[1] and z[2] < N < z[3] for z in D.get("zonas_arvores_altas", []))
             feitas.append((E, N, round(float(rng.uniform(3.4, 4.8)), 2),
-                           round(float(rng.uniform(12.0, 17.0) if alta else rng.uniform(7.0, 12.0)), 1)))
+                           round(float(rng.uniform(12.0, 17.0) if alta else rng.uniform(6.0, 10.0)), 1)))
     D["arvores"] = [{"E": round(e, 2), "N": round(n, 2), "raio": r, "altura": h} for e, n, r, h in feitas]
     D["_arvores"] = "copas lidas no satélite (sitio_blender.py --arvores_satelite)"
     with open(os.path.join(PROJ, "dados", "sitio.json"), "w", encoding="utf-8") as f:
@@ -600,6 +795,11 @@ for i, c in enumerate(contornos):
     for j in range(i):
         if intersetam(c, contornos[j]):
             AVISOS.append(f"vizinhos {j} e {i} intersetam-se")
+FN = PR["fachadas"]["nascente"]
+for a, b in FN["vaos"]:
+    for v0, v1 in FN["varandas"]:
+        if a < v1 and b > v0 and not (a >= v0 - 0.01 and b <= v1 + 0.01):
+            AVISOS.append(f"nascente: o vão {a}-{b} fica meio atrás da varanda {v0}-{v1}")
 for A in D["apartamentos"]:
     if not (A["E"][0] >= -0.01 and A["E"][1] <= 18.31 and A["N"][0] >= -0.01 and A["N"][1] <= 33.61):
         AVISOS.append(f"apartamento {A['id']} sai do prédio")

@@ -20,6 +20,20 @@ corner of the building. Google imagery is reference only — never textures, nev
   ~3 m — check the fit with an overlay before reusing anything from such a page.
 - The Google Earth scale bar and "Camera: NNN m" are not reliable for measuring.
 
+## 1b. Roads and footprints: the road map (Google Maps, basemap=roadmap)
+- `https://www.google.com/maps/@?api=1&map_action=map&center=<lat>,<lon>&zoom=19&basemap=roadmap` — the same scale as the
+  satellite at the same zoom, so the captures stack (`sitio.json` "mapas", one per 89 m of latitude at z19).
+- Roads are a flat blue-grey (sRGB ~169,185,200), building footprints light grey (~232,233,237) on ~247 grey: roads come
+  out by colour (`sitio_blender.py`: closing to erase the street names written on them, opening r = 4 px — narrower is
+  a footpath), then loops → simplified polygons with holes → triangles draped on the terrain; sidewalks = a 1,4 m ring
+  around the roads; lawns from the satellite (light green). The Maps interface rectangles are masked out.
+- **Check every building against the map's footprints** (overlay the outlines): on Senhora da Hora it removed two
+  buildings that did not exist and moved four; the sketch tool warns when a building stands on a road.
+- With the browser pane hidden, the satellite layer may render black (the road map still works): capture the
+  satellite while the pane is visible.
+- The user's own top-view check (sketch vs Google Earth, problems circled) caught what the side-by-side comparisons
+  hid: always include a plain top view of the sketch next to the map.
+
 ## 2. Facades: Street View thumbnails, back-projected
 - Find a panorama near a point: `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=<lat>,<lon>&heading=<h>`
   (the URL resolves to `@<lat>,<lon>,...!1s<panoid>!2e`, sometimes after ~30 s). The panorama's position, converted

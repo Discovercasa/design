@@ -22,7 +22,7 @@ sys.path.insert(0, str(AQUI.parent / "pagina"))
 import gerar_pagina as gp  # noqa: E402  (its three.js bundler)
 
 gp.ENTRADAS = ["build/three.module.js", "examples/jsm/controls/OrbitControls.js", "examples/jsm/loaders/GLTFLoader.js"]
-TITULOS = {"satelite": "De cima — satélite (Google Maps)", "ge_sul": "De sul — Google Earth 3D",
+TITULOS = {"mapa": "De cima — mapa de ruas (Google Maps)", "satelite": "De cima — satélite (Google Maps)", "ge_sul": "De sul — Google Earth 3D",
            "ge_nascente": "De nascente — Google Earth 3D", "sv_poente": "Fachada poente — Street View",
            "sv_nascente": "Fachada nascente — Street View"}
 

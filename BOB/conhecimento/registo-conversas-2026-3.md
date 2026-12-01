@@ -1575,3 +1575,17 @@ window; the book title is garbled, a typical sign of an AI-generated image — C
 > Sim, avança
 - Context: answer to Claude's question «Avanço para a fase 1, o esboço do sítio (planta à escala, prédio com a grelha real de janelas e varandas, vizinhos com os materiais reais, árvores, ruas — em cinzento, lado a lado com o Google Earth), ou queres mudar algo antes?»
 - Filed in: `Apartamentos Senhora da Hora/docs/estado.md` → "Where we stopped" (stage 1 done, waiting for the user's approval of the surroundings; results under "Site facts measured in stage 1"); `conhecimento/insights.md` → 2026-12-01 item on the stretched volumetry page.
+
+### 2026-12-01 — Reply to the stage 1 sketch and its five questions; surroundings not accurate enough [Apartamentos Senhora da Hora]
+> 1. sim é um piso técnico tipo sótão com armazenamento.
+> 2. Não te sei responder mas não sinto que tenha assim relevância
+> 3. Sim e algumas varandas estão no meio das janelas o que não faz sentido.
+> 4. Sim
+> 5. parece-me bem única coisa que não gosta é a ineficácia e quão pouco accurate as coisas estão a volta, vou-te mandar alguns prints e dizer algumas coisas em relação a isso : se comparares os dois prints consegues perceber que há estradas que não corrospondem a realidade, prédios no meio de estradas, uma estrada a passar pelo meio de um prédio que essa estrada não existe, estradas mal conectadas, texturas de estradas no meio do nada, no fundo aumenta um pouco a accuracy do envolvimento e podes prosseguir.
+- Context: answers to the five questions of the stage 1 sketch (1 blind band at the top, 2 east side ~2 m lower, 3 T2 balcony, 4 T1 in the middle of the west facade, 5 neighbours/roads). Two screenshots came with it: the sketch's top view with problems circled in red, and a Google Earth top view of the site (kept locally in the project's `referencias/utilizador/`, not in Git).
+- Filed in:
+  - (1) `insights.md`/`estado.md`: the top band is a technical attic floor with storage (estado.md: site facts, to be added by the caller, who is editing it).
+  - (2) estado.md: the east ground level (~1,9 m lower) stays an estimate, low relevance for the user (caller to add).
+  - (3) estado.md: the T2 has a balcony; balconies are now centred on one door each, never half over a window (caller to add); `conhecimento/design/11-licoes.md` → L18.
+  - (4) estado.md: T1 in the middle of the west facade confirmed (caller to add).
+  - (5) estado.md: roads, footpaths and lawns rebuilt (roads, sidewalks and paths from the Google Maps road map at known scale, lawns from the satellite, buildings checked against the map's footprints: 2 removed, 4 corrected); «podes prosseguir» = go on to stage 2 without another approval of the sketch (caller to add); `conhecimento/insights.md` → 2026-12-01 item on the road map layer; `11-licoes.md` → L18.
