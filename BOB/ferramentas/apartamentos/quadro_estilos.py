@@ -1,6 +1,6 @@
 """Style boards of an apartment project (stage 3): per apartment the idea, the palette, the materials with their real CC0
-textures (from the local asset library) and the hero pieces (the local CC0 models rendered as thumbnails) — one
-self-contained page for the user's approval of the style.
+textures (from the local asset library), the hero pieces and the decoration per room (the local CC0 models rendered as
+thumbnails, else a swatch of the item's colour) — one self-contained page for the user's approval of the style.
 
     blender -b --factory-startup --python ferramentas/apartamentos/quadro_estilos.py -- <projeto>
       reads   <projeto>/dados/estilos.json (designer-interiores: per apartment estilo, ideia, paleta, materiais with
@@ -31,6 +31,8 @@ os.makedirs(SAIDA, exist_ok=True)
 E = json.load(open(os.path.join(PROJ, "dados", "estilos.json"), encoding="utf-8"))
 MAN = json.load(open(os.path.join(ATIVOS, "manifesto.json"), encoding="utf-8"))
 NOMES = {"t3": "T3 · R/C", "t2": "T2 · 2.º andar", "t1": "T1 · 5.º andar"}
+_pl = os.path.join(PROJ, "dados", "plantas.json")
+SALAS = {k: {d["id"]: d["nome"] for d in a["divisoes"]} for k, a in json.load(open(_pl, encoding="utf-8"))["apartamentos"].items()} if os.path.exists(_pl) else {}
 
 
 def difusa(ativo):
@@ -151,9 +153,28 @@ for k in ("t3", "t1", "t2"):
         etiqueta = ("a modelar por nós" if mod.startswith("nosso") else ("a descarregar" if mod.startswith("falta") else "—"))
         pecas.append(f'<div class=peca>{"<img alt=" + chr(34) + esc(p.get("peca")) + chr(34) + " src=" + chr(34) + img + chr(34) + ">" if img else "<div class=sem>" + esc(etiqueta) + "</div>"}'
                      f'<b>{esc(p.get("peca"))} <small>· {esc(p.get("divisao"))}</small></b><span>{esc(p.get("descricao"))}</span></div>')
+    deco, salas = [], []
+    for d in A.get("decoracao", []):
+        if d.get("divisao") not in salas:
+            salas.append(d.get("divisao"))
+    for s in salas:
+        itens = []
+        for d in (x for x in A.get("decoracao", []) if x.get("divisao") == s):
+            mod = (d.get("modelo") or "").strip()
+            locais = [n for n in re.findall(r"[a-z][a-z0-9_]+", mod) if MAN.get(n, {}).get("tipo") == "modelo"]
+            img = uri(miniatura_peca(locais[0])) if locais and not mod.startswith("nosso") else ""
+            if mod.startswith("falta"):
+                faltas.append((k, d.get("peca"), mod.split(":", 1)[-1].strip()))
+            cor = esc(d.get("cor") or "#ece8e1")
+            vis = (f'<img alt="{esc(d.get("peca"))}" src="{img}">' if img else
+                   f'<div class=sem style="background:{cor}"><span class=etq>{"a modelar" if mod.startswith("nosso") else ("a descarregar" if mod.startswith("falta") else "")}</span></div>')
+            itens.append(f'<div class=peca>{vis}<b>{esc(d.get("peca"))}</b><span>{esc(d.get("descricao"))}</span>'
+                         f'<em>{esc(d.get("onde"))}</em></div>')
+        deco.append(f'<h4>{esc(SALAS.get(k, {}).get(s, s))}</h4><div class=grelha>{"".join(itens)}</div>')
     blocos.append(f'<section><h2>{esc(NOMES.get(k, k))} — {esc(A.get("estilo"))}</h2><p class=ideia>{esc(A.get("ideia"))}</p>'
                   f'<h3>Paleta</h3><div class=paleta>{pal}</div><h3>Materiais</h3><div class=grelha>{"".join(mats)}</div>'
                   f'<h3>Peças que definem o ambiente</h3><div class=grelha>{"".join(pecas)}</div>'
+                  f'{"<h3>Decoração</h3>" + "".join(deco) if deco else ""}'
                   f'<h3>Luz</h3><p>{esc(A.get("luz"))}</p></section>')
 lista_faltas = "".join(f"<li>{esc(NOMES.get(k, k))} · {esc(s)}: {esc(f)}</li>" for k, s, f in faltas)
 pag = f"""<!doctype html><html lang=pt><head><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
@@ -167,7 +188,8 @@ h2{{font-size:19px;margin:0 0 6px}}h3{{font-size:15px;margin:16px 0 8px;color:#4
 .grelha{{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}}.mat,.peca{{font-size:12.5px}}
 .mat img,.peca img,.sem{{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:grid;place-items:center;background:#ece8e1;color:var(--suave)}}
 .peca img,.peca .sem{{aspect-ratio:4/3}}.mat b,.peca b{{display:block;margin-top:5px}}.mat span,.peca span{{display:block;color:#3d3a35}}.mat em{{color:var(--suave);font-style:normal}}
-.nota{{color:var(--suave)}}</style></head><body><main><h1>Apartamentos Senhora da Hora · Fase 3 — quadros de estilo</h1>
+.nota{{color:var(--suave)}}h4{{font-size:13.5px;margin:12px 0 6px;color:#6c6962}}
+.peca em{{display:block;color:var(--suave);font-style:normal;font-size:12px}}.etq{{background:#fffc;border-radius:4px;padding:1px 6px;font-size:11px;color:#3d3a35}}</style></head><body><main><h1>Apartamentos Senhora da Hora · Fase 3 — quadros de estilo</h1>
 <p class=nota>Texturas reais (digitalizações CC0) e modelos CC0 da nossa biblioteca; as peças marcadas «a modelar por nós» fazem-se na fase 4.
 Para aprovar o estilo antes da sala-piloto.</p>{"".join(blocos)}
 {"<section><h2>Materiais e peças ainda a descarregar (CC0)</h2><ul>" + lista_faltas + "</ul></section>" if faltas else ""}</main></body></html>"""

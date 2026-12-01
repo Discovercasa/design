@@ -6,6 +6,13 @@ CC0 textures downloaded into the local library (ambientCG `Travertine009` 2K, Po
 `dados/estilos.json`. The minimalist sheet stays a draft with its defaults (no references sent yet); the T3 ceiling stays
 as it is (no drop). Spec and boards: `dados/estilos.json`, `quadro_estilos.py`.
 
+**Decoration added to the boards** (user 2026-12-01: «faltam elementos de decoração no quadro de estilos. Faz questão
+de os incluir»): `estilos.json` "decoracao" per room (T3 39, T2 19, T1 23 items; our own art; scanned CC0 plants), a
+"Decoração" section on the boards. Pending the user's OK: Poly Haven `wooden_bowl_01` (~6,5 MB) and `wicker_basket_02`
+(~10,2 MB). **Stage 4 split** (user: «Coordena com ela»): the session «Interiores realistas por estilos (Páginas)» makes
+the T3 living room's loose pieces, lighting and decoration in the piece library (request sent 2026-12-01); this session
+makes the room shell, built-in joinery, window/doors, light, bake and page, and places its pieces.
+
 **Next: stage 4, the pilot room (the T3 living room + its open kitchen), at the extending-table quality** — plan:
 1. The room shell from `plantas.json` (T3, "pro" walls): walls with openings, floor, ceiling, skirting, the east window
    (aluminium frame, glass, roller-shutter box), doors (white lacquer, walnut frames per the spec), the kitchen opening
