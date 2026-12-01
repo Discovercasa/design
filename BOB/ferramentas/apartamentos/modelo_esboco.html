@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esboço do sítio</title>
+<style>
+:root { --fundo: #f4f2ee; --cartao: #ffffff; --texto: #23221f; --suave: #6c6962; --linha: #dedad2; --acento: #b4532f; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fundo); color: var(--texto); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+header { padding: 20px 16px 8px; max-width: 1180px; margin: 0 auto; }
+header h1 { margin: 0; font-size: 22px; letter-spacing: -0.01em; }
+header p { margin: 4px 0 0; color: var(--suave); }
+main { max-width: 1180px; margin: 0 auto; padding: 0 16px 40px; }
+#vista { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #dfe6ec; border-radius: 10px; overflow: hidden; }
+@media (max-width: 700px) { #vista { aspect-ratio: 4 / 5; } }
+#vista canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+#carregar { position: absolute; inset: 0; display: grid; place-items: center; color: var(--suave); }
+.barra { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; align-items: center; }
+.barra span { color: var(--suave); font-size: 13px; margin-right: 2px; }
+button { font: inherit; font-size: 13px; border: 1px solid var(--linha); background: var(--cartao); color: var(--texto); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+button.on { background: var(--texto); color: #fff; border-color: var(--texto); }
+.apt { display: inline-flex; gap: 6px; align-items: center; }
+.apt i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+section { background: var(--cartao); border: 1px solid var(--linha); border-radius: 10px; padding: 14px 16px; margin-top: 16px; }
+section h2 { margin: 0 0 8px; font-size: 17px; }
+section ol, section ul { margin: 0; padding-left: 20px; }
+section li { margin: 3px 0; }
+.cmp { margin: 14px 0 6px; }
+.cmp h3 { margin: 0 0 6px; font-size: 15px; font-weight: 600; }
+.par { position: relative; width: 100%; border-radius: 8px; overflow: hidden; background: #ddd; user-select: none; }
+.par img { display: block; width: 100%; height: auto; }
+.par .sobre { position: absolute; inset: 0; clip-path: inset(0 0 0 50%); }
+.par .linha { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: #fff; box-shadow: 0 0 4px #0006; pointer-events: none; }
+.par .et { position: absolute; top: 6px; padding: 2px 8px; font-size: 12px; background: #000a; color: #fff; border-radius: 4px; }
+.par input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0; }
+.nota { color: var(--suave); font-size: 13px; }
+footer { color: var(--suave); font-size: 12px; margin-top: 18px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Apartamentos Senhora da Hora · Fase 1 — esboço do sítio</h1>
+  <p id="sub"></p>
+</header>
+<main>
+  <div id="vista"><div id="carregar">A carregar o modelo…</div></div>
+  <div class="barra" id="vistas"><span>Vistas</span></div>
+  <div class="barra" id="mostrar"><span>Mostrar</span></div>
+  <section>
+    <h2>O que mudou em relação à página de volumetria</h2>
+    <ul id="resumo"></ul>
+  </section>
+  <section>
+    <h2>Perguntas para fechar o sítio</h2>
+    <ol id="pendentes"></ol>
+  </section>
+  <section>
+    <h2>Comparação com as referências</h2>
+    <p class="nota">Arraste sobre cada imagem: à esquerda a referência, à direita o esboço, do mesmo ponto de vista.</p>
+    <div id="comparacoes"></div>
+  </section>
+  <footer>Imagens de referência © Google (satélite, Google Earth, Street View), usadas só para comparação interna: esta página não se publica.</footer>
+</main>
+<script id="dados" type="application/json">__DADOS__</script>
+<script id="modulos" type="application/json">__MODULOS__</script>
+<script id="glb" type="text/plain">__GLB__</script>
+<script type="module">
+// three.js (MIT) travels inside the page, compressed: the page opens offline
+const $ = (s) => document.querySelector(s);
+const D = JSON.parse($('#dados').textContent);
+const b64bytes = (s) => Uint8Array.from(atob(s.trim()), (c) => c.charCodeAt(0));
+const gunzip = async (s) => new Uint8Array(await new Response(new Blob([b64bytes(s)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+
+$('#sub').textContent = `Volumes à escala real, em cores lisas — ${D.data}. Serve para aprovar o sítio antes de modelar os interiores.`;
+for (const t of D.resumo || []) { const li = document.createElement('li'); li.textContent = t; $('#resumo').appendChild(li); }
+for (const t of D.pendentes) { const li = document.createElement('li'); li.textContent = t; $('#pendentes').appendChild(li); }
+for (const c of D.comparacoes) {
+  const f = document.createElement('div'); f.className = 'cmp';
+  f.innerHTML = `<h3></h3><div class="par"><img alt="referência"><div class="sobre"><img alt="esboço"></div><div class="linha"></div>
+    <div class="et" style="left:6px">Referência</div><div class="et" style="right:6px">Esboço</div><input type="range" min="0" max="100" value="50" aria-label="Comparar"></div>`;
+  f.querySelector('h3').textContent = c.titulo;
+  const [a, b] = f.querySelectorAll('img'); a.src = c.ref; b.src = c.esb;
+  const s = f.querySelector('.sobre'), l = f.querySelector('.linha');
+  f.querySelector('input').addEventListener('input', (e) => { s.style.clipPath = `inset(0 0 0 ${e.target.value}%)`; l.style.left = e.target.value + '%'; });
+  $('#comparacoes').appendChild(f);
+}
+
+async function modulos() {
+  const M = JSON.parse($('#modulos').textContent);
+  const txt = {};
+  await Promise.all(Object.keys(M).map(async (p) => (txt[p] = new TextDecoder().decode(await gunzip(M[p])))));
+  const urls = {};
+  const resolver = (de, esp) => (esp === 'three' ? 'build/three.module.js' : new URL(esp, 'https://m/' + de).pathname.slice(1));
+  function url(p) {
+    if (urls[p]) return urls[p];
+    const src = txt[p].replace(/(\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(['"])([^'"\n]+)\2/g, (m, a, q, esp) => {
+      const alvo = resolver(p, esp);
+      return alvo in txt ? a + JSON.stringify(url(alvo)) : m;
+    });
+    return (urls[p] = URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+  }
+  const imp = (p) => import(url(p));
+  const [THREE, OC, GL] = await Promise.all([imp('build/three.module.js'), imp('examples/jsm/controls/OrbitControls.js'), imp('examples/jsm/loaders/GLTFLoader.js')]);
+  return { THREE, ...OC, ...GL };
+}
+
+async function iniciar(L) {
+  const { THREE } = L;
+  const vista = $('#vista');
+  const R = new THREE.WebGLRenderer({ antialias: true });
+  R.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  R.outputColorSpace = THREE.SRGBColorSpace;
+  R.toneMapping = THREE.NoToneMapping;
+  R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+  vista.prepend(R.domElement);
+  const cena = new THREE.Scene();
+  cena.background = new THREE.Color(0xdfe6ec);
+  cena.fog = new THREE.Fog(0xdfe6ec, 260, 620);
+  const cam = new THREE.PerspectiveCamera(40, 1, 0.5, 2000);
+  const ctl = new L.OrbitControls(cam, R.domElement);
+  ctl.enableDamping = true; ctl.maxPolarAngle = Math.PI * 0.49; ctl.minDistance = 4; ctl.maxDistance = 420;
+  cena.add(new THREE.HemisphereLight(0xf2f5f8, 0xb7b09f, 1.6));
+  const sol = new THREE.DirectionalLight(0xfff6e8, 2.0);
+  const az = 200 * Math.PI / 180, el = 48 * Math.PI / 180;        // afternoon sun from the south-south-west
+  sol.position.set(Math.sin(az) * Math.cos(el) * 200, Math.sin(el) * 200, -Math.cos(az) * Math.cos(el) * 200);
+  sol.castShadow = true; sol.shadow.mapSize.set(4096, 4096); sol.shadow.bias = -0.0004; sol.shadow.normalBias = 0.04;
+  Object.assign(sol.shadow.camera, { left: -150, right: 150, top: 150, bottom: -150, near: 10, far: 500 });
+  sol.target.position.set(10, 0, -20); cena.add(sol, sol.target);
+
+  const buf = await gunzip($('#glb').textContent);
+  const gltf = await new Promise((ok, erro) => new L.GLTFLoader().parse(buf.buffer, '', ok, erro));
+  const grupos = { Apartamentos: [], 'Árvores': [], Vizinhos: [] };
+  gltf.scene.traverse((o) => {
+    if (!o.isMesh) return;
+    const n = o.name || '';
+    const apt = n.startsWith('apartamento_');
+    o.castShadow = !apt && !n.startsWith('chao') && !n.startsWith('ruas') && !n.startsWith('passeios');
+    o.receiveShadow = !apt;
+    if (apt) grupos.Apartamentos.push(o);
+    else if (n.startsWith('copas') || n.startsWith('troncos')) grupos['Árvores'].push(o);
+    else if (n.startsWith('vizinho_')) grupos.Vizinhos.push(o);
+  });
+  cena.add(gltf.scene);
+
+  let anim = null;
+  function ir(v, ms = 900) {
+    anim = { p0: cam.position.clone(), t0: ctl.target.clone(), f0: cam.fov, p1: new THREE.Vector3(...v.pos), t1: new THREE.Vector3(...v.alvo), f1: v.fov, ini: performance.now(), ms };
+  }
+  const interruptores = {};
+  function mostrar(nome, on) { interruptores[nome].classList.toggle('on', on); grupos[nome].forEach((o) => (o.visible = on)); }
+  for (const nome of Object.keys(grupos)) {
+    const b = document.createElement('button'); b.textContent = nome; b.className = 'on'; interruptores[nome] = b;
+    b.addEventListener('click', () => mostrar(nome, !b.classList.contains('on')));
+    $('#mostrar').appendChild(b);
+  }
+  const botoes = $('#vistas');
+  for (const [nome, v] of Object.entries(D.vistas)) {
+    const b = document.createElement('button');
+    const ap = D.apartamentos.find((a) => a.nome === nome);
+    if (ap) { b.className = 'apt'; b.innerHTML = `<i style="background:${ap.cor}"></i>`; b.append(`${nome} · ${ap.piso ? ap.piso + '.º' : 'R/C'}`); }
+    else b.textContent = nome;
+    b.addEventListener('click', () => {
+      botoes.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+      if (v.semArvores) mostrar('Árvores', false);      // an apartment's view: the trees in front would hide it
+      ir(v);
+    });
+    botoes.appendChild(b);
+  }
+  const v0 = D.vistas.Geral;
+  cam.position.set(...v0.pos); ctl.target.set(...v0.alvo); cam.fov = v0.fov;
+  botoes.querySelector('button').classList.add('on');
+  function medida() {
+    const w = vista.clientWidth, h = vista.clientHeight;
+    R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+  }
+  new ResizeObserver(medida).observe(vista); medida();
+  $('#carregar').remove();
+  R.setAnimationLoop((agora) => {
+    if (anim) {
+      const k = Math.min(1, (agora - anim.ini) / anim.ms), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      cam.position.lerpVectors(anim.p0, anim.p1, e); ctl.target.lerpVectors(anim.t0, anim.t1, e);
+      cam.fov = anim.f0 + (anim.f1 - anim.f0) * e; cam.updateProjectionMatrix();
+      if (k >= 1) anim = null;
+    }
+    ctl.update(); R.render(cena, cam);
+  });
+  window.__pronto = true;
+}
+try { await iniciar(await modulos()); } catch (e) { console.error(e); $('#carregar').textContent = 'Este browser não consegue abrir o modelo 3D.'; }
+</script>
+</body>
+</html>

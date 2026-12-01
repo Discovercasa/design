@@ -278,11 +278,19 @@ he answers (`metodo-construtivo.md`). Condensed 2026-10-28 (history in git).
   visible tiling), edge wear only where real. Calibrate in a neutral "light booth" scene (grey card, daylight) against
   the reference, side by side, before it goes into any house. A photo of the real sample (grey card, shade) beats any
   reference image: use it for the products DiscoverCasa installs. Status: told the user 2026-11-26.
+- **2026-12-01** — A client's volumetry / site page can be off in scale. The Senhora da Hora volumetry page drew the
+  building 37,2 × 18,9 m; the satellite at known zoom scale gives 33,6 × 18,3 m (stretched 11 % along one axis, 3 % across).
+  Always measure the existing building on the satellite (known zoom scale) and cross-check with Street View (floor pitch
+  2,9 m, not the page's 2,85) and a solved Google Earth camera before modelling; method in `levantamento-sitio.md`.
+  Consequence: the page's apartment drawings (T1, T2) may carry similar errors — the T2's east windows matched Street View
+  within 0,3 m once moved to the north end; the T1's did not (check each against the facade grid before stage 5;
+  `Apartamentos Senhora da Hora/docs/estado.md`). Supersedes "about 37 × 19 m" in the project item below. Status: **aplicado**
+  (stage 1 site plan corrected; the user said «Sim, avança» to stage 1, see registo).
 
 ## Recorded, not yet told (raise when it fits)
 - **2026-12-01** — NEW PROJECT, «the Senhora da Hora apartments project» (not a DiscoverCasa house build; name for the repo
   still to be agreed, no address in the public repo). Source: the attached volumetry page (rev4, 27.11.2026, made outside the
-  repo). Building: existing residential block, ground floor + 6 storeys, about 37 × 19 m, cream render, machine room on the
+  repo). Building: existing residential block, ground floor + 6 storeys, about 37 × 19 m (superseded 2026-12-01, see registo: real 33,6 × 18,3 m), cream render, machine room on the
   roof, among 6–8-storey brick and rendered blocks; red-tile-roof neighbour to the north, mature trees and parking to the
   east (rev4 volumes ±10 %). Three apartments: T3 ground floor (measured from robot-vacuum map + video, ±5 %, ceiling 2.50 m
   stated by the owner; current state + renovation proposal; 9 rooms, ~74 m²); T2 on the 2nd floor (~66 m²) and T1 on the 5th

@@ -1570,3 +1570,8 @@ window; the book title is garbled, a typical sign of an AI-generated image — C
 - Filed in: `insights.md` → 2026-12-01 item (update: decisions, gates, hosting note); project docs by the caller.
   Still open: extension-leaf size of the table (500 mm?); T2/T1 measures to confirm with the owner before stage 5; missing
   street views (east side, entrance, south end).
+
+### 2026-12-01 — Go-ahead for stage 1, the site sketch [Apartamentos Senhora da Hora]
+> Sim, avança
+- Context: answer to Claude's question «Avanço para a fase 1, o esboço do sítio (planta à escala, prédio com a grelha real de janelas e varandas, vizinhos com os materiais reais, árvores, ruas — em cinzento, lado a lado com o Google Earth), ou queres mudar algo antes?»
+- Filed in: `Apartamentos Senhora da Hora/docs/estado.md` → "Where we stopped" (stage 1 done, waiting for the user's approval of the surroundings; results under "Site facts measured in stage 1"); `conhecimento/insights.md` → 2026-12-01 item on the stretched volumetry page.

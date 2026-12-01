@@ -36,7 +36,8 @@ def main(src, out):
     px = lambda x, y: [round((x - OX) / S, 3), round((y - OY) / S, 3)]
     main_p = _num_list(re.search(r"const MAIN=\{p:(\[\[.*?\]\])\.map", t).group(1))
     floors = int(re.search(r"const MAIN=\{p:.*?floors:(\d+)\}", t).group(1))
-    roof = _num_list(re.search(r"const ROOF=(\[\[.*?\]\])\.map", t).group(1).replace("1217-", "").replace("-380", ""))
+    roof_txt = re.search(r"const ROOF=(\[\[.*?\]\])\.map", t).group(1)   # entries like 1217-380: evaluate a-b
+    roof = _num_list(re.sub(r"(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)", lambda q: repr(float(q.group(1)) - float(q.group(2))), roof_txt))
     nb = re.search(r"const NB=\[(.*?)\];\n", t, re.S).group(1)
     vizinhos = []
     for m in re.finditer(r"\[(\d+),(\d+),(\d+),(\d+),(\d+)(?:,'(\w+)')?\]", nb):

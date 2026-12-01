@@ -1,8 +1,8 @@
 # Apartamentos Senhora da Hora — three apartments in an existing building
 
 **Not a DiscoverCasa build.** Interior design and an interactive presentation of three real apartments for sale (target:
-a potential buyer) in an existing residential building in Senhora da Hora (ground floor + 6 storeys, about 37 × 19 m,
-cream render). Started 2026-12-01 from a volumetry page (rev4) the user attached.
+a potential buyer) in an existing residential building in Senhora da Hora (ground floor + 6 storeys, 33,6 × 18,3 m
+measured on the satellite — the volumetry page's 37 × 19 m was stretched, cream render). Started 2026-12-01 from a volumetry page (rev4) the user attached.
 
 **The aim** (user 2026-12-01): «Quero qualidade máxima e super-realista. Daí ser importante os renders não saírem com
 erros»; the project is big, so no renders that need redoing — approve in cheap stages first (`docs/estado.md`).
@@ -17,7 +17,7 @@ extracted), `referencias/` (Google Earth and Street View captures: Google's copy
   see it in 3D, walk through its **360° views**, go back to the building to choose another. **Hosted in the hub's
   Páginas** (an obra «Apartamentos Senhora da Hora»).
 - **T3** (ground floor, south end, east facade; measured ±5 %, ceiling 2,50 m): **current state and proposal**.
-- **T2** (2nd floor, north end, east facade) and **T1** (5th floor, middle of the west facade): **real apartments**; no
+- **T2** (2nd floor, north end, east facade) and **T1** (5th floor, middle of the west facade — assumed N 13–21 m from the south end, to confirm): **real apartments**; no
   plans — follow the volumetry page's measurements (accuracy unknown: a risk, see `docs/estado.md`).
 - **Styles**: «aplica um estilo a um e um estilo a outra e depois o que te sentires mais confiante usa no T1» →
   Claude's assignment (2026-12-01, the user may change it): **T3 warm contemporary** (the family flat), **T2 minimalist**,
@@ -29,10 +29,13 @@ extracted), `referencias/` (Google Earth and Street View captures: Google's copy
 |---|---|
 | `docs/estado.md` | **start here**: stages, approval gates, quality gates, risks, where we stopped |
 | `desenhos/volumetria_rev4.html` | the source page (building, surroundings in volumes, the 3 apartments embedded) |
-| `dados/volumetria.json`, `dados/t1.html`… | its data in metres (`ferramentas/apartamentos/extrair_volumetria.py`) and each apartment page decoded |
-| `referencias/google_earth/`, `referencias/street_view/` | captures, one file per view (name says where from) |
+| `dados/volumetria.json`, `dados/t1.html`… | its data in metres (`ferramentas/apartamentos/extrair_volumetria.py`) and each apartment page decoded — **its site plan is stretched 11 %: use `sitio.json`** |
+| `dados/sitio.json` | **the site as measured** (stage 1): building, facade grids, terrain, neighbours, roads, trees, cameras of the references |
+| `referencias/google_earth/`, `street_view/`, `street_view_zoom/`, `satelite/` | captures, one file per view (name says where from; satellite names carry the scale) |
+| `modelos/esboco/` | the site sketch: `esboco.glb`, renders, comparisons, `Esboco_sitio.html` (`sitio_blender.py`, `pagina_esboco.py`) |
 
 ## Method
+`conhecimento/levantamento-sitio.md` (measuring the site from the satellite, Street View and Google Earth);
 `conhecimento/design/13-pagina-3d-realista.md` (the realistic page: look, bake vs real-time light, white balance,
 reflections, calibration against Cycles, budgets) and the design rulebook `conhecimento/design-interiores.md`; the
 agent `designer-interiores` briefs and reviews every room before the user sees it.
