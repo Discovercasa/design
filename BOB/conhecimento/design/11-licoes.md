@@ -185,3 +185,11 @@ Entry format:
 - Resulting guideline: a balcony in a 3D model needs its parapets on every open side (front and both sides); a front-only
   parapet reads as a gap. Check each balcony in a close view from the side before delivering. Applies when: any building
   or apartment model with balconies or terraces.
+
+### L20 — 2026-12-01 — Senhora da Hora style boards, decoration missing — recurring principle (to confirm)
+- Verdict (user, 2026-12-01): «penso que faltam elementos de decoração no quadro de estilos. Faz questão de os incluir»
+- Context: the stage 3 boards (approved the same day) covered palette, materials and furniture; decoration was not shown.
+- Correction: each board got a per-room "Decoração" section (`dados/estilos.json` "decoracao": T3 39, T2 19, T1 23 items).
+- Resulting guideline: a style board includes the decoration per room (art, textiles, ceramics, books, plants, lighting
+  accents), not only palette, materials and furniture — Applies when: any style board or style proposal — Exceptions: none
+  known (confirm in other projects). Filed in: `09-metodo-qualidade.md` (checklist).

@@ -1618,6 +1618,15 @@ window; the book title is garbled, a typical sign of an AI-generated image — C
   - Downloads authorised and done 2026-12-01: ambientCG `Travertine009` 2K (CC0, 6,2 MB of maps) and Poly Haven `hessian_230` 2k (CC0, 11,3 MB) into the local asset library `_trabalho/assets/polyhaven/` (not in Git): `estado.md`.
   - T3 ceiling drop: not answered → keep the ceiling as it is (default) unless the user asks: `estado.md`.
   - Next: stage 4, pilot room = the T3 living room: `estado.md`.
+
+### 2026-12-01 — Stage 4 pieces: coordinate with the library session; decoration missing from the style boards [Apartamentos Senhora da Hora]
+> Coordena com ela, penso que faltam elementos de decoração no quadro de estilos. Faz questão de os incluir
+- Context: answer to the caller's question «As peças da sala-piloto: peço-as à sessão da biblioteca de interiores ou faço tudo aqui?» («ela» = the session «Interiores realistas por estilos (Páginas)», which keeps the warm-contemporary piece library, `ferramentas/biblioteca/`).
+- Filed in (facts reported by the caller; the caller writes estado.md):
+  - Stage 4 split: the library session makes the loose pieces, lighting and decoration of the T3 living room + kitchen; this project session makes the room shell, built-in joinery (kitchen, wardrobes), window/doors, light, bake and page; request sent 2026-12-01: `estado.md`.
+  - The user found decoration missing from the style boards: boards now have a per-room "Decoração" section (`dados/estilos.json` "decoracao": T3 39 items, T2 19, T1 23; all art is our own work; plants are the scanned CC0 models): `estado.md`.
+  - Pending the user's OK: two more CC0 models for decoration, Poly Haven `wooden_bowl_01` (~6,5 MB) and `wicker_basket_02` (~10,2 MB): `estado.md`.
+  - Lesson L20: `conhecimento/design/11-licoes.md`; checklist item: `conhecimento/design/09-metodo-qualidade.md`.
 > as almofadas traseiras estão demasiado finas, repara bem na imagem de referência
 - Fact (user): the back cushions are too thin. Done: thicker back cushions as REF-CQ-04 (≈ 12 cm boxing at the edge,
   ≈ 27 cm at the belly, rounded top edge, corners pinched); close-up beside the zoomed reference sent. Filed: L9 updated.

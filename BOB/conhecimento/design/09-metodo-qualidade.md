@@ -50,6 +50,7 @@ the style sheet or the matching topic file as [EST]/[REC] with the user's words.
 - [ ] Objects sit correctly; no intersections or floating.
 - [ ] Light respects daylight and has functional and atmospheric layers.
 - [ ] Decoration is enough but not excessive.
+- [ ] A style board lists the decoration per room (art, textiles, ceramics, books, plants, lighting accents), not only palette, materials and furniture (L20, user 2026-12-01).
 - [ ] The focal point is clear and the composition has negative space.
 - [ ] The framing does not distort or hide problems.
 
