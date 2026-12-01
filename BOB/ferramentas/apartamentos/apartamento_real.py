@@ -1,0 +1,547 @@
+"""The real apartment (stages 4-5): the shell and the built-in joinery of one apartment variant at full quality, for the
+Cycles references and the web page — walls with their openings, floors and wall finishes from the style spec (CC0
+photo textures at real size, the same material module as the piece library), ceiling, skirting, windows (aluminium
+frames, glass, stone sill), doors (lacquered leaves, frames, brass levers), the kitchen and the wardrobes from the
+layout, and the real view out of the windows (the site's ground and the scanned CC0 trees at their surveyed places).
+The loose pieces, lamps and decoration come from the piece library (ferramentas/biblioteca, another session) and are
+placed by `--pecas` (not yet).
+
+    blender -b --factory-startup --python ferramentas/apartamentos/apartamento_real.py -- <projeto> <variante>
+            [--previa cam1,cam2|todas] [--amostras 128] [--meia] [--guardar]
+      reads   dados/plantas.json, mobiliario.json (built-ins: bancada, armario_alto, armario_suspenso, frigorifico, placa,
+              lava_loica, roupeiro), estilos.json (materials), sitio.json (trees, ground, for the view)
+      writes  modelos/real/<variante>/: previa_<camara>.png (Cycles), cena.blend with --guardar
+
+Axes: plan x -> X, plan z -> -Y, height -> Z (floor finish = 0). Cameras per apartment in CAMARAS below (plan
+coordinates and eye height). Client data: the outputs stay local (git-ignored).
+"""
+import json
+import math
+import os
+import sys
+
+import bmesh
+import bpy
+from mathutils import Vector
+
+ARGV = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+PROJ, VAR = os.path.abspath(ARGV[0]), ARGV[1]
+AP = VAR.split("_")[0]
+MODO = "cur" if VAR.endswith("atual") else "pro"
+AQUI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(AQUI, ".."))
+from biblioteca import materiais as M  # noqa: E402  (the piece library's materials: same look for room and pieces)
+
+SAIDA = os.path.join(PROJ, "modelos", "real", VAR)
+os.makedirs(SAIDA, exist_ok=True)
+J = lambda n: json.load(open(os.path.join(PROJ, "dados", n), encoding="utf-8"))
+PL, MOB, EST, SIT = J("plantas.json")["apartamentos"][AP], J("mobiliario.json")[VAR], J("estilos.json")[AP], J("sitio.json")
+H = PL.get("pe_direito", 2.5)
+opc = lambda n, d=None: ARGV[ARGV.index(n) + 1] if n in ARGV else d
+
+# cameras: (position x, z, eye height), (target x, z, height), lens mm
+CAMARAS = {
+    "t3": {"sala_entrada": ((9.25, 1.35, 1.5), (11.6, 5.9, 1.15), 18),
+           "sala_janela": ((11.7, 6.25, 1.55), (9.3, 2.4, 1.15), 18),
+           "cozinha": ((7.65, 2.75, 1.6), (8.4, 6.4, 1.0), 18)},
+}
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+CENA = bpy.context.scene
+
+
+def colecao(nome):
+    c = bpy.data.collections.new(nome)
+    CENA.collection.children.link(c)
+    return c
+
+
+COL = {k: colecao(k) for k in ("casca", "carpintarias", "vaos", "exterior")}
+
+
+# ------------------------------------------------------------------ materials (style spec -> library materials)
+def mat_da_spec(chave, padrao):
+    m = next((x for x in EST["materiais"] if chave in x["superficie"]), None)
+    return m or padrao
+
+
+def material(chave, tamanho=None, **kw):
+    s = mat_da_spec(chave, {})
+    tex, cor = s.get("textura"), s.get("cor")
+    if not tex:
+        return M.simples("AR_" + chave, cor or "#e8e2d8", rug=kw.get("rug", 0.6))
+    dims = {"oak_wood_planks": 1.2, "walnut_veneer": 1.8, "painted_plaster_wall": 2.0, "plastered_wall_04": 3.2,
+            "acg_Travertine009": 1.2, "acg_Marble021": 1.0, "brushed_concrete": 2.5, "rough_linen": 0.27,
+            "hessian_230": 0.27, "wool_boucle": 0.3, "velour_velvet": 0.3}
+    return M.textura("AR_" + chave, tex, tamanho or dims.get(tex, 1.0), tinta=cor, **{k: v for k, v in kw.items() if k != "rug"})
+
+
+MAT = {
+    "parede": material("paredes e tetos", normal=0.35, rug_add=0.25),
+    "destaque": material("parede de destaque", normal=0.8, rug_add=0.2),
+    "soalho": material("pavimento sala", normal=0.6, brilho=1.25, rug_add=0.08),        # natural (not honey) oak, matt brushed
+    "ceramico": material("pavimento cozinha", normal=0.5, rug_add=0.22),               # honed travertine look: no gloss
+    "nogueira": material("frentes de cozinha", normal=0.4, coat=0.15),
+    "quartzito": material("bancada", normal=0.3, coat=0.3, coat_rug=0.15, rug_mult=0.6),
+    "lacado": M.simples("AR_lacado", "#EDE6DA", rug=0.32),
+    "teto": M.simples("AR_teto", "#F1ECE3", rug=0.9),
+    "aluminio": M.simples("AR_aluminio", "#E4E3DF", rug=0.35, metal=0.6),
+    "inox": M.simples("AR_inox", "#B9B8B4", rug=0.28, metal=1.0),
+    "latao": M.simples("AR_latao", "#B08D57", rug=0.38, metal=1.0),
+    "vidro_preto": M.simples("AR_vidro_preto", "#0E0F10", rug=0.08),
+    "junta": M.simples("AR_junta", "#CFC6B8", rug=0.9),
+    "sombra": M.simples("AR_rasgo", "#2A231E", rug=0.7),
+    "led": M.simples("AR_led", "#FFE2B8", rug=0.5, emissao="#FFD9A8", forca=6.0),
+}
+vidro = bpy.data.materials.new("AR_vidro")
+vidro.use_nodes = True
+_b = vidro.node_tree.nodes["Principled BSDF"]
+_b.inputs["Base Color"].default_value = (0.92, 0.95, 0.95, 1)
+_b.inputs["Roughness"].default_value = 0.0
+_b.inputs["Transmission Weight"].default_value = 1.0
+_b.inputs["IOR"].default_value = 1.05          # thin pane: no lens effect
+MAT["vidro"] = vidro
+
+
+# ------------------------------------------------------------------ geometry helpers
+def caixa(bm, x0, z0, x1, z1, y0, y1):
+    if x1 - x0 < 1e-4 or z1 - z0 < 1e-4 or y1 - y0 < 1e-4:
+        return
+    v = [bm.verts.new(p) for p in ((x0, -z1, y0), (x1, -z1, y0), (x1, -z0, y0), (x0, -z0, y0),
+                                   (x0, -z1, y1), (x1, -z1, y1), (x1, -z0, y1), (x0, -z0, y1))]
+    for f in ((0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)):
+        bm.faces.new([v[i] for i in f])
+
+
+def objeto(nome, bm, mat, col, suave=False):
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(nome)
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new(nome, me)
+    me.materials.append(mat)
+    col.objects.link(ob)
+    if suave:
+        for p in me.polygons:
+            p.use_smooth = True
+    return ob
+
+
+def caixas(nome, lista, mat, col):
+    bm = bmesh.new()
+    for c in lista:
+        caixa(bm, *c)
+    return objeto(nome, bm, mat, col) if len(bm.verts) else (bm.free() or None)
+
+
+def poligono(nome, pts, y, mat, col, baixo=False):
+    bm = bmesh.new()
+    f = bm.faces.new([bm.verts.new((x, -z, y)) for x, z in pts])
+    if (f.normal.z < 0) != baixo:
+        f.normal_flip()
+    me = bpy.data.meshes.new(nome)
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new(nome, me)
+    me.materials.append(mat)
+    col.objects.link(ob)
+    return ob
+
+
+def ret_parede(w):
+    (ax, az), (bx, bz), t = w["a"], w["b"], w["t"]
+    if abs(az - bz) < 1e-6:
+        return "x", (min(ax, bx), az - t / 2, max(ax, bx), az + t / 2)
+    return "z", (ax - t / 2, min(az, bz), ax + t / 2, max(az, bz))
+
+
+PAREDES = [w for w in PL["paredes"] if w.get("mode") in (None, MODO)]
+
+
+# ------------------------------------------------------------------ shell
+def casca():
+    solidos = []
+    for w in PAREDES:
+        eixo, (x0, z0, x1, z1) = ret_parede(w)
+        s, fim = (x0, x1) if eixo == "x" else (z0, z1)
+        for o in sorted(w.get("o", []), key=lambda o: o["r"][0]):
+            a, b = o["r"]
+            seg = (lambda p, q, y0, y1: (p, z0, q, z1, y0, y1)) if eixo == "x" else (lambda p, q, y0, y1: (x0, p, x1, q, y0, y1))
+            solidos.append(seg(s, a, 0, H))
+            if o["k"] == "win" or (o.get("sill") or 0) > 0.05:
+                solidos.append(seg(a, b, 0, o.get("sill", 0.9)))
+            solidos.append(seg(a, b, o.get("head", 2.1 if o["k"] != "open" else 2.25), H))
+            s = b
+        solidos.append((s, z0, fim, z1, 0, H) if eixo == "x" else (x0, s, x1, fim, 0, H))
+    caixas("paredes", solidos, MAT["parede"], COL["casca"])
+    molhadas = {d["id"] for d in PL["divisoes"] if "Cer" in str(d.get("piso_atual")) or "Gr" in str(d.get("piso_proposta"))}
+    for d in PL["divisoes"]:
+        poligono(f"piso_{d['id']}", d["contorno"], 0.0, MAT["ceramico"] if d["id"] in molhadas else MAT["soalho"], COL["casca"])
+        poligono(f"teto_{d['id']}", d["contorno"], H, MAT["teto"], COL["casca"], baixo=True)
+        if d["id"] in molhadas:                    # tile joints: 2 mm lines on the module (120 x 60 kitchen, 60 x 60 baths)
+            mod = (1.2, 0.6) if d["id"].startswith("coz") else (0.6, 0.6)
+            xs, zs = [p[0] for p in d["contorno"]], [p[1] for p in d["contorno"]]
+            linhas = []
+            x = min(xs) + mod[0]
+            while x < max(xs) - 0.01:
+                linhas.append((x - 0.001, min(zs), x + 0.001, max(zs), 0.0, 0.0006))
+                x += mod[0]
+            z = min(zs) + mod[1]
+            while z < max(zs) - 0.01:
+                linhas.append((min(xs), z - 0.001, max(xs), z + 0.001, 0.0, 0.0006))
+                z += mod[1]
+            caixas(f"juntas_{d['id']}", linhas, MAT["junta"], COL["casca"])
+    # the feature wall (limewash) behind the sofa: the living room's wall facing the sofa's back
+    sofa = next((p for p in MOB if p["peca"] == "sofa" and p["divisao"] == "sala"), None)
+    if sofa:
+        sala = next(d for d in PL["divisoes"] if d["id"] == "sala")
+        xs, zs = [p[0] for p in sala["contorno"]], [p[1] for p in sala["contorno"]]
+        lado = {"x-": ("x", max(xs)), "x+": ("x", min(xs)), "z-": ("z", max(zs)), "z+": ("z", min(zs))}.get(sofa.get("frente"))
+        if lado:
+            e, v = lado
+            d = -0.004 if v == max(xs if e == "x" else zs) else 0.0
+            painel = (v + d, min(zs), v + d + 0.004, max(zs), 0.0, H) if e == "x" else (min(xs), v + d, max(xs), v + d + 0.004, 0.0, H)
+            caixas("parede_destaque", [painel], MAT["destaque"], COL["casca"])
+    rodapes()
+
+
+def rodapes(alt=0.07, esp=0.012):
+    """Skirting on the faces of the wall pieces that stand on the floor and face a room (not across open passages,
+    not outside)."""
+    lista = []
+    for w in PAREDES:
+        eixo, (x0, z0, x1, z1) = ret_parede(w)
+        s, fim = (x0, x1) if eixo == "x" else (z0, z1)
+        segs = []
+        for o in sorted(w.get("o", []), key=lambda o: o["r"][0]):
+            a, b = o["r"]
+            segs.append((s, a))
+            if o["k"] == "win" or (o.get("sill") or 0) > 0.05:
+                segs.append((a, b))
+            s = b
+        segs.append((s, fim))
+        for a, b in segs:
+            if b - a < 0.02:
+                continue
+            m = (a + b) / 2
+            if eixo == "x":
+                for zf, sg in ((z0, -1), (z1, 1)):
+                    if _numa_divisao(m, zf + sg * 0.05):
+                        lista.append((a, min(zf, zf + sg * esp), b, max(zf, zf + sg * esp), 0, alt))
+            else:
+                for xf, sg in ((x0, -1), (x1, 1)):
+                    if _numa_divisao(xf + sg * 0.05, m):
+                        lista.append((min(xf, xf + sg * esp), a, max(xf, xf + sg * esp), b, 0, alt))
+    caixas("rodapes", lista, MAT["lacado"], COL["casca"])
+
+
+def _numa_divisao(px, pz):
+    for d in PL["divisoes"]:
+        c, ins = d["contorno"], False
+        for i in range(len(c)):
+            (x1, z1), (x2, z2) = c[i], c[(i + 1) % len(c)]
+            if (z1 > pz) != (z2 > pz) and px < (x2 - x1) * (pz - z1) / (z2 - z1) + x1:
+                ins = not ins
+        if ins:
+            return True
+    return False
+
+
+# ------------------------------------------------------------------ windows and doors
+def vaos():
+    for w in PAREDES:
+        eixo, (x0, z0, x1, z1) = ret_parede(w)
+        ext = w["id"].startswith("E")
+        for o in w.get("o", []):
+            a, b = o["r"]
+            if o["k"] == "win":
+                janela(w["id"], eixo, (x0, z0, x1, z1), a, b, o.get("sill", 0.9), o.get("head", 2.2))
+            elif o["k"] in ("door", "glass", "entry"):
+                porta(w["id"], eixo, (x0, z0, x1, z1), a, b, o.get("head", 2.05), o["k"], ext)
+            elif o["k"] == "open" and (o.get("sill") or 0) > 0.05:      # pass-through above a counter: a stone sill
+                s = o["sill"]
+                c = (a, z0 - 0.02, b, z1 + 0.02, s - 0.02, s) if eixo == "x" else (x0 - 0.02, a, x1 + 0.02, b, s - 0.02, s)
+                caixas(f"passa_pratos_{w['id']}", [c], MAT["quartzito"], COL["vaos"])
+
+
+def janela(nome, eixo, r, a, b, sill, head, perfil=0.055):
+    """A two-leaf sliding aluminium window set 2/3 out in the wall; a stone sill inside; the reveal plastered."""
+    x0, z0, x1, z1 = r
+    if eixo != "x":
+        return                                  # (the T3's windows are all on x-walls; z-walls: to do when needed)
+    zi, ze = z0, z1                             # interior face z0 (the rooms are on the smaller z side for E6)
+    zf0, zf1 = zi + (ze - zi) * 0.55, zi + (ze - zi) * 0.55 + 0.06
+    fr = [(a, zf0, b, zf1, sill, sill + perfil), (a, zf0, b, zf1, head - perfil, head),
+          (a, zf0, a + perfil, zf1, sill, head), (b - perfil, zf0, b, zf1, sill, head)]
+    m = (a + b) / 2
+    fr += [(m - perfil * 0.6, zf0, m + perfil * 0.6, zf1, sill, head)]
+    caixas(f"caixilho_{nome}_{a}", fr, MAT["aluminio"], COL["vaos"])
+    caixas(f"vidro_{nome}_{a}", [(a + perfil, zf0 + 0.02, m - perfil * 0.6, zf0 + 0.026, sill + perfil, head - perfil),
+                                 (m + perfil * 0.6, zf0 + 0.034, b - perfil, zf0 + 0.04, sill + perfil, head - perfil)],
+           MAT["vidro"], COL["vaos"])
+    caixas(f"peitoril_{nome}_{a}", [(a - 0.03, zi - 0.03, b + 0.03, zf0, sill - 0.03, sill)], MAT["quartzito"], COL["vaos"])
+
+
+def porta(nome, eixo, r, a, b, head, tipo, ext):
+    """A lacquered leaf, closed, in its frame (trims on both faces), with a brass lever; the entrance door in walnut."""
+    x0, z0, x1, z1 = r
+    t = 0.04
+    folha_m = MAT["nogueira"] if tipo == "entry" else MAT["lacado"]
+    if eixo == "x":
+        zc = (z0 + z1) / 2
+        caixas(f"porta_{nome}_{a}", [(a + 0.01, zc - t / 2, b - 0.01, zc + t / 2, 0.008, head - 0.005)], folha_m, COL["vaos"])
+        aros = [(a - 0.07, z0 - 0.012, a, z0, 0, head + 0.07), (b, z0 - 0.012, b + 0.07, z0, 0, head + 0.07),
+                (a - 0.07, z0 - 0.012, b + 0.07, z0, head, head + 0.07),
+                (a - 0.07, z1, a, z1 + 0.012, 0, head + 0.07), (b, z1, b + 0.07, z1 + 0.012, 0, head + 0.07),
+                (a - 0.07, z1, b + 0.07, z1 + 0.012, head, head + 0.07)]
+        pux = [(b - 0.09, zc - t / 2 - 0.06, b - 0.07, zc + t / 2 + 0.06, 1.0, 1.02)]
+    else:
+        xc = (x0 + x1) / 2
+        caixas(f"porta_{nome}_{a}", [(xc - t / 2, a + 0.01, xc + t / 2, b - 0.01, 0.008, head - 0.005)], folha_m, COL["vaos"])
+        aros = [(x0 - 0.012, a - 0.07, x0, a, 0, head + 0.07), (x0 - 0.012, b, x0, b + 0.07, 0, head + 0.07),
+                (x0 - 0.012, a - 0.07, x0, b + 0.07, head, head + 0.07),
+                (x1, a - 0.07, x1 + 0.012, a, 0, head + 0.07), (x1, b, x1 + 0.012, b + 0.07, 0, head + 0.07),
+                (x1, a - 0.07, x1 + 0.012, b + 0.07, head, head + 0.07)]
+        pux = [(xc - t / 2 - 0.06, b - 0.09, xc + t / 2 + 0.06, b - 0.07, 1.0, 1.02)]
+    caixas(f"aros_{nome}_{a}", aros, MAT["lacado"], COL["vaos"])
+    caixas(f"puxador_{nome}_{a}", pux, MAT["latao"], COL["vaos"])
+
+
+# ------------------------------------------------------------------ built-in joinery
+def carpintarias():
+    for p in MOB:
+        tipo = p["peca"]
+        x0, x1, z0, z1, y0, y1 = p["x"][0], p["x"][1], p["z"][0], p["z"][1], p["y"][0], p["y"][1]
+        f = p.get("frente") or _frente_livre(p)
+        if tipo == "bancada":
+            baixo(p["id"], x0, z0, x1, z1, y1, f)
+        elif tipo in ("armario_alto", "frigorifico", "roupeiro"):
+            coluna(p["id"], x0, z0, x1, z1, y1, f)
+        elif tipo == "armario_suspenso":
+            suspenso(p["id"], x0, z0, x1, z1, y0, y1, f)
+        elif tipo == "placa":
+            caixas(p["id"], [(x0, z0, x1, z1, y0, y0 + 0.006)], MAT["vidro_preto"], COL["carpintarias"])
+        elif tipo == "lava_loica":
+            caixas(p["id"], [(x0, z0, x1, z1, y0 - 0.004, y0 - 0.002)], MAT["inox"], COL["carpintarias"])
+            cx, cz = (x0 + x1) / 2, z0 + 0.03 if f in ("z-", None) else z1 - 0.03
+            caixas(p["id"] + "_torneira", [(cx - 0.015, cz - 0.015, cx + 0.015, cz + 0.015, y0, y0 + 0.22),
+                                           (cx - 0.012, cz, cx + 0.012, cz + 0.17, y0 + 0.2, y0 + 0.22)], MAT["inox"], COL["carpintarias"])
+
+
+def _frente_livre(p):
+    """The side of a built-in facing the room's middle (when the layout gives none)."""
+    d = next((d for d in PL["divisoes"] if d["id"] == p["divisao"]), None)
+    if not d:
+        return "z-"
+    cx = sum(q[0] for q in d["contorno"]) / len(d["contorno"])
+    cz = sum(q[1] for q in d["contorno"]) / len(d["contorno"])
+    mx, mz = (p["x"][0] + p["x"][1]) / 2, (p["z"][0] + p["z"][1]) / 2
+    return ("x-" if cx < mx else "x+") if abs(cx - mx) / max(p["x"][1] - p["x"][0], 1e-3) > abs(cz - mz) / max(p["z"][1] - p["z"][0], 1e-3) else ("z-" if cz < mz else "z+")
+
+
+def _frentes(x0, z0, x1, z1, y0, y1, f, passo=0.6, gap=0.003):
+    """Door fronts on the side f, divided about every `passo` m by shadow gaps; the carcass behind."""
+    corpo, frentes, rasgos = [], [], []
+    e = 0.019
+    if f in ("x-", "x+"):
+        xf0, xf1 = (x0, x0 + e) if f == "x-" else (x1 - e, x1)
+        corpo.append((x0 + e if f == "x-" else x0, z0, x1 if f == "x-" else x1 - e, z1, y0, y1))
+        n = max(1, round((z1 - z0) / passo))
+        for i in range(n):
+            a, b = z0 + (z1 - z0) * i / n + gap, z0 + (z1 - z0) * (i + 1) / n - gap
+            frentes.append((xf0, a, xf1, b, y0, y1))
+    else:
+        zf0, zf1 = (z0, z0 + e) if f == "z-" else (z1 - e, z1)
+        corpo.append((x0, z0 + e if f == "z-" else z0, x1, z1 if f == "z-" else z1 - e, y0, y1))
+        n = max(1, round((x1 - x0) / passo))
+        for i in range(n):
+            a, b = x0 + (x1 - x0) * i / n + gap, x0 + (x1 - x0) * (i + 1) / n - gap
+            frentes.append((a, zf0, b, zf1, y0, y1))
+    return corpo, frentes
+
+
+def baixo(nome, x0, z0, x1, z1, topo, f):
+    """A base unit run: recessed plinth, walnut fronts (20 mm grip groove under the worktop), 20 mm quartzite top."""
+    rec = 0.06
+    pl = {"x-": (x0 + rec, z0, x1, z1), "x+": (x0, z0, x1 - rec, z1), "z-": (x0, z0 + rec, x1, z1), "z+": (x0, z0, x1, z1 - rec)}[f]
+    caixas(nome + "_rodape", [(*pl[:2], *pl[2:], 0.0, 0.10)], MAT["sombra"], COL["carpintarias"])
+    corpo, frentes = _frentes(x0, z0, x1, z1, 0.10, topo - 0.045, f)
+    caixas(nome + "_corpo", corpo, MAT["lacado"], COL["carpintarias"])
+    caixas(nome + "_frentes", frentes, MAT["nogueira"], COL["carpintarias"])
+    rg = {"x-": (x0 + 0.03, z0, x1, z1), "x+": (x0, z0, x1 - 0.03, z1), "z-": (x0, z0 + 0.03, x1, z1), "z+": (x0, z0, x1, z1 - 0.03)}[f]
+    caixas(nome + "_rasgo", [(*rg[:2], *rg[2:], topo - 0.045, topo - 0.02)], MAT["sombra"], COL["carpintarias"])
+    o = {"x-": (x0 - 0.02, z0, x1, z1), "x+": (x0, z0, x1 + 0.02, z1), "z-": (x0, z0 - 0.02, x1, z1), "z+": (x0, z0, x1, z1 + 0.02)}[f]
+    caixas(nome + "_tampo", [(*o[:2], *o[2:], topo - 0.02, topo)], MAT["quartzito"], COL["carpintarias"])
+
+
+def coluna(nome, x0, z0, x1, z1, topo, f):
+    rec = 0.06
+    pl = {"x-": (x0 + rec, z0, x1, z1), "x+": (x0, z0, x1 - rec, z1), "z-": (x0, z0 + rec, x1, z1), "z+": (x0, z0, x1, z1 - rec)}[f]
+    caixas(nome + "_rodape", [(*pl[:2], *pl[2:], 0.0, 0.10)], MAT["sombra"], COL["carpintarias"])
+    corpo, frentes = _frentes(x0, z0, x1, z1, 0.10, topo, f, passo=0.55)
+    caixas(nome + "_corpo", corpo, MAT["lacado"], COL["carpintarias"])
+    caixas(nome + "_frentes", frentes, MAT["nogueira"], COL["carpintarias"])
+
+
+def suspenso(nome, x0, z0, x1, z1, y0, y1, f):
+    corpo, frentes = _frentes(x0, z0, x1, z1, y0, y1, f, passo=0.5)
+    caixas(nome + "_corpo", corpo, MAT["lacado"], COL["carpintarias"])
+    caixas(nome + "_frentes", frentes, MAT["nogueira"], COL["carpintarias"])
+    caixas(nome + "_led", [(x0 + 0.03, z0 + 0.03, x1 - 0.03, z1 - 0.03, y0 - 0.004, y0)], MAT["led"], COL["carpintarias"])
+
+
+# ------------------------------------------------------------------ outside: ground and the surveyed trees
+def exterior():
+    sa = next(a for a in SIT["apartamentos"] if a["id"] == AP)
+    K = PL.get("K", 1.0)
+    piso_u = 0.4 + sa["piso"] * 2.9                    # this floor in the site's levels
+    lado_e = sa["E"][1] >= 18.0                         # east or west facade
+    def local(E, N):
+        x = (N - sa["N"][0]) / K - 0.25
+        z = (E - sa["E"][0]) / K - 0.25 if lado_e else (sa["E"][1] - E) / K - 0.25
+        return x, z
+    u_chao = (SIT["terreno"]["cota_nascente"] if lado_e else 0.0) - piso_u
+    relva = M.textura("AR_relva", "leafy_grass", 2.0, normal=0.6) if os.path.isdir(os.path.join(M.ATIVOS, "leafy_grass")) else M.simples("AR_relva", "#7d8c5a")
+    poligono("chao_exterior", [(-60, 6.9), (80, 6.9), (80, 90), (-60, 90)], u_chao, relva, COL["exterior"])
+    arvores = []
+    for t in SIT["arvores"]:
+        x, z = local(t["E"], t["N"])
+        h = t.get("altura", 10)
+        z = max(z, 6.85 + 0.28 * h + 0.4)            # a crown never reaches into the building (the satellite shows
+        if z < 45 and -20 < x < 35:                    # crowns overhanging the facade: push the trunk out)
+            arvores.append((x, z, h))
+    modelos = [m for m in ("island_tree_02", "island_tree_01") if os.path.isdir(os.path.join(M.ATIVOS, m))]
+    if not modelos:
+        return
+    bases = []
+    for m in modelos:
+        pasta = os.path.join(M.ATIVOS, m)
+        gl = next(os.path.join(pasta, f) for f in os.listdir(pasta) if f.endswith(".gltf"))
+        antes = set(bpy.data.objects)
+        bpy.ops.import_scene.gltf(filepath=gl)
+        novos = [o for o in bpy.data.objects if o not in antes]
+        bpy.context.view_layer.update()
+        for o in novos:                                   # unparent, keeping the world transform
+            mw = o.matrix_world.copy()
+            o.parent = None
+            o.matrix_world = mw
+        alt = max((o.matrix_world @ Vector(c)).z for o in novos if o.type == "MESH" for c in o.bound_box)
+        for o in novos:
+            for c in o.users_collection:
+                c.objects.unlink(o)
+            COL["exterior"].objects.link(o)
+            o.hide_render = o.hide_viewport = True
+        bases.append(([o for o in novos if o.type == "MESH"], alt))
+    face_y = -(6.85 + 0.3)                              # the facade's outer face (+0,30 m) in Blender Y
+    for i, (x, z, h) in enumerate(arvores):
+        obs, alt = bases[i % len(bases)]
+        s = h / alt
+        copias = []
+        for o in obs:
+            c = o.copy()
+            COL["exterior"].objects.link(c)
+            c.hide_render = c.hide_viewport = False
+            c.matrix_world = o.matrix_world.copy()
+            c.scale = c.scale * s
+            c.location = Vector((x, -z, u_chao)) + (o.matrix_world.translation * s)
+            c.rotation_euler.z += i * 1.7
+            copias.append(c)
+        bpy.context.view_layer.update()                # measured, not estimated: push the whole tree off the facade
+        ymax = max((c.matrix_world @ Vector(v)).y for c in copias for v in c.bound_box)
+        if ymax > face_y:
+            for c in copias:
+                c.location.y -= ymax - face_y
+    print("árvores na vista:", len(arvores), flush=True)
+
+
+# ------------------------------------------------------------------ light, cameras, renders
+def luz():
+    w = bpy.data.worlds.new("ceu")
+    w.use_nodes = True
+    nt = w.node_tree
+    hdr = os.path.join(M.ATIVOS, "kloofendal_38d_partly_cloudy_puresky", "kloofendal_38d_partly_cloudy_puresky_2k.hdr")
+    if os.path.exists(hdr):
+        env = nt.nodes.new("ShaderNodeTexEnvironment")
+        env.image = bpy.data.images.load(hdr)
+        mp = nt.nodes.new("ShaderNodeMapping")
+        mp.inputs["Rotation"].default_value = (0, 0, math.radians(float(opc("--ceu_rot", "120"))))
+        tc = nt.nodes.new("ShaderNodeTexCoord")
+        nt.links.new(tc.outputs["Generated"], mp.inputs["Vector"])
+        nt.links.new(mp.outputs["Vector"], env.inputs["Vector"])
+        nt.links.new(env.outputs["Color"], nt.nodes["Background"].inputs["Color"])
+    nt.nodes["Background"].inputs["Strength"].default_value = float(opc("--ceu", "1.0"))
+    CENA.world = w
+    CENA.render.engine = "CYCLES"
+    CENA.cycles.device = "CPU"
+    pref = bpy.context.preferences.addons["cycles"].preferences
+    for tipo in ("OPTIX", "CUDA"):
+        try:
+            pref.compute_device_type = tipo
+            pref.get_devices()
+            gpus = [d for d in pref.devices if d.type == tipo]
+            if gpus:
+                for d in pref.devices:
+                    d.use = d.type == tipo
+                CENA.cycles.device = "GPU"
+                print("Cycles:", tipo, [d.name for d in gpus], flush=True)
+                break
+        except Exception:  # noqa: BLE001
+            continue
+    CENA.cycles.samples = int(opc("--amostras", "128"))
+    CENA.cycles.use_denoising = True
+    CENA.view_settings.view_transform = "AgX"
+    CENA.view_settings.exposure = float(opc("--exposicao", "3.2"))
+    CENA.render.resolution_x, CENA.render.resolution_y = (960, 600) if "--meia" in ARGV else (1920, 1200)
+    CENA.render.image_settings.file_format = "PNG"
+
+
+def portais():
+    """Cycles light portals in the exterior windows (cleaner interior light from the sky)."""
+    for w in PAREDES:
+        if not w["id"].startswith("E"):
+            continue
+        eixo, (x0, z0, x1, z1) = ret_parede(w)
+        for o in w.get("o", []):
+            if o["k"] != "win" or eixo != "x":
+                continue
+            a, b = o["r"]
+            s, h = o.get("sill", 0.9), o.get("head", 2.2)
+            ld = bpy.data.lights.new(f"portal_{w['id']}_{a}", "AREA")
+            ld.shape = "RECTANGLE"
+            ld.size, ld.size_y = b - a, h - s
+            ld.cycles.is_portal = True
+            ob = bpy.data.objects.new(ld.name, ld)
+            CENA.collection.objects.link(ob)
+            ob.location = ((a + b) / 2, -(z0 - 0.01), (s + h) / 2)
+            ob.rotation_euler = (math.radians(90), 0, 0)     # emits along +Y in Blender = -z in the plan: into the room
+
+
+def camara(nome, c):
+    (px, pz, py), (tx, tz, ty), lente = c
+    cd = bpy.data.cameras.new(nome)
+    cd.lens = lente
+    cd.clip_start = 0.05
+    ob = bpy.data.objects.new("cam_" + nome, cd)
+    CENA.collection.objects.link(ob)
+    ob.location = (px, -pz, py)
+    d = Vector((tx, -tz, ty)) - ob.location
+    ob.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+    return ob
+
+
+casca()
+vaos()
+carpintarias()
+exterior()
+luz()
+portais()
+cams = {k: camara(k, v) for k, v in CAMARAS.get(AP, {}).items()}
+if "--guardar" in ARGV:
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(SAIDA, "cena.blend"))
+pedidas = opc("--previa")
+if pedidas:
+    for k in (cams if pedidas == "todas" else pedidas.split(",")):
+        CENA.camera = cams[k]
+        CENA.render.filepath = os.path.join(SAIDA, f"previa_{k}.png")
+        bpy.ops.render.render(write_still=True)
+        print("prévia", k, flush=True)

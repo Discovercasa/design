@@ -13,6 +13,17 @@ de os incluir»): `estilos.json` "decoracao" per room (T3 39, T2 19, T1 23 items
 the T3 living room's loose pieces, lighting and decoration in the piece library (request sent 2026-12-01); this session
 makes the room shell, built-in joinery, window/doors, light, bake and page, and places its pieces.
 
+**Stage 4 under way (2026-12-01).** This session's part, the shell, is built: `ferramentas/apartamentos/apartamento_real.py`
+(Blender; `-- "Apartamentos Senhora da Hora" t3_proposta --previa todas --meia --amostras 64`, ~45 s per view on this PC's
+GTX 1050 Ti) makes the whole T3 shell from plantas.json with the approved finishes (library materials), skirting,
+windows (sliding aluminium, quartzite sills), doors (lacquered, brass levers; walnut entrance), the pass-through sill,
+the kitchen and wardrobes from the layout (walnut fronts with shadow gaps, recessed plinths, grip groove, quartzite top,
+LED under the wall units), the garden view (scanned CC0 trees at the surveyed places, pushed off the facade by their
+measured box), sky light with window portals; internal previews in `modelos/real/t3_proposta/`. The library session's
+pieces so far: armchair `pecas_cq.cadeirao_moldura()` (approved), sofa `pecas_cq.sofa_baixo(mats=mats, largura=2.05,
+prof=0.95, altura=0.768, assentos=2)` (v4, waiting for the user's verdict). Still to do here: place the library pieces
+(`--pecas`), the evening light with the lamps, exposure/white balance calibration, bake, the page with the 360° view.
+
 **Next: stage 4, the pilot room (the T3 living room + its open kitchen), at the extending-table quality** — plan:
 1. The room shell from `plantas.json` (T3, "pro" walls): walls with openings, floor, ceiling, skirting, the east window
    (aluminium frame, glass, roller-shutter box), doors (white lacquer, walnut frames per the spec), the kitchen opening
