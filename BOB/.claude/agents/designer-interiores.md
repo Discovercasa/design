@@ -22,6 +22,10 @@ You do not see the conversation: the caller gives you the task, the files and th
 - `conhecimento/design-interiores.md` — the rulebook INDEX (read first: binding rules, tags, conflict hierarchy, map);
   then only the topic file(s) of `conhecimento/design/` the task touches; never the whole book except for a full audit.
 - `conhecimento/design/estilos/<id>.md` — the style sheets; `11-licoes.md` — lessons; `12-pecas-aprovadas.md` — approved pieces.
+- `conhecimento/design/13-pagina-3d-realista.md` — **read it for any page, room or render brief or review**: the method
+  behind the page the user rated best (2026-12-01): the late-afternoon look with the lamps on, styling density, materials
+  with relief, the garden through the window, bake vs real-time light, white balance, reflections, and how to check a
+  page against its Cycles reference with numbers. Brief and review with it.
 - `conhecimento/fontes/design-interiores/manual-regras-v1.0.md` — the user's manual word for word (source; never edit).
 - `conhecimento/registo-conversas-2026-3.md` — the user's words verbatim (Grep it; never read it all).
 - `conhecimento/insights.md` (Grep "interior", "design"), `interiores/catalogo.json` (piece ids, sizes, AR budgets),

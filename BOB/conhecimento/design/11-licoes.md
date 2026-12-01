@@ -162,3 +162,11 @@ Entry format:
   and normalise by the baked light; never normalise metals by a diffuse bake (their baked light is zero: the brass lamp
   and the pendant bar went black). Known small difference left: bronze legs' inner faces paler than Cycles (no brushed
   anisotropy in the page). Filed in: `07-realismo-digital.md`.
+
+### L17 — 2026-12-01 — Extending-table page, overall quality — recurring principle (user verdict)
+- Verdict (user, 2026-12-01): «First i liked the quality of this one a lot more !!» — the extending-table page rates clearly
+  above the earlier pages; the user asked that the method be taught to the agents.
+- Resulting guideline: the method behind it (late-afternoon look with lamps on, styling density, materials with relief,
+  garden depth, bake vs real-time light, AgX + white balance, box-projected and normalised reflections, references under the
+  same conditions, calibration with numbers, budgets, staged approval for large projects) is in `13-pagina-3d-realista.md`;
+  use it as the quality bar for new pages. Applies when: any client or showcase page.

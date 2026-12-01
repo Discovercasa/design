@@ -1471,3 +1471,41 @@ window; the book title is garbled, a typical sign of an AI-generated image — C
   (desktop 29.44 MiB, phone 24.76 MiB) — closes the two delivery requests above. Filed in: `insights.md` 2026-11-30 item;
   `design/11-licoes.md` L15 result + L16; `design/07-realismo-digital.md` pointer. Still pending: the user's unanswered
   question «A tábua de extensão fica com 500 mm?» (LEAF_W 0.5 m is a proposal).
+
+## 2026-12-01
+
+### 2026-12-01 — Extending-table page approved; method to be taught to the agents; new project: Senhora da Hora apartments [Senhora da Hora apartments]
+> First i liked the quality of this one a lot more !! so i want you to teach some tips and tricks about what you just did to our agents that need this info of the interior design.
+> Secondly start thinking about this project i attached on how to do it and the stages to prepare for it. keep in mind this one is bigger so we can´t afford to be making a lot of renderings that will ned redoing. Then i want you to use google earth to see the surrouding of the building and try to make it as close as you can get and use screenshots from google earth and use them as reference. plus its 3 apartments the interiors should be made and designed by us(you can use external models and textures of course as long as they fit) but should always respect the dimensions of the division they are. there should be no overlapping or coliding objects. 
+> My suggestion would be starting by making a sketch of everything and then we go into the heavy job but lets see what you recommend.
+- Context: «this one» = the extending-table page delivered 2026-12-01. The attachment is the volumetry page (rev4, 27.11.2026,
+  made outside this repo; the address is only in the attached file's name and is not written here).
+- Facts: (1) the user rates the new page's quality clearly above the earlier ones and asks that the tips and tricks be taught to
+  the agents that need interior-design info. Done by Claude: `design/13-pagina-3d-realista.md` (new), index
+  `design-interiores.md` v1.3, agent `designer-interiores.md` points to it. (2) New project, below. (3) Requirements: realistic
+  surroundings as close to reality as possible from Google Earth screenshots as reference; three apartments whose interiors are
+  designed by us (external models and textures allowed if they fit); every piece respects its room's dimensions; no overlapping
+  or colliding objects; the project is bigger, so no renders that need redoing; the user suggests a sketch of everything first,
+  then the heavy work, and asks for Claude's recommendation.
+- Filed in: `design/11-licoes.md` L17 (verdict); `insights.md` → «Recorded, not yet told» 2026-12-01 item (project start,
+  requirements, staged-plan recommendation pending, open decisions); the method itself is in `design/13-pagina-3d-realista.md`.
+
+### 2026-12-01 — Street View for the Google Earth references [Senhora da Hora apartments]
+> when on google earth you can use the street view tool where you drop the doll wherever you want to see
+- Context: mid-task instruction on how to get ground-level references in Google Earth (the pegman).
+- Filed in: `insights.md` → 2026-12-01 item (reference method: Street View via the pegman, in addition to the 3D captures).
+
+### 2026-12-01 — Project facts and state, as reported by the caller (no new user words) [Senhora da Hora apartments]
+- Building (the attached volumetry page, rev4): existing residential building in Senhora da Hora, ground floor + 6 storeys,
+  about 37 × 19 m, cream render, machine room on the roof; among 6–8-storey brick and rendered blocks, a red-tile-roof
+  neighbour to the north, mature trees and parking to the east. Rev4's volumes are simple (±10 %).
+- Apartments: T3 on the ground floor (measured from a robot-vacuum map + video, ±5 %; ceiling height 2.50 m stated by the
+  owner; current state + renovation proposal; 9 rooms, ~74 m²); T2 on the 2nd floor (~66 m²) and T1 on the 5th floor (~50 m²):
+  their positions and plans are INVENTED as examples in rev4.
+- Done: Google Earth web has photogrammetric 3D for the area; first reference captures saved locally (not in Git: Google
+  imagery) in `_trabalho/apartamentos-sdh/google_earth/` (top views, 3D views from the south and east). The in-app browser pane was
+  hidden, which made Google Earth very slow; the full set (all sides + Street View) is pending.
+- Pending decisions asked of the user: project name for the repo (no address); deliverables (which pages, how many); whether T2/T1
+  are real apartments (plans to be supplied) or illustrative; style direction per apartment; T3 current state + proposal or
+  proposal only; the extension-leaf size of the table («500 mm?») still open.
+- Filed in: `insights.md` → 2026-12-01 item.

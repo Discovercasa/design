@@ -1,0 +1,82 @@
+# 13 · The realistic interactive page — method and tricks (DC)
+Rulebook v1.3 (2026-12-01). Not in the manual: what we learned building the extending-table page (Nov–Dec 2026), the
+first page the user rated clearly above the rest — user 2026-12-01: «i liked the quality of this one a lot more !! so i
+want you to teach some tips and tricks about what you just did to our agents». Tags: see `../design-interiores.md`.
+The tools are table-specific today (`ferramentas/movel/`: `blender_mesa.py`, `aliviar_mesa.py`, `gerar_pagina_mesa.py`,
+`modelo_mesa.html`, `mesa_extensivel.json`); the method below is general: apply it to rooms, apartments and houses.
+Lessons behind it: `11-licoes.md` L1–L3, L10–L16; what was done and the numbers: `insights.md` 2026-11-30.
+
+## 1. The look: what made the difference [REC]
+- **One time of day per image, chosen on purpose**: late afternoon — a low warm sun (≈13°, #ffad62) through the
+  window, an evening sky HDR, and **the lamps on even by day** (pendant diffuser, LED under the sideboard, a brass lamp,
+  small table lamps). Warm pools of light against the cool daylight are what read as "photo" (L10–L14 context).
+- **Styling density**: a large canvas, a tall vase with dry branches, books, a big plant, a sheer curtain, a few things
+  on the table — enough to look lived in, never cluttered (`06-luz-styling.md` §10).
+- **Materials with relief**: bouclé (a scanned relief + our own colour), a woven rug, limewash walls with gentle
+  variation — flat colours read as CG. A scan's name is not its look: preview its colour map first (L2, L10).
+- **Depth outside the window**: lawn, a clipped hedge, scanned trees at their real size. The user: «quero a envolvência
+  com qualidade também» (2026-11-30). The view through a window is part of the interior.
+- **Contact**: every piece sits on something; soft contact shadows (AO decals) under the table and each chair, padded
+  and feathered so no frame shows on the rug (L3). Scans oriented by their real use (L11).
+
+## 2. Light: bake what stays, render what moves [TEC]
+- **Lightmaps** (Cycles, OIDN): baked irradiance = (direct + indirect) − (direct of the lights the page draws in real
+  time) — the page adds the sun, the night spots and the small lamps itself, with real shadows on the moving pieces.
+- **Bake with the static furniture that shadows the lamps** (the closed table and its decor): without them the room
+  bounced too bright (L13). Moving pieces (chairs, table leaves) stay out and carry their own contact shadows.
+- **Scanned pieces get no lightmap** (thousands of tiny UV islands → too few texels, they came out dark): light them in
+  real time with the reflection panorama, the sun and the spots.
+- Encoding: lightmap and panorama as sRGB JPEG of value / K (K = 99.95th percentile); the page multiplies by π·K
+  (lightmap) and K (panorama). Units: Cycles sun S → three.js irradiance S; a point/spot of P W → intensity P / 4π.
+- Groups and sizes that held up: room shell 4096, furniture 2048, outside 2048 (page: outside 1024).
+
+## 3. Colour: one camera in Blender and in the page [TEC]
+- **AgX in both**: three.js AgX and Blender AgX agree within ~5/255 (L14). Same exposure logic in both.
+- **White balance like a photographer**, not relighting: a closed room under a low orange sun is amber in linear light.
+  A linear RGB multiplier (luminance kept) before AgX, the same in the page and in the Cycles previews (EXR × balance,
+  then the view transform). Half the correction toward neutral kept the warmth: cream walls, warm sun patches, green
+  garden; more turned the garden teal and the room grey (L15). Night stays warm.
+
+## 4. Reflections: one panorama is not enough on its own [TEC]
+- The reflection panorama is rendered at the room centre at table height, **without** the moving furniture.
+- **Box-project** the reflections of everything inside the room (follow the reflected ray to the walls, look that point
+  up from the panorama's centre) — otherwise the floor reflects the window from the wrong place.
+- **Normalise** rough reflections by the baked light: × (local baked irradiance / the panorama's irradiance for that
+  normal, at most 1), × a room factor calibrated against Cycles. **Dielectrics only**: a metal's diffuse bake is zero and
+  it went black (L16).
+- Pieces missing from the panorama (the table, chairs) take only a calibrated share of its diffuse light (the panorama
+  sees the floor lit where the table really shades it).
+- Window glass: very little reflection by day so the garden reads through it.
+
+## 5. The reference must be made under the same conditions [TEC]
+- **Cutaway previews hide the walls toward the camera from the camera only** (Blender: `visible_camera = False`),
+  never remove them: a removed wall lets the sky in and the reference becomes bluer and brighter than the real room (L15).
+- **Calibrate the page against Cycles with numbers, not by eye**: same views, same vertical FOV; compare the mean colour,
+  a 4×4 grid and chosen 3D points (project them in both images); read the page with `gl.readPixels`. A hidden browser tab
+  does not animate: expose a one-frame function (`__passo`) and drive it.
+- What was reached (page vs Cycles, mean 0–255): day 85/86, 99/98, 82/79; night 47/51, 70/67, 45/48 — colours within a
+  few units. Calibrate exposure per mode, the panorama shares and the room reflection factor; record them in the config
+  with the date and what they were set against.
+- Diagnose by isolating one term at a time (lightmap off, reflections off, sun off). Remember the page's own switches
+  can reset a value you set by hand (a mode change re-applies them).
+
+## 6. Budgets and builds [TEC]
+- Desktop page < 30 MiB (the Remote Control upload limit); a phone version with lighter maps.
+- Re-encode lossy textures **from the original scan** every time, never from the previous output (L12).
+- Outside textures 512–1024, small and scanned objects 512 for non-colour maps, floors and walls 2048 colour; decimate
+  big scans (plants, trees).
+- Phones: the same light model; give shadows to every light that needs them at night (one spot only → the close-up was
+  1.4× too bright) — at night the sun is off, so the cost is like the day's.
+- A roughness remap done with nodes in Blender is not exported to glTF: check the page uses the same roughness range.
+
+## 7. Before showing the user (checklist) [REC]
+1. Same view in Cycles and in the page, day and night: numbers within a few units, no colour cast.
+2. Every feature of the page still works (variants, finishes, exploded view, measures, chairs, room/studio, language).
+3. Nothing floats, intersects or reflects what it cannot see (metals at grazing angles, floors by the windows).
+4. Size under the limit; the phone page checked on its own.
+5. Say what still differs, plainly (e.g. the bronze legs' inner faces at grazing angles are paler than in Cycles).
+
+## 8. For a larger project (apartments, houses) [REC]
+- Approve in cheap stages before any heavy bake: plan + furniture layout (2D, with clearances and collision checks) →
+  grey 3D sketch (massing, cameras) → light and material tests on ONE room → only then bake everything.
+- Re-bakes are the cost to avoid: freeze geometry and furniture before baking; keep moving items out of the bake.

@@ -280,6 +280,24 @@ he answers (`metodo-construtivo.md`). Condensed 2026-10-28 (history in git).
   reference image: use it for the products DiscoverCasa installs. Status: told the user 2026-11-26.
 
 ## Recorded, not yet told (raise when it fits)
+- **2026-12-01** — NEW PROJECT, «the Senhora da Hora apartments project» (not a DiscoverCasa house build; name for the repo
+  still to be agreed, no address in the public repo). Source: the attached volumetry page (rev4, 27.11.2026, made outside the
+  repo). Building: existing residential block, ground floor + 6 storeys, about 37 × 19 m, cream render, machine room on the
+  roof, among 6–8-storey brick and rendered blocks; red-tile-roof neighbour to the north, mature trees and parking to the
+  east (rev4 volumes ±10 %). Three apartments: T3 ground floor (measured from robot-vacuum map + video, ±5 %, ceiling 2.50 m
+  stated by the owner; current state + renovation proposal; 9 rooms, ~74 m²); T2 on the 2nd floor (~66 m²) and T1 on the 5th
+  (~50 m²), both INVENTED as examples in rev4. User's requirements (2026-12-01): surroundings as close to reality as possible
+  from Google Earth screenshots as references, plus Street View (drop the pegman where wanted); the three interiors designed
+  by us (external models/textures allowed if they fit); every piece respects its room's dimensions; no overlapping or
+  colliding objects; bigger project, so no renders that need redoing; the user suggests sketch first, then the heavy work, and
+  asks for Claude's recommendation. Done: Google Earth web has photogrammetric 3D; first references saved locally (not in
+  Git: Google imagery) in `_trabalho/apartamentos-sdh/google_earth/`; a hidden browser pane made Google Earth very slow, so the full
+  set (all sides + Street View) is pending. Recommendation (the staged plan from `design/13-pagina-3d-realista.md`, staged
+  approval for large projects): sketch/massing + room schedule with dimensions first (cheap, approve), then collision-checked
+  layouts per apartment, then materials/lighting calibrated on ONE room against references, and only then the heavy renders
+  once. Open (asked of the user): repo project name; deliverables (pages, how many); T2/T1 real (plans to come) or
+  illustrative; style per apartment; T3 current state + proposal or proposal only; table leaf 500 mm still unanswered. Status:
+  plan not yet delivered to the user.
 - **2026-11-27** — Extending-table page (ultra-realistic, file for the user only). Technical: (a) Cycles light units,
   verified by a test render: sun strength S = irradiance S; point/spot power P → intensity P/(4π); so three.js (physical
   units) takes the same numbers (sun intensity = S, spot = P/4π) and lightmaps ×π·K. (b) Baking split for interactive

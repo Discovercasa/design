@@ -4,6 +4,10 @@ How DiscoverCasa designs and draws interiors: composition, measures, styles, pie
 library for the page 3D, the 360° tour, AR and VR. Kept by the agent `designer-interiores`
 (`.claude/agents/designer-interiores.md`). Hub: Páginas, checkpoint 44 «Interiores realistas por estilos».
 
+**Version 1.3, 2026-12-01** — new `13-pagina-3d-realista.md`: the method and tricks behind the extending-table page,
+the first page the user rated clearly above the rest («i liked the quality of this one a lot more !!»): the late-afternoon
+look, bake what stays / render what moves, AgX + white balance in Blender and the page, box-projected and normalised
+reflections, references made under the same conditions, calibration with numbers, budgets, staged approval (L10–L16).
 **Version 1.2, 2026-11-27** — the aim set by the user: the most impressive interiors possible, so the client falls in
 love with the house; what DiscoverCasa delivers is not the designer's concern (no delivered-vs-staging split, no
 "illustrative" labels; B3 now only "never invent facts") — 10 §1–2, 06 §9.6, 08 §14.5, 09.
@@ -70,6 +74,7 @@ Explain the conflict and offer an alternative; never hide a broken [OBR] behind 
 | `10-discovercasa.md` | (DC) | Our case: the aim, the four services, free sources only, files and tools, the approval loop, open items, baseline review |
 | `11-licoes.md` | (DC) | Lessons from the user's verdicts (format of manual §16.2), classified (§16.3) |
 | `12-pecas-aprovadas.md` | (DC) | Catalogue of approved pieces, each with its approved close-up render and reference |
+| `13-pagina-3d-realista.md` | (DC) | **The realistic interactive page**: the look that worked, baking vs real-time light, AgX + white balance, reflections (box projection, normalisation), calibrating against Cycles, budgets, staged approval for big projects |
 | `estilos/<id>.md` | (DC) | One style sheet per style (template in `04-estilos.md`), written from the user's references |
 
 ## Reference library — start here before any interior project (agent start-up)
