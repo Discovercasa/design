@@ -31,10 +31,10 @@ def mats_cq():
 
 
 def almofada_solta(nome, lado, mat, semente=0, espessura=0.03, cheio=0.085, largura=None, altura=None, repuxo=0.085,
-                   perfil=2.6):
+                   perfil=2.6, raio=0.013):
     """A throw pillow built lying flat (front/back panels = top/bottom, seam on the perimeter), origin at its centre;
     stand it up by rotating about x."""
-    c = G.almofada(nome, largura or lado, altura or lado, espessura, 0.013, crown=cheio, crown_baixo=cheio,
+    c = G.almofada(nome, largura or lado, altura or lado, espessura, raio, crown=cheio, crown_baixo=cheio,
                    bulge=0.0, rugas=0.007, semente=semente, res=48, edge_frac=0.12, repuxo=repuxo, perfil=perfil)
     for v in c.data.vertices:                    # recentre on z (built from the bottom)
         v.co.z -= espessura / 2
@@ -64,7 +64,9 @@ def sofa_baixo(nome="CQ_sofa_baixo", largura=2.30, prof=1.00, mats=None):
     corpo.location.z = plinto_h; M.aplicar(corpo, mats["linho"]); partes.append(corpo)
     n, interior = 2, largura - 2 * braco
     topo_assento = deck_top + 0.19 + 0.02            # seat cushion + crown
-    esp_enc, cheio_enc, alt_enc, incl_enc = 0.035, 0.12, 0.42, math.radians(8)
+    # thick back cushions (user 2026-11-28: «demasiado finas»): ≈ 12 cm boxing at the edge, ≈ 27 cm at the belly,
+    # rounded top edge, corners still pinched to a point — as REF-CQ-04 zoomed
+    esp_enc, cheio_enc, alt_enc, incl_enc = 0.12, 0.075, 0.45, math.radians(8)
     t_enc = esp_enc + 2 * cheio_enc
     y_enc = (hd - 0.20) - (t_enc / 2) * math.cos(incl_enc) + 0.012        # back belly on the back panel
     z_enc = topo_assento + (alt_enc / 2) * math.cos(incl_enc) - 0.02      # lower edge sunk 2 cm into the seat
@@ -79,7 +81,7 @@ def sofa_baixo(nome="CQ_sofa_baixo", largura=2.30, prof=1.00, mats=None):
         # back cushions are big knife-edge cushions (two panels sewn at the perimeter): thin crisp edge, full belly,
         # pointed top corners, leaning ≈ 8° on the straight back
         bc = almofada_solta(f"{nome}_encosto{i}", 1.0, mats["linho"], semente=20 + i, espessura=esp_enc,
-                            cheio=cheio_enc, largura=w - 0.012, altura=alt_enc, repuxo=0.035, perfil=2.2)
+                            cheio=cheio_enc, largura=w - 0.012, altura=alt_enc, repuxo=0.03, perfil=2.2, raio=0.05)
         bc.location = (x, y_enc, z_enc)
         bc.rotation_euler = (math.radians(90) - incl_enc, 0, 0)
         partes.append(bc)

@@ -1618,3 +1618,6 @@ window; the book title is garbled, a typical sign of an AI-generated image — C
   - Downloads authorised and done 2026-12-01: ambientCG `Travertine009` 2K (CC0, 6,2 MB of maps) and Poly Haven `hessian_230` 2k (CC0, 11,3 MB) into the local asset library `_trabalho/assets/polyhaven/` (not in Git): `estado.md`.
   - T3 ceiling drop: not answered → keep the ceiling as it is (default) unless the user asks: `estado.md`.
   - Next: stage 4, pilot room = the T3 living room: `estado.md`.
+> as almofadas traseiras estão demasiado finas, repara bem na imagem de referência
+- Fact (user): the back cushions are too thin. Done: thicker back cushions as REF-CQ-04 (≈ 12 cm boxing at the edge,
+  ≈ 27 cm at the belly, rounded top edge, corners pinched); close-up beside the zoomed reference sent. Filed: L9 updated.

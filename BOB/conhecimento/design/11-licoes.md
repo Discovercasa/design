@@ -99,7 +99,8 @@ Entry format:
   de referência e da zoom nos detalhes»
 - Correction: zoom into the reference before modelling a piece's details: REF-CQ-04's seat cushions are box cushions
   with tight edges (r ≈ 3 cm), a domed top and vertical puckers on the front; its back cushions are knife-edge cushions
-  (thin perimeter, full belly, pointed corners). Rebuilt that way.
+  (full belly, pinched corners) — and thick: «as almofadas traseiras estão demasiado finas» (2026-11-28) → ≈ 12 cm
+  boxing at the edge, ≈ 27 cm at the belly, rounded top edge. Rebuilt that way.
 - Resulting guideline: [TEC] read the reference zoomed in (crops ×3–×4) before modelling, and match the cushion
   construction (box vs knife-edge), edge radius and corners to it — soft does not mean round everywhere — Applies when:
   every upholstered piece — Exceptions: none.
