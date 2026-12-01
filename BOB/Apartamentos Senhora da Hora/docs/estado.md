@@ -8,8 +8,8 @@ as it is (no drop). Spec and boards: `dados/estilos.json`, `quadro_estilos.py`.
 
 **Decoration added to the boards** (user 2026-12-01: «faltam elementos de decoração no quadro de estilos. Faz questão
 de os incluir»): `estilos.json` "decoracao" per room (T3 39, T2 19, T1 23 items; our own art; scanned CC0 plants), a
-"Decoração" section on the boards. Pending the user's OK: Poly Haven `wooden_bowl_01` (~6,5 MB) and `wicker_basket_02`
-(~10,2 MB). **Stage 4 split** (user: «Coordena com ela»): the session «Interiores realistas por estilos (Páginas)» makes
+"Decoração" section on the boards. Poly Haven `wooden_bowl_01` and `wicker_basket_02`
+downloaded 2026-12-01 (user: «Autorizo»), linked in the decoration. **Stage 4 split** (user: «Coordena com ela»): the session «Interiores realistas por estilos (Páginas)» makes
 the T3 living room's loose pieces, lighting and decoration in the piece library (request sent 2026-12-01); this session
 makes the room shell, built-in joinery, window/doors, light, bake and page, and places its pieces.
 
@@ -21,8 +21,9 @@ the kitchen and wardrobes from the layout (walnut fronts with shadow gaps, reces
 LED under the wall units), the garden view (scanned CC0 trees at the surveyed places, pushed off the facade by their
 measured box), sky light with window portals; internal previews in `modelos/real/t3_proposta/`. The library session's
 pieces so far: armchair `pecas_cq.cadeirao_moldura()` (approved), sofa `pecas_cq.sofa_baixo(mats=mats, largura=2.05,
-prof=0.95, altura=0.768, assentos=2)` (v4, waiting for the user's verdict). Still to do here: place the library pieces
-(`--pecas`), the evening light with the lamps, exposure/white balance calibration, bake, the page with the 360° view.
+prof=0.95, altura=0.768, assentos=2)` (v4, waiting for the user's verdict). `--pecas` places the library's pieces at
+their layout boxes (BIBLIOTECA in the script: so far the living-room sofa). Still to do here: the other pieces as they
+arrive, the evening light with the lamps, exposure/white balance calibration, bake, the page with the 360° view.
 
 **Next: stage 4, the pilot room (the T3 living room + its open kitchen), at the extending-table quality** — plan:
 1. The room shell from `plantas.json` (T3, "pro" walls): walls with openings, floor, ceiling, skirting, the east window

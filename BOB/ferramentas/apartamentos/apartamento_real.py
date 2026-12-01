@@ -4,7 +4,7 @@ photo textures at real size, the same material module as the piece library), cei
 frames, glass, stone sill), doors (lacquered leaves, frames, brass levers), the kitchen and the wardrobes from the
 layout, and the real view out of the windows (the site's ground and the scanned CC0 trees at their surveyed places).
 The loose pieces, lamps and decoration come from the piece library (ferramentas/biblioteca, another session) and are
-placed by `--pecas` (not yet).
+placed with `--pecas` (BIBLIOTECA below maps layout pieces to library functions; the others stay out).
 
     blender -b --factory-startup --python ferramentas/apartamentos/apartamento_real.py -- <projeto> <variante>
             [--previa cam1,cam2|todas] [--amostras 128] [--meia] [--guardar]
@@ -42,7 +42,7 @@ opc = lambda n, d=None: ARGV[ARGV.index(n) + 1] if n in ARGV else d
 # cameras: (position x, z, eye height), (target x, z, height), lens mm
 CAMARAS = {
     "t3": {"sala_entrada": ((9.25, 1.35, 1.5), (11.6, 5.9, 1.15), 18),
-           "sala_janela": ((11.7, 6.25, 1.55), (9.3, 2.4, 1.15), 18),
+           "sala_janela": ((10.6, 6.3, 1.55), (9.2, 2.2, 1.15), 18),
            "cozinha": ((7.65, 2.75, 1.6), (8.4, 6.4, 1.0), 18)},
 }
 
@@ -390,6 +390,32 @@ def suspenso(nome, x0, z0, x1, z1, y0, y1, f):
     caixas(nome + "_led", [(x0 + 0.03, z0 + 0.03, x1 - 0.03, z1 - 0.03, y0 - 0.004, y0)], MAT["led"], COL["carpintarias"])
 
 
+# ------------------------------------------------------------------ pieces from the library (another session's work)
+# layout piece id or type -> (library function, its arguments from the layout box: width across the front, depth, height)
+BIBLIOTECA = {
+    "p_s_sofa": ("sofa_baixo", lambda L, P, A: dict(largura=L, prof=P, altura=A, assentos=2)),   # T3 living room (PEC-CQ-18)
+}
+ROT = {"z+": 0.0, "z-": math.pi, "x-": -math.pi / 2, "x+": math.pi / 2}   # library front -Y -> the layout's "frente"
+
+
+def pecas():
+    """Place the piece library's pieces at their layout boxes (origin floor-centre, front -y in the library)."""
+    from biblioteca import pecas_cq
+    mats = pecas_cq.mats_cq()
+    for p in MOB:
+        reg = BIBLIOTECA.get(p["id"]) or BIBLIOTECA.get(p["peca"])
+        if not reg:
+            continue
+        fn, kw = reg
+        f = p.get("frente") or "z-"
+        dx, dz, A = p["x"][1] - p["x"][0], p["z"][1] - p["z"][0], p["y"][1] - p["y"][0]
+        L, P = (dz, dx) if f in ("x-", "x+") else (dx, dz)
+        raiz = getattr(pecas_cq, fn)(mats=mats, **kw(L, P, A))
+        raiz.location = ((p["x"][0] + p["x"][1]) / 2, -(p["z"][0] + p["z"][1]) / 2, p["y"][0])
+        raiz.rotation_euler = (0, 0, ROT[f])
+        print("peça da biblioteca:", p["id"], fn, f"{L:.2f} x {P:.2f} x {A:.2f}", flush=True)
+
+
 # ------------------------------------------------------------------ outside: ground and the surveyed trees
 def exterior():
     sa = next(a for a in SIT["apartamentos"] if a["id"] == AP)
@@ -533,6 +559,8 @@ casca()
 vaos()
 carpintarias()
 exterior()
+if "--pecas" in ARGV:
+    pecas()
 luz()
 portais()
 cams = {k: camara(k, v) for k, v in CAMARAS.get(AP, {}).items()}

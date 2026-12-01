@@ -1635,3 +1635,15 @@ window; the book title is garbled, a typical sign of an AI-generated image — C
   the hub session keeps the shell, built-in joinery, windows/doors, light, bake, page and placement. Accepted; the sofa
   gained `altura` and `assentos` parameters (the pilot's envelope 2,05 × 0,95 × 0,768 on the rug, seat 0,44); the kitchen
   leaves this session's five pieces (joinery is the hub session's). Order of the remaining pieces: asked the user.
+- Note (hub session, relaying the user's «Autorizo»): CC0 models `wooden_bowl_01` (Ø0,31 × 0,09) and `wicker_basket_02`
+  (0,37 × 0,27 × 0,22) are in the local Poly Haven library — no stand-ins needed. The pilot room's shell builder
+  (`ferramentas/apartamentos/apartamento_real.py`) reuses `ferramentas/biblioteca/materiais.py`: keep that module's
+  function signatures backward compatible.
+
+### 2026-12-01 — Reply: CC0 decoration downloads authorised (bowl and baskets); stage 4 progress shown [Apartamentos Senhora da Hora]
+> Autorizo
+- Context: answer to the caller's question «Autorizas descarregar a taça de madeira e os cestos de fibra (Poly Haven, ~17 MB)?» (the pending item of the previous entry, 2026-12-01).
+- Filed in (the caller writes estado.md):
+  - Downloaded 2026-12-01 into the local asset library `_trabalho/assets/polyhaven/` (not in Git): Poly Haven CC0 `wooden_bowl_01` (2k, 6,5 MB) and `wicker_basket_02` (2k, 10,2 MB); linked in the project's decoration spec: `dados/estilos.json`; `estado.md` updated by the caller.
+  - The piece-library session was told: no stand-ins needed (see the Note in the previous entry).
+- Also shown to the user in the same message (work in progress, not for approval): stage 4 progress, the T3 shell built with `ferramentas/apartamentos/apartamento_real.py`. No user verdict on it yet: pending.
