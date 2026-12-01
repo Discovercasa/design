@@ -63,6 +63,15 @@ construction, scale and materials correctly, and how light interacts with each o
   evening versions when useful.
 - (DC) [REC] One time of day per image: the sky and garden seen through the windows match the interior light (daylight
   outside with evening lamps inside reads false) — lesson of the first agent review, 2026-11-27.
+- (DC) [REC] What closes the gap to a photographic reference (2026-11-30, extending-table page): low warm light with the
+  lamps on, dense styling, materials with relief (bouclé, woven rug, limewash), a deep garden, photographic framing —
+  see `insights.md` 2026-11-30 and `11-licoes.md` L10–L14.
+- (DC) [REC] Interior under a warm low sun: a closed room is amber in linear light; set a camera white balance (a half
+  correction keeps the warmth) instead of relighting, and judge it against a render with the same walls closed — a
+  cutaway lets in sky light (2026-12-01, `11-licoes.md` L15).
+- (DC) [REC] Reflections in a real-time interior: one reflection panorama overstates rough reflections far from where it
+  was taken; box-project it to the room and normalise by the baked light (dielectrics only, never metals) —
+  2026-12-01, `11-licoes.md` L16.
 - (DC) [REC] Exposure and white balance: walls meant to be white read white (neutral white balance, not grey or
   yellow); a grey, under-exposed interior is corrected before showing (typically +0,5 to +1 EV); no unexplained soft
   shadows on walls (find the light that casts them).

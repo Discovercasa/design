@@ -1413,3 +1413,61 @@ circled; the close-up with the back cushions and the seat-cushion bottom edge ci
   and an almost vertical front with vertical puckers; back cushions are big knife-edge cushions (thin crisp perimeter,
   full belly, pointed top corners). Rebuilt both that way (`pecas_cq.sofa_baixo`; `geometria.almofada` gains `pregas`);
   close-up beside the zoomed reference sent. Filed: `design/11-licoes.md` L9.
+
+### 2026-11-30 — Extending table: the reference image's look (light, styling, materials, garden) [geral]
+> dá-me as paginas quando concluido
+- Context: dated 2026-11-27, while the first pages of the extending-table page were being finished.
+- Filed in: pending item (deliver the pages when finished) → `conhecimento/insights.md` (2026-11-30 item, «Pending»).
+> porque é que não conseguimos dar achieve a este tipo de qualidade no 3d?
+(with a reference image: a dining room at golden hour — oval walnut table on a pedestal, cream bouclé chairs on walnut
+frames, textured wool rug, lit linear pendant, mushroom table lamps, brass dome lamp and LED under a slatted sideboard,
+large abstract canvas, olive tree in a pot, sheer linen curtain, garden with lawn, hedge and trees through a large
+window; the book title is garbled, a typical sign of an AI-generated image — Claude said so)
+- Context: asks why our 3D does not reach this quality. Claude's answer: the gap is not the technology but (1) late-
+  afternoon light with the lamps on, (2) styling density, (3) materials with relief (bouclé, woven rug, limewash),
+  (4) a deep garden, (5) photographic framing; a still (likely AI) image vs an interactive page that changes
+  table/finish in real time in ~30 MB — the page gets close, not identical (approximate soft shadows/bounce on moving
+  parts; bouclé relief is a normal map).
+- Filed in: `insights.md` → 2026-11-30 item (answer + what was done); `design/07-realismo-digital.md` → §12.8 pointer.
+> Sim, avança tudo e quero a envolvência com qualidade também, o interior tem de ter qualidade
+- Context: answer to Claude's proposal to apply all five points.
+- Fact (user): do everything, AND the surroundings (garden/exterior) must also be of quality; the interior must have quality.
+- Filed in: `insights.md` → 2026-11-30 item (done list: garden, styling, materials, light).
+> Sim, descarrega os 6 (Recommended)
+- Context: answer to Claude's request to download 6 Poly Haven CC0 assets (~60 MB, only on the PC): evening_road_01_puresky
+  4K sky, wool_boucle 2K, plastered_wall_04 2K, dry_branches_medium_01, potted_plant_01, ceramic_vase_03.
+- Filed in: `design/10-discovercasa.md` → §3 sources (the six assets); `insights.md` → 2026-11-30 item.
+> quando tiver done avisa
+- Context: asks to be told when it is done.
+- Filed in: pending item (notify the user when the page is done; done 2026-11-30 as listed below, the check after the
+  re-bake is still open) → `insights.md` → 2026-11-30 item.
+- Done (2026-11-30) and lessons from Claude's own checks, as reported by the caller: filed in `insights.md` and
+  `design/11-licoes.md` L10–L14.
+
+### 2026-12-01 — Extending table: the render PC went offline during the final bake [geral]
+> foi um imprevisto nao vai voltar a acontecer
+- Context: dated 2026-11-30/12-01 (the caller did not give the exact day). The home PC (render station, RTX 2060) went
+  offline in the middle of the final bake; Claude asked; the user chose «Vou ligar o PC (Recommended)» (turned it on) and
+  then said this. The bake then ran (63 min: lightmaps 2 × room 4096 + furniture + outside, panoramas, 8 previews) and
+  finished.
+- Fact (user): the outage was an unforeseen event and will not happen again (promise about the station's availability).
+- Filed in: `posto-render.md` → Station 1 (dated availability line).
+- Claude's own checks 2026-12-01 (reported by the caller; they CORRECT the 2026-11-30 diagnosis of the orange cast):
+  the cast was not caused mainly by baking without the table. After the re-bake with the closed table and its decor the
+  day image was still amber (page «geral» mean 136/107/79 vs Cycles preview 134/121/106). A/B render: the Cycles
+  previews had REMOVED the walls toward the camera (hide_render), so blue sky light poured in; the previews were bluer
+  and brighter than the real closed room. The page's lightmaps are baked with the room closed (correct). Cycles with the
+  front wall invisible to the camera only gives the same amber as the page (interior mean, linear: closed
+  0.079/0.034/0.014, open 0.113/0.084/0.064). Night already matched (geral 48/51, pormenor 69/67, frente 48/48).
+  Fixes: previews hide the walls from the camera only (visible_camera = False); a camera white balance (linear RGB
+  multiplier, luminance kept, on AgX's input; same in the page and in the Cycles previews), day [0.7788, 1.0265, 1.3882]
+  = 0.5 × the correction toward the open room (0.75 and 1 turned the garden teal and the room grey), night [1, 1, 1].
+  Stored in `ferramentas/movel/mesa_extensivel.json` "luz.balanco".
+- Filed in: `design/11-licoes.md` L13 (amended) and L15; `design/07-realismo-digital.md` (pointer); `insights.md` 2026-11-30
+  item.
+- Follow-up 2026-12-01 (Claude's own checks, no new user words): final calibration (exposure day 1.1 / night 1.0,
+  reflexo_sala 0.2 / 1.0; page vs Cycles within ~4/255), reflection fixes (box projection + probe normalisation,
+  dielectrics only), phone night spots all cast shadows, small open difference (bronze legs), pages delivered as files
+  (desktop 29.44 MiB, phone 24.76 MiB) — closes the two delivery requests above. Filed in: `insights.md` 2026-11-30 item;
+  `design/11-licoes.md` L15 result + L16; `design/07-realismo-digital.md` pointer. Still pending: the user's unanswered
+  question «A tábua de extensão fica com 500 mm?» (LEAF_W 0.5 m is a proposal).

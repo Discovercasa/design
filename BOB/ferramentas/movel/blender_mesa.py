@@ -145,18 +145,42 @@ def texturas_proprias():
     casca = ruido_suave(n, 90, rng) * 0.6 + ruido_suave(n, 180, rng) * 0.4
     gravar_img("po_nor", normal_de_altura(casca, 1.6))
     gravar_img("laca_nor", normal_de_altura(ruido_suave(n, 40, rng), 0.35))
-    # the linen: luminance of the scan x the greige
-    src = bpy.data.images.load(os.path.join(ATIVOS, CFG["tecido"]["tex"], "Diffuse.jpg"))
+    # bouclé (2026-11-30): Poly Haven wool_boucle gives the loops' relief and roughness, its colour map is a
+    # black-and-yellow check — the colour is ours, the loops' cavities darkened from the relief so they read
+    tc = CFG["tecido"]
+    src = bpy.data.images.load(os.path.join(ATIVOS, tc["relevo"], "nor_gl.jpg"))
     w, h = src.size
-    px = np.array(src.pixels[:], dtype=np.float32).reshape(h, w, 4)[..., :3]
-    lum = px @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
-    lum = lum / max(float(lum.mean()), 1e-4)
-    alvo = np.array(srgb_lin(CFG["tecido"]["cor"]), dtype=np.float32)
-    lin = np.clip(lum[..., None] ** 0.8 * alvo, 0, 1)
+    nz = np.array(src.pixels[:], dtype=np.float32).reshape(h, w, 4)[..., 2] * 2 - 1
+    cav = np.clip((1 - nz) / max(float(np.percentile(1 - nz, 98)), 1e-4), 0, 1)
+    tom = ruido_suave(1024, 5, rng)
+    tom = np.kron(tom, np.ones((h // 1024 + 1, w // 1024 + 1)))[:h, :w]
+    alvo = np.array(srgb_lin(tc["cor"]), dtype=np.float32)
+    lin = np.clip(alvo * (1 - 0.42 * cav[..., None] ** 0.8) * (0.96 + 0.08 * tom[..., None]), 0, 1)
     srgb = np.where(lin <= 0.0031308, lin * 12.92, 1.055 * np.power(lin, 1 / 2.4) - 0.055)
-    img = gravar_img("linho_cor", srgb[::-1], nao_cor=False, fmt="JPEG")
+    img = gravar_img("linho_cor", srgb[::-1], nao_cor=False, fmt="JPEG")   # the page's name; same orientation as the relief
     bpy.data.images.remove(src)
+    tapete_textura(rng)
     return img
+
+
+def tapete_textura(rng):
+    """The rug: a hand-woven wool flat-weave with a diamond pattern in relief (the reference's rug), 0.6 m repeat:
+    a fine rib of yarn rows, the diamond lattice raised, darker in the grooves; colour, normal (tapete_nor.png)."""
+    n = 1024
+    yy, xx = np.mgrid[0:n, 0:n] / n
+    fio = 0.5 + 0.5 * np.sin(2 * np.pi * yy * 150) * (0.6 + 0.4 * np.sin(2 * np.pi * xx * 300 + yy * 9))
+    P = 1 / 6
+    d = np.abs(((xx + yy) % P) - P / 2) + np.abs(((xx - yy) % P) - P / 2)
+    losango = np.clip(1 - np.abs(d - P * 0.35) / (P * 0.06), 0, 1)
+    ponto = np.clip(1 - d / (P * 0.08), 0, 1)
+    nos = ruido_suave(n, 120, rng)
+    alt = 0.55 * fio + 0.9 * losango + 0.6 * ponto + 0.25 * nos
+    gravar_img("tapete_nor", normal_de_altura(alt * 0.012, 9.0))
+    base = np.array(srgb_lin(SALA.get("tapete_cor", "#cbbfac")), dtype=np.float32)
+    sombra = 1 - 0.32 * (1 - np.clip(alt / alt.max(), 0, 1)) - 0.06 * ruido_suave(n, 30, rng)
+    lin = np.clip(base * sombra[..., None] * (0.97 + 0.06 * ruido_suave(n, 400, rng))[..., None], 0, 1)
+    srgb = np.where(lin <= 0.0031308, lin * 12.92, 1.055 * np.power(lin, 1 / 2.4) - 0.055)
+    gravar_img("tapete_cor", srgb, nao_cor=False, fmt="JPEG")
 
 
 # ---------------------------------------------------------------------------------------------- materials
@@ -569,27 +593,28 @@ def construir_cadeira():
     seat cushion 460 x 440 at 450 mm with a piped top edge on an oak frame, four tapered oak legs, the back legs running
     up into an upholstered curved back band (radius ~0.23 m, ~120 degrees, 620–820 mm)."""
     col = colecao("cadeira")
+    tc = CFG["tecido"]
     tecido = mat_pbr("tecido", imagem_cor=bpy.data.images.load(os.path.join(TEX, "linho_cor.jpg"), check_existing=True),
-                     tamanho=CFG["tecido"]["tamanho_m"], rug=(0.92, 0.92))
-    # the linen's own weave relief and roughness on top of our colour
+                     tamanho=tc["tamanho_m"], rug=tuple(tc["rug"]))
+    # the bouclé's loops: the scan's relief on top of our colour
     nt = tecido.node_tree
     b = nt.nodes["Principled BSDF"]
     mp = next(n for n in nt.nodes if n.type == "MAPPING")
-    d = os.path.join(ATIVOS, CFG["tecido"]["tex"])
+    d = os.path.join(ATIVOS, tc["relevo"])
     tn = no(nt, "ShaderNodeTexImage", -700, -300)
     tn.image = bpy.data.images.load(os.path.join(d, "nor_gl.jpg"), check_existing=True)
     tn.image.colorspace_settings.name = "Non-Color"
     nt.links.new(mp.outputs[0], tn.inputs[0])
     nm = no(nt, "ShaderNodeNormalMap", -400, -300)
-    nm.inputs["Strength"].default_value = 1.0
+    nm.inputs["Strength"].default_value = tc.get("normal", 1.0)
     nt.links.new(tn.outputs[0], nm.inputs["Color"])
     nt.links.new(nm.outputs[0], b.inputs["Normal"])
-    b.inputs["Sheen Weight"].default_value = 0.6
-    b.inputs["Sheen Roughness"].default_value = 0.5
+    b.inputs["Sheen Weight"].default_value = 1.0          # wool: a soft sheen on the loops
+    b.inputs["Sheen Roughness"].default_value = 0.6
     madeira = MAT["oak"]
     obs = []
-    obs.append(caixa_estofada("assento", 0.46, 0.44, 0.07, (0, 0, 0.415), 0.022, 0.008, col, tecido))
-    obs.append(curva_para_malha("debrum", retangulo_arredondado(0, 0, 0.462, 0.442, 0.03, 0.437), 0.0028, col, tecido))
+    # a thick bouclé cushion, softly crowned (the reference's chairs), no piping
+    obs.append(caixa_estofada("assento", 0.47, 0.45, 0.085, (0, 0, 0.4225), 0.03, 0.012, col, tecido))
     # oak frame under the cushion
     for nome, a, b2 in (("travessa_f", (-0.19, 0.17, 0.355), (0.19, 0.17, 0.355)),
                         ("travessa_t", (-0.19, -0.18, 0.355), (0.19, -0.18, 0.355)),
@@ -621,7 +646,7 @@ def construir_cadeira():
     # the curved back band: a rounded profile swept along an arc behind the seat
     pc = bpy.data.curves.new("perfil_costas", "CURVE")
     sp = pc.splines.new("POLY")
-    perfil = [(x, z, 0) for (x, z, _) in retangulo_arredondado(0, 0, 0.034, 0.19, 0.014, 0, 5)]
+    perfil = [(x, z, 0) for (x, z, _) in retangulo_arredondado(0, 0, 0.046, 0.215, 0.021, 0, 6)]   # a padded bouclé band
     sp.points.add(len(perfil) - 1)
     for p, c in zip(sp.points, perfil):
         p.co = (*c, 1)
@@ -630,8 +655,8 @@ def construir_cadeira():
     col.objects.link(perfil_ob)
     arco = []
     for k in range(41):
-        a = math.radians(-62 + 124 * k / 40)
-        arco.append((0.232 * math.sin(a), -0.02 - 0.232 * math.cos(a), 0.725))
+        a = math.radians(-58 + 116 * k / 40)
+        arco.append((0.235 * math.sin(a), -0.02 - 0.235 * math.cos(a), 0.735))
     obs.append(curva_para_malha("costas", arco, 0, col, tecido, fechada=False, perfil=perfil_ob, tampas=True))
     bpy.data.objects.remove(perfil_ob)
     bpy.data.curves.remove(pc)
@@ -733,42 +758,263 @@ def fixar(novos, grupo):
 
 
 def arte():
-    """The source page's print (a terracotta circle and a dark bar on warm paper), on paper with a grain."""
+    """A large abstract canvas in the reference's palette (warm stone, sand, umber, charcoal), layered shapes with an
+    arch, soft brush noise and the canvas weave — ours, generated (no copyrighted art)."""
     rng = np.random.default_rng(11)
-    w, h = 700, 960
-    yy, xx = np.mgrid[0:h, 0:w]
-    papel = np.array(srgb_lin("#e9e4da"))
-    img = np.ones((h, w, 3)) * papel
-    grao = ruido_suave(1024, 200, rng)[:h, :w] * 0.04 - 0.02
-    img = img * (1 + grao[..., None])
-    circ = ((xx - w * 0.45) ** 2 + (yy - h * 0.40) ** 2) < (w * 0.26) ** 2
-    borda = ruido_suave(1024, 60, rng)[:h, :w] * 0.8
-    img[circ] = np.array(srgb_lin("#c4512a")) * (0.94 + 0.08 * borda[circ][:, None])
-    barra = (xx > w * 0.2) & (xx < w * 0.8) & (yy > h * 0.66) & (yy < h * 0.71)
-    img[barra] = np.array(srgb_lin("#1d2a33"))
-    lin = np.clip(img, 0, 1)
-    srgb = np.where(lin <= 0.0031308, lin * 12.92, 1.055 * np.power(lin, 1 / 2.4) - 0.055)
+    w, h = 880, 1100
+    yy, xx = np.mgrid[0:h, 0:w] / np.array([h, w])[:, None, None]
+
+    def c(hx):
+        return np.array(srgb_lin(hx), dtype=np.float32)
+    img = np.ones((h, w, 3), dtype=np.float32) * c("#ddd2c0")
+    pinc = (ruido_suave(max(w, h), 14, rng)[:h, :w] - 0.5)[..., None]
+    camadas = [((xx > 0.08) & (xx < 0.62) & (yy > 0.10) & (yy < 0.58), "#b7a58c"),
+               ((xx > 0.40) & (xx < 0.92) & (yy > 0.30) & (yy < 0.86), "#cfc0a8"),
+               (((xx - 0.62) ** 2 / 0.06 + (yy - 0.42) ** 2 / 0.05 < 1) & (yy > 0.42), "#9c8467"),
+               ((xx > 0.30) & (xx < 0.62) & (yy > 0.62) & (yy < 0.90), "#3b3631"),
+               ((xx > 0.62) & (xx < 0.80) & (yy > 0.18) & (yy < 0.30), "#e9e1d3")]
+    for m, cor in camadas:
+        img[m] = (c(cor) * (1 + 0.10 * pinc))[m]
+    teia = (np.sin(xx * w * 1.3) * np.sin(yy * h * 1.3)) * 0.025
+    img = np.clip(img * (1 + teia[..., None] + 0.04 * (ruido_suave(max(w, h), 300, rng)[:h, :w, None] - 0.5)), 0, 1)
+    srgb = np.where(img <= 0.0031308, img * 12.92, 1.055 * np.power(img, 1 / 2.4) - 0.055)
     return gravar_img("arte", srgb, nao_cor=False, fmt="JPEG")
+
+
+def objeto_bm(nome, bm, mat, col, grupo=None):
+    me = bpy.data.meshes.new(nome)
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new(nome, me)
+    col.objects.link(ob)
+    me.materials.append(mat)
+    uv_mundo(ob)
+    if grupo:
+        SALA_OBS[grupo].append(ob)
+    return ob
+
+
+def cilindro(nome, x, y, z0, z1, r0, r1, mat, col, grupo=None, segs=40, tampa_cima=True):
+    bm = bmesh.new()
+    aneis = []
+    for zz, r in ((z0, r0), (z1, r1)):
+        aneis.append([bm.verts.new((x + r * math.cos(2 * math.pi * k / segs), y + r * math.sin(2 * math.pi * k / segs), zz))
+                      for k in range(segs)])
+    for k in range(segs):
+        bm.faces.new((aneis[0][k], aneis[0][(k + 1) % segs], aneis[1][(k + 1) % segs], aneis[1][k]))
+    bm.faces.new(aneis[0][::-1])
+    if tampa_cima:
+        bm.faces.new(aneis[1])
+    aros = [e for e in bm.edges if abs(e.verts[0].co.z - e.verts[1].co.z) < 1e-6]
+    bmesh.ops.bevel(bm, geom=aros, offset=min(r0, r1) * 0.08, segments=2, affect="EDGES", clamp_overlap=True)
+    ob = objeto_bm(nome, bm, mat, col, grupo)
+    suavizar(ob, 40)
+    return ob
+
+
+def cupula(nome, x, y, z, r, mat, col, grupo=None, aberta=False, segs=40):
+    """A dome (half sphere) at (x, y), its rim at z: the mushroom lamps' shade, the brass lamp's shade."""
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=segs, v_segments=segs // 2, radius=r)
+    for v in [v for v in bm.verts if v.co.z < -1e-6]:
+        bm.verts.remove(v)
+    for v in bm.verts:
+        v.co += Vector((x, y, z))
+    if aberta:
+        bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=0.002)
+    else:
+        bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=0)
+    ob = objeto_bm(nome, bm, mat, col, grupo)
+    suavizar(ob, 60)
+    return ob
+
+
+def caixa_obj(nome, cx, cy, cz, dx, dy, dz, mat, col, grupo=None, rz=0.0, chanfro=0.0):
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    for v in bm.verts:
+        v.co = Vector((v.co.x * dx, v.co.y * dy, v.co.z * dz))
+    if chanfro:
+        bmesh.ops.bevel(bm, geom=bm.edges[:], offset=chanfro, segments=2, affect="EDGES", clamp_overlap=True)
+    for v in bm.verts:
+        p = Vector((v.co.x * math.cos(rz) - v.co.y * math.sin(rz), v.co.x * math.sin(rz) + v.co.y * math.cos(rz), v.co.z))
+        v.co = p + Vector((cx, cy, cz))
+    ob = objeto_bm(nome, bm, mat, col, grupo)
+    suavizar(ob, 40)
+    return ob
+
+
+LAMPADAS = []        # the lamps' Cycles lights: (object, kind, watts) — kind 'mesa' moves with the table (real time in the page)
+
+
+def luz_pontual(nome, x, y, z, watts, raio=0.03, tipo="mesa"):
+    pr = LUZ["praticos"]
+    lt = bpy.data.lights.new(nome, "POINT")
+    lt.energy = watts
+    lt.color = srgb_lin(pr.get("cor", "#ffc58a"))
+    lt.shadow_soft_size = raio
+    ob = bpy.data.objects.new(nome, lt)
+    cena.collection.objects.link(ob)
+    ob.location = (x, y, z)
+    LAMPADAS.append((ob, tipo, watts))
+    return ob
+
+
+def livros(nome, x, y, z, rz, lista, col, grupo=None):
+    """A stack of books: covers and a cream page block, each slightly turned (controlled imperfection)."""
+    obs = []
+    rng = np.random.default_rng(semente(nome))
+    paginas = MAT.setdefault("_paginas", mat_pbr("paginas", cor="#efe7d6", rug=(0.85, 0.85)))
+    for i, (w, d, h, cor) in enumerate(lista):
+        r = rz + float(rng.uniform(-0.06, 0.06))
+        capa = mat_pbr(f"{nome}_capa{i}", cor=cor, rug=(0.7, 0.7))
+        obs.append(caixa_obj(f"{nome}_{i}c", x, y, z + h / 2, w, d, h, capa, col, grupo, r, chanfro=0.0015))
+        obs.append(caixa_obj(f"{nome}_{i}p", x + 0.004 * math.cos(r), y + 0.004 * math.sin(r), z + h / 2, w - 0.006, d - 0.012,
+                             h - 0.004, paginas, col, grupo, r))
+        z += h
+    return obs, z
+
+
+def candeeiro_cogumelo(nome, x, y, z, col, grupo=None):
+    """A small mushroom lamp (stone base, opal shade), lit."""
+    pr = LUZ["praticos"]
+    pedra = MAT.setdefault("_travertino", mat_pbr("travertino", cor="#cbbda6", rug=(0.55, 0.55)))
+    opala = MAT.setdefault("_opala", mat_pbr("opala", cor="#f6efe2", rug=(0.35, 0.35), emissao=(pr["cor"], 4.0)))
+    obs = [cilindro(f"{nome}_base", x, y, z, z + 0.13, 0.034, 0.024, pedra, col, grupo),
+           cupula(f"{nome}_cupula", x, y, z + 0.13, 0.072, opala, col, grupo)]
+    luz_pontual(f"{nome}_luz", x, y, z + 0.15, pr["mesa_w"], 0.04, "mesa")
+    return obs
+
+
+def cortina(nome, x0, x1, y, col, grupo):
+    """A sheer linen curtain, floor to ceiling, gathered in soft folds, its hem a little open."""
+    nu, nv = 140, 40
+    bm = bmesh.new()
+    fase = 1.3
+    vs = []
+    for j in range(nv + 1):
+        z = 0.01 + (RH - 0.03) * j / nv
+        linha = []
+        for i in range(nu + 1):
+            u = i / nu
+            dobra = 0.045 * math.sin(u * 2 * math.pi * 9 + fase) + 0.012 * math.sin(u * 2 * math.pi * 23)
+            abre = 1 + 0.18 * (1 - z / RH) ** 2
+            xx = x0 + (x1 - x0) * u * abre - (x1 - x0) * (abre - 1) * 0.5
+            linha.append(bm.verts.new((xx, y + dobra * (0.7 + 0.3 * (1 - z / RH)), z)))
+        vs.append(linha)
+    for j in range(nv):
+        for i in range(nu):
+            bm.faces.new((vs[j][i], vs[j][i + 1], vs[j + 1][i + 1], vs[j + 1][i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    linho = mat_pbr("cortina", "rough_linen", 0.27, cor="#efe6d8", rug=(0.9, 1.0), normal=0.8, variacao=0.4)
+    linho.node_tree.nodes["Principled BSDF"].inputs["Transmission Weight"].default_value = 0.35   # sheer: the light glows through
+    ob = objeto_bm(nome, bm, linho, col, grupo)
+    suavizar(ob, 80)
+    return ob
+
+
+def cartoes_sebe(nome, x0, x1, y0, y1, altura, n, col):
+    """A clipped hedge from leaf-cluster cards (the island_tree_02 atlas: 4 x 4 tiles of the scan's own leaves) in a
+    box, a dark green core behind them so it never reads hollow."""
+    atlas = os.path.join(ATIVOS, "..", "vegetacao", "island_tree_02_folhas_atlas.png")
+    if not os.path.exists(atlas):
+        print("SEBE sem atlas", atlas)
+        return
+    m = bpy.data.materials.new("sebe_folhas")
+    m.use_nodes = True
+    nt = m.node_tree
+    b = nt.nodes["Principled BSDF"]
+    t = no(nt, "ShaderNodeTexImage", -500, 0)
+    t.image = bpy.data.images.load(atlas, check_existing=True)
+    nt.links.new(t.outputs[0], b.inputs["Base Color"])
+    nt.links.new(t.outputs[1], b.inputs["Alpha"])
+    b.inputs["Roughness"].default_value = 0.75
+    rng = np.random.default_rng(5)
+    bm = bmesh.new()
+    uv = bm.loops.layers.uv.new("UVMap")
+    for _ in range(n):
+        c = Vector((rng.uniform(x0, x1), rng.uniform(y0, y1), rng.uniform(0.2, altura)))
+        tam = rng.uniform(0.45, 0.75)
+        ang = rng.uniform(-1.0, 1.0) + math.pi / 2
+        incl = rng.uniform(-0.4, 0.4)
+        du = Vector((math.cos(ang), math.sin(ang), 0)) * tam / 2
+        dv = Vector((0, 0, tam / 2)) + Vector((math.cos(ang + math.pi / 2), math.sin(ang + math.pi / 2), 0)) * incl * tam / 2
+        f = bm.faces.new([bm.verts.new(c - du - dv), bm.verts.new(c + du - dv), bm.verts.new(c + du + dv), bm.verts.new(c - du + dv)])
+        tx, ty = int(rng.integers(0, 4)), int(rng.integers(0, 4))
+        for lp, (a, bb) in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
+            lp[uv].uv = ((tx + a) / 4, (ty + bb) / 4)
+    me = bpy.data.meshes.new(nome)
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new(nome, me)
+    col.objects.link(ob)
+    me.materials.append(m)
+    SALA_OBS["fora"].append(ob)
+    nucleo = mat_pbr("sebe_nucleo", "leafy_grass", 1.0, cor="#2c3a1e", rug=(0.9, 1.0))
+    caixa(nome + "_nucleo", (x0 + x1) / 2, (y0 + y1) / 2, altura * 0.47, x1 - x0 - 0.3, (y1 - y0) - 0.35, altura * 0.9, nucleo,
+          "fora", col)
+
+
+def vivos(obs):
+    """The objects of a list still in the file (some were removed)."""
+    res = []
+    for o in obs:
+        try:
+            o.name
+            res.append(o)
+        except ReferenceError:
+            pass
+    return res
+
+
+def ramo(o, x, y, z, rot):
+    """Stand a scanned branch up (the scans lie along their longest axis) with its thick end down at (x, y, z), then
+    turn it by rot (Euler); the transform applied. The thick end: the one whose cross-section is widest."""
+    o.parent = None
+    bpy.context.view_layer.update()
+    mw = o.matrix_world.copy()
+    o.matrix_world = mw
+    aplicar_transformacao(o)
+    co = np.array([v.co[:] for v in o.data.vertices])
+    eixo = int(np.argmax(co.max(0) - co.min(0)))
+    lo, hi = co[:, eixo].min(), co[:, eixo].max()
+    outros = [k for k in range(3) if k != eixo]
+    def largura(perto):
+        m = np.abs(co[:, eixo] - perto) < 0.06 * (hi - lo)
+        return float(co[m][:, outros].std(0).sum()) if m.sum() > 3 else 0.0
+    base = lo if largura(lo) >= largura(hi) else hi
+    alvo = np.array([0.0, 0.0, 1.0])
+    d = np.zeros(3)
+    d[eixo] = 1.0 if base == lo else -1.0                 # from the thick end towards the tip
+    q = Vector(d).rotation_difference(Vector(alvo))
+    centro = co[np.abs(co[:, eixo] - base) < 0.06 * (hi - lo)].mean(0)
+    o.data.transform(__import__("mathutils").Matrix.Translation(-Vector(centro)))
+    o.data.transform(q.to_matrix().to_4x4())
+    o.rotation_euler = rot
+    o.location = (x, y, z)
+    bpy.context.view_layer.update()
+    aplicar_transformacao(o)
 
 
 def construir_sala():
     col = colecao("sala")
     fora = colecao("fora")
+    deco = colecao("decor_mesa")
     s = SALA
     est = s["estuque"]
-    m_parede = mat_pbr("parede", est["tex"], est["tamanho_m"], cor=est["cor"], rug=tuple(est["rug"]), normal=0.35,
+    m_parede = mat_pbr("parede", est["tex"], est["tamanho_m"], cor=est["cor"], rug=tuple(est["rug"]), normal=0.45,
                        variacao=est.get("variacao", 0.3))
     m_teto = mat_pbr("teto", est["tex"], est["tamanho_m"], cor=est["teto"], rug=tuple(est["rug"]), normal=0.3,
-                     variacao=est.get("variacao", 0.3))
+                     variacao=est.get("variacao", 0.3) * 0.6)
     so = s["soalho"]
     m_soalho = mat_pbr("soalho", so["tex"], so["tamanho_m"], rug=tuple(so["rug"]), normal=0.8, verniz=(0.25, 0.3))
-    m_rodape = mat_pbr("rodape", cor="#f4f1ec", rug=(0.45, 0.45))
-    m_caixilho = mat_pbr("caixilho", cor="#3a3d40", rug=(0.4, 0.4), metal=0.6)
-    m_tapete = mat_pbr("tapete", imagem_cor=bpy.data.images.load(os.path.join(TEX, "linho_cor.jpg"), check_existing=True),
-                       tamanho=0.8, rug=(0.97, 0.97))
-    m_arte = mat_pbr("arte", imagem_cor=arte(), rug=(0.8, 0.8))
-    m_moldura = mat_pbr("moldura", cor="#2a2a2a", rug=(0.55, 0.55))
+    m_rodape = mat_pbr("rodape", cor="#ebe3d6", rug=(0.45, 0.45))
+    m_caixilho = mat_pbr("caixilho", cor="#2e3033", rug=(0.4, 0.4), metal=0.6)
+    m_tapete = mat_pbr("tapete", imagem_cor=bpy.data.images.load(os.path.join(TEX, "tapete_cor.jpg"), check_existing=True),
+                       nor_proprio="tapete_nor.png", normal=1.0, tamanho=0.6, rug=(0.98, 0.98))
+    m_arte = mat_pbr("arte", imagem_cor=arte(), rug=(0.85, 0.85))
     hx, hy = RW / 2, RD / 2
+    pr = LUZ["praticos"]
     # floor and ceiling
     caixa("soalho", 0, 0, -0.01, RW, RD, 0.02, m_soalho, "sala", col)
     caixa("teto", 0, 0, RH + 0.05, RW + 2 * T, RD + 2 * T, 0.1, m_teto, "sala", col, parede="teto")
@@ -787,52 +1033,121 @@ def construir_sala():
     for nome, cx, cy, dx, dy, par in (("rodape_tras", 0, hy - 0.0075, RW, 0.015, "tras"), ("rodape_frente", 0, -hy + 0.0075, RW, 0.015, "frente"),
                                       ("rodape_esq", -hx + 0.0075, 0, 0.015, RD, "esq"), ("rodape_dir", hx - 0.0075, 0, 0.015, RD, "dir")):
         caixa(nome, cx, cy, 0.04, dx, dy, 0.08, m_rodape, "sala", col, par)
-    # window: aluminium frame with a mullion; the glass only in the page (the bake sees the opening)
+    # window: slim dark aluminium frame with a mullion; the glass only in the page (the bake sees the opening)
     yj = hy + T * 0.65
-    for nome, cx, cz, dx, dz in (("caixilho_e", -ww / 2 + 0.025, sill + wh / 2, 0.05, wh), ("caixilho_d", ww / 2 - 0.025, sill + wh / 2, 0.05, wh),
-                                 ("caixilho_m", 0, sill + wh / 2, 0.06, wh), ("caixilho_b", 0, sill + 0.025, ww, 0.05),
-                                 ("caixilho_c", 0, sill + wh - 0.025, ww, 0.05)):
+    for nome, cx, cz, dx, dz in (("caixilho_e", -ww / 2 + 0.02, sill + wh / 2, 0.04, wh), ("caixilho_d", ww / 2 - 0.02, sill + wh / 2, 0.04, wh),
+                                 ("caixilho_m", 0, sill + wh / 2, 0.05, wh), ("caixilho_b", 0, sill + 0.02, ww, 0.04),
+                                 ("caixilho_c", 0, sill + wh - 0.02, ww, 0.04)):
         caixa(nome, cx, yj, cz, dx, 0.07, dz, m_caixilho, "sala", col, "tras")
-    caixa("soleira", 0, hy + T / 2, sill - 0.01, ww + 0.04, T + 0.04, 0.02, mat_pbr("pedra_soleira", cor="#d8d2c6", rug=(0.4, 0.4)),
+    caixa("soleira", 0, hy + T / 2, sill - 0.01, ww + 0.04, T + 0.04, 0.02, mat_pbr("pedra_soleira", cor="#d6cbb9", rug=(0.4, 0.4)),
           "sala", col, "tras")
-    # rug
+    # the woven rug
     tw, td = s["tapete"]
-    caixa("tapete", 0, 0, 0.004, tw, td, 0.008, m_tapete, "moveis", col)
-    # print on the right wall
-    caixa("moldura", hx - 0.02, 0, 1.5, 0.03, 0.82, 1.12, m_moldura, "moveis", col, "dir")
-    q = caixa("arte", hx - 0.036, 0, 1.5, 0.002, 0.74, 1.02, m_arte, "moveis", col, "dir")
-    for p in q.data.polygons:                       # the print's own UVs (0..1 on the face looking into the room)
-        for li in p.loop_indices:
-            c = q.data.vertices[q.data.loops[li].vertex_index].co
-            q.data.uv_layers["UVMap"].data[li].uv = (1 - (c.y + 0.37) / 0.74, (c.z - 0.99) / 1.02)
-    # sideboard, vases, plant (Poly Haven, native size)
+    caixa("tapete", 0, 0, 0.006, tw, td, 0.012, m_tapete, "moveis", col)
+    # sideboard on the left wall (Poly Haven, native size), an LED strip under it
     nov, raiz = importar(os.path.join(ATIVOS, "modern_wooden_cabinet", "modern_wooden_cabinet_2k.gltf"), col)
     mn, mx = assentar(nov, raiz, -hx + 0.27, 0.0, 90)
     topo = mx.z
     fixar(nov, "scan")
-    for nome, y, rz in (("ceramic_vase_01", 0.75, 20), ("ceramic_vase_04", 0.48, 70), ("ceramic_vase_02", -0.6, 0)):
-        nov, raiz = importar(os.path.join(ATIVOS, nome, f"{nome}_2k.gltf"), col)
-        assentar(nov, raiz, -hx + 0.27, y, rz, z=topo)
-        fixar(nov, "scan")
-    nov, raiz = importar(os.path.join(ATIVOS, "potted_plant_02", "potted_plant_02_2k.gltf"), col)
-    assentar(nov, raiz, -hx + 0.55, hy - 0.55, 35)
+    led = mat_pbr("led", cor="#fff1dc", rug=(0.5, 0.5), emissao=(pr["cor"], 0.0))
+    caixa("led_aparador", mn.x + 0.08, 0, 0.075, 0.012, (mx.y - mn.y) - 0.12, 0.006, led, "moveis", col)
+    la = bpy.data.lights.new("led_luz", "AREA")
+    la.shape = "RECTANGLE"
+    la.size, la.size_y = 0.04, (mx.y - mn.y) - 0.12
+    la.energy = pr["led_w"]
+    la.color = srgb_lin(pr["cor"])
+    lo = bpy.data.objects.new("led_luz", la)
+    cena.collection.objects.link(lo)
+    lo.location = (mn.x + 0.12, 0, 0.068)
+    LAMPADAS.append((lo, "sala", pr["led_w"]))
+    # on the sideboard: a tall vase with two dry branches, two vases, a brass dome lamp, a stack of books
+    nov, raiz = importar(os.path.join(ATIVOS, "ceramic_vase_03", "ceramic_vase_03_2k.gltf"), col)
+    vmn, vmx = assentar(nov, raiz, -hx + 0.27, 0.82, 0, z=topo)
     fixar(nov, "scan")
-    # the bronze linear pendant (bar 1.6 m, its bottom at 1.62 m), diffuser and cables
+    nov, raiz = importar(os.path.join(ATIVOS, "dry_branches_medium_01", "dry_branches_medium_01_2k.gltf"), col)
+    ramos = [o for o in nov if o.type == "MESH"]
+    for o in ramos:
+        letra = o.name.rsplit("_", 1)[-1][:1]
+        if letra == "a":
+            ramo(o, -hx + 0.27, 0.82, vmx.z - 0.28, (0.10, 0.0, 0.3))
+        elif letra == "b":
+            ramo(o, -hx + 0.28, 0.80, vmx.z - 0.28, (-0.14, 0.05, 2.2))
+        else:
+            bpy.data.objects.remove(o)
+    fixar([o for o in vivos(nov) if o.type == "MESH"], "scan")
+    for o in [o for o in vivos(nov) if o.type != "MESH"]:
+        bpy.data.objects.remove(o)
+    for nome, y, rz in (("ceramic_vase_01", 0.42, 20), ("ceramic_vase_04", 0.27, 70)):
+        nov, raiz = importar(os.path.join(ATIVOS, nome, f"{nome}_2k.gltf"), col)
+        assentar(nov, raiz, -hx + 0.25, y, rz, z=topo)
+        fixar(nov, "scan")
+    lat = mat_pbr("latao", cor="#b8925a", rug=(0.28, 0.28), metal=1.0)
+    yl = -0.6
+    cilindro("cand_base", -hx + 0.27, yl, topo, topo + 0.012, 0.075, 0.075, lat, col, "moveis")
+    cilindro("cand_haste", -hx + 0.27, yl, topo + 0.012, topo + 0.36, 0.011, 0.011, lat, col, "moveis")
+    cupula("cand_cupula", -hx + 0.27, yl, topo + 0.30, 0.17, lat, col, "moveis", aberta=True)
+    cupula("cand_brilho", -hx + 0.27, yl, topo + 0.297, 0.05,
+           MAT.setdefault("_opala_ap", mat_pbr("opala_ap", cor="#fff4e2", rug=(0.4, 0.4), emissao=(pr["cor"], 0.0))), col, "moveis")
+    luz_pontual("cand_luz", -hx + 0.27, yl, topo + 0.27, pr["candeeiro_w"], 0.05, "sala")
+    livros("livros_ap", -hx + 0.27, -0.12, topo, 0.15, [(0.32, 0.25, 0.035, "#d9cfbf"), (0.29, 0.22, 0.03, "#3a3632")], col, "moveis")
+    # a large abstract canvas above the sideboard, in an oak frame
+    caixa("moldura", -hx + 0.02, 0, 1.68, 0.035, 1.16, 1.42, MAT["oak"], "moveis", col, "esq")
+    q = caixa("arte", -hx + 0.038, 0, 1.68, 0.002, 1.1, 1.36, m_arte, "moveis", col, "esq")
+    for p in q.data.polygons:                       # the canvas's own UVs on the face looking into the room
+        for li in p.loop_indices:
+            c = q.data.vertices[q.data.loops[li].vertex_index].co
+            q.data.uv_layers["UVMap"].data[li].uv = ((c.y + 0.55) / 1.1, (c.z - 1.0) / 1.36)
+    # plants: the big terracotta plant by the window, the smaller one in the far corner
+    nov, raiz = importar(os.path.join(ATIVOS, "potted_plant_01", "potted_plant_01_2k.gltf"), col)
+    assentar(nov, raiz, -hx + 0.6, hy - 0.55, 25)
+    fixar(nov, "scan")
+    nov, raiz = importar(os.path.join(ATIVOS, "potted_plant_02", "potted_plant_02_2k.gltf"), col)
+    assentar(nov, raiz, hx - 0.55, hy - 0.5, 200)
+    fixar(nov, "scan")
+    # the sheer curtain, gathered on the right of the window
+    cortina("cortina", ww / 2 + 0.06, ww / 2 + 0.82, hy - 0.10, col, "moveis")
+    # the bronze linear pendant (bar 1.6 m, its bottom at 1.62 m), its glowing diffuser and cables
     m_difusor = mat_pbr("difusor", cor="#fbf4e6", rug=(0.5, 0.5), emissao=("#ffe2b0", 0.0))
     caixa("pendente", 0, 0, 1.62 + 0.0175, 1.6, 0.06, 0.035, MAT["bronze"], "moveis", col)
     caixa("difusor", 0, 0, 1.6205, 1.56, 0.04, 0.003, m_difusor, "moveis", col)
     for x in (-0.7, 0.7):
         tubo_conico(f"cabo{x}", (x, 0, 1.655), (x, 0, RH), 0.0012, 0.0012, col, MAT["black"], 8)
         SALA_OBS["moveis"].append(bpy.data.objects[f"cabo{x}"])
-    # outside: lawn, trees, the sky (world)
+    # on the table (it moves with the table in the page): a round vase with a dry branch, two books, two mushroom lamps
+    nov, raiz = importar(os.path.join(ATIVOS, "ceramic_vase_02", "ceramic_vase_02_2k.gltf"), deco)
+    tmn, tmx = assentar(nov, raiz, -0.38, 0.05, 30, z=0.75)
+    vaso = fixar(nov, "scan")
+    SALA_OBS["scan"] = [o for o in SALA_OBS["scan"] if o not in vaso]
+    for o in vaso:
+        o["decor"] = "L"
+    nov, raiz = importar(os.path.join(ATIVOS, "dry_branches_medium_01", "dry_branches_medium_01_2k.gltf"), deco)
+    for o in [o for o in nov if o.type == "MESH"]:
+        if o.name.rsplit("_", 1)[-1][:1] == "c":
+            ramo(o, -0.38, 0.05, tmx.z - 0.2, (0.18, 0.10, 0.6))
+            o["decor"] = "L"
+        else:
+            bpy.data.objects.remove(o)
+    for o in [o for o in vivos(nov) if o.type != "MESH"]:
+        bpy.data.objects.remove(o)
+    lv, _ = livros("livros_mesa", 0.52, -0.12, 0.75, 0.22, [(0.34, 0.27, 0.03, "#e6ddcd"), (0.30, 0.24, 0.028, "#cfc1ac")], deco)
+    for o in lv:
+        o["decor"] = "R"
+    for i, (x, y) in enumerate(((-0.86, 0.16), (-0.70, -0.12))):
+        for o in candeeiro_cogumelo(f"cogumelo{i}", x, y, 0.75, deco):
+            o["decor"] = "L"
+    # outside: a lush lawn, a clipped hedge across the garden, trees near and far, the sky (world)
     rv = s["relva"]
-    m_relva = mat_pbr("relva", rv["tex"], rv["tamanho_m"], cor=rv.get("cor"), rug=(0.8, 1.0), normal=1.0)
-    caixa("relva", 0, hy + 22, -0.06, 60, 40, 0.02, m_relva, "fora", fora)
+    m_relva = mat_pbr("relva", rv["tex"], rv["tamanho_m"], cor=rv.get("cor"), rug=(0.75, 1.0), normal=1.2, variacao=0.8)
+    caixa("relva", 0, hy + 22, -0.06, 70, 40, 0.02, m_relva, "fora", fora)
+    cartoes_sebe("sebe", -22, 22, hy + 13.2, hy + 14.4, 1.9, 2600, fora)
     vg = os.path.join(ATIVOS, "..", "vegetacao")
-    for nome, x, y, rz in (("island_tree_02_web.glb", -6.5, hy + 9, 10), ("island_tree_02_web.glb", 7.0, hy + 13, 140),
-                           ("island_tree_02_web.glb", 1.5, hy + 19, 60)):
+    for nome, lugares in (("island_tree_02_web.glb", [(1.2, hy + 6.5, 40), (-7.5, hy + 10, 10), (8.5, hy + 18, 140), (-14, hy + 21, 200)]),
+                          ("island_tree_01_web.glb", [(-3.5, hy + 19, 300), (13, hy + 11, 80), (4.5, hy + 24, 160)])):
         caminho = os.path.join(vg, nome)
-        if os.path.exists(caminho):
+        if not os.path.exists(caminho):
+            print("ARVORE em falta", nome)
+            continue
+        for x, y, rz in lugares:
             nov, raiz = importar(caminho, fora)
             assentar(nov, raiz, x, y, rz, z=-0.05)
             fixar(nov, "fora")
@@ -885,6 +1200,7 @@ def luzes():
     ceu()
     sl = bpy.data.lights.new("sol", "SUN")
     sl.energy = LUZ["sol_forca"]
+    sl.color = srgb_lin(LUZ.get("sol_cor", "#ffffff"))     # late afternoon: a warm, low sun (2026-11-30)
     sl.angle = math.radians(0.6)
     so = bpy.data.objects.new("sol", sl)
     cena.collection.objects.link(so)
@@ -914,9 +1230,17 @@ def modo_luz(modo, so_tempo_real=False):
     LUZES["sol"].hide_render = not dia
     for f in LUZES["focos"]:
         f.hide_render = dia
-    if "difusor" in bpy.data.materials:
-        d = bpy.data.materials["difusor"].node_tree.nodes["Principled BSDF"]
-        d.inputs["Emission Strength"].default_value = 0.0 if (dia or so_tempo_real) else LUZ["noite"]["brilho_barra"]
+    pr = LUZ.get("praticos", {})
+    # the lamps are on in both modes (the reference): pendant's diffuser, sideboard LED and brass lamp (baked), the
+    # mushroom lamps on the table (they move with it: real time in the page, so they belong to so_tempo_real)
+    brilho = {"difusor": pr.get("barra_dia", 0.0) if dia else LUZ["noite"]["brilho_barra"], "led": 6.0, "opala_ap": 5.0,
+              "opala": 4.0}
+    for nome, v in brilho.items():
+        if nome in bpy.data.materials:
+            d = bpy.data.materials[nome].node_tree.nodes["Principled BSDF"]
+            d.inputs["Emission Strength"].default_value = 0.0 if (so_tempo_real and nome != "opala") else v
+    for ob, tipo, w in LAMPADAS:
+        ob.hide_render = so_tempo_real and tipo != "mesa"
 
 
 # ---------------------------------------------------------------------------------------------- bakes
@@ -1041,8 +1365,15 @@ def cozer_luz(info):
     cena.cycles.use_denoising = False
     cena.cycles.sample_clamp_indirect = 2.0
     cena.cycles.max_bounces = 8
+    # the chairs (they come and go in the page, with contact shadows of their own) stay out of the bake; the table
+    # (variant A closed) and the things on it stay IN: without them the pendant's glow and the table lamps flooded the
+    # cream rug and the whole room bounced orange (2026-11-30: shaded walls 139/107/84 in the page against 136/126/113
+    # in Cycles). Opening or changing the table changes this little; its real-time sun and spot shadows stay.
     for coisa in [o for g in VAR.values() for k in ("L", "R", "C", "tabua") for o in g[k]] + list(bpy.data.collections["cadeira"].objects):
         coisa.hide_render = True
+    mostrar_mesa("A")
+    for coisa in list(bpy.data.collections["decor_mesa"].objects):
+        coisa.hide_render = False
     for modo in ("dia", "noite"):
         for grupo, obs in SALA_OBS.items():
             if not obs or grupo == "scan":
@@ -1225,11 +1556,31 @@ PAREDES = {"tras": ((0, RD / 2, 0), (0, -1, 0)), "frente": ((0, -RD / 2, 0), (0,
 
 
 def paredes_para(cam):
-    """As the page does: a wall (or the ceiling) shows only when the camera is on the room's side of it."""
+    """As the page does: a wall (or the ceiling) shows only when the camera is on the room's side of it — hidden from
+    the camera only: the room stays closed for the light, as in the bakes. (Removing it let the sky in through the
+    missing wall: the old previews were bluer and brighter than the page, 2026-12-01.)"""
     for o in cena.objects:
         if o.get("parede"):
             pos, n = PAREDES[o["parede"]]
-            o.hide_render = (Vector(cam) - Vector(pos)).dot(Vector(n)) <= 0
+            o.hide_render = False
+            o.visible_camera = (Vector(cam) - Vector(pos)).dot(Vector(n)) > 0
+
+
+def gravar_previa(exr, jpg, wb):
+    """The render (scene-linear EXR) × the camera white balance (luz.balanco), through the scene's view transform and
+    exposure into a JPEG — the page multiplies the same into its AgX input."""
+    im = bpy.data.images.load(exr)
+    a = np.array(im.pixels[:], dtype=np.float32).reshape(-1, 4)
+    w, h = im.size
+    bpy.data.images.remove(im)
+    if wb:
+        a[:, :3] *= np.array(wb, dtype=np.float32)
+    out = bpy.data.images.new("previa_wb", w, h, float_buffer=True)
+    out.pixels.foreach_set(a.ravel())
+    cena.render.image_settings.file_format = "JPEG"
+    out.save_render(jpg, scene=cena)
+    bpy.data.images.remove(out)
+    os.remove(exr)
 
 
 def previas(vistas, meia):
@@ -1242,6 +1593,8 @@ def previas(vistas, meia):
     mostrar_mesa("A")
     for o in bpy.data.collections["cadeira"].objects:
         o.hide_render = True
+    for o in bpy.data.collections["decor_mesa"].objects:
+        o.hide_render = False
     cadeiras_previa("A", 0)
     cam = bpy.data.cameras.new("previa")
     cam.sensor_fit = "VERTICAL"
@@ -1257,13 +1610,17 @@ def previas(vistas, meia):
             ob.location = pb
             ob.rotation_euler = (tb - pb).to_track_quat("-Z", "Y").to_euler()
             paredes_para(pb)
-            cena.render.filepath = os.path.join(SAIDA, f"previa_{modo}_{v}.jpg")
+            exr = os.path.join(SAIDA, "_previa.exr")
+            cena.render.image_settings.file_format = "OPEN_EXR"
+            cena.render.filepath = exr
             t0 = time.time()
             bpy.ops.render.render(write_still=True)
+            gravar_previa(exr, os.path.join(SAIDA, f"previa_{modo}_{v}.jpg"), LUZ.get("balanco", {}).get(modo))
             print("PREVIA", modo, v, round(time.time() - t0), "s")
     for o in cena.objects:
         if o.get("parede"):
             o.hide_render = False
+            o.visible_camera = True
     modo_luz("dia")
 
 
@@ -1325,7 +1682,7 @@ def texturas_pagina():
     """The finishes' maps for the page, as WebP: colour at 4096 (2048 for phones), normal and roughness at 2048
     (1024), the linen and our own maps as they are."""
     feitas = {}
-    for k, a in list(ACAB.items()) + [("tecido", CFG["tecido"])]:
+    for k, a in list(ACAB.items()) + [("tecido", {**CFG["tecido"], "tex": CFG["tecido"]["relevo"]})]:
         if not a.get("tex"):
             continue
         for mapa, nao_cor in (("Diffuse", False), ("nor_gl", True), ("Rough", True)):
@@ -1370,13 +1727,14 @@ def main():
             o["grupo"] = grupo
         if obs and grupo != "scan":
             uv_luz(obs)
-    info = {"sol": {"de": LUZ["sol_de"], "forca": LUZ["sol_forca"]}, "exposicao": LUZ.get("exposicao", 0.0),
+    info = {"sol": {"de": LUZ["sol_de"], "forca": LUZ["sol_forca"], "cor": LUZ.get("sol_cor", "#ffffff")},
+            "praticos": LUZ.get("praticos", {}), "exposicao": LUZ.get("exposicao", 0.0),
             "exposicao_noite": LUZ.get("exposicao_noite", 0.0),
             "noite": LUZ["noite"], "ceu_forca": LUZ["ceu_forca"]}
     if "--luz" in ARGV:
         cozer_luz(info)
         for modo in ("dia", "noite"):
-            for o in [o for g in VAR.values() for k in ("L", "R", "C", "tabua") for o in g[k]]:
+            for o in [o for g in VAR.values() for k in ("L", "R", "C", "tabua") for o in g[k]] + list(bpy.data.collections["decor_mesa"].objects):
                 o.hide_render = True
             panorama(modo)
         panorama("dia", ceu=True)
@@ -1394,6 +1752,15 @@ def main():
     exportar(list(bpy.data.collections["cadeira"].objects), os.path.join(SAIDA, "cadeira.glb"), "PLACEHOLDER")
     imagens_leves(todos)
     exportar(todos, os.path.join(SAIDA, "sala.glb"), formato="WEBP")
+    # the things on the table (vase, branch, books, mushroom lamps): decor.glb, each part with its half (decor L/R);
+    # the lamps' lights for the page (three.js axes)
+    deco = [o for o in bpy.data.collections["decor_mesa"].objects if o.type == "MESH"]
+    if deco:
+        imagens_leves(deco)
+        exportar(deco, os.path.join(SAIDA, "decor.glb"), formato="WEBP")
+    info["lampadas_mesa"] = [{"p": [round(o.location.x, 4), round(o.location.z, 4), round(-o.location.y, 4)], "w": w,
+                               "cor": LUZ["praticos"]["cor"], "lado": "L" if o.location.x < 0 else "R"}
+                              for o, tipo, w in LAMPADAS if tipo == "mesa"]
     info["texturas"] = texturas_pagina()
     json.dump(info, open(os.path.join(SAIDA, "luz.json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     if "--guardar" in ARGV:

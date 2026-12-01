@@ -12,6 +12,7 @@ baking again (the room's lightmap UVs stay as they were baked):
 """
 import json
 import os
+import re
 import sys
 
 import bpy
@@ -52,9 +53,14 @@ def imagens(obs, movel):
                 img = n.image
                 cor = img.colorspace_settings.name != "Non-Color"
                 grande = cor and m.name in ("soalho", "parede", "teto")
-                pequeno = any(p in (o.name + m.name) for p in PEQUENOS)
-                lado = (2048 if grande else 1024 if (cor or not pequeno) else 512) // (2 if movel else 1)
-                chave = (img.name, lado)
+                pequeno = any(p in (o.name + m.name) for p in PEQUENOS) or o.get("grupo") == "scan" or o.get("decor")
+                if o.get("grupo") == "fora":                 # only through the window, metres away
+                    lado = 512 if cor else 256
+                else:
+                    lado = (2048 if grande else 1024 if (cor or not pequeno) else 512) // (2 if movel else 1)
+                # the same picture imported several times (every tree of a kind brings its own copy: 7 trees made
+                # the room 27 MB) is one image: key by the name without Blender's .001 suffix
+                chave = (re.sub(r"\.\d{3}$", "", img.name), lado, img.colorspace_settings.name)
                 if chave not in feitos:
                     rgba, nw, nh = rgba_de(img, lado)
                     alfa = bool((rgba[..., 3] < 0.99).any())
@@ -81,12 +87,16 @@ def exportar(obs, caminho):
 
 
 def planta(obs):
+    """Scanned plants to ~10 000 faces each part (they stand in corners), the trees' trunks outside to half: the room
+    GLB was 20 MB with seven trees and two plants."""
     for o in obs:
-        if "potted_plant" in o.name or "potted_plant" in (o.data.materials[0].name if o.data.materials else ""):
+        nome = o.name + " " + (o.data.materials[0].name if o.data.materials else "")
+        alvo = 10000 if "potted_plant" in nome else (len(o.data.polygons) // 2 if ("LOD0" in o.name and o.get("grupo") == "fora") else 0)
+        if alvo:
             n0 = len(o.data.polygons)
-            if n0 > 8000:
+            if n0 > alvo:
                 md = o.modifiers.new("dec", "DECIMATE")
-                md.ratio = 22000 / max(n0, 1) if n0 > 22000 else 1.0
+                md.ratio = alvo / max(n0, 1)
                 bpy.context.view_layer.objects.active = o
                 bpy.ops.object.modifier_apply(modifier=md.name)
                 print("PLANTA", o.name, n0, "->", len(o.data.polygons))
@@ -131,16 +141,25 @@ def po():
 
 
 def webp_80():
-    """The 4096 veneer and marble colour maps at WebP quality 80 (88: 4.3 MB for the oak alone)."""
+    """The 4096 veneer and marble colour maps at WebP quality 76, ALWAYS from the original scans (re-encoding the
+    page's WebP on every run lost quality each time: the walnut went from 1.3 to 0.36 MB, 2026-11-30)."""
+    aqui = os.path.dirname(os.path.abspath(__file__))
+    ativos = os.path.abspath(sys.argv[sys.argv.index("--ativos") + 1]) if "--ativos" in sys.argv else         os.path.join(aqui, "..", "..", "_trabalho", "assets", "polyhaven")
+    acab = json.load(open(os.path.join(aqui, "mesa_extensivel.json"), encoding="utf-8"))["acabamentos"]
     for k in ("oak", "walnut", "marble"):
         f = os.path.join(TEX, f"{k}_Diffuse.webp")
-        if os.path.exists(f):
-            im = bpy.data.images.load(f)
-            im.file_format = "WEBP"
-            im.filepath_raw = f
-            im.save(quality=80)
-            print("WEBP", k, round(os.path.getsize(f) / 1e6, 2), "MB")
-            bpy.data.images.remove(im)
+        src = os.path.join(ativos, acab[k]["tex"], "Diffuse.jpg")
+        if not os.path.exists(src):
+            print("WEBP sem original", src)
+            continue
+        im = bpy.data.images.load(src)
+        if im.size[0] > 4096:
+            im.scale(4096, 4096)
+        im.file_format = "WEBP"
+        im.filepath_raw = f
+        im.save(quality=76)
+        print("WEBP", k, round(os.path.getsize(f) / 1e6, 2), "MB")
+        bpy.data.images.remove(im)
 
 
 def sombras_bordas():
@@ -193,8 +212,25 @@ def main():
     print("FEITO")
 
 
+def sem_relevo_fora(sala):
+    """Outside, the page draws the baked light unlit (no normal or roughness): their maps only weigh."""
+    for o in sala:
+        if o.get("grupo") != "fora":
+            continue
+        for m in o.data.materials:
+            if not m or not m.node_tree:
+                continue
+            b = next((n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+            if b is None:
+                continue
+            for entrada in ("Normal", "Roughness", "Metallic"):
+                for lk in list(b.inputs[entrada].links):
+                    m.node_tree.links.remove(lk)
+
+
 def aliviar_sala(sala):
     planta(sala)
+    sem_relevo_fora(sala)
     originais = {}
     for o in sala:
         for m in o.data.materials:
@@ -212,6 +248,10 @@ def aliviar_sala(sala):
                         n.image = originais[(m.name, n.name)]
     imagens(sala, movel=True)
     exportar(sala, os.path.join(SAIDA, "sala_m.glb"))
+    deco = [o for o in bpy.data.objects if o.type == "MESH" and o.get("decor")]
+    if deco:                                  # the things on the table: colour 1024, relief 512
+        imagens(deco, movel=False)
+        exportar(deco, os.path.join(SAIDA, "decor.glb"))
 
 
 main()

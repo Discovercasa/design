@@ -8,6 +8,7 @@ Never in Git (big binaries): BOB/_trabalho/assets/polyhaven here; D:/BOB-posto/a
     python ferramentas/pagina/descarregar_ativos.py --ceus [pasta]               (only the skies)
     python ferramentas/pagina/descarregar_ativos.py --texturas=a,b [pasta] [resolução]   (only these textures)
     python ferramentas/pagina/descarregar_ativos.py --ambientcg=Marble021 [pasta] 4k     (ambientCG, CC0)
+    python ferramentas/pagina/descarregar_ativos.py --modelos=a,b --ceu=id@4k [pasta]  (only these models / skies)
 A resolution other than 2k goes to <pasta>/<id>/<res>/ (manifest key "<id>@<res>"), so the 2k set stays as it is.
 Extending table, 4k veneers and marble (user 2026-11-27: «Sim, 4K»).
 """
@@ -27,13 +28,17 @@ MODELOS = ["modern_ceiling_lamp_01", "modern_arm_chair_01", "mid_century_lounge_
 CEUS = {"kloofendal_38d_partly_cloudy_puresky": ("8k", "2k")}
 UA = {"User-Agent": "asset-fetch/1.0"}
 so_ceus = "--ceus" in sys.argv
-escolha = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--texturas=")), None)
+opcao = lambda nome: next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith(f"--{nome}=")), None)
+escolha, escolha_mod, escolha_ceu = opcao("texturas"), opcao("modelos"), opcao("ceu")
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 dest = Path(args[0] if args else Path(__file__).resolve().parents[2] / "_trabalho" / "assets" / "polyhaven")
 res = args[1] if len(args) > 1 else "2k"
-ids_tex, ids_mod = ([], []) if so_ceus else (escolha.split(","), []) if escolha else (TEXTURAS, MODELOS)
-if escolha:
-    CEUS = {}
+if escolha or escolha_mod or escolha_ceu:    # only what was named (extending table's look, user 2026-11-30: «Sim, descarrega os 6»)
+    ids_tex = escolha.split(",") if escolha else []
+    ids_mod = escolha_mod.split(",") if escolha_mod else []
+    CEUS = {c.split("@")[0]: tuple(c.split("@")[1:] or ["4k"]) for c in escolha_ceu.split(",")} if escolha_ceu else {}
+else:
+    ids_tex, ids_mod = ([], []) if so_ceus else (TEXTURAS, MODELOS)
 
 
 def obter(url):

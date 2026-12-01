@@ -33,6 +33,10 @@ Rulebook v1.0 (2026-11-27). Not in the manual v1.0 — added for DiscoverCasa. T
 - **ambientCG** (CC0) first used by the downloader on 2026-11-27 (Marble021 for the extending table, user: «ambientCG
   Marble021 (Recommended)»); Poly Haven 4K textures for that table (oak_veneer_01, walnut_veneer). Poly Haven
   `marble_01` is a stone paving with joints: not for slab tops.
+- 2026-11-30, user OK («Sim, descarrega os 6 (Recommended)», CC0, ~60 MB, PC only): Poly Haven `evening_road_01_puresky`
+  (4K sky), `wool_boucle` (2K, relief only: its colour map is a black-and-yellow check), `plastered_wall_04` (2K,
+  limewash walls), `dry_branches_medium_01`, `potted_plant_01`, `ceramic_vase_03`. Light tree version made with
+  `ferramentas/pagina/vegetacao.py` (island_tree_01).
 - [REC] A new free source (another CC0 library, a maker's site) and every download need the user's OK first (repo rule).
 - Sanitary ware, taps, appliances: the makers' free 3D models of the brands the user gives (pending).
 - Missing materials: made by us from a reference, ultra-realistic, same in Blender and Unreal (`07-realismo-digital.md` §12.4).

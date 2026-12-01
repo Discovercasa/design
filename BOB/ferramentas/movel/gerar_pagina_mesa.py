@@ -46,7 +46,7 @@ def texturas(movel):
         t[k + "_cor"] = f"{k}_Diffuse_m.webp" if movel else f"{k}_Diffuse.webp"
         t[k + "_nor"] = f"{k}_nor_gl_m.webp" if movel else f"{k}_nor_gl.webp"
         t[k + "_rug"] = f"{k}_Rough.jpg" if (k == "marble" and not movel) else f"{k}_Rough_m.jpg"
-    t.update({"linho_cor": "linho_cor.jpg", "tecido_nor": "tecido_nor_gl_m.webp", "tecido_rug": "tecido_Rough_m.jpg",
+    t.update({"linho_cor": "linho_cor.jpg", "tecido_nor": "tecido_nor_gl_m.webp",
               "escovado_nor": "escovado_nor.png", "escovado_rug": "escovado_rug.png", "po_nor": "po_nor.png",
               "laca_nor": "laca_nor.png"})
     return t
@@ -70,14 +70,18 @@ def gerar(pasta, saida, movel=False):
     dados["luz"]["exposicao"] = pg.get("exposicao", {}).get("dia", dados["luz"]["exposicao"])
     dados["luz"]["exposicao_noite"] = pg.get("exposicao", {}).get("noite", dados["luz"]["exposicao_noite"])
     dados["luz"]["difusa_ibl"] = pg.get("difusa_ibl", {"dia": 1, "noite": 1})
+    dados["luz"]["difusa_ibl_cadeiras"] = pg.get("difusa_ibl_cadeiras", {"dia": 1, "noite": 1})
+    dados["luz"]["balanco"] = cfg["luz"].get("balanco", {})    # camera white balance, as the Cycles previews
+    dados["luz"]["reflexo_sala"] = pg.get("reflexo_sala", {"dia": 1, "noite": 1})
     ativos = []
 
     def junta(chave, valor):
         ativos.append(f'<script type="text/plain" data-a="{chave}">{valor}</script>')
 
-    for k in ("mesa", "cadeira", "sala"):
+    for k in ("mesa", "cadeira", "sala", "decor"):
         f = out / (f"{k}_m.glb" if (movel and (out / f"{k}_m.glb").exists()) else f"{k}.glb")
-        junta(f"glb/{k}", gz(f))
+        if f.exists():
+            junta(f"glb/{k}", gz(f))
     for k in ("dia", "noite", "ceu"):
         junta(f"env/{k}", uri(out / f"env_{k}.jpg"))
     for k in luz["lm"]:

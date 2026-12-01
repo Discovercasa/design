@@ -16,6 +16,9 @@ The setup below is the same on every station.
 ## Station 1: the user's home PC
 2026-11-21: the home station was checked and cleaned with the user (not related to our work) and verified with a Defender
 offline scan; usable again.
+2026-12-01: the PC went offline in the middle of a final bake (extending-table page); the user turned it on and said
+«foi um imprevisto nao vai voltar a acontecer» (an unforeseen event, it will not happen again). The bake then took 63 min
+on the RTX 2060 (2 room lightmaps 4096 + furniture + outside, panoramas, 8 previews) and finished.
 
 Inventory 2026-11-07 (script output); GPU confirmed by the user 2026-11-13 («sim é uma RTX 2060»):
 Ryzen 9 5900X (12 cores) · 32 GB DDR4-3200 · **RTX 2060 6 GB** (Turing: Cycles uses OptiX) · SATA SSDs, one with

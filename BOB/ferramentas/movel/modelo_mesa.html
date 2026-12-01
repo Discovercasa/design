@@ -219,6 +219,14 @@ async function iniciar(L) {
   const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
   R.setPixelRatio(Math.min(window.devicePixelRatio, MOBILE ? 1.5 : 2));
   R.toneMapping = THREE.AgXToneMapping;
+  // camera white balance (LZ.balanco per mode, as the Cycles previews): a linear RGB multiplier on AgX's input. One
+  // shared uniform value: every built-in material gets it from ShaderLib (a plain object, so three shares it instead
+  // of cloning it; phones tone-map in the materials) and the OutputPass (desktop) below.
+  const WB = { x: 1, y: 1, z: 1 };
+  THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment
+    .replace('uniform float toneMappingExposure;', 'uniform float toneMappingExposure;\nuniform vec3 wbRGB;')
+    .replace('color *= toneMappingExposure;\n\tcolor = LINEAR_SRGB_TO_LINEAR_REC2020 * color;', 'color *= toneMappingExposure * wbRGB;\n\tcolor = LINEAR_SRGB_TO_LINEAR_REC2020 * color;');
+  for (const k in THREE.ShaderLib) THREE.ShaderLib[k].uniforms.wbRGB = { value: WB };
   R.shadowMap.enabled = true;
   R.shadowMap.type = THREE.PCFShadowMap;
   view.insertBefore(R.domElement, view.firstChild);
@@ -230,6 +238,27 @@ async function iniciar(L) {
   const pmrem = new THREE.PMREMGenerator(R);
   const SALA = D.sala, LZ = D.luz;
   const RW = SALA.largura, RD = SALA.fundo, RH = SALA.altura;
+  // box-projected reflections (define CAIXA_ENV, the pieces inside the room): the panorama was taken at the room's
+  // centre (0, 0.95, 0); a reflected ray is followed to the room's walls and looked up from the centre toward that
+  // point. Without it the floor by the front wall reflected the window and the sky (front view: pale grey floor,
+  // 184/190/195 against the oak's 92/72/61 in Cycles, 2026-12-01); it really sees the wall above the window.
+  THREE.ShaderChunk.common += '\n#ifdef CAIXA_ENV\nvarying vec3 vCaixaPos;\n#endif\n';
+  THREE.ShaderChunk.worldpos_vertex += '\n#ifdef CAIXA_ENV\nvCaixaPos = worldPosition.xyz;\n#endif\n';
+  THREE.ShaderChunk.envmap_physical_pars_fragment = THREE.ShaderChunk.envmap_physical_pars_fragment
+    .replace('vec3 getIBLRadiance(', `#ifdef CAIXA_ENV
+	vec3 caixaEnv( vec3 r ) {
+		vec3 bmin = vec3( ${(-RW / 2).toFixed(4)}, 0.0, ${(-RD / 2).toFixed(4)} ), bmax = vec3( ${(RW / 2).toFixed(4)}, ${RH.toFixed(4)}, ${(RD / 2).toFixed(4)} );
+		vec3 p = clamp( vCaixaPos, bmin + 0.002, bmax - 0.002 );
+		vec3 rr = r + vec3( equal( r, vec3( 0.0 ) ) ) * 1e-5;
+		vec3 tf = max( ( bmax - p ) / rr, ( bmin - p ) / rr );
+		float t = min( min( tf.x, tf.y ), tf.z );
+		return normalize( p + rr * t - vec3( 0.0, 0.95, 0.0 ) );
+	}
+	#endif
+	vec3 getIBLRadiance(`)
+    .replace('reflectVec = transformDirectionByInverseViewMatrix( reflectVec, viewMatrix );\n\t\t\tvec4 envMapColor',
+      'reflectVec = transformDirectionByInverseViewMatrix( reflectVec, viewMatrix );\n\t\t\t#ifdef CAIXA_ENV\n\t\t\treflectVec = caixaEnv( reflectVec );\n\t\t\t#endif\n\t\t\tvec4 envMapColor');
+  const caixa = (m, on) => { m.defines = m.defines || {}; if (on) m.defines.CAIXA_ENV = ''; else delete m.defines.CAIXA_ENV; };
 
   /* ---------------- assets ---------------- */
   const tl = new THREE.TextureLoader();
@@ -264,8 +293,8 @@ async function iniciar(L) {
     [T[k + '_cor'], T[k + '_nor'], T[k + '_rug']] = await Promise.all([textura(k + '_cor', true, rep), textura(k + '_nor', false, rep), textura(k + '_rug', false, rep)]);
   }
   const repT = 1 / D.tecido.tamanho_m;
-  [T.linho, T.tecido_nor, T.tecido_rug, T.escovado_nor, T.escovado_rug, T.po_nor, T.laca_nor] = await Promise.all([
-    textura('linho_cor', true, repT), textura('tecido_nor', false, repT), textura('tecido_rug', false, repT),
+  [T.linho, T.tecido_nor, T.escovado_nor, T.escovado_rug, T.po_nor, T.laca_nor] = await Promise.all([
+    textura('linho_cor', true, repT), textura('tecido_nor', false, repT),
     textura('escovado_nor', false, 4), textura('escovado_rug', false, 4), textura('po_nor', false, 12.5), textura('laca_nor', false, 2)]);
   carregar('· 2/4');
   const ENV = {}, CEU = await panorama('ceu');
@@ -283,7 +312,7 @@ async function iniciar(L) {
     }
   }
   carregar('· 3/4');
-  const [gMesa, gCadeira, gSala] = await Promise.all([glb('mesa'), glb('cadeira'), glb('sala')]);
+  const [gMesa, gCadeira, gSala, gDecor] = await Promise.all([glb('mesa'), glb('cadeira'), glb('sala'), ativo('glb/decor') ? glb('decor') : null]);
   carregar('· 4/4');
 
   /* ---------------- materials ---------------- */
@@ -319,24 +348,29 @@ async function iniciar(L) {
     black: new THREE.MeshStandardMaterial({ color: new THREE.Color(AC.black.cor), roughness: AC.black.rug[0], metalness: 0, normalMap: T.po_nor,
       normalScale: new THREE.Vector2(0.15, 0.15) }),
     runner: new THREE.MeshStandardMaterial({ color: new THREE.Color(AC.runner.cor), roughness: AC.runner.rug[0], metalness: 1 }),
-    tecido: new THREE.MeshPhysicalMaterial({ map: T.linho, normalMap: T.tecido_nor, roughnessMap: T.tecido_rug, roughness: 0.95, metalness: 0,
+    // bouclé: our cream colour, the scan's loop relief; no roughness map (the scan's carries its check pattern)
+    tecido: new THREE.MeshPhysicalMaterial({ map: T.linho, normalMap: T.tecido_nor, normalScale: new THREE.Vector2(D.tecido.normal || 1, D.tecido.normal || 1),
+      roughness: (D.tecido.rug || [0.95])[0], metalness: 0,
       sheen: 0.6, sheenRoughness: 0.5, sheenColor: new THREE.Color(D.tecido.cor) })
   };
   // the panorama was rendered without the table and chairs: as their AMBIENT (diffuse) light it sees the floor lit under
   // the top, where the table really casts its shadow (at night the page was 1.7 x brighter than Cycles). Their diffuse
   // share of it is scaled (LZ.difusa_ibl per mode, set against the Cycles references); the reflections stay whole
-  const U = { difIBL: { value: 1 } };
-  function difusaIBL(m) {
+  const U = { difIBL: { value: 1 }, difIBLc: { value: 1 }, reflexo: { value: 1 } };
+  // u: the table's share (difIBL) or the chairs' and the table things' (difIBLc: lighter, their bouclé and ceramics read
+  // dark with the table's value)
+  function difusaIBL(m, u = 'difIBL') {
     const ant = m.onBeforeCompile, k = m.customProgramCacheKey;
     m.onBeforeCompile = (sh, r) => {
       if (ant) ant.call(m, sh, r);
-      sh.uniforms.difIBL = U.difIBL;
+      sh.uniforms.difIBL = U[u];
       sh.fragmentShader = 'uniform float difIBL;\n' + sh.fragmentShader.replace('#include <lights_fragment_maps>',
         THREE.ShaderChunk.lights_fragment_maps.replace('iblIrradiance += getIBLIrradiance( geometryNormal );', 'iblIrradiance += difIBL * getIBLIrradiance( geometryNormal );'));
     };
-    m.customProgramCacheKey = () => (k ? k.call(m) : '') + 'difIBL';
+    m.customProgramCacheKey = () => (k ? k.call(m) : '') + u;
   }
-  Object.values(MAT).forEach(difusaIBL);
+  Object.entries(MAT).forEach(([k, m]) => difusaIBL(m, k === 'tecido' ? 'difIBLc' : 'difIBL'));
+  const TABMATS_EXTRA = [];
   const MATNAME = { oak: 'Carvalho', walnut: 'Nogueira', lacq: 'Lacado branco', marble: 'Mármore', bronze: 'Bronze', steel: 'Metal escovado', black: 'Preto mate' };
   const TABMATS = Object.values(MAT);
 
@@ -391,11 +425,37 @@ async function iniciar(L) {
       g.scale.x = Math.max(per - 0.0015, 0.0001) / LEAF_W; g.position.x = -gap / 2 + per * (k + 0.5);
     });
     B.meshes.forEach((m) => { m.position.y = explodeOffset(m) * expl; });
+    // the things on the table ride on its halves and rise with the top in the exploded view
+    decorL.position.set(-gap / 2, 0.42 * expl, 0); decorR.position.set(gap / 2, 0.42 * expl, 0);
     sombraMesa();
   }
   function showVariant() {
     tableRoot.children.slice().forEach((c) => tableRoot.remove(c));
     tableRoot.add(build(ST.variant).G); layoutTable();
+  }
+
+  /* ---------------- on the table: vase and branch, books, mushroom lamps (decor.glb), lit in real time ---------------- */
+  const decorL = new THREE.Group(), decorR = new THREE.Group(); tableRoot.parent.add(decorL, decorR);
+  const lampadasMesa = [];
+  if (gDecor) {
+    const partes = [];
+    gDecor.scene.traverse((o) => { if (o.isMesh) partes.push(o); });
+    for (const o of partes) {
+      let lado = 'L';
+      for (let q = o; q; q = q.parent) if (q.userData && q.userData.decor) { lado = q.userData.decor; break; }
+      const m = o.material.clone();
+      if (m.map) m.map.anisotropy = ANI;
+      difusaIBL(m, 'difIBLc');
+      o.material = m; o.castShadow = o.receiveShadow = true;
+      TABMATS_EXTRA.push(m);
+      const w = o.getWorldPosition(new THREE.Vector3()), q = o.getWorldQuaternion(new THREE.Quaternion());
+      o.removeFromParent(); o.position.copy(w); o.quaternion.copy(q);
+      (lado === 'R' ? decorR : decorL).add(o);
+    }
+  }
+  for (const L0 of (LZ.lampadas_mesa || [])) {
+    const l = new THREE.PointLight(new THREE.Color(L0.cor || '#ffc58a'), L0.w / (4 * Math.PI), 0, 2);
+    l.position.set(...L0.p); (L0.lado === 'R' ? decorR : decorL).add(l); lampadasMesa.push(l);
   }
 
   /* ---------------- contact shadows (ambient occlusion baked per table state) ---------------- */
@@ -419,7 +479,7 @@ async function iniciar(L) {
     }
     const alvo = 2.7 + ST.leaves * LEAF_W, agora = 2.7 + open;
     planoSombra.scale.set(dim[0] * (agora + 1.2) / (alvo + 1.2), dim[1], 1);
-    planoSombra.material.opacity = 0.8 * (1 - 0.6 * expl);
+    planoSombra.material.opacity = 0.4 * (1 - 0.6 * expl);     // the closed table's shade is in the baked light now
     planoSombra.visible = true;
   }
 
@@ -429,9 +489,28 @@ async function iniciar(L) {
   const PAREDE = { tras: [[0, 0, -RD / 2], [0, 0, 1]], frente: [[0, 0, RD / 2], [0, 0, -1]], esq: [[-RW / 2, 0, 0], [1, 0, 0]],
     dir: [[RW / 2, 0, 0], [-1, 0, 0]], teto: [[0, RH, 0], [0, -1, 0]] };
   const subir = (o, k) => { while (o) { if (o.userData && o.userData[k] !== undefined) return o.userData[k]; o = o.parent; } return null; };
-  const semDifusaIBL = (sh) => {     // the baked light is the diffuse light: the environment only adds its reflections
-    sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_maps>',
-      THREE.ShaderChunk.lights_fragment_maps.replace('iblIrradiance += getIBLIrradiance( geometryNormal );', ''));
+  // the baked light is the diffuse light: the environment only adds its reflections. Those are normalised by the baked
+  // light (reflection-probe normalisation): the panorama was taken at the room's centre, where the window fills a far
+  // larger angle than from the floor by the front wall — its rough reflections came out bright grey there (front view
+  // 184/190/195 against the oak's 92/72/61 in Cycles, 2026-12-01). Scale = local baked irradiance / the panorama's own
+  // irradiance for that normal, at most 1; then × U.reflexo (LZ.reflexo_sala per mode, set against Cycles). Dielectrics
+  // only: a metal is all reflection and its baked (diffuse) light is zero — the brass lamp and the pendant went black.
+  const LUMA = 'vec3( 0.2126, 0.7152, 0.0722 )';
+  const semDifusaIBL = (sh) => {
+    sh.uniforms.reflexoSala = U.reflexo;
+    sh.fragmentShader = 'uniform float reflexoSala;\n' + sh.fragmentShader.replace('#include <lights_fragment_maps>',
+      THREE.ShaderChunk.lights_fragment_maps
+        .replace('iblIrradiance += getIBLIrradiance( geometryNormal );', '')
+        .replace('radiance += iblRadiance;', `#ifdef USE_LIGHTMAP
+	float normProbe = mix( reflexoSala * clamp( dot( lightMapIrradiance, ${LUMA} ) / max( dot( getIBLIrradiance( geometryNormal ), ${LUMA} ), 1e-4 ), 0.0, 1.0 ), 1.0, metalnessFactor );
+	iblRadiance *= normProbe;
+	#endif
+	radiance += iblRadiance;`)
+        .replace('clearcoatRadiance += getIBLRadiance( geometryViewDir, geometryClearcoatNormal, material.clearcoatRoughness );', `#ifdef USE_LIGHTMAP
+		clearcoatRadiance += normProbe * getIBLRadiance( geometryViewDir, geometryClearcoatNormal, material.clearcoatRoughness );
+		#else
+		clearcoatRadiance += getIBLRadiance( geometryViewDir, geometryClearcoatNormal, material.clearcoatRoughness );
+		#endif`));
   };
   const salaMats = [], foraMats = [], pendente = [];
   let difusor = null;
@@ -440,10 +519,11 @@ async function iniciar(L) {
   gSala.scene.traverse((o) => { if (o.isMesh) salaMeshes.push(o); });
   // scanned pieces (sideboard, vases, plant): thousands of faces cut into thousands of tiny lightmap islands, too few
   // texels each (the vases came out dark): lit in real time instead, by the room's panorama, the sun and the spots
-  const SCAN = /ceramic_vase|potted_plant|modern_wooden_cabinet/;
+  const SCAN = /ceramic_vase|potted_plant|modern_wooden_cabinet|dry_branches/;
   for (const o of salaMeshes) {
     const nome = (o.name || '') + ' ' + ((o.parent && o.parent.name) || '');
-    const grupo = SCAN.test(nome) ? 'scan' : (subir(o, 'grupo') || 'sala'), parede = subir(o, 'parede');
+    const g0 = subir(o, 'grupo');
+    const grupo = (g0 === 'scan' || SCAN.test(nome)) ? 'scan' : (g0 || 'sala'), parede = subir(o, 'parede');
     const real = o.material;
     let m;
     if (grupo === 'fora') {
@@ -462,6 +542,9 @@ async function iniciar(L) {
       m.customProgramCacheKey = () => 'semDifusaIBL';
       m.userData.grupo = grupo; salaMats.push(m);
       if (/difusor/.test(nome)) difusor = m;
+      if (/cortina/.test(nome) || /cortina/.test(real.name || '')) {      // sheer linen: the light through it, without a transmission pass
+        m.transmission = 0; m.transparent = true; m.opacity = 0.8; m.side = THREE.DoubleSide; m.depthWrite = false;
+      }
       o.castShadow = !parede; o.receiveShadow = true;
       if (m.map) m.map.anisotropy = ANI;
     }
@@ -478,7 +561,7 @@ async function iniciar(L) {
   room.add(gSala.scene);
   // window glass (only in the page: the bake saw the opening)
   {
-    const j = SALA.janela, vidro = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.03, transparent: true, opacity: 0.1, depthWrite: false });
+    const j = SALA.janela, vidro = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.03, transparent: true, opacity: 0.05, depthWrite: false });
     salaMats.push(vidro); vidro.userData.vidro = true;
     for (const x of [-j.largura / 4, j.largura / 4]) {
       const g = new THREE.Mesh(new THREE.PlaneGeometry(j.largura / 2 - 0.08, j.altura - 0.1), vidro);
@@ -515,7 +598,7 @@ async function iniciar(L) {
   }
 
   /* ---------------- lights ---------------- */
-  const sun = new THREE.DirectionalLight(0xffffff, LZ.sol.forca);
+  const sun = new THREE.DirectionalLight(new THREE.Color(LZ.sol.cor || '#ffffff'), LZ.sol.forca);
   const sd = new THREE.Vector3(...LZ.sol.de).normalize();
   sun.position.copy(sd).multiplyScalar(12); sun.target.position.set(0, 0, 0);
   S.add(sun, sun.target);
@@ -527,8 +610,9 @@ async function iniciar(L) {
     const p = new THREE.SpotLight(new THREE.Color(N.cor || '#ffffff'), 0, 0, N.angulo, N.suave, 2);
     p.position.set(x, N.focos_y, 0); p.target.position.set(x, 0, 0);
     // every spot casts the table's shadow (with only the middle one, the other two lit the floor through the top and the
-    // night was 1.6 x brighter than the Cycles reference)
-    p.castShadow = !MOBILE || i === 1; p.shadow.mapSize.set(1024, 1024); p.shadow.bias = -0.0004; p.shadow.radius = 3;
+    // night was 1.6 x brighter than the Cycles reference) — on phones too (2026-12-01: with only the middle one the
+    // close-up was 97 against Cycles' 67); at night the sun is off, so three 1024² maps cost about the day's one 2048²
+    p.castShadow = true; p.shadow.mapSize.set(1024, 1024); p.shadow.bias = -0.0004; p.shadow.radius = 3;
     S.add(p, p.target); return p;
   });
   const studio = new THREE.Mesh(new THREE.CircleGeometry(6, 64), new THREE.ShadowMaterial({ opacity: 0.28 }));
@@ -536,11 +620,11 @@ async function iniciar(L) {
   function aplicarAmbiente(m, modo) {
     const g = m.userData.grupo;
     if (g === 'fora') { const lm = LM[modo].fora; m.lightMap = lm ? lm.t : null; m.lightMapIntensity = lm ? lm.I : 1; }
-    else if (g === 'scan') { m.envMap = ENV[modo]; m.envMapIntensity = KE[modo]; }
+    else if (g === 'scan') { m.envMap = ENV[modo]; m.envMapIntensity = KE[modo]; caixa(m, true); }
     else if (g) {
       const lm = LM[modo][g]; m.lightMap = lm ? lm.t : null; m.lightMapIntensity = lm ? lm.I : 1;
-      m.envMap = ENV[modo]; m.envMapIntensity = KE[modo];
-    } else if (m.userData.vidro) { m.envMap = ENV[modo]; m.envMapIntensity = KE[modo]; }
+      m.envMap = ENV[modo]; m.envMapIntensity = KE[modo]; caixa(m, true);
+    } else if (m.userData.vidro) { m.envMap = ENV[modo]; m.envMapIntensity = KE[modo] * (modo === 'dia' ? 0.35 : 1); }   // by day the garden reads through it
     m.needsUpdate = true;
   }
   function applyLight() {
@@ -549,12 +633,17 @@ async function iniciar(L) {
     sun.visible = !n; sun.intensity = sala ? LZ.sol.forca : 2.2;
     if (sala) sun.position.copy(sd).multiplyScalar(12); else sun.position.set(-1.5, 7, -2.5).normalize().multiplyScalar(12);
     lampL.forEach((l) => { l.intensity = n ? N.focos_w / (4 * Math.PI) : 0; l.visible = !!n; });
-    if (difusor) { difusor.emissive = new THREE.Color('#ffe2b0'); difusor.emissiveIntensity = n ? N.brilho_barra : 0; }
+    // the lamps are on in both modes (the reference); the pendant's diffuser brighter at night
+    if (difusor) { difusor.emissive = new THREE.Color('#ffe2b0'); difusor.emissiveIntensity = n ? N.brilho_barra : ((LZ.praticos || {}).barra_dia || 0); }
+    lampadasMesa.forEach((l) => { l.visible = sala; });
+    decorL.visible = decorR.visible = sala;
     const envT = sala ? ENV[modo] : ENV.estudio;
-    TABMATS.forEach((m) => { m.envMap = envT; m.envMapIntensity = sala ? KE[modo] : (n ? 0.2 : 0.55); m.needsUpdate = true; });
-    U.difIBL.value = sala ? ((LZ.difusa_ibl || {})[modo] ?? 1) : 1;
+    TABMATS.concat(TABMATS_EXTRA).forEach((m) => { m.envMap = envT; m.envMapIntensity = sala ? KE[modo] : (n ? 0.2 : 0.55); caixa(m, sala); m.needsUpdate = true; });    U.difIBL.value = sala ? ((LZ.difusa_ibl || {})[modo] ?? 1) : 1;
+    U.difIBLc.value = sala ? ((LZ.difusa_ibl_cadeiras || {})[modo] ?? 1) : 1;
+    U.reflexo.value = (LZ.reflexo_sala || {})[modo] ?? 1;
     salaMats.concat(foraMats).forEach((m) => aplicarAmbiente(m, modo));
     R.toneMappingExposure = Math.pow(2, sala ? (n ? LZ.exposicao_noite : LZ.exposicao) : (n ? 0.8 : -0.1));
+    [WB.x, WB.y, WB.z] = (sala && (LZ.balanco || {})[modo]) || [1, 1, 1];
     if (sala) { S.background = CEU; S.backgroundIntensity = KE.ceu * (n ? N.ceu_forca / (D.luz.ceu_forca || 1) : 1); }
     else S.background = new THREE.Color(n ? 0x1a1f26 : 0xe7e9e5);
   }
@@ -677,7 +766,8 @@ async function iniciar(L) {
     gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
     gtao.blendIntensity = 0.55;
     composer.addPass(gtao);
-    composer.addPass(new L.OutputPass());
+    const saidaP = new L.OutputPass(); saidaP.uniforms.wbRGB = { value: WB };
+    composer.addPass(saidaP);
   }
 
   /* ---------------- UI ---------------- */
@@ -715,8 +805,8 @@ async function iniciar(L) {
   window.addEventListener('resize', resize);
 
   /* ---------------- loop ---------------- */
-  function tick(now) {
-    requestAnimationFrame(tick);
+  function tick(now) { requestAnimationFrame(tick); passo(now); }
+  function passo(now) {
     let dirty = false;
     if (Math.abs(open - openTarget) > 0.0002) { open += (openTarget - open) * 0.08; if (Math.abs(open - openTarget) < 0.0005) open = openTarget; dirty = true; }
     if (Math.abs(expl - explTarget) > 0.001) { expl += (explTarget - expl) * 0.1; if (Math.abs(expl - explTarget) < 0.002) expl = explTarget; dirty = true; }
@@ -734,6 +824,7 @@ async function iniciar(L) {
   $('#load').remove();
   requestAnimationFrame(tick);
   window.__ST = ST; window.__set = set; window.__goView = goView; window.__R = R; window.__S = S; window.__cam = cam; window.__ctl = ctl; window.__U = U;
+  window.__passo = passo; // one frame without requestAnimationFrame (measuring in a hidden tab)
 }
 </script>
 </body>

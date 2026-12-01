@@ -104,3 +104,61 @@ Entry format:
   construction (box vs knife-edge), edge radius and corners to it — soft does not mean round everywhere — Applies when:
   every upholstered piece — Exceptions: none.
 - Filed in: `.claude/skills/analise-referencias/SKILL.md` (zoom crops) — pending; this lesson.
+
+### L10 — 2026-11-30 — Extending table, wool_boucle — execution error (Claude's own check)
+- Problem: Poly Haven `wool_boucle` proposed as the bouclé; its colour map is a black-and-yellow check pattern.
+- Correction: use only its relief (normal map) with our own cream colour.
+- Resulting guideline: a scan's name is not its look — preview the colour map before using it (same lesson as L2, `marble_01`).
+- Filed in: none.
+
+### L11 — 2026-11-30 — Extending table, dry branches — execution error (Claude's own check)
+- Problem: scanned branches lie along their long axis, so they lay flat in the vase.
+- Correction: stand them up from the thick end.
+- Resulting guideline: orient a scan by its real use (base, up axis) before placing it. Filed in: none.
+
+### L12 — 2026-11-30 — Extending table, walnut texture — execution error (Claude's own check)
+- Problem: the walnut WebP lost quality on each run of `aliviar_mesa.py` (re-encoded from its own previous output).
+- Correction: always re-encode from the original scan.
+- Resulting guideline: never re-encode a lossy texture from its own previous output. Filed in: none.
+
+### L13 — 2026-11-30 — Extending table, room bake — execution error (Claude's own check)
+- Problem: baked without the static furniture that blocks the lamps: the pendant's glow and the table lamps lit the cream
+  rug and the room bounced orange (page walls 139/107/84 vs Cycles 136/126/113).
+- Correction: bake the room with the table (closed) in place.
+- Resulting guideline: bake with the static furniture that shadows the lamps. Filed in: none.
+- Amended 2026-12-01 (see L15): the diagnosis was incomplete. Baking with the table in place is right (static furniture
+  that shadows the lamps belongs in the bake) but it did not remove the cast: the page was still amber (136/107/79 vs
+  Cycles 134/121/106) because the Cycles previews had removed the front wall (L15).
+
+### L14 — 2026-11-30 — Tone mapping check (Claude's own check)
+- Finding: three.js AgX and Blender AgX on test colours agree within ~5/255 (three slightly brighter): tone mapping is not
+  a cause of colour differences between page and Cycles. Filed in: none.
+
+### L15 — 2026-12-01 — Compare against a reference made under the same conditions (Claude's own check)
+- Problem: the Cycles previews (the reference for the page's colours) removed the walls toward the camera (hide_render),
+  so in «geral» and «frente» blue sky light poured in; they were bluer and brighter than the real closed room, and the page
+  (baked closed, correct) looked wrongly amber next to them. Interior mean (linear): closed 0.079/0.034/0.014, open
+  0.113/0.084/0.064; Cycles with the wall invisible to the camera only matched the page.
+- Correction: previews hide the walls toward the camera from the camera only (visible_camera = False); the room stays
+  closed for the light. Plus a camera white balance (linear RGB multiplier, luminance kept, before AgX; shared uniform
+  in the page, EXR × balance in Cycles): day [0.7788, 1.0265, 1.3882] (0.5 × the correction toward the open room; 0.75
+  and 1 turned the garden teal and the room grey), night [1, 1, 1] (warm lamps wanted). `mesa_extensivel.json` "luz.balanco".
+- Resulting guideline: a cutaway preview that removes a wall is a different lighting situation: compare only against a
+  reference made under the same conditions. A closed room under a low orange sun is amber in linear light: balance the
+  camera (white balance, as a photographer would), do not relight the room. Applies when: calibrating a page against
+  Cycles renders. Filed in: `07-realismo-digital.md`.
+- Result (2026-12-01): "luz.pagina" recalibrated against the new previews (exposure day 1.1 / night 1.0, was 1.6 / 0.85
+  — superseded); page vs Cycles means within ~4/255 (day geral 85/86, pormenor 99/98, frente 82/79).
+
+### L16 — 2026-12-01 — One reflection panorama overstates rough reflections far from where it was taken (Claude's own check)
+- Problem: the page's oak floor by the front wall showed pale grey (184/190/195 vs Cycles 92/72/61): the reflection
+  panorama was taken at the room's centre (0, 0.95, 0), where the window fills a far larger angle than from the floor
+  near the front wall, so rough reflections there saw the bright sunset sky.
+- Correction (`ferramentas/movel/modelo_mesa.html`): (a) box-projected reflections for every piece inside the room (the
+  reflected ray is followed to the room's walls, then looked up from the centre); (b) probe normalisation for surfaces
+  with a lightmap: reflection × (local baked irradiance / the panorama's irradiance for that normal, at most 1) ×
+  "reflexo_sala" (day 0.2 / night 1.0), dielectrics only.
+- Resulting guideline: a single reflection panorama overstates rough reflections far from where it was taken: box-project
+  and normalise by the baked light; never normalise metals by a diffuse bake (their baked light is zero: the brass lamp
+  and the pendant bar went black). Known small difference left: bronze legs' inner faces paler than Cycles (no brushed
+  anisotropy in the page). Filed in: `07-realismo-digital.md`.
