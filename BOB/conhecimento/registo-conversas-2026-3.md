@@ -1736,3 +1736,11 @@ window; the book title is garbled, a typical sign of an AI-generated image — C
   plinth, 4 doors with half-round flutes ≈ 2,4 cm and 3 mm gaps, 3 cm travertine top; REF-CQ-07), `movel_tv_suspenso()`
   (p_s_movel_tv 1,60 × 0,40 × 0,35 at 0,25: 3 push-open fronts, warm LED line underneath; REF-CQ-05), `televisor()`
   (65'': 1,44 × 0,81 × 0,028). Previews `cq_sala_aparador_perto.png`, `cq_sala_movel_tv.png`.
+- Done (batch, decoration — new module `ferramentas/biblioteca/decoracao_cq.py`): art books 0,30 × 0,24 (cloth covers,
+  page block) with an amber-glass candle Ø 0,075 × 0,085 (lit); turned wooden bowl Ø 0,31 × 0,09 (Poly Haven CC0);
+  sideboard group (bowl + sand vase 0,31 + terracotta vase 0,34, CC0 re-tinted); our abstract horizon canvas 1,20 × 0,80
+  × 0,04 (sand/ochre/rust bands + walnut line, sand relief); dining centrepiece (walnut tray 0,60 × 0,20, aged-brass
+  candlesticks 0,15/0,22/0,28, ivory candles, dry olive branch); ceramic table lamp (gourd base, linen drum Ø 0,36,
+  0,55 tall); linen voile wave curtain 2,00 × 2,48 (sheer, see-through); sand throw draped across the sofa arm (strip
+  0,43 × 0,90: 0,25 into the seat, 0,65 towards the floor). Still to do: kitchen decor, the olive tree (no CC0 olive —
+  stand-in needs the user's OK for a download), the throw's fringe; then the bedroom.

@@ -20,6 +20,7 @@ sys.path.insert(0, os.path.join(BOB, "ferramentas"))
 from biblioteca import geometria as G  # noqa: E402
 from biblioteca import materiais as M  # noqa: E402
 from biblioteca import pecas_cq  # noqa: E402
+from biblioteca import decoracao_cq as D  # noqa: E402
 
 REFS = os.path.join(BOB, "_trabalho", "referencias")
 
@@ -172,10 +173,10 @@ def cena_cq_sala(sc):
     cp.location = (1.42, 1.30, 0.0)                          # beside the sofa's right arm
     # kitchen pass-through stand-in (context only, not a library piece): a 1,60 × 0,60 × 0,90 counter + 3 amber globes
     bal = G.prisma_arredondado("contexto_balcao", 0.60, 1.60, 0.90, 0.01, 0.004)
-    bal.location = (-1.85, 0.95, 0.0)
+    bal.location = (-1.85, 0.95, 0.45)
     M.aplicar(bal, mats["nogueira"])
     tampo = G.prisma_arredondado("contexto_tampo", 0.64, 1.64, 0.02, 0.01, 0.004)
-    tampo.location = (-1.85, 0.95, 0.90)
+    tampo.location = (-1.85, 0.95, 0.91)
     M.aplicar(tampo, mats["travertino"])
     for k, y in enumerate((0.45, 0.95, 1.45)):
         gl = pecas_cq.pendente_globo(nome=f"CQ_pendente_globo{k}", mats=mats, altura_base=1.65, teto=2.60)
@@ -188,6 +189,18 @@ def cena_cq_sala(sc):
     tv = pecas_cq.televisor(mats=mats)
     tv.location = (3.30 - 0.015, -0.35, 0.98)
     tv.rotation_euler = (0, 0, math.radians(-90))
+    # decoration (T3 list): coffee table, sideboard, wall, TV unit, window, sofa arm
+    md = D.mats_deco()
+    lv = D.livros_com_vela(mats=md); lv.location = (-0.25, -0.40, 0.012 + 0.32)
+    tc = D.taca_madeira(); tc.location = (0.30, -0.30, 0.012 + 0.32)
+    ga = D.grupo_aparador(); ga.location = (2.05, 1.42, 0.75)
+    cm = D.candeeiro_mesa(mats=md); cm.location = (2.95, 1.45, 0.75)
+    ta = D.tela_abstrata(mats=md); ta.location = (2.40, 1.62 - 0.02, 1.15)
+    l1 = D.livro("CQ_livro_tv1", 0.28, 0.22, 0.03, "tela_creme", md); l1.location = (3.12, -0.85, 0.60)
+    l1.rotation_euler.z = math.radians(-90)
+    pv, _ = D._importar("potted_plant_04", "CQ_vaso_tv"); pv.location = (3.12, -0.60, 0.60)
+    cr = D.cortinado_onda(mats=md); cr.location = (-2.55, -0.35, 0.0); cr.rotation_euler.z = math.radians(90)
+    mn = D.manta_dobrada(mats=md); mn.location = (-1.04, 0.92, 0.625)
     cad = pecas_cq.cadeirao_moldura(mats=mats)
     cad.location = (1.80, -0.38, 0)
     cad.rotation_euler = (0, 0, math.radians(-128))          # facing the sofa, as in REF-CQ-24
@@ -203,6 +216,8 @@ def cena_cq_sala(sc):
         camara(sc, "balcao_globos", (-0.55, -0.85, 1.55), (-1.85, 0.95, 1.45), 35, (1000, 1300)) + (None,),
         camara(sc, "aparador_perto", (1.55, -0.35, 1.10), (2.40, 1.40, 0.45), 40, (1400, 1000)) + ("REF-CQ-07",),
         camara(sc, "movel_tv", (0.75, 1.15, 1.35), (3.20, -0.35, 0.75), 32, (1400, 1000)) + ("REF-CQ-05",),
+        camara(sc, "decoracao", (-0.20, -1.85, 1.25), (0.9, 0.6, 0.65), 32, (1500, 1000)) + (None,),
+        camara(sc, "manta_cortinado", (-0.05, -1.05, 1.15), (-1.45, 0.85, 0.70), 35, (1400, 1000)) + (None,),
         camara(sc, "tapete_perto", (-0.45, -1.75, 0.62), (-1.05, -0.72, 0.02), 45, (1400, 1000)) + ("REF-BR-14",),
     ]
 
