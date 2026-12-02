@@ -193,3 +193,16 @@ Entry format:
 - Resulting guideline: a style board includes the decoration per room (art, textiles, ceramics, books, plants, lighting
   accents), not only palette, materials and furniture — Applies when: any style board or style proposal — Exceptions: none
   known (confirm in other projects). Filed in: `09-metodo-qualidade.md` (checklist).
+
+### L21 — 2026-12-02 — CQ sofa back cushions + imperfections — recurring principle
+- Problem: «ainda precisam de parecer mais almofadas, de ser mais fofos e ter mais grossura tal como na imagem, deves
+  também ter algumas imperfeições para dar enhance no realismo (like creases, sun faded, …)»
+- Correction: back cushions as big plump pillows (thicker belly, soft rounded top that droops forward under its own
+  weight, corners pinched); imperfections chosen for washed linen: soft creases radiating from the corners and a
+  compression crease where a back cushion meets the seat, a slight sitting dent in each seat cushion (not equal),
+  fabric a touch lighter on the faces the light reaches and a little warmer/darker deep in the folds.
+- Resulting guideline: [EST] realism needs controlled imperfection that belongs to the material — washed linen
+  creases and dents, it does not pill; leather wrinkles and patinas; bouclé compresses; wood marks at edges — never
+  random noise, never mess (manual §12.7) — Applies when: every soft piece in a close-up — Exceptions: brand-new
+  product shots.
+- Filed in: `07-realismo-digital.md` §12.7.

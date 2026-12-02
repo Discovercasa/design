@@ -57,6 +57,10 @@ construction, scale and materials correctly, and how light interacts with each o
   make a scene more human. Optional, by style and context; imperfection must never look like carelessness, mess or a
   modelling error.
 
+- (DC) [EST] Choose the imperfection by material: washed linen creases (from the corners, where cushions press) and
+  dents where people sit, a little lighter where light falls, warmer deep in folds; bouclé compresses; leather wrinkles
+  and patinas; wood marks at edges. Applied lightly, varied between twin pieces — lesson L21 (user 2026-12-02).
+
 ### 12.8 Light and exposure of the render [REC]
 - Balance natural and artificial light, exposure, contrast, reflections and temperature. Avoid over-lit interiors,
   shadows with no information, untextured materials or cinematic effects that distort the real colours. Make day and

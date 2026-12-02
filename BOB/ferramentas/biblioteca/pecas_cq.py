@@ -18,8 +18,10 @@ def mats_cq():
     return {
         # the weave is scaled up (0,9 m tile) so the slubby linen reads at 1–3 m, as in REF-CQ-04 (lesson L4)
         "linho": M.textura("CQ_linho_creme", "rough_linen", 0.75, tinta="#DED1BD", rug_add=0.14, normal=1.5, sheen=0.7,
+                           desgaste=0.35,
                            variacao=0.2),
         "linho_taupe": M.textura("CQ_linho_taupe", "rough_linen", 0.75, tinta="#A08F7C", rug_add=0.14, normal=1.5,
+                                 desgaste=0.35,
                                  sheen=0.7, variacao=0.2),
         "veludo_oliva": M.textura("CQ_veludo_oliva", "velour_velvet", 0.28, tinta="#575236", rug_add=0.25, normal=0.8,
                                   sheen=0.45),
@@ -31,11 +33,12 @@ def mats_cq():
 
 
 def almofada_solta(nome, lado, mat, semente=0, espessura=0.03, cheio=0.085, largura=None, altura=None, repuxo=0.085,
-                   perfil=2.6, raio=0.013):
+                   perfil=2.6, raio=0.013, **extra):
     """A throw pillow built lying flat (front/back panels = top/bottom, seam on the perimeter), origin at its centre;
     stand it up by rotating about x."""
     c = G.almofada(nome, largura or lado, altura or lado, espessura, raio, crown=cheio, crown_baixo=cheio,
-                   bulge=0.0, rugas=0.007, semente=semente, res=48, edge_frac=0.12, repuxo=repuxo, perfil=perfil)
+                   bulge=0.0, rugas=0.007, semente=semente, res=48, edge_frac=0.12, repuxo=repuxo, perfil=perfil,
+                   **{"vincos": 2, **extra})
     for v in c.data.vertices:                    # recentre on z (built from the bottom)
         v.co.z -= espessura / 2
     M.aplicar(c, mat)
@@ -66,7 +69,8 @@ def sofa_baixo(nome="CQ_sofa_baixo", largura=2.30, prof=1.00, mats=None, altura=
     topo_assento = deck_top + 0.19 + 0.02            # seat cushion + crown
     # thick back cushions (user 2026-11-28: «demasiado finas»): ≈ 12 cm boxing at the edge, ≈ 27 cm at the belly,
     # rounded top edge, corners still pinched to a point — as REF-CQ-04 zoomed
-    esp_enc, cheio_enc, incl_enc = 0.12, 0.075, math.radians(8)
+    # plump pillow-like back cushions (lesson L21): ≈ 16 cm at the edge, ≈ 32 cm at the belly, soft round top
+    esp_enc, cheio_enc, incl_enc = 0.16, 0.08, math.radians(8)
     alt_enc = (altura - topo_assento + 0.02) / math.cos(incl_enc)     # back cushions fill up to the overall height
     t_enc = esp_enc + 2 * cheio_enc
     y_enc = (hd - 0.20) - (t_enc / 2) * math.cos(incl_enc) + 0.012        # back belly on the back panel
@@ -77,12 +81,14 @@ def sofa_baixo(nome="CQ_sofa_baixo", largura=2.30, prof=1.00, mats=None, altura=
         # seat cushions as in the zoomed REF-CQ-04: a box cushion with tight edges (r ≈ 3 cm, not 9), a gently domed
         # top, an almost vertical front with vertical puckers (user 2026-11-28: corners «demasiado rounded»)
         sc = G.almofada(f"{nome}_assento{i}", w - 0.008, prof - 0.24, 0.19, 0.035, crown=0.042, crown_baixo=0.006,
-                        bulge=0.015, rugas=0.003, pregas=0.0032, perfil=2.0, semente=10 + i)
+                        bulge=0.015, rugas=0.003, pregas=0.0055, perfil=2.0, semente=10 + i,
+                        vincos=4, vinco_prof=0.0055, vinco_larg=0.008, afundo=0.009 + 0.005 * i)  # used, not equally
         sc.location = (x, -0.11, deck_top); M.aplicar(sc, mats["linho"]); partes.append(sc)
         # back cushions are big knife-edge cushions (two panels sewn at the perimeter): thin crisp edge, full belly,
         # pointed top corners, leaning ≈ 8° on the straight back
         bc = almofada_solta(f"{nome}_encosto{i}", 1.0, mats["linho"], semente=20 + i, espessura=esp_enc,
-                            cheio=cheio_enc, largura=w - 0.012, altura=alt_enc, repuxo=0.03, perfil=2.2, raio=0.05)
+                            cheio=cheio_enc, largura=w - 0.012, altura=alt_enc, repuxo=0.04, perfil=2.2, raio=0.075,
+                            vincos=5, vinco_prof=0.006, vinco_larg=0.009, vinco_base=0.008, cair=0.03 + 0.008 * i)
         bc.location = (x, y_enc, z_enc)
         bc.rotation_euler = (math.radians(90) - incl_enc, 0, 0)
         partes.append(bc)

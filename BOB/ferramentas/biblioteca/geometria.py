@@ -5,6 +5,7 @@ upholstered piece: a crown on the faces (filling), a seam groove along the top a
 Units: metres; the object's origin is at its bottom centre unless said otherwise. Used by the pieces in
 `pecas_*.py` (DiscoverCasa interior design rulebook, `conhecimento/design/05-pecas.md` and `07-realismo-digital.md`)."""
 import math
+import random
 
 import bmesh
 import bpy
@@ -26,11 +27,15 @@ def _param(p, inner, half, edge_frac):
 
 def almofada(nome, sx, sy, sz, r, crown=0.0, crown_baixo=None, bulge=0.0, seam=0.0, seam_largura=0.05,
              rugas=0.0, semente=0, res=48, edge_frac=0.46, colecao=None, subdiv=1, frente=0.0, repuxo=0.0,
-             perfil=2.0, seam_baixo=True, pregas=0.0):
+             perfil=2.0, seam_baixo=True, pregas=0.0, vincos=0, vinco_prof=0.003, vinco_larg=0.006,
+             vinco_base=0.0, cair=0.0, afundo=0.0):
     """A tailored cushion / upholstered block of size sx × sy × sz (x width, y depth, z height), edge radius r.
     crown: how much the top swells (m); crown_baixo: the bottom (default crown × 0.25); bulge: the sides;
     seam: depth of the seam groove on the top (and bottom, seam_baixo) perimeter; rugas: wrinkle amplitude (m);
-    perfil: shape of the swelling — 2 a dome, 3–4 a full 'fluffy' belly that stays high and falls near the edges."""
+    perfil: shape of the swelling — 2 a dome, 3–4 a full 'fluffy' belly that stays high and falls near the edges.
+    Imperfections (lesson L21): vincos = number of soft creases running in from the corners of the top face;
+    vinco_base = depth of a compression crease across the face near its −y edge (where a back cushion meets the seat);
+    cair = how far the +y end droops towards +z (a back cushion's top falling forward); afundo = sitting dent depth."""
     hx, hy, hz = sx / 2, sy / 2, sz / 2
     r = min(r, hx * 0.98, hy * 0.98, hz * 0.98)
     ix, iy, iz = hx - r, hy - r, hz - r
@@ -40,6 +45,18 @@ def almofada(nome, sx, sy, sz, r, crown=0.0, crown_baixo=None, bulge=0.0, seam=0
     bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=res, use_grid_fill=True)
     bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-6)
     seed = Vector((semente * 7.13, semente * 3.71, semente * 1.93))
+    rnd = random.Random(semente * 9973 + 17)
+    segs = []
+    for _ in range(vincos):          # soft creases: from near a corner towards the middle, tapered at both ends
+        x0 = rnd.choice((-1, 1)) * hx * rnd.uniform(0.70, 0.95)
+        y0 = rnd.choice((-1, 1)) * hy * rnd.uniform(0.70, 0.95)
+        a = math.atan2(-y0, -x0) + rnd.uniform(-0.45, 0.45)
+        segs.append((x0, y0, math.cos(a), math.sin(a), rnd.uniform(0.3, 0.6) * 2 * min(hx, hy), rnd.uniform(0.6, 1.0),
+                     vinco_larg * rnd.uniform(0.8, 1.4)))
+    if vinco_base:                   # one long compression crease across the face, slightly irregular
+        segs.append((-hx * 0.92, -hy * 0.70, 1.0, rnd.uniform(-0.04, 0.04), 2 * hx * 0.92, vinco_base / vinco_prof,
+                     vinco_larg * 1.6))
+    dente = (rnd.uniform(-0.12, 0.12) * hx, -hy * rnd.uniform(0.05, 0.25))
     for v in bm.verts:
         p = v.co
         q = Vector((_param(p.x, ix, hx, edge_frac), _param(p.y, iy, hy, edge_frac), _param(p.z, iz, hz, edge_frac)))
@@ -76,10 +93,21 @@ def almofada(nome, sx, sy, sz, r, crown=0.0, crown_baixo=None, bulge=0.0, seam=0
             # creases gather towards the corners of the boxing, flatter on the panels
             canto = (1 - ux * 0.7) * (1 - uy * 0.7)
             off += rugas * w * (0.35 + 0.65 * (1 - abs(n.z))) * (0.6 + 0.8 * canto)
+        if segs and n.z > 0:
+            for (x0, y0, dx, dy, L, s, wv) in segs:
+                px, py = pos.x - x0, pos.y - y0
+                tt = px * dx + py * dy
+                if 0.0 < tt < L:
+                    dd = -px * dy + py * dx
+                    off -= vinco_prof * s * math.sin(math.pi * tt / L) * math.exp(-(dd / wv) ** 2) * n.z
+        if afundo and n.z > 0:   # where people sit: a broad, shallow dent towards the front
+            off -= afundo * n.z * math.exp(-(((pos.x - dente[0]) / (hx * 0.55)) ** 2 + ((pos.y - dente[1]) / (hy * 0.5)) ** 2))
         if pregas:   # vertical puckers on the boxing, like the gathered front of a filled seat cushion (REF-CQ-04)
             pl = noise.noise(Vector((pos.x * 38.0, pos.y * 38.0, pos.z * 3.0)) + seed * 1.7)
             off += pregas * pl * (1 - abs(n.z)) * (0.5 + 0.5 * uz)
         p2 = pos + n * off
+        if cair:     # the upper end of a standing cushion slumps forward under its own weight
+            p2.z += cair * max(0.0, q.y / hy) ** 2
         if repuxo:   # pillows: the edges pull in between the corners as the belly fills (concave sides, 'ears')
             p2.x *= 1 - repuxo * (1 - (c.y / iy) ** 2 if iy > 1e-6 else 1)
             p2.y *= 1 - repuxo * (1 - (c.x / ix) ** 2 if ix > 1e-6 else 1)

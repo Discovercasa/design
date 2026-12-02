@@ -1647,3 +1647,12 @@ window; the book title is garbled, a typical sign of an AI-generated image — C
   - Downloaded 2026-12-01 into the local asset library `_trabalho/assets/polyhaven/` (not in Git): Poly Haven CC0 `wooden_bowl_01` (2k, 6,5 MB) and `wicker_basket_02` (2k, 10,2 MB); linked in the project's decoration spec: `dados/estilos.json`; `estado.md` updated by the caller.
   - The piece-library session was told: no stand-ins needed (see the Note in the previous entry).
 - Also shown to the user in the same message (work in progress, not for approval): stage 4 progress, the T3 shell built with `ferramentas/apartamentos/apartamento_real.py`. No user verdict on it yet: pending.
+> não ainda precisam de parecer mais almofadas, de ser mais fofos e ter mais grossura tal como na imagem, deves também ter algumas imperfeições para dar enhance no realismo (like creases,sun faded, ... these are just examples doesnt mean this would look good on the fabric of this couch, you could use this kinda of imperfections to enhance realism)
+- Verdict (user) on the thicker back cushions: not yet — they must look more like cushions, fluffier and thicker as in
+  REF-CQ-04; add imperfections that fit this fabric to raise realism (creases, sun fading… only as examples).
+  Filed: `design/11-licoes.md` L21; `07-realismo-digital.md` §12.7.
+- Done: back cushions as plump pillows (≈ 16 cm edge, ≈ 32 cm belly, round top drooping forward, pinched corners);
+  imperfections for washed linen in `geometria.almofada` (`vincos`, `vinco_base`, `cair`, `afundo`) and in
+  `materiais.textura` (`desgaste`: lighter where light falls, warmer deep in folds; off by default so the apartment shell
+  that reuses the module is unchanged); seat cushions dented unequally, creases from the corners. Close-up beside the
+  zoomed reference sent; the seat-front puckers are still subtler than REF-CQ-04.

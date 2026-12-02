@@ -60,7 +60,7 @@ def _pasta(nome):
 
 
 def textura(nome, ativo, tamanho_m, tinta=None, rug_mult=1.0, rug_add=0.0, normal=1.0, sheen=0.0, coat=0.0,
-            coat_rug=0.2, brilho=1.0, rot=0.0, variacao=0.0):
+            coat_rug=0.2, brilho=1.0, rot=0.0, variacao=0.0, desgaste=0.0):
     """A photographic material. tinta: recolour the texture keeping its variation (fabrics, plaster)."""
     m, bsdf = _novo(nome)
     if bsdf is None:
@@ -98,6 +98,33 @@ def textura(nome, ativo, tamanho_m, tinta=None, rug_mult=1.0, rug_add=0.0, norma
         nt.links.new(cor, ov.inputs["A"])
         nt.links.new(nz.outputs["Fac"], ov.inputs["B"])
         cor = ov.outputs["Result"]
+    if desgaste:   # lived-in fabric (lesson L21): a touch lighter/faded where light falls, warmer and darker deep in folds
+        geo = nt.nodes.new("ShaderNodeNewGeometry")
+        sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+        nt.links.new(geo.outputs["Normal"], sep.inputs["Vector"])
+        mz = nt.nodes.new("ShaderNodeMapRange")
+        mz.inputs["From Min"].default_value = 0.35
+        mz.inputs["From Max"].default_value = 1.0
+        nt.links.new(sep.outputs["Z"], mz.inputs["Value"])
+        fz = nt.nodes.new("ShaderNodeMath"); fz.operation = "MULTIPLY"; fz.inputs[1].default_value = desgaste
+        nt.links.new(mz.outputs["Result"], fz.inputs[0])
+        claro = nt.nodes.new("ShaderNodeHueSaturation")
+        claro.inputs["Saturation"].default_value = 0.82
+        claro.inputs["Value"].default_value = 1.07
+        nt.links.new(cor, claro.inputs["Color"])
+        m1 = nt.nodes.new("ShaderNodeMix"); m1.data_type = "RGBA"
+        nt.links.new(fz.outputs["Value"], m1.inputs["Factor"])
+        nt.links.new(cor, m1.inputs["A"]); nt.links.new(claro.outputs["Color"], m1.inputs["B"])
+        ao = nt.nodes.new("ShaderNodeAmbientOcclusion"); ao.samples = 8; ao.inputs["Distance"].default_value = 0.035
+        inv = nt.nodes.new("ShaderNodeMath"); inv.operation = "SUBTRACT"; inv.inputs[0].default_value = 1.0
+        nt.links.new(ao.outputs["AO"], inv.inputs[1])
+        fa = nt.nodes.new("ShaderNodeMath"); fa.operation = "MULTIPLY"; fa.inputs[1].default_value = desgaste * 2.2
+        nt.links.new(inv.outputs["Value"], fa.inputs[0])
+        m2 = nt.nodes.new("ShaderNodeMix"); m2.data_type = "RGBA"; m2.blend_type = "MULTIPLY"
+        m2.inputs["B"].default_value = _hex("#B9A487")
+        nt.links.new(fa.outputs["Value"], m2.inputs["Factor"])
+        nt.links.new(m1.outputs["Result"], m2.inputs["A"])
+        cor = m2.outputs["Result"]
     if brilho != 1.0:
         hsv = nt.nodes.new("ShaderNodeHueSaturation")
         hsv.inputs["Value"].default_value = brilho
