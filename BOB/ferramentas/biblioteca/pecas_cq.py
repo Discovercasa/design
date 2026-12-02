@@ -33,6 +33,9 @@ def mats_cq():
                                  sheen=0.6, variacao=0.2, desgaste=0.3),
         "boucle_creme": M.boucle("CQ_boucle_creme", "#CDBFA9", "#EFE6D7", laco_mm=6.0, relevo=0.9),
         "la_boucle": M.boucle("CQ_la_boucle_creme", "#B3A389", "#E2D6C2", laco_mm=10.0, relevo=1.8),
+        # honed (amaciado) travertine: matt-satin, open pores — not polished
+        "travertino": M.textura("CQ_travertino", "acg_Travertine009", 1.2, tinta="#D4C1A1", rug_mult=0.5, rug_add=0.42,
+                                normal=1.7, variacao=0.14, desgaste=0.15),
         "debrum_ferrugem": M.textura("CQ_debrum_ferrugem", "rough_linen", 0.25, tinta="#7A3F27", rug_add=0.18, normal=1.6,
                                      sheen=0.35, variacao=0.15),
         "nogueira": M.textura("CQ_nogueira", "walnut_veneer", 1.0, tinta="#5C3F2B", rug_mult=0.6, rug_add=0.12,
@@ -209,4 +212,22 @@ def tapete_boucle(nome="CQ_tapete_boucle", largura=2.0, prof=2.0, mats=None, deb
         d = o.modifiers.new("ondas", "DISPLACE")
         d.texture, d.direction, d.texture_coords = ondas, "Z", "GLOBAL"
         d.strength, d.mid_level = 0.014, 0.0
+    return G.juntar(nome, partes)
+
+
+def mesa_centro_travertino(nome="CQ_mesa_centro_travertino", largura=1.00, prof=0.55, altura=0.36, mats=None):
+    """Honed travertine coffee table as REF-CQ-32 (PEC-CQ-31; Senhora da Hora T3 p_s_mesa_centro 1,00 × 0,55): a thick
+    rounded-rectangle top (≈ 6,5 cm, bullnose edge r ≈ 2,8 cm, plan corners r ≈ 9 cm) on two recessed slab legs with
+    rounded edges — all the same stone so it reads as one monolith. Origin: floor centre."""
+    mats = mats or mats_cq()
+    partes = []
+    topo_h = 0.065
+    topo = G.prisma_arredondado(nome + "_tampo", largura, prof, topo_h, 0.09, 0.028)
+    topo.location.z += altura - topo_h
+    M.aplicar(topo, mats["travertino"]); partes.append(topo)
+    perna_h = altura - topo_h + 0.004
+    for s in (-1, 1):
+        pe = G.prisma_arredondado(f"{nome}_pe{'E' if s < 0 else 'D'}", 0.11, prof * 0.68, perna_h, 0.035, 0.012)
+        pe.location.x = s * (largura / 2 - 0.20)
+        M.aplicar(pe, mats["travertino"]); partes.append(pe)
     return G.juntar(nome, partes)

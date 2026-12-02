@@ -805,3 +805,20 @@ he answers (`metodo-construtivo.md`). Condensed 2026-10-28 (history in git).
   2026-11-30, see registo). Lessons: `design/11-licoes.md` L10–L14. Sources: `design/10-discovercasa.md` §3.
   Pending: user asked «dá-me as paginas quando concluido» (2026-11-27) and «quando tiver done avisa» → deliver/notify;
   re-check the calibration after the re-bake. Status: told the user (answer given 2026-11-27/30).
+
+- **2026-12-02** — Two 3D research repos the user found, assessed for the interior library (nothing installed).
+  (1) **ShaderAgent** (VAST, SIGGRAPH Asia 2026; code MIT, preview scenes CC BY-NC-SA): a reference photo → an *editable*
+  Blender procedural node material, via an LLM designer writing a shader DSL, Cycles renders on canonical views, a
+  fine-tuned VLM scorer (Qwen3-VL-Reranker-8B + LoRA) for parameter search, and a critic. It is exactly our «material made
+  from a reference» rule (user 2026-11-26), but it needs a paid vision-LLM API (OpenAI/Gemini key, images sent out) and an
+  8B scorer that does not fit our GPUs (GTX 1050 Ti 4 GB here, RTX 2060 6 GB at home). Take the METHOD, not the stack:
+  canonical preview views (plane + light/dark ball) beside the reference crop, numeric tuning, a critic pass — Claude
+  plays designer and critic in our own Blender loop. Its lightweight MCP server (validate/render a DSL) could be tried
+  later — a new dependency, ask first.
+  (2) **TRELLIS.2** (Microsoft, MIT, 4B model): one image → a textured PBR mesh in seconds; needs Linux and ≥ 24 GB
+  VRAM — not runnable on our PCs. Useful only for small decor objects (ceramics, vases, sculptural pieces) as drafts,
+  via its free Hugging Face demo (images leave our machines — never client data) or rented cloud GPU (cents per object
+  — a cost decision for the user). Not for the main furniture: its meshes are dense, not dimensionally exact, with baked
+  textures; our parametric pieces keep exact sizes, clean topology, LODs and the approval loop. Copyright: generating a
+  replica of a photographed designer object is the same issue as modelling it by hand.
+  Status: told the user 2026-12-02; no action unless they want to try the TRELLIS.2 demo on decor objects.

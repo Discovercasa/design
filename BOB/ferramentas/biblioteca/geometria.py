@@ -227,3 +227,32 @@ def corpo_unico(nome, blocos, voxel=0.007, suavizar=6, colecao=None):
     sm.factor = 0.6
     sm.iterations = suavizar
     return ob
+
+
+def prisma_arredondado(nome, sx, sy, sz, r_planta, r_aresta, colecao=None, seg=12):
+    """A solid with a rounded-rectangle plan (corner radius r_planta) and rounded edges (radius r_aresta) — stone tops,
+    slabs, plinths. Built as a filled 2D curve, extruded and bevelled; origin at the bottom centre."""
+    r_aresta = min(r_aresta, sz / 2 * 0.98)
+    w, d = sx - 2 * r_aresta, sy - 2 * r_aresta
+    rp = max(0.0005, min(r_planta - r_aresta, w / 2 * 0.98, d / 2 * 0.98))
+    pts = []
+    for cx, cy, a0 in ((w / 2 - rp, d / 2 - rp, 0), (-w / 2 + rp, d / 2 - rp, 90), (-w / 2 + rp, -d / 2 + rp, 180),
+                       (w / 2 - rp, -d / 2 + rp, 270)):
+        for i in range(seg + 1):
+            a = math.radians(a0 + 90 * i / seg)
+            pts.append((cx + rp * math.cos(a), cy + rp * math.sin(a)))
+    cu = bpy.data.curves.new(nome, "CURVE")
+    cu.dimensions = "2D"
+    cu.fill_mode = "BOTH"
+    sp = cu.splines.new("POLY")
+    sp.points.add(len(pts) - 1)
+    for p, (x, y) in zip(sp.points, pts):
+        p.co = (x, y, 0, 1)
+    sp.use_cyclic_u = True
+    cu.extrude = max(0.0, sz / 2 - r_aresta)
+    cu.bevel_depth = r_aresta
+    cu.bevel_resolution = 5
+    ob = bpy.data.objects.new(nome, cu)
+    (colecao or bpy.context.scene.collection).objects.link(ob)
+    ob.location.z = sz / 2
+    return ob

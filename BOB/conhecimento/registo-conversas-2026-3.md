@@ -1675,3 +1675,13 @@ window; the book title is garbled, a typical sign of an AI-generated image — C
   `pecas_cq.tapete_boucle()` — warm-cream bouclé wool, flat rust binding tape, 12 mm, gentle ripple; close-up v1 beside
   REF-BR-14 (closest reference: ivory wool rug; none with a binding) sent for approval. The throw blanket comes with the
   decor pieces.
+> Sim, aprovado
+- Verdict (user): the bouclé rug v1 is approved. Filed: `design/12-pecas-aprovadas.md`. Next: the travertine coffee table.
+- Done: `pecas_cq.mesa_centro_travertino()` (PEC-CQ-31 / T3 p_s_mesa_centro, 1,00 × 0,55 × 0,36): honed travertine
+  (acg_Travertine009, matt-satin, open pores), thick top with a bullnose edge on two recessed slab legs, as REF-CQ-32;
+  `geometria.prisma_arredondado` (rounded plan + rounded edges). Close-up v1 sent (a polished-looking first try was
+  corrected to honed before sending).
+> https://github.com/VAST-AI-Research/ShaderAgent and https://github.com/microsoft/trellis.2 are 2 repos i saw for 3D stuff, tell me if they help you with anything?
+- Answer: see `conhecimento/insights.md` 2026-12-02 (ShaderAgent: reference photo → editable Blender procedural
+  material, MIT code, needs a paid vision-LLM API and an 8B scorer model; TRELLIS.2: image → textured 3D mesh, MIT,
+  needs Linux + a 24 GB GPU). Nothing installed or downloaded.
