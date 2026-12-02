@@ -40,6 +40,8 @@ def mats_cq():
         "latao": M.metal_escovado("CQ_latao_escovado", "#B48A52", 0.32, 0.7),
         "abajur": M.abajur_linho("CQ_abajur_linho", "#DCCBAE", 0.42),
         "opalino": M.simples("CQ_difusor_opalino", "#FBF3E6", rug=0.35, emissao="#FFD7A3", forca=4.0),
+        "vidro_ambar": M.vidro("CQ_vidro_ambar", "#C9822F", 0.04),
+        "filamento": M.simples("CQ_filamento", "#FFE2B0", rug=0.3, emissao="#FFB866", forca=25.0),
         "debrum_ferrugem": M.textura("CQ_debrum_ferrugem", "rough_linen", 0.25, tinta="#7A3F27", rug_add=0.18, normal=1.6,
                                      sheen=0.35, variacao=0.15),
         "nogueira": M.textura("CQ_nogueira", "walnut_veneer", 1.0, tinta="#5C3F2B", rug_mult=0.6, rug_add=0.12,
@@ -305,4 +307,35 @@ def pendente_linear(nome="CQ_pendente_linear", comprimento=1.10, altura_base=1.5
         M.aplicar(flor, mats["latao"]); partes.append(flor)
     partes.append(_luz(nome + "_luz", "AREA", 35, (0, 0, altura_base - 0.005), (comprimento - 0.05, 0.04),
                        rot=(math.radians(180), 0, 0)))
+    return G.juntar(nome, partes)
+
+
+def pendente_globo(nome="CQ_pendente_globo", diametro=0.20, altura_base=1.65, teto=2.50, mats=None):
+    """Small pendant for the kitchen pass-through (T3 p_k_pendente, user 2026-12-02: «3 globos, âmbar»): an amber glass
+    globe Ø 0,20 with a filament bulb inside (2700 K), a short brass neck, a thin brass rod and a ceiling rose.
+    altura_base = height of the globe's bottom (≈ 0,75 above a 0,90 counter); origin: floor below it."""
+    mats = mats or mats_cq()
+    partes = []
+    r = diametro / 2
+    zc = altura_base + r
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=r, segments=64, ring_count=32, location=(0, 0, zc))
+    g = bpy.context.active_object
+    g.name = nome + "_globo"
+    sol = g.modifiers.new("vidro", "SOLIDIFY"); sol.thickness = 0.003; sol.offset = -1
+    bpy.ops.object.shade_smooth()
+    M.aplicar(g, mats["vidro_ambar"]); partes.append(g)
+    pesc = G.prisma_arredondado(nome + "_pescoco", 0.045, 0.045, 0.045, 0.0225, 0.004)
+    pesc.location.z += zc + r - 0.012
+    M.aplicar(pesc, mats["latao"]); partes.append(pesc)
+    haste = G.tubo(nome + "_haste", [Vector((0, 0, zc + r + 0.03)), Vector((0, 0, teto - 0.01))], 0.004, res=6)
+    M.aplicar(haste, mats["latao"]); partes.append(haste)
+    flor = G.prisma_arredondado(nome + "_florao", 0.09, 0.09, 0.015, 0.045, 0.004)
+    flor.location.z = teto - 0.015
+    M.aplicar(flor, mats["latao"]); partes.append(flor)
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.022, segments=24, ring_count=12, location=(0, 0, zc + 0.01))
+    fil = bpy.context.active_object
+    fil.name = nome + "_filamento"
+    fil.scale = (0.8, 0.8, 1.3)
+    M.aplicar(fil, mats["filamento"]); partes.append(fil)
+    partes.append(_luz(nome + "_lampada", "POINT", 14, (0, 0, zc), 0.015))
     return G.juntar(nome, partes)

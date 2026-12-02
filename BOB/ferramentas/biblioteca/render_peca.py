@@ -169,6 +169,16 @@ def cena_cq_sala(sc):
     mc.location = (0.05, -0.34, 0.012)                       # on the rug, ≈ 42 cm in front of the sofa
     cp = pecas_cq.candeeiro_pe(mats=mats)
     cp.location = (1.42, 1.30, 0.0)                          # beside the sofa's right arm
+    # kitchen pass-through stand-in (context only, not a library piece): a 1,60 × 0,60 × 0,90 counter + 3 amber globes
+    bal = G.prisma_arredondado("contexto_balcao", 0.60, 1.60, 0.90, 0.01, 0.004)
+    bal.location = (-1.85, 0.95, 0.0)
+    M.aplicar(bal, mats["nogueira"])
+    tampo = G.prisma_arredondado("contexto_tampo", 0.64, 1.64, 0.02, 0.01, 0.004)
+    tampo.location = (-1.85, 0.95, 0.90)
+    M.aplicar(tampo, mats["travertino"])
+    for k, y in enumerate((0.45, 0.95, 1.45)):
+        gl = pecas_cq.pendente_globo(nome=f"CQ_pendente_globo{k}", mats=mats, altura_base=1.65, teto=2.60)
+        gl.location = (-1.85, y, 0.0)
     cad = pecas_cq.cadeirao_moldura(mats=mats)
     cad.location = (1.80, -0.38, 0)
     cad.rotation_euler = (0, 0, math.radians(-128))          # facing the sofa, as in REF-CQ-24
@@ -181,6 +191,7 @@ def cena_cq_sala(sc):
         camara(sc, "mesa_centro_perto", (1.30, -1.95, 0.88), (0.05, -0.20, 0.17), 40, (1400, 1000)) + ("REF-CQ-32",),
         camara(sc, "candeeiros", (-0.65, -2.55, 1.35), (0.75, 0.55, 1.05), 30, (1400, 1000)) + ("REF-CQ-32",),
         camara(sc, "candeeiro_pe_perto", (0.45, -0.35, 1.05), (1.42, 1.30, 0.82), 35, (1000, 1400)) + ("REF-CQ-32",),
+        camara(sc, "balcao_globos", (-0.55, -0.85, 1.55), (-1.85, 0.95, 1.45), 35, (1000, 1300)) + (None,),
         camara(sc, "tapete_perto", (-0.45, -1.75, 0.62), (-1.05, -0.72, 0.02), 45, (1400, 1000)) + ("REF-BR-14",),
     ]
 

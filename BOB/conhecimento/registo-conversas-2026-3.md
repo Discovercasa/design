@@ -1712,3 +1712,18 @@ window; the book title is garbled, a typical sign of an AI-generated image — C
   glass globes → used for the kitchen pass-through pendants (the T3 spec already asks for small brass + amber-glass
   pendants there) — to confirm. Floor lamp approved. Coffee table → 1,50 × 0,90 (top 3,5 cm, height 0,32).
   Filed: `design/12-pecas-aprovadas.md`, L22 updated, L23.
+- Hub session: the 1,50 × 0,90 coffee table is placed in the T3 (0,45 to the sofa and to the TV unit, on the rug, check
+  clean); its window-side end is 0,26 m from the curtain (sliding window — reachable, the tightest spot of the room).
+  Floor lamp and dining-only pendant placed. Told the user.
+> 3 globos, âmbar
+> vai fazendo tudo no fim eu digo-te as alterações que quero em cada divisão através da forma mais eficaz que encontrares para me mostar
+- Decisions (user): kitchen pass-through pendants = 3 amber glass globes; NEW WAY OF WORKING — build all the remaining
+  pieces without stopping for per-piece approval (Claude does its own QC beside the references); at the end the user
+  gives the changes per room, shown in the most effective way Claude finds (a review page per room). Filed:
+  `design/10-discovercasa.md` §5 (approval loop note).
+> faz questão de indicar as medidas como me disseste na mesa, sinto que isso ajudou muito
+- Preference (user): always state each piece's measurements (as was done for the coffee table) — in captions, messages
+  and the per-room review. Filed: `design/10-discovercasa.md` §5; Claude memory `medidas-nas-pecas`.
+- Done: `pecas_cq.pendente_globo()` — amber glass globe Ø 0,20 (3 mm glass), filament bulb 2700 K, brass neck Ø 0,045,
+  rod Ø 0,008, rose Ø 0,09; bottom at 1,65 (≈ 0,75 above a 0,90 counter), `altura_base`, `teto`; three in a row at
+  0,50 spacing over a stand-in counter in the test scene (`cq_sala_balcao_globos.png`). Material `materiais.vidro`.

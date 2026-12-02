@@ -75,6 +75,15 @@ Rulebook v1.0 (2026-11-27). Not in the manual v1.0 — added for DiscoverCasa. T
 - Before showing anything: checklist `09-metodo-qualidade.md` §16.4–16.5 and, for a client page, a preview of the 3D and
   the 360° renders for approval before upload (client page standard).
 
+- (2026-12-02) Batch mode, user: «vai fazendo tudo no fim eu digo-te as alterações que quero em cada divisão através
+  da forma mais eficaz que encontrares para me mostar» — after the first approved pieces, the rest of a room is built
+  without per-piece stops (Claude's own QC beside the references, lessons applied), then shown per room for the
+  user's changes in one pass.
+
+- (2026-12-02) Always show each piece's measurements (overall W × D × H and the key ones — seat height, top thickness,
+  shade Ø…) in captions, messages and the per-room review — user: «faz questão de indicar as medidas como me disseste
+  na mesa, sinto que isso ajudou muito».
+
 ## 6. Open items
 - Styles to do first and their references (user, in progress: folder `_trabalho/referencias/`).
 - Brands and models of sanitary ware, taps and appliances (user, with the prompt to analyse the images).

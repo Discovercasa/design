@@ -285,3 +285,18 @@ def abajur_linho(nome, tinta="#E8DCC6", translucidez=0.55):
     nt.links.new(tr.outputs["BSDF"], mix.inputs[2])
     nt.links.new(mix.outputs["Shader"], out.inputs["Surface"])
     return m
+
+
+def vidro(nome, cor="#C77A2C", rug=0.03, ior=1.5):
+    """Coloured glass (amber by default): full transmission, tinted, nearly smooth."""
+    m, bsdf = _novo(nome)
+    if bsdf is None:
+        return m
+    bsdf.inputs["Base Color"].default_value = _hex(cor)
+    bsdf.inputs["Roughness"].default_value = rug
+    bsdf.inputs["IOR"].default_value = ior
+    for k in ("Transmission Weight", "Transmission"):
+        if k in bsdf.inputs:
+            bsdf.inputs[k].default_value = 1.0
+            break
+    return m
