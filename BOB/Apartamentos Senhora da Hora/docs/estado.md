@@ -1,6 +1,6 @@
 # Apartamentos Senhora da Hora — status
 
-## ▶ Where we stopped (2026-12-01)
+## ▶ Where we stopped (2026-12-02)
 **Stage 3 approved** (user: «Aprovo e autorizo»): the three styles as on `modelos/estilos/Quadros_estilo.html`; the two
 CC0 textures downloaded into the local library (ambientCG `Travertine009` 2K, Poly Haven `hessian_230` 2k) and linked in
 `dados/estilos.json`. The minimalist sheet stays a draft with its defaults (no references sent yet); the T3 ceiling stays
@@ -19,11 +19,24 @@ GTX 1050 Ti) makes the whole T3 shell from plantas.json with the approved finish
 windows (sliding aluminium, quartzite sills), doors (lacquered, brass levers; walnut entrance), the pass-through sill,
 the kitchen and wardrobes from the layout (walnut fronts with shadow gaps, recessed plinths, grip groove, quartzite top,
 LED under the wall units), the garden view (scanned CC0 trees at the surveyed places, pushed off the facade by their
-measured box), sky light with window portals; internal previews in `modelos/real/t3_proposta/`. The library session's
-pieces so far: armchair `pecas_cq.cadeirao_moldura()` (approved), sofa `pecas_cq.sofa_baixo(mats=mats, largura=2.05,
-prof=0.95, altura=0.768, assentos=2)` (v4, waiting for the user's verdict). `--pecas` places the library's pieces at
-their layout boxes (BIBLIOTECA in the script: so far the living-room sofa). Still to do here: the other pieces as they
-arrive, the evening light with the lamps, exposure/white balance calibration, bake, the page with the 360° view.
+measured box), sky light with window portals; internal previews in `modelos/real/t3_proposta/`. `--pecas` places the
+library's pieces at their layout boxes (BIBLIOTECA, SEGUEM, AVULSOS, POUSADOS in the script): the living room, kitchen
+and master bedroom are assembled. The library session works in batch mode (the user reviews per room at the end).
+
+**T3 bathrooms (2026-12-02; the user, through the library session: generic sanitary ware now, brands later).** Split:
+the library makes the WCs, vanities, mirrors, screens, shower base, tub, rails, taps and towels; this session the
+finishes and placement. Built (`revestimentos()`): sand mineral lime paint #DDD0BC on every bath wall (no skirting);
+120 × 60 travertine-look porcelain, 2 mm joints, floor to ceiling on each face the shower base or the bath stands against
+(wc1: back wall + both sides over the 0,90 depth; wc2: back wall above the tub + both ends over 0,70), the joint grid
+centred on the fixture (no slivers); floors 60 × 60 centred; every tile (walls and the rectangular wet floors, the
+kitchen too) its own piece of stone (random texture offset per tile, so no vein runs across a joint). WC pre-walls 0,18 ×
+1,10 at the back of each WC box (wc1 x 4,17–4,35 z 1,10–1,65; wc2 x 4,45–4,63 z 0,85–1,40) with a porcelain shelf and a
+brass flush plate. Cameras `wc1`, `wc2`; `--luz_auxiliar` adds a test ceiling light for previews only. Open with the
+library: the wc1 glass panel 1 cm into the tile, who builds the wc2 tub's tiled apron (alcove 1,55, tub 1,50), and a
+recessed 2700 K IP65 downlight per bathroom (the spec has only backlit mirrors: the rooms have no window).
+
+Still to do here: place the bathroom pieces when their calls arrive (then q2, q3, hall, corridor), the evening light with
+the lamps, exposure/white balance calibration, bake, the page with the 360° view.
 
 **Next: stage 4, the pilot room (the T3 living room + its open kitchen), at the extending-table quality** — plan:
 1. The room shell from `plantas.json` (T3, "pro" walls): walls with openings, floor, ceiling, skirting, the east window

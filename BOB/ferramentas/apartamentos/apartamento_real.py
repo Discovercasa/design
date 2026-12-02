@@ -18,11 +18,12 @@ coordinates and eye height). Client data: the outputs stay local (git-ignored).
 import json
 import math
 import os
+import random
 import sys
 
 import bmesh
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 ARGV = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 PROJ, VAR = os.path.abspath(ARGV[0]), ARGV[1]
@@ -44,7 +45,9 @@ CAMARAS = {
     "t3": {"sala_entrada": ((9.25, 1.35, 1.5), (11.6, 5.9, 1.15), 18),
            "sala_janela": ((9.65, 6.35, 1.55), (11.4, 1.6, 1.0), 18),
            "cozinha": ((7.65, 2.75, 1.6), (8.4, 6.4, 1.0), 18),
-           "quarto1": ((2.55, 3.0, 1.55), (0.6, 0.5, 0.8), 18)},
+           "quarto1": ((2.55, 3.0, 1.55), (0.6, 0.5, 0.8), 18),
+           "wc1": ((2.95, 1.5, 1.6), (4.3, 0.3, 0.95), 14),          # from the door: shower, WC
+           "wc2": ((5.35, 2.1, 1.6), (5.0, 0.0, 0.85), 14)},         # from the door: bath, WC
 }
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -93,6 +96,9 @@ MAT = {
     "junta": M.simples("AR_junta", "#CFC6B8", rug=0.9),
     "sombra": M.simples("AR_rasgo", "#2A231E", rug=0.7),
     "led": M.simples("AR_led", "#FFE2B8", rug=0.5, emissao="#FFD9A8", forca=6.0),
+    # bathrooms: sand mineral lime paint (between the warm white and the greige limewash) and the 120 x 60 wall tile
+    "parede_wc": M.textura("AR_cal_areia", "painted_plaster_wall", 2.0, tinta="#DDD0BC", normal=0.35, rug_add=0.25),
+    "revestimento_wc": material("revestimento WC", normal=0.5, rug_add=0.2),
 }
 vidro = bpy.data.materials.new("AR_vidro")
 vidro.use_nodes = True
@@ -183,15 +189,20 @@ def casca():
             mod = (1.2, 0.6) if d["id"].startswith("coz") else (0.6, 0.6)
             xs, zs = [p[0] for p in d["contorno"]], [p[1] for p in d["contorno"]]
             linhas = []
-            x = min(xs) + mod[0]
-            while x < max(xs) - 0.01:
+            if d["id"].startswith(MOLHADAS_PAREDE):  # baths: the layout centred between the wall faces (no slivers)
+                jx = _juntas(min(xs) + 0.05, max(xs) - 0.05, mod[0])
+                jz = _juntas(min(zs) + 0.05, max(zs) - 0.05, mod[1])
+            else:
+                jx = [min(xs) + mod[0] * k for k in range(1, 99) if min(xs) + mod[0] * k < max(xs) - 0.01]
+                jz = [min(zs) + mod[1] * k for k in range(1, 99) if min(zs) + mod[1] * k < max(zs) - 0.01]
+            for x in jx:
                 linhas.append((x - 0.001, min(zs), x + 0.001, max(zs), 0.0, 0.0006))
-                x += mod[0]
-            z = min(zs) + mod[1]
-            while z < max(zs) - 0.01:
+            for z in jz:
                 linhas.append((min(xs), z - 0.001, max(xs), z + 0.001, 0.0, 0.0006))
-                z += mod[1]
             caixas(f"juntas_{d['id']}", linhas, MAT["junta"], COL["casca"])
+            if len(d["contorno"]) == 4:            # a rectangle: every tile its own piece of stone (see ladrilhos)
+                ladrilhos(f"piso_{d['id']}", [(p, r, q, t, 0.0, 0.0004) for p, q in _tiras(min(xs), max(xs), jx)
+                                              for r, t in _tiras(min(zs), max(zs), jz)], MAT["ceramico"], COL["casca"])
     # the feature wall (limewash) behind the sofa: the living room's wall facing the sofa's back
     sofa = next((p for p in MOB if p["peca"] == "sofa" and p["divisao"] == "sala"), None)
     if sofa:
@@ -224,16 +235,48 @@ def rodapes(alt=0.07, esp=0.012):
         for a, b in segs:
             if b - a < 0.02:
                 continue
-            m = (a + b) / 2
-            if eixo == "x":
-                for zf, sg in ((z0, -1), (z1, 1)):
-                    if _numa_divisao(m, zf + sg * 0.05):
-                        lista.append((a, min(zf, zf + sg * esp), b, max(zf, zf + sg * esp), 0, alt))
-            else:
-                for xf, sg in ((x0, -1), (x1, 1)):
-                    if _numa_divisao(xf + sg * 0.05, m):
-                        lista.append((min(xf, xf + sg * esp), a, max(xf, xf + sg * esp), b, 0, alt))
+            for f, sg in (((z0, -1), (z1, 1)) if eixo == "x" else ((x0, -1), (x1, 1))):
+                for did, p, q in _trechos(eixo, f, sg, a, b):      # per room in front: none in the bathrooms
+                    if did.startswith(MOLHADAS_PAREDE):
+                        continue
+                    g0, g1 = sorted((f, f + sg * esp))
+                    lista.append((p, g0, q, g1, 0, alt) if eixo == "x" else (g0, p, g1, q, 0, alt))
     caixas("rodapes", lista, MAT["lacado"], COL["casca"])
+
+
+MOLHADAS_PAREDE = ("wc",)      # rooms whose walls get the wet-room finish (paint/tiles, no skirting)
+
+
+def _trechos(eixo, f, s, a, b):
+    """The runs of a wall face [a, b] (along the wall) by the room in front of it: [(room id, from, to)] — the line
+    5 cm in front of the face crossed with each room's outline (even-odd), so the runs end on the room limits."""
+    q = f + s * 0.05
+    out = []
+    for d in PL["divisoes"]:
+        c, us = d["contorno"], []
+        for i in range(len(c)):
+            p1, p2 = c[i], c[(i + 1) % len(c)]
+            u1, v1, u2, v2 = (p1[0], p1[1], p2[0], p2[1]) if eixo == "x" else (p1[1], p1[0], p2[1], p2[0])
+            if (v1 > q) != (v2 > q):
+                us.append(u1 + (u2 - u1) * (q - v1) / (v2 - v1))
+        us.sort()
+        for i in range(0, len(us) - 1, 2):
+            lo, hi = max(us[i], a), min(us[i + 1], b)
+            if hi - lo > 0.02:
+                out.append((d["id"], lo, hi))
+    return sorted(out, key=lambda t: t[1])
+
+
+def _juntas(lo, hi, passo, de=None, ate=None):
+    """Tile joints on the span [lo, hi]: a joint or a tile at the centre, whichever leaves the larger cut pieces at
+    both ends (a tie: the tile at the centre); the same grid extended over [de, ate]."""
+    c = (lo + hi) / 2
+    grade = lambda off, a, b: [c + off + k * passo for k in range(-80, 81) if a + 1e-3 < c + off + k * passo < b - 1e-3]
+    def pontas(off):
+        js = grade(off, lo, hi)
+        return (round(min(js[0] - lo, hi - js[-1]), 4) if js else hi - lo), off
+    _, off = max(pontas(0.0), pontas(passo / 2))
+    return grade(off, lo if de is None else de, hi if ate is None else ate)
 
 
 def _numa_divisao(px, pz):
@@ -246,6 +289,128 @@ def _numa_divisao(px, pz):
         if ins:
             return True
     return False
+
+
+# ------------------------------------------------------------------ bathrooms: wall finishes and pre-walls
+def _paineis(eixo, g0, g1, a, b, aberturas, y0=0.0, y1=None):
+    """Boxes covering the strip [a, b] of a wall face (g0..g1 across it) from y0 to y1, open at the doors and
+    windows of that wall (a window keeps the strip below its sill)."""
+    y1 = H if y1 is None else y1
+    C = (lambda p, q, u, v: (p, g0, q, g1, u, v)) if eixo == "x" else (lambda p, q, u, v: (g0, p, g1, q, u, v))
+    out, s = [], a
+    for o in sorted(aberturas, key=lambda o: o["r"][0]):
+        oa, ob = max(o["r"][0], a), min(o["r"][1], b)
+        if ob <= oa:
+            continue
+        if oa > s:
+            out.append(C(s, oa, y0, y1))
+        if o["k"] == "win" or (o.get("sill") or 0) > 0.05:
+            out.append(C(oa, ob, y0, min(o.get("sill", 0.9), y1)))
+        out.append(C(oa, ob, max(o.get("head", 2.1 if o["k"] != "open" else 2.25), y0), y1))
+        s = max(s, ob)
+    if b > s:
+        out.append(C(s, b, y0, y1))
+    return [c for c in out if c[5] - c[4] > 1e-4]
+
+
+def _faces_molhadas(did):
+    """Every wall face (sides and ends of each wall piece) in front of room `did`:
+    [(axis of the face, face coordinate, inward sign, from, to, the wall's openings)]."""
+    out = []
+    for w in PAREDES:
+        e, (x0, z0, x1, z1) = ret_parede(w)
+        o = w.get("o", [])
+        lados = [(e, f, s, a, b, o) for f, s in (((z0, -1), (z1, 1)) if e == "x" else ((x0, -1), (x1, 1)))
+                 for a, b in [((x0, x1) if e == "x" else (z0, z1))]]
+        e2 = "z" if e == "x" else "x"                       # the wall's two ends (a step between walls shows)
+        pontas = [(e2, f, s, a, b, []) for f, s in (((x0, -1), (x1, 1)) if e == "x" else ((z0, -1), (z1, 1)))
+                  for a, b in [((z0, z1) if e == "x" else (x0, x1))]]
+        for eixo, f, s, a, b, ab in lados + pontas:
+            out += [(eixo, f, s, p, q, ab) for d, p, q in _trechos(eixo, f, s, a, b) if d == did]
+    return out
+
+
+def revestimentos():
+    """The bathrooms: sand mineral lime paint on every wall face; 120 x 60 travertine-look porcelain (2 mm joints,
+    the layout centred on the shower or bath) floor to ceiling on each face a shower base or a bath stands against,
+    from the top of that fixture where it stands flush; the pre-wall of each wall-hung WC (0,18 deep x 1,10 high, the
+    WC box's width) with a porcelain shelf and a brass flush plate."""
+    tinta, ladrilho, juntas, pre, placas = [], [], [], [], []
+    for d in PL["divisoes"]:
+        if not d["id"].startswith(MOLHADAS_PAREDE):
+            continue
+        faces = _faces_molhadas(d["id"])
+        fixos = [p for p in MOB if p["divisao"] == d["id"] and p["peca"] in ("base_duche", "banheira")]
+        for eixo, f, s, a, b, ab in faces:
+            g0, g1 = sorted((f, f + s * 0.003))
+            tinta += _paineis(eixo, g0, g1, a, b, ab)
+            for fx in fixos:
+                al = fx["x"] if eixo == "x" else fx["z"]
+                perp = fx["z"] if eixo == "x" else fx["x"]
+                folga = min(abs(f - perp[0]), abs(f - perp[1]))
+                if folga > 0.06 or al[1] < a + 0.02 or al[0] > b - 0.02:
+                    continue                                   # this fixture does not stand against this face
+                lo = a if al[0] - a <= 0.07 else max(al[0], a)  # into the corner when the fixture fills the wall
+                hi = b if b - al[1] <= 0.07 else min(al[1], b)
+                topo = fx["y"][1]
+                y0 = topo if folga < 0.015 else 0.0             # flush: from the fixture's top; a gap: from the floor
+                t0, t1 = sorted((f + s * 0.003, f + s * 0.011))
+                filas = _juntas(topo, H, 0.6, y0, H)            # rows: the same on every face of this fixture
+                colunas = _juntas(max(al[0], a), min(al[1], b), 1.2, lo, hi)
+                for pan in _paineis(eixo, t0, t1, lo, hi, ab, y0):      # cut into tiles on the joints
+                    p0, p1 = (pan[0], pan[2]) if eixo == "x" else (pan[1], pan[3])
+                    ladrilho += [(m, t0, n, t1, u, v) if eixo == "x" else (t0, m, t1, n, u, v)
+                                 for u, v in _tiras(pan[4], pan[5], filas) for m, n in _tiras(p0, p1, colunas)]
+                j0, j1 = sorted((f + s * 0.011, f + s * 0.0115))
+                C = (lambda p, q, u, v: (p, j0, q, j1, u, v)) if eixo == "x" else (lambda p, q, u, v: (j0, p, j1, q, u, v))
+                for y in filas:
+                    juntas.append(C(lo, hi, y - 0.001, y + 0.001))
+                for q in colunas:
+                    juntas.append(C(q - 0.001, q + 0.001, y0, H))
+        for p in MOB:
+            if p["divisao"] != d["id"] or p["peca"] != "sanita":
+                continue
+            x0, x1, z0, z1 = p["x"][0], p["x"][1], p["z"][0], p["z"][1]
+            fr = p.get("frente")
+            c = {"x-": (x1 - 0.18, z0, x1, z1), "x+": (x0, z0, x0 + 0.18, z1),
+                 "z-": (x0, z1 - 0.18, x1, z1), "z+": (x0, z0, x1, z0 + 0.18)}[fr]
+            pre.append((*c, 0.0, 1.10))
+            ladrilho.append((c[0] - 0.01, c[1] - 0.01, c[2] + 0.01, c[3] + 0.01, 1.10, 1.12))   # porcelain shelf
+            cx, cz = (c[0] + c[2]) / 2, (c[1] + c[3]) / 2          # flush plate 0,22 x 0,15 on the pre-wall's front
+            sg = -1 if fr.endswith("-") else 1
+            frente = {"x-": c[0], "x+": c[2], "z-": c[1], "z+": c[3]}[fr]
+            g = sorted((frente, frente + sg * 0.006))
+            placas.append((g[0], cz - 0.11, g[1], cz + 0.11, 0.88, 1.03) if fr[0] == "x"
+                          else (cx - 0.11, g[0], cx + 0.11, g[1], 0.88, 1.03))
+    caixas("wc_tinta", tinta, MAT["parede_wc"], COL["casca"])
+    ladrilhos("wc_revestimento", ladrilho, MAT["revestimento_wc"], COL["casca"])
+    caixas("wc_juntas", juntas, MAT["junta"], COL["casca"])
+    caixas("wc_preparedes", pre, MAT["parede_wc"], COL["carpintarias"])
+    caixas("wc_placas", placas, MAT["latao"], COL["carpintarias"])
+    print(f"revestimentos: {len(tinta)} painéis de tinta, {len(ladrilho)} ladrilhos, {len(juntas)} juntas, "
+          f"{len(pre)} pré-paredes", flush=True)
+
+
+def _tiras(lo, hi, js):
+    """[lo, hi] cut at the joints js: [(from, to), ...]."""
+    p = [lo] + [j for j in js if lo + 1e-3 < j < hi - 1e-3] + [hi]
+    return list(zip(p[:-1], p[1:]))
+
+
+def ladrilhos(nome, celulas, mat, col):
+    """Each tile its own object with its origin moved at random: the library's textures are mapped on object
+    coordinates, so every tile shows another part of the stone and no vein runs on across a joint."""
+    rnd = random.Random(nome)
+    for i, c in enumerate(celulas):
+        bm = bmesh.new()
+        caixa(bm, *c)
+        if not bm.verts:
+            bm.free()
+            continue
+        ob = objeto(f"{nome}_{i:03d}", bm, mat, col)
+        off = Vector((rnd.uniform(0, 4), rnd.uniform(0, 4), rnd.uniform(0, 4)))
+        ob.data.transform(Matrix.Translation(-off))
+        ob.location = off
 
 
 # ------------------------------------------------------------------ windows and doors
@@ -712,6 +877,21 @@ def portais():
             ob.rotation_euler = (math.radians(90), 0, 0)     # emits along +Y in Blender = -z in the plan: into the room
 
 
+def luz_auxiliar():
+    """--luz_auxiliar: a 2700 K ceiling panel in each room without a window (the bathrooms), ONLY to check finishes
+    in a preview before the library's light fittings arrive; never in the delivered renders."""
+    for d in PL["divisoes"]:
+        if not d["id"].startswith(MOLHADAS_PAREDE):
+            continue
+        xs, zs = [p[0] for p in d["contorno"]], [p[1] for p in d["contorno"]]
+        ld = bpy.data.lights.new("aux_" + d["id"], "AREA")
+        ld.shape, ld.size, ld.size_y = "RECTANGLE", 0.6, 0.6
+        ld.energy, ld.color = 4.0, (1.0, 0.78, 0.55)
+        ob = bpy.data.objects.new(ld.name, ld)
+        CENA.collection.objects.link(ob)
+        ob.location = ((min(xs) + max(xs)) / 2, -(min(zs) + max(zs)) / 2, H - 0.02)     # points down by default
+
+
 def camara(nome, c):
     (px, pz, py), (tx, tz, ty), lente = c
     cd = bpy.data.cameras.new(nome)
@@ -726,6 +906,7 @@ def camara(nome, c):
 
 
 casca()
+revestimentos()
 vaos()
 carpintarias()
 exterior()
@@ -733,6 +914,8 @@ if "--pecas" in ARGV:
     pecas()
 luz()
 portais()
+if "--luz_auxiliar" in ARGV:
+    luz_auxiliar()
 cams = {k: camara(k, v) for k, v in CAMARAS.get(AP, {}).items()}
 if "--guardar" in ARGV:
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(SAIDA, "cena.blend"))
