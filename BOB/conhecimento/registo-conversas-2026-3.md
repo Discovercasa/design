@@ -1747,3 +1747,15 @@ window; the book title is garbled, a typical sign of an AI-generated image — C
 - Done (batch, kitchen decor): `D.tabua_cortar()` (walnut live-edge board 0,45 × 0,25 × 0,02, leaning), `D.jarra_colheres()`
   (matt white stoneware jar Ø 0,11 × 0,16, four wooden spoons), `D.fruteira()` (sand stoneware bowl Ø 0,30 × 0,09, three
   lemons, three oranges), `D.vasos_ervas()` (three terracotta pots Ø 0,13 × 0,12 with soil, basil and rosemary).
+- Done (batch, master bedroom q1, commit 4e64d31): `P.cabeceira_painel()` 2,20 × 0,06 × 1,15 with LED wash,
+  `P.cama_estofada()` base 1,66 × 1,96 × 0,30 + mattress 1,60 × 1,90 × 0,22, `P.mesa_cabeceira()` 0,45 × 0,40 × 0,50
+  (finger-pull drawer, open niche), `D.edredao()` (5 cm, falls 0,38/0,34, folded back 0,50), `D.manta_pes()` (rust band
+  0,60), `D.almofadas_cama()` (2 × 0,70 × 0,50, rust 0,50 × 0,50, bouclé lumbar 0,60 × 0,30), low lamp Ø 0,25 × 0,35,
+  `D.tela_tonal()` 0,80 × 0,60, `D.copo_agua()`, `D.estore_rolo()`; scene `cq_quarto` as mobiliario.json t3_proposta.
+  Rust linen darkened (#8A4224, read salmon-pink). Spoon heads fixed (read as discs). Per-room review page published
+  (private artifact, db collections `revisao` per piece and `divisoes` per room) — the user's answers are read from it.
+
+## 2026-12-02 (bathrooms)
+- User: «as casas de banho estão done ?» — Answer: not started (done: living, dining, kitchen decor, master bedroom;
+  left: wc1, wc2, q2, q3, hall, corridor). Bathroom sanitary ware and taps wait for the brands (task 185); asked whether
+  to go ahead with generic sanitary ware or wait for the brands. Filed: `design/10-discovercasa.md` §6 (open items).

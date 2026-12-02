@@ -391,8 +391,14 @@ def jarra_colheres(nome="CQ_jarra_colheres", mats=None):
         bpy.ops.mesh.primitive_uv_sphere_add(radius=0.03, segments=16, ring_count=8, location=topo)
         c = bpy.context.active_object
         c.name = f"{nome}_concha{k}"
+        # the head continues the handle (it read as a flat disc on a stick): long axis along the handle, flat face out
+        from mathutils import Matrix
+        d = (topo - base).normalized()
+        fora = Vector((math.cos(a), math.sin(a), 0.0))
+        fora = (fora - d * fora.dot(d)).normalized()
+        c.location = topo + d * 0.026
         c.scale = (0.85, 1.25, 0.28)
-        c.rotation_euler.z = a
+        c.rotation_euler = Matrix((d.cross(fora), d, fora)).transposed().to_euler()
         M.aplicar(c, mats["madeira_clara"]); partes.append(c)
     return G.juntar(nome, partes)
 

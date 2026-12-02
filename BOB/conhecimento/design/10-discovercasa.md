@@ -86,7 +86,9 @@ Rulebook v1.0 (2026-11-27). Not in the manual v1.0 — added for DiscoverCasa. T
 
 ## 6. Open items
 - Styles to do first and their references (user, in progress: folder `_trabalho/referencias/`).
-- Brands and models of sanitary ware, taps and appliances (user, with the prompt to analyse the images).
+- Brands and models of sanitary ware, taps and appliances (user, with the prompt to analyse the images). (2026-12-02) The
+  T3 bathrooms (wc1, wc2) wait on them — user asked «as casas de banho estão done ?»; asked: generic sanitary ware now, or
+  wait for the brands.
 - Web budget for the page 3D (load time, FPS on a mid-range phone) — measure on the first furnished test page.
 - Interior questions in `perguntas-por-obra.md` — propose to the user.
 - How heavy wall-hung pieces fix in our walls (method has no rule) — ask when a design depends on it.
