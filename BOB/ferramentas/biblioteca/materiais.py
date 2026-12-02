@@ -300,3 +300,178 @@ def vidro(nome, cor="#C77A2C", rug=0.03, ior=1.5):
             bsdf.inputs[k].default_value = 1.0
             break
     return m
+
+
+def ladrilho(nome, ativo, tamanho_m, larg=1.2, alt=0.6, junta=0.002, plano="xy", cor_junta="#CBBDA6", **kw):
+    """Tiles: a photographic stone texture (`textura` arguments in kw) in a stack-bond grid of larg × alt with joints of
+    `junta` (metres, object coordinates), the joints slightly recessed. plano: the two object axes the grid lies on —
+    "xy" for floors and for wall planes made flat and then turned (their own axes), "xz" / "yz" for solids standing in
+    the world axes (a bath front). Give `tamanho_m` a size that does not divide the tile, so tiles differ."""
+    if bpy.data.materials.get(nome):
+        return bpy.data.materials[nome]
+    m = textura(nome, ativo, tamanho_m, **kw)
+    nt = m.node_tree
+    bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    base = bsdf.inputs["Base Color"].links[0].from_socket
+    nor = bsdf.inputs["Normal"].links[0].from_socket
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(tc.outputs["Object"], sep.inputs["Vector"])
+    cmb = nt.nodes.new("ShaderNodeCombineXYZ")
+    a, b = {"xy": ("X", "Y"), "xz": ("X", "Z"), "yz": ("Y", "Z")}[plano]
+    nt.links.new(sep.outputs[a], cmb.inputs["X"])
+    nt.links.new(sep.outputs[b], cmb.inputs["Y"])
+    br = nt.nodes.new("ShaderNodeTexBrick")
+    br.offset = 0.0                                    # stack bond
+    br.inputs["Scale"].default_value = 1.0
+    br.inputs["Mortar Size"].default_value = junta
+    br.inputs["Mortar Smooth"].default_value = 0.2
+    br.inputs["Brick Width"].default_value = larg
+    br.inputs["Row Height"].default_value = alt
+    nt.links.new(cmb.outputs["Vector"], br.inputs["Vector"])
+    mix = nt.nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    nt.links.new(br.outputs["Fac"], mix.inputs["Factor"])
+    nt.links.new(base, mix.inputs["A"])
+    mix.inputs["B"].default_value = _hex(cor_junta)
+    nt.links.new(mix.outputs["Result"], bsdf.inputs["Base Color"])
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.invert = True
+    bump.inputs["Strength"].default_value = 0.5
+    bump.inputs["Distance"].default_value = 0.0015
+    nt.links.new(br.outputs["Fac"], bump.inputs["Height"])
+    nt.links.new(nor, bump.inputs["Normal"])
+    nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    return m
+
+
+def tabuas(nome, ativo, tamanho_m, largura_tabua=0.12, eixo="x", tinta=None, rug_mult=1.0, rug_add=0.0, normal=1.0,
+           coat=0.0, coat_rug=0.3, variacao_tabua=0.10, junta=0.0012, contraste=0.45, faixa=(0.0, 1.0), veios=0.0):
+    """Solid wood glued from staves (a table top as REF-CQ-06): the photographic veneer shifted and re-toned plank by
+    plank (`largura_tabua` wide, running along `eixo` "x" or "y"), with fine glue lines between the planks — a uniform
+    veneer read as fake (user 2026-12-02: «a textura pode ficar mais realista e mais próxima da imagem»)."""
+    m, bsdf = _novo(nome)
+    if bsdf is None:
+        return m
+    nt = m.node_tree
+    p = _pasta(ativo)
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(tc.outputs["Object"], sep.inputs["Vector"])
+    dv = nt.nodes.new("ShaderNodeMath")
+    dv.operation = "DIVIDE"
+    dv.inputs[1].default_value = largura_tabua
+    nt.links.new(sep.outputs["Y" if eixo == "x" else "X"], dv.inputs[0])
+    fl = nt.nodes.new("ShaderNodeMath")
+    fl.operation = "FLOOR"
+    nt.links.new(dv.outputs["Value"], fl.inputs[0])
+    wn = nt.nodes.new("ShaderNodeTexWhiteNoise")
+    wn.noise_dimensions = "1D"
+    nt.links.new(fl.outputs["Value"], wn.inputs["W"])
+    off = nt.nodes.new("ShaderNodeVectorMath")             # each plank samples another part of the veneer
+    off.operation = "SCALE"
+    off.inputs["Scale"].default_value = 3.7
+    nt.links.new(wn.outputs["Color"], off.inputs[0])
+    add = nt.nodes.new("ShaderNodeVectorMath")
+    add.operation = "ADD"
+    nt.links.new(tc.outputs["Object"], add.inputs[0])
+    nt.links.new(off.outputs["Vector"], add.inputs[1])
+    mp = nt.nodes.new("ShaderNodeMapping")
+    s = 1.0 / tamanho_m
+    mp.inputs["Scale"].default_value = (s, s, s)
+    if eixo == "y":
+        mp.inputs["Rotation"].default_value = (0, 0, 1.5707963)
+    nt.links.new(add.outputs["Vector"], mp.inputs["Vector"])
+    vec = mp.outputs["Vector"]
+    cor = _img(nt, os.path.join(p, "Diffuse.jpg"), vec).outputs["Color"]
+    if tinta:
+        bw = nt.nodes.new("ShaderNodeRGBToBW")
+        nt.links.new(cor, bw.inputs["Color"])
+        mr = nt.nodes.new("ShaderNodeMapRange")
+        mr.inputs["From Min"].default_value, mr.inputs["From Max"].default_value = faixa   # stretch a pale texture
+        mr.inputs["To Min"].default_value = 1.0 - contraste      # how much of the grain's light/dark survives the tint
+        mr.inputs["To Max"].default_value = 1.0 + contraste
+        nt.links.new(bw.outputs["Val"], mr.inputs["Value"])
+        mul = nt.nodes.new("ShaderNodeMix")
+        mul.data_type, mul.blend_type = "RGBA", "MULTIPLY"
+        mul.inputs["Factor"].default_value = 1.0
+        mul.inputs["A"].default_value = _hex(tinta)
+        nt.links.new(mr.outputs["Result"], mul.inputs["B"])
+        cor = mul.outputs["Result"]
+    hsv = nt.nodes.new("ShaderNodeHueSaturation")          # each plank a touch lighter / darker, warmer / cooler
+    mv = nt.nodes.new("ShaderNodeMapRange")
+    mv.inputs["To Min"].default_value = 1.0 - variacao_tabua
+    mv.inputs["To Max"].default_value = 1.0 + variacao_tabua
+    nt.links.new(wn.outputs["Value"], mv.inputs["Value"])
+    nt.links.new(mv.outputs["Result"], hsv.inputs["Value"])
+    mh = nt.nodes.new("ShaderNodeMapRange")
+    mh.inputs["To Min"].default_value = 0.49
+    mh.inputs["To Max"].default_value = 0.51
+    nt.links.new(wn.outputs["Value"], mh.inputs["Value"])
+    nt.links.new(mh.outputs["Result"], hsv.inputs["Hue"])
+    nt.links.new(cor, hsv.inputs["Color"])
+    cor = hsv.outputs["Color"]
+    if veios:                                              # long light/dark figure streaks within each plank
+        m2 = nt.nodes.new("ShaderNodeMapping")
+        m2.inputs["Scale"].default_value = (2.0, 18.0, 2.0) if eixo == "x" else (18.0, 2.0, 2.0)
+        nt.links.new(add.outputs["Vector"], m2.inputs["Vector"])
+        tn = nt.nodes.new("ShaderNodeTexNoise")
+        tn.inputs["Scale"].default_value = 1.0
+        tn.inputs["Detail"].default_value = 6.0
+        nt.links.new(m2.outputs["Vector"], tn.inputs["Vector"])
+        mv2 = nt.nodes.new("ShaderNodeMapRange")
+        mv2.inputs["From Min"].default_value, mv2.inputs["From Max"].default_value = 0.35, 0.65
+        mv2.inputs["To Min"].default_value, mv2.inputs["To Max"].default_value = 1.0 - veios, 1.0 + veios * 0.6
+        nt.links.new(tn.outputs["Fac"], mv2.inputs["Value"])
+        h2 = nt.nodes.new("ShaderNodeHueSaturation")
+        nt.links.new(mv2.outputs["Result"], h2.inputs["Value"])
+        nt.links.new(cor, h2.inputs["Color"])
+        cor = h2.outputs["Color"]
+    fr = nt.nodes.new("ShaderNodeMath")                    # distance to the nearest glue line, in metres
+    fr.operation = "FRACT"
+    nt.links.new(dv.outputs["Value"], fr.inputs[0])
+    inv = nt.nodes.new("ShaderNodeMath")
+    inv.operation = "SUBTRACT"
+    inv.inputs[0].default_value = 1.0
+    nt.links.new(fr.outputs["Value"], inv.inputs[1])
+    mn = nt.nodes.new("ShaderNodeMath")
+    mn.operation = "MINIMUM"
+    nt.links.new(fr.outputs["Value"], mn.inputs[0])
+    nt.links.new(inv.outputs["Value"], mn.inputs[1])
+    mm = nt.nodes.new("ShaderNodeMath")
+    mm.operation = "MULTIPLY"
+    mm.inputs[1].default_value = largura_tabua
+    nt.links.new(mn.outputs["Value"], mm.inputs[0])
+    mk = nt.nodes.new("ShaderNodeMapRange")
+    mk.inputs["From Max"].default_value = junta
+    mk.inputs["To Min"].default_value = 0.55
+    mk.inputs["To Max"].default_value = 0.0
+    nt.links.new(mm.outputs["Value"], mk.inputs["Value"])
+    jm = nt.nodes.new("ShaderNodeMix")
+    jm.data_type, jm.blend_type = "RGBA", "MULTIPLY"
+    jm.inputs["B"].default_value = _hex("#5A3A24")
+    nt.links.new(mk.outputs["Result"], jm.inputs["Factor"])
+    nt.links.new(cor, jm.inputs["A"])
+    nt.links.new(jm.outputs["Result"], bsdf.inputs["Base Color"])
+    rough = _img(nt, os.path.join(p, "Rough.jpg"), vec, cor=False)
+    mr2 = nt.nodes.new("ShaderNodeMath")
+    mr2.operation = "MULTIPLY_ADD"
+    mr2.inputs[1].default_value = rug_mult
+    mr2.inputs[2].default_value = rug_add
+    nt.links.new(rough.outputs["Color"], mr2.inputs[0])
+    nt.links.new(mr2.outputs["Value"], bsdf.inputs["Roughness"])
+    nor = _img(nt, os.path.join(p, "nor_gl.jpg"), vec, cor=False)
+    nm = nt.nodes.new("ShaderNodeNormalMap")
+    nm.inputs["Strength"].default_value = normal
+    nt.links.new(nor.outputs["Color"], nm.inputs["Color"])
+    bp = nt.nodes.new("ShaderNodeBump")
+    bp.invert = True
+    bp.inputs["Strength"].default_value = 0.3
+    bp.inputs["Distance"].default_value = 0.0008
+    nt.links.new(mk.outputs["Result"], bp.inputs["Height"])
+    nt.links.new(nm.outputs["Normal"], bp.inputs["Normal"])
+    nt.links.new(bp.outputs["Normal"], bsdf.inputs["Normal"])
+    if coat:
+        bsdf.inputs["Coat Weight"].default_value = coat
+        bsdf.inputs["Coat Roughness"].default_value = coat_rug
+    return m

@@ -5,6 +5,7 @@ Measurements in metres (user 2026-12-02: always state them)."""
 import math
 import os
 
+import bmesh
 import bpy
 from mathutils import Vector
 
@@ -94,7 +95,7 @@ def livro(nome, largura=0.30, prof=0.24, espessura=0.035, capa="tela_creme", mat
     capa_o = G.prisma_arredondado(nome + "_capa", largura, prof, espessura, 0.004, 0.0015)
     M.aplicar(capa_o, mats[capa]); partes.append(capa_o)
     pag = G.prisma_arredondado(nome + "_paginas", largura - 0.012, prof - 0.006, espessura - 0.006, 0.002, 0.001)
-    pag.location = (0.004, -0.004, 0.003)
+    pag.location = (0.004, -0.004, espessura / 2)
     M.aplicar(pag, mats["papel"]); partes.append(pag)
     return G.juntar(nome, partes)
 
@@ -209,15 +210,15 @@ def centro_mesa(nome="CQ_centro_mesa", mats=None):
     for k, (x, h) in enumerate(((-0.14, 0.15), (0.0, 0.22), (0.13, 0.28))):
         haste_h = h - 0.10
         base = G.prisma_arredondado(f"{nome}_base{k}", 0.075, 0.075, 0.012, 0.0375, 0.003)
-        base.location = (x, 0.0, 0.018)
+        base.location = (x, 0.0, 0.018 + 0.006)
         M.aplicar(base, mats["latao_velho"]); partes.append(base)
         hs = G.tubo(f"{nome}_haste{k}", [Vector((x, 0, 0.03)), Vector((x, 0, 0.018 + haste_h))], 0.008, res=6)
         M.aplicar(hs, mats["latao_velho"]); partes.append(hs)
         copo = G.prisma_arredondado(f"{nome}_copo{k}", 0.03, 0.03, 0.02, 0.015, 0.002)
-        copo.location = (x, 0, 0.018 + haste_h)
+        copo.location = (x, 0, 0.018 + haste_h + 0.01)
         M.aplicar(copo, mats["latao_velho"]); partes.append(copo)
         vela = G.prisma_arredondado(f"{nome}_vela{k}", 0.022, 0.022, 0.10, 0.011, 0.002)
-        vela.location = (x, 0, 0.018 + haste_h + 0.012)
+        vela.location = (x, 0, 0.018 + haste_h + 0.012 + 0.05)
         M.aplicar(vela, mats["cera"]); partes.append(vela)
     # the dry olive branch: a gently bent twig with narrow leaves in pairs
     pts = [Vector((-0.30 + 0.6 * i / 12, -0.15 + 0.03 * math.sin(i / 2.2), 0.008 + 0.006 * math.sin(i / 3)))
@@ -286,39 +287,74 @@ def cortinado_onda(nome="CQ_cortinado", largura=2.00, altura=2.48, passo=0.13, a
     return G.juntar(nome + "_raiz", [c])
 
 
-def manta_dobrada(nome="CQ_manta", largura=0.43, interior=0.25, exterior=0.65, mats=None):
-    """Sand wool-and-linen throw (T3: 1,30 × 1,70 folded → a strip ≈ 0,43 wide × 0,90 long, short fringe) draped ACROSS
-    a sofa arm: a flat run over the arm top, then rounding down both sides — a short end (0,25) into the seat, a long end
-    (0,65) towards the floor — with soft folds. Origin: the arm-top centre; the inner (seat) side is +x; width along y."""
+def manta_dobrada(nome="CQ_manta", largura=0.43, interior=0.25, exterior=0.55, mats=None, meio_braco=0.11, raio=0.075,
+                  franja=0.035):
+    """Sand wool-and-linen throw (T3: 1,30 × 1,70 folded → a strip ≈ 0,43 wide × 0,80 long, short fringe) draped ACROSS
+    a sofa arm and resting on it: its underside follows the arm — a flat run over the top, rounding over both edges with
+    the arm's radius (`raio`), then down its faces (`meio_braco` = half the arm width) — a short end (0,25) ending on the
+    seat cushion, a long end (0,55) down the outside, soft folds only outwards, a short fringe at both ends (the inner
+    one lying on the seat). User 2026-12-02: «tem de estar pousada, essa é a física».
+    Origin: the arm-top centre (the top of the upholstery); the inner (seat) side is +x; width along y."""
+    import random
     mats = mats or mats_deco()
     if "manta" not in mats:
         mats["manta"] = M.textura("CQ_manta_la_linho", "rough_linen", 0.45, tinta="#B89C78", rug_add=0.25,
                                   normal=1.2, sheen=0.6, variacao=0.2, desgaste=0.25)
     comp = interior + exterior
-    topo, raio = 0.08, 0.06
-    bpy.ops.mesh.primitive_grid_add(x_subdivisions=90, y_subdivisions=30, size=1)
+    topo = max(0.0, meio_braco - raio)                    # half of the flat run on the arm top
+    q = raio * math.pi / 2
+    esp = 0.009
+    bpy.ops.mesh.primitive_grid_add(x_subdivisions=110, y_subdivisions=30, size=1)
     m = bpy.context.active_object
     m.name = nome
-    for v in m.data.vertices:
-        tt = (v.co.x + 0.5) * comp - exterior               # −exterior … +interior along the strip
-        s = v.co.y * largura
+
+    def ponto(tt):
         sg = 1.0 if tt >= 0 else -1.0
         d = abs(tt) - topo
         if d <= 0:
-            X, Z = tt, 0.0
-        elif d <= raio * math.pi / 2:
-            X, Z = sg * (topo + raio * math.sin(d / raio)), -raio * (1 - math.cos(d / raio))
-        else:
-            X, Z = sg * (topo + raio), -raio - (d - raio * math.pi / 2)
-        pend = max(0.0, d) / 0.5                             # folds grow where the cloth hangs
-        dobra = 0.010 * math.sin(s * 38 + tt * 7) * min(1.0, pend) + 0.004 * math.sin(s * 90)
-        X += sg * abs(dobra) * 0.8
-        v.co = Vector((X, s, Z + dobra * 0.3))
-    sol = m.modifiers.new("espessura", "SOLIDIFY"); sol.thickness = 0.009; sol.offset = 1
+            return tt, 0.0, sg, 0.0
+        if d <= q:
+            return sg * (topo + raio * math.sin(d / raio)), -raio * (1 - math.cos(d / raio)), sg, 0.0
+        return sg * (topo + raio), -raio - (d - q), sg, d - q
+
+    for v in m.data.vertices:
+        tt = (v.co.x + 0.5) * comp - exterior             # −exterior … +interior along the strip
+        s = v.co.y * largura
+        X, Z, sg, pend = ponto(tt)
+        dobra = 0.010 * (0.5 + 0.5 * math.sin(s * 38 + tt * 7)) * min(1.0, pend / 0.3)
+        v.co = Vector((X + sg * dobra if pend > 0 else X, s, Z))
+    sol = m.modifiers.new("espessura", "SOLIDIFY"); sol.thickness = esp; sol.offset = 1   # thickness outwards
     sub = m.modifiers.new("suave", "SUBSURF"); sub.levels = sub.render_levels = 1
     bpy.ops.object.shade_smooth()
     M.aplicar(m, mats["manta"])
-    return G.juntar(nome + "_raiz", [m])
+    partes = [m]
+    if franja:
+        rnd = random.Random(17)
+        bm = bmesh.new()
+        for ponta, direcao in ((-exterior, Vector((0, 0, -1))), (interior, Vector((1.0, 0, -0.12)).normalized())):
+            X, Z, sg, _ = ponto(ponta)
+            X += sg * esp / 2
+            n = int(largura / 0.007)
+            for k in range(n):
+                y = -largura / 2 + (k + 0.5) * largura / n
+                L = franja * rnd.uniform(0.8, 1.15)
+                dv = (direcao + Vector((rnd.uniform(-0.12, 0.12), rnd.uniform(-0.12, 0.12), 0))).normalized()
+                a = Vector((X, y, Z))
+                b = a + dv * L
+                lado = Vector((0, 0.0012, 0))
+                fr = bm.faces.new([bm.verts.new(a - lado), bm.verts.new(a + lado), bm.verts.new(b + lado * 0.6),
+                                   bm.verts.new(b - lado * 0.6)])
+                fr.smooth = True
+        me = bpy.data.meshes.new(nome + "_franja")
+        bm.to_mesh(me)
+        bm.free()
+        fo = bpy.data.objects.new(nome + "_franja", me)
+        bpy.context.scene.collection.objects.link(fo)
+        sf = fo.modifiers.new("espessura", "SOLIDIFY"); sf.thickness = 0.002; sf.offset = 0
+        M.aplicar(fo, mats["manta"])
+        partes.append(fo)
+    return G.juntar(nome + "_raiz", partes)
+
 
 
 def _mats_cozinha(mats):
@@ -437,13 +473,14 @@ def fruteira(nome="CQ_fruteira", mats=None, semente=5):
     return G.juntar(nome, partes)
 
 
-def vasos_ervas(nome="CQ_ervas", mats=None):
-    """Three terracotta pots 0,13 x 0,12 with herbs (basil, rosemary, basil) under the kitchen window."""
+def vasos_ervas(nome="CQ_ervas", mats=None, tipos=("manjericao", "alecrim")):
+    """Terracotta pots Ø 0,13 x 0,12 with herbs, 0,16 apart along x: two by default (basil, rosemary) — user 2026-12-02:
+    «prefiro só ter um ou dois e posiciona-os melhor»; keep them well inside the worktop (one hung over the edge)."""
     import random
     mats = _mats_cozinha(mats or mats_deco())
     rnd = random.Random(11)
     partes = []
-    for k, (x, tipo) in enumerate(((-0.17, "manjericao"), (0.0, "alecrim"), (0.17, "manjericao"))):
+    for k, (x, tipo) in enumerate([((i - (len(tipos) - 1) / 2) * 0.16, t) for i, t in enumerate(tipos)]):
         bpy.ops.mesh.primitive_cone_add(vertices=40, radius1=0.05, radius2=0.065, depth=0.12, location=(x, 0, 0.06),
                                         end_fill_type="NOTHING")
         v = bpy.context.active_object
@@ -652,7 +689,7 @@ def tela_tonal(nome="CQ_tela_tonal", largura=0.80, altura=0.60, espessura=0.04, 
         manchas.inputs["Detail"].default_value = 3.0
         nt.links.new(tc.outputs["Object"], manchas.inputs["Vector"])
         cor = nt.nodes.new("ShaderNodeMix"); cor.data_type = "RGBA"
-        cor.inputs["A"].default_value = M._hex("#AE9A80"); cor.inputs["B"].default_value = M._hex("#DCCFBB")
+        cor.inputs["A"].default_value = M._hex("#8C7058"); cor.inputs["B"].default_value = M._hex("#B89D80")
         nt.links.new(manchas.outputs["Fac"], cor.inputs["Factor"])
         nt.links.new(cor.outputs["Result"], bsdf.inputs["Base Color"])
         # trowelled plaster: broad soft ridges (stretched noise) plus a fine sandy grain

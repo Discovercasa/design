@@ -224,3 +224,30 @@ Entry format:
 - Correction: approved for the dining table; the living-room scene no longer shows it.
 - Resulting guideline: [TEC] an approval render shows the piece in its real context (a pendant over its table, at its
   height) — never parked in another room for convenience. Filed in: none (execution error).
+
+### L24 — 2026-12-02 — floating and doubled parts: a solid's height set on its centre — execution error (user verdict)
+- Problem: on the per-room review the user saw «duas Tv's e o livro e o vaso estão a flutuar»: `prisma_arredondado` puts
+  its origin at mid-height and several pieces overwrote its location with a tuple, so the given height landed on the
+  centre — the TV screen sat half below its body (read as two TVs), the TV unit hung 17,5 cm low (its decor floated),
+  the book pages, sideboard doors and candlesticks were off too.
+- Correction: every such placement fixed (`+= base` or `base + h/2`); a checker lists `X.location = (…)` right after a
+  prism (`_trabalho` script `achar_prisma.py`, to fold into the render's loose-part check).
+- Resulting guideline: [TEC] place a prism by adding to its z, never by assigning a tuple; before showing a room, look for
+  anything floating or doubled in the wide view (contact = physics).
+
+### L25 — 2026-12-02 — cloth and decor must rest on their support — recurring principle (user verdict)
+- Problem: the throw on the sofa arm sat inside the arm and stood off its sides («tem de estar pousada, essa é a
+  física»); one herb pot hung over the worktop's end («um deles está a flutuar»).
+- Correction: the throw now follows the arm's section (flat top, the arm's corner radius, down both faces), its inner end
+  lying on the seat, fringe at both ends; herbs reduced to two pots well inside the worktop.
+- Resulting guideline: [OBR] a draped textile is built from the support's own section (its underside touches it); a
+  decor object's whole footprint sits on its support — check the edges, not only the centre.
+
+### L26 — 2026-12-02 — dining chair and table: follow the reference's anatomy, never pierce upholstery — execution error
+- Problem: the chairs were «muito diferentes da referência» (a thin wooden back band instead of REF-CQ-06's upholstered
+  curved shell) and «a madeira que suporta a parte superior está a entrar dentro da almofada»; the table read too
+  smooth («a textura pode ficar mais realista e mais próxima da imagem»).
+- Correction: chair rebuilt as REF-CQ-06 — an upholstered horseshoe band 0,13 × 0,06 on the rear legs, which stand behind
+  the seat cushion; taupe plush; the table top in 12 cm staves with per-plank tone and figure streaks (`M.tabuas`).
+- Resulting guideline: [TEC] model a reference piece's structure part by part (what carries what) and check that no
+  support passes through a cushion; solid-wood tops are planks, each a little different, never one uniform veneer.

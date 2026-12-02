@@ -21,6 +21,7 @@ from biblioteca import geometria as G  # noqa: E402
 from biblioteca import materiais as M  # noqa: E402
 from biblioteca import pecas_cq  # noqa: E402
 from biblioteca import decoracao_cq as D  # noqa: E402
+from biblioteca import casa_banho_cq as W  # noqa: E402
 
 REFS = os.path.join(BOB, "_trabalho", "referencias")
 
@@ -200,11 +201,12 @@ def cena_cq_sala(sc):
     l1.rotation_euler.z = math.radians(-90)
     pv, _ = D._importar("potted_plant_04", "CQ_vaso_tv"); pv.location = (3.12, -0.60, 0.60)
     cr = D.cortinado_onda(mats=md); cr.location = (-2.55, -0.35, 0.0); cr.rotation_euler.z = math.radians(90)
-    mn = D.manta_dobrada(mats=md); mn.location = (-1.04, 0.92, 0.625)
+    mn = D.manta_dobrada(mats=md); mn.location = (-1.04, 0.92, 0.636)     # on the arm top (body 0,64, smoothed)
+    ol, _ = D._importar("potted_plant_01", "CQ_oliveira_substituta"); ol.location = (-1.38, 1.38, 0.0)
     tb = D.tabua_cortar(mats=md); tb.location = (-2.05, 1.50, 0.92)
     jc = D.jarra_colheres(mats=md); jc.location = (-1.95, 1.20, 0.92)
     fr = D.fruteira(mats=md); fr.location = (-1.80, 0.75, 0.92)
-    ev = D.vasos_ervas(mats=md); ev.location = (-1.98, 0.30, 0.92); ev.rotation_euler.z = math.radians(90)
+    ev = D.vasos_ervas(mats=md); ev.location = (-2.0, 0.45, 0.92); ev.rotation_euler.z = math.radians(70)
     cad = pecas_cq.cadeirao_moldura(mats=mats)
     cad.location = (1.80, -0.38, 0)
     cad.rotation_euler = (0, 0, math.radians(-128))          # facing the sofa, as in REF-CQ-24
@@ -233,9 +235,10 @@ def cena_cq_jantar(sc):
     mats = pecas_cq.mats_cq()
     mesa = pecas_cq.mesa_jantar_oval(mats=mats)
     mesa.location = (0.0, 0.35, 0.0)
-    # chairs face the table: front row turned 180° (their front is −y), back row as built
-    for k, (x, y, rz) in enumerate(((-0.55, -0.27, 180), (0.0, -0.27, 180), (0.55, -0.27, 180),
-                                     (-0.55, 0.97, 0), (0.0, 0.97, 0), (0.55, 0.97, 0))):
+    # six chairs, two on each side and one at each end (user 2026-12-02: «2 de cada lado e 1 em cada ponta»);
+    # each faces the table (its front is −y)
+    for k, (x, y, rz) in enumerate(((-0.42, -0.27, 180), (0.42, -0.27, 180), (-0.42, 0.97, 0), (0.42, 0.97, 0),
+                                     (-1.02, 0.35, 90), (1.02, 0.35, -90))):
         c = pecas_cq.cadeira_jantar(nome=f"CQ_cadeira_jantar{k}", mats=mats)
         c.location = (x, y, 0.0)
         c.rotation_euler = (0, 0, math.radians(rz + (k * 7 % 5 - 2)))      # chairs never perfectly aligned
@@ -244,6 +247,7 @@ def cena_cq_jantar(sc):
     return [
         camara(sc, "jantar", (2.15, -1.75, 1.95), (0.0, 0.35, 0.55), 32, (1500, 1100)) + ("REF-CQ-06",),
         camara(sc, "cadeira_perto", (0.95, -1.25, 0.95), (0.0, -0.27, 0.55), 45, (1000, 1300)) + ("REF-CQ-06",),
+        camara(sc, "mesa_perto", (0.75, -0.55, 1.55), (-0.05, 0.40, 0.74), 35, (1400, 1000)) + ("REF-CQ-06",),
     ]
 
 
@@ -318,33 +322,161 @@ def cena_cq_quarto(sc):
     tap = pecas_cq.tapete_boucle(nome="CQ_tapete_quarto", largura=2.05, prof=1.55, mats=mats)
     tap.location = (0.595, -0.485, 0.0)
     cab = pecas_cq.cabeceira_painel(mats=mats)
-    cab.location = (0.27, 1.04 - 0.03, 0.0)                  # x 0 … 2,20 from the window wall
+    cab.location = (0.0, 1.04 - 0.03, 0.0)                   # as wide as the bed (user 2026-12-02)
     for f in (pecas_cq.cama_estofada(mats=mats), D.edredao(mats=md, parede="esq"), D.manta_pes(mats=md, parede="esq"),
               D.almofadas_cama(mats=md, cabeceira_y=0.972)):
         f.location = (0.0, 0.0, 0.012)                       # the bed stands on the rug
     mc = pecas_cq.mesa_cabeceira(mats=mats)
-    mc.location = (1.085, 1.04 - 0.30, 0.0)                  # 4 cm clear of the headboard
+    mc.location = (1.085, 1.04 - 0.20, 0.0)                  # against the wall: no headboard behind it now
     ct = D.candeeiro_mesa(nome="CQ_candeeiro_quarto", altura=0.35, abajur_d=0.25, abajur_h=0.15, base_r=0.065,
                           potencia=9, mats=md)
-    ct.location = (1.04, 0.83, 0.50)                         # at the back: a Ø 0,25 lamp in the middle leaves no room
-    l1 = D.livro("CQ_livro_q1", 0.22, 0.15, 0.03, "tela_creme", md); l1.location = (1.16, 0.64, 0.50)
+    ct.location = (1.04, 0.92, 0.50)                         # at the back: a Ø 0,25 lamp in the middle leaves no room
+    l1 = D.livro("CQ_livro_q1", 0.22, 0.15, 0.03, "tela_creme", md); l1.location = (1.16, 0.74, 0.50)
     l1.rotation_euler.z = math.radians(6)
-    l2 = D.livro("CQ_livro_q2", 0.20, 0.14, 0.025, "tela_ferrugem", md); l2.location = (1.165, 0.645, 0.53)
+    l2 = D.livro("CQ_livro_q2", 0.20, 0.14, 0.025, "tela_ferrugem", md); l2.location = (1.165, 0.745, 0.53)
     l2.rotation_euler.z = math.radians(-4)
-    cp = D.copo_agua(mats=md); cp.location = (0.945, 0.62, 0.50)
+    cp = D.copo_agua(mats=md); cp.location = (0.945, 0.72, 0.50)
     tt = D.tela_tonal(mats=md); tt.location = (0.0, 1.04 - 0.02, 1.40)
     es = D.estore_rolo(mats=md); es.location = (-0.83 + 0.035, 0.34, 2.25); es.rotation_euler.z = math.radians(90)
     return [
         camara(sc, "quarto", (1.25, -2.15, 1.45), (0.15, 0.55, 0.78), 24, (1600, 1100)) + ("REF-CQ-13",),
         camara(sc, "cama_perto", (1.45, -1.05, 1.10), (-0.05, 0.55, 0.62), 30, (1500, 1000)) + ("REF-CQ-13",),
         camara(sc, "almofadas", (0.55, -0.35, 0.98), (-0.05, 0.80, 0.72), 38, (1400, 1000)) + (None,),
-        camara(sc, "mesa_cabeceira", (0.35, -0.05, 0.98), (1.08, 0.74, 0.58), 36, (1100, 1300)) + (None,),
+        camara(sc, "mesa_cabeceira", (0.35, 0.02, 0.98), (1.08, 0.84, 0.58), 36, (1100, 1300)) + (None,),
         camara(sc, "pes_manta", (1.65, -2.0, 0.95), (0.2, -0.95, 0.38), 32, (1400, 1000)) + (None,),
         camara(sc, "estore", (1.6, -1.3, 1.45), (-0.83, 0.34, 1.55), 30, (1100, 1300)) + (None,),
     ]
 
 
-CENAS = {"cq_sala": cena_cq_sala, "cq_jantar": cena_cq_jantar, "cq_quarto": cena_cq_quarto}
+def wc_cq(sc, x0, x1, y0, y1, teto=2.50, azulejo=(), luzes=((0.0, 0.0),)):
+    """A bathroom shell for close-ups (context — the real walls and tiling are the apartment model's): sand lime-paint
+    walls, 60 × 60 travertine-effect floor tiles, a warm-white ceiling with 2700 K downlights at `luzes`, and wall strips
+    clad to the ceiling in 120 × 60 porcelain: `azulejo` = (side, a, b) with side 'n' (y1), 's' (y0), 'e' (x1),
+    'w' (x0) and a…b the span along that wall. Returns the lime-paint material (for pre-walls)."""
+    r90 = math.radians(90)
+    cal = M.textura("CQ_cal_areia", "plastered_wall_04", 1.6, tinta="#DCCDB6", rug_add=0.25, normal=0.5)
+    piso = M.ladrilho("CQ_gres_piso_60x60", "acg_Travertine009", 1.37, 0.6, 0.6, plano="xy", tinta="#D6C6AE",
+                      rug_mult=0.5, rug_add=0.35, normal=0.8)
+    gres = M.ladrilho("CQ_gres_parede_120x60", "acg_Travertine009", 1.37, 1.2, 0.6, plano="xy", tinta="#D6C6AE",
+                      rug_mult=0.5, rug_add=0.35, normal=0.8)
+    teto_m = M.textura("CQ_teto_branco", "painted_plaster_wall", 2.0, tinta="#EDE6DA", rug_add=0.2, normal=0.3)
+    cx, cy, w, d = (x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0
+    plano("piso", w, d, piso, loc=(cx, cy, 0))
+    plano("teto", w, d, teto_m, loc=(cx, cy, teto), rot=(math.pi, 0, 0))
+    plano("parede_n", w, teto, cal, loc=(cx, y1, teto / 2), rot=(r90, 0, 0))
+    plano("parede_s", w, teto, cal, loc=(cx, y0, teto / 2), rot=(r90, 0, 0))
+    plano("parede_e", d, teto, cal, loc=(x1, cy, teto / 2), rot=(r90, 0, r90))
+    plano("parede_w", d, teto, cal, loc=(x0, cy, teto / 2), rot=(r90, 0, r90))
+    for k, (lado, a, b) in enumerate(azulejo):
+        m_, c_ = (b - a), (a + b) / 2
+        if lado in "ns":
+            y = (y1 - 0.002) if lado == "n" else (y0 + 0.002)
+            plano(f"azulejo{k}", m_, teto, gres, loc=(c_, y, teto / 2), rot=(r90, 0, 0))
+        else:
+            x = (x1 - 0.002) if lado == "e" else (x0 + 0.002)
+            plano(f"azulejo{k}", m_, teto, gres, loc=(x, c_, teto / 2), rot=(r90, 0, r90))
+    aro = M.simples("contexto_aro_foco", "#F3EFE8", rug=0.4)
+    for k, (x, y) in enumerate(luzes):
+        bpy.ops.mesh.primitive_cylinder_add(vertices=32, radius=0.04, depth=0.004, location=(x, y, teto - 0.002))
+        disco = bpy.context.active_object
+        disco.name = f"foco{k}"
+        M.aplicar(disco, aro)
+        ld = bpy.data.lights.new(f"foco{k}", "SPOT")
+        ld.energy, ld.color = 80, pecas_cq.LUZ_2700K
+        ld.spot_size, ld.spot_blend, ld.shadow_soft_size = math.radians(115), 0.85, 0.03
+        lo = bpy.data.objects.new(f"foco{k}", ld); sc.collection.objects.link(lo)
+        lo.location = (x, y, teto - 0.01)
+    fill = bpy.data.lights.new("teto_difuso", "AREA")       # the light bouncing off a small bright room
+    fill.shape, fill.size, fill.size_y, fill.energy, fill.color = "RECTANGLE", w * 0.7, d * 0.7, 45, (1.0, 0.86, 0.70)
+    fo = bpy.data.objects.new("teto_difuso", fill); sc.collection.objects.link(fo)
+    fo.location = (cx, cy, teto - 0.02)
+    mundo(sc, 0.03)
+    return cal
+
+
+def cena_cq_wc1(sc):
+    """T3 bathroom 1 (shower), placed as mobiliario.json t3_proposta (its x → X − 3,60, z → Y − 1,10): level shower
+    across the far end behind a fixed glass, WC on its pre-wall, the vanity and mirror on the end wall, the towel rail
+    between them."""
+    cal = wc_cq(sc, -0.75, 0.75, -1.10, 1.10, azulejo=(("s", -0.75, 0.75), ("e", -1.10, -0.18), ("w", -1.10, -0.18)),
+                luzes=((0.0, -0.65), (0.0, 0.55)))
+    m = W.mats_wc()
+    pw = G.prisma_arredondado("contexto_preparede", 0.18, 0.55, 1.10, 0.004, 0.003)     # z 1,10–1,65 in the plan
+    pw.location.x, pw.location.y = 0.75 - 0.09, 0.275
+    M.aplicar(pw, cal)
+    bd = W.base_duche(mats=m); bd.location = (0, -0.65, 0); bd.rotation_euler.z = math.pi
+    rg = W.resguardo_vidro(mats=m, largura=0.80, base=0.02, parede="dir", barra=-0.90); rg.location = (0.35, -0.19, 0)
+    ch = W.chuveiro_conjunto(mats=m); ch.location = (0.25, -1.10, 0); ch.rotation_euler.z = math.pi
+    sa = W.sanita_suspensa(mats=m); sa.location = (0.57, 0.275, 0); sa.rotation_euler.z = math.radians(-90)
+    lv = W.lavatorio_suspenso(mats=m, largura=0.70, topo=0.88, cuba=(0.40, 0.30), cuba_x=-0.11)
+    lv.location = (-0.35, 1.10, 0)
+    tb = W.tabuleiro_travertino(mats=m); tb.parent = lv; tb.location = (0.22, -0.30, 0.88)
+    tb.rotation_euler.z = math.radians(90)
+    ds = W.doseador(mats=m); ds.parent = lv; ds.location = (0.22, -0.36, 0.895)
+    vl = D.vela_copo(mats=m); vl.parent = lv; vl.location = (0.22, -0.25, 0.895)
+    pl, _ = D._importar("potted_plant_04", "CQ_suculenta_wc1"); pl.parent = lv; pl.location = (0.24, -0.10, 0.88)
+    es = W.espelho_retroiluminado(mats=m, largura=0.60, altura=0.80, base=1.00); es.location = (-0.35, 1.10, 0)
+    tw = W.toalheiro_eletrico(mats=m, largura=0.45, altura=0.80, base=0.90); tw.location = (0.75, 0.825, 0)
+    tw.rotation_euler.z = math.radians(-90)
+    for nome_t, raio, frente, tras, mat, k in (("CQ_toalha_banho1", 0.026, 0.42, 0.30, "toalha_areia", 6),
+                                              ("CQ_toalha_banho2", 0.043, 0.36, 0.26, "toalha_areia", 6),
+                                              ("CQ_toalha_rosto", 0.026, 0.20, 0.15, "toalha_areia", 1)):
+        t = W.toalha_varao(nome_t, largura=0.38 if k == 6 else 0.34, frente=frente, tras=tras, raio=raio, mat=mat,
+                           mats=m, semente=k + int(raio * 100))
+        t.parent = tw
+        t.location = (0, -0.06, W.barra_z(0.90, 0.80, 7, k))
+    return [
+        camara(sc, "wc1", (-0.55, -0.55, 1.62), (0.15, 0.85, 0.95), 16, (1200, 1500)) + ("REF-CQ-28",),
+        camara(sc, "wc1_lavatorio", (0.25, -0.05, 1.45), (-0.30, 1.05, 1.05), 24, (1100, 1400)) + ("REF-CQ-28",),
+        camara(sc, "wc1_duche", (-0.45, 0.95, 1.65), (0.25, -0.95, 1.00), 18, (1100, 1400)) + ("REF-CQ-30",),
+        camara(sc, "wc1_sanita", (-0.55, -0.05, 1.25), (0.65, 0.55, 0.75), 22, (1400, 1100)) + (None,),
+    ]
+
+
+def cena_cq_wc2(sc):
+    """T3 bathroom 2 (bath), placed as mobiliario.json t3_proposta (x → X − 5,205, z → Y − 1,10): the built-in bath
+    across the far end with a glass screen at the shower end, WC back to back with wc1's, the compact vanity and its
+    rounded mirror, the towel rail on the near wall."""
+    cal = wc_cq(sc, -0.755, 0.755, -1.10, 1.10, azulejo=(("s", -0.755, 0.755), ("w", -1.10, -0.38),
+                                                        ("e", -1.10, -0.38)),
+                luzes=((0.0, -0.70), (0.0, 0.50)))
+    m = W.mats_wc()
+    pw = G.prisma_arredondado("contexto_preparede", 0.18, 0.55, 1.10, 0.004, 0.003)     # z 0,85–1,40 in the plan
+    pw.location.x, pw.location.y = -0.755 + 0.09, 0.025
+    M.aplicar(pw, cal)
+    bn = W.banheira_encastrada(mats=m, lado_ralo=1); bn.location = (0.0, -0.75, 0); bn.rotation_euler.z = math.pi
+    rg = W.resguardo_vidro(mats=m, largura=0.70, altura=1.45, base=0.55, parede="esq", barra=-0.60)
+    rg.location = (-0.395, -0.49, 0)
+    ch = W.chuveiro_conjunto(mats=m, lado_mao=-1); ch.location = (-0.755, -0.75, 0); ch.rotation_euler.z = math.radians(90)
+    bc = W.torneira_parede("CQ_bica_banheira", bica=0.20, mats=m); bc.location = (-0.755, -0.86, 0.75)
+    bc.rotation_euler.z = math.radians(90)
+    tt = W.tabuleiro_teca(mats=m); tt.location = (0.20, -0.75, 0.55); tt.rotation_euler.z = math.radians(90)
+    ep = W.esponja_natural(mats=m); ep.parent = tt; ep.location = (0.10, 0.03, 0.012)
+    fa = W.frasco_ambar(mats=m); fa.parent = tt; fa.location = (-0.12, -0.02, 0.012)
+    sa = W.sanita_suspensa(mats=m); sa.location = (-0.575, 0.025, 0); sa.rotation_euler.z = math.radians(90)
+    lv = W.lavatorio_suspenso(mats=m, largura=0.58, topo=0.85, cuba=(0.36, 0.28), cuba_x=0.0)
+    lv.location = (-0.755, 0.81, 0); lv.rotation_euler.z = math.radians(90)
+    ds = W.doseador(mats=m); ds.parent = lv; ds.location = (-0.235, -0.10, 0.85)
+    cp = W.copo_ceramica(mats=m); cp.parent = lv; cp.location = (0.235, -0.10, 0.85)
+    es = W.espelho_retroiluminado(mats=m, largura=0.52, altura=0.80, raio=0.08, base=1.00)
+    es.location = (-0.755, 0.81, 0); es.rotation_euler.z = math.radians(90)
+    tw = W.toalheiro_eletrico(mats=m, largura=0.30, altura=0.80, base=0.90); tw.location = (0.565, 1.10, 0)
+    for nome_t, raio, frente, tras, mat, k in (("CQ_toalha_branca1", 0.026, 0.42, 0.30, "toalha_branca", 6),
+                                              ("CQ_toalha_branca2", 0.043, 0.36, 0.26, "toalha_branca", 6),
+                                              ("CQ_toalha_crianca", 0.026, 0.22, 0.16, "toalha_ferrugem", 1)):
+        t = W.toalha_varao(nome_t, largura=0.26, frente=frente, tras=tras, raio=raio, mat=mat, mats=m,
+                           semente=k + int(raio * 100))
+        t.parent = tw
+        t.location = (0, -0.06, W.barra_z(0.90, 0.80, 7, k))
+    return [
+        camara(sc, "wc2", (0.55, 0.95, 1.62), (-0.30, -0.60, 0.80), 16, (1200, 1500)) + (None,),
+        camara(sc, "wc2_lavatorio", (0.45, 0.35, 1.45), (-0.70, 0.85, 1.05), 22, (1100, 1400)) + ("REF-CQ-29",),
+        camara(sc, "wc2_banheira", (0.55, 0.35, 1.30), (-0.20, -0.80, 0.55), 20, (1400, 1100)) + (None,),
+    ]
+
+
+CENAS = {"cq_sala": cena_cq_sala, "cq_jantar": cena_cq_jantar, "cq_quarto": cena_cq_quarto,
+         "cq_wc1": cena_cq_wc1, "cq_wc2": cena_cq_wc2}
 
 
 def main():

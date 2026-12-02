@@ -1759,3 +1759,31 @@ window; the book title is garbled, a typical sign of an AI-generated image — C
 - User: «as casas de banho estão done ?» — Answer: not started (done: living, dining, kitchen decor, master bedroom;
   left: wc1, wc2, q2, q3, hall, corridor). Bathroom sanitary ware and taps wait for the brands (task 185); asked whether
   to go ahead with generic sanitary ware or wait for the brands. Filed: `design/10-discovercasa.md` §6 (open items).
+- User (answer to «generic sanitary ware now, or wait for the brands?»): «Generic for now» — the T3 bathrooms are built
+  with generic sanitary ware and taps, swapped when the brands arrive (task 185). Filed: `design/10-discovercasa.md` §6.
+
+## 2026-12-02 (per-room review page — the user's answers, verbatim)
+- User (chat): «Já apontei tudo no documento de Revisão de interiores T3, só tenho uma questão, a cozinha é apenas aquela
+  bancada ???» — Answer: no, the brown counter was a stand-in; the real kitchen (walnut fronts, quartzite top, columns to
+  2,40, wall units with LED) is built by the apartment session — its preview was sent.
+- Approved («Está bom»): sofá, cadeirão, mesa de centro, candeeiro de pé, tapete, aparador, decoração da sala, pendente
+  linear (jantar), cama, edredão e manta, almofadas da cama, mesa de cabeceira, tela tonal, estore. Filed:
+  `design/12-pecas-aprovadas.md`.
+- Sala — cortinado/manta: «sofá tem uma manta do lado esquerdo que esta dentro do sofá e afastada dos lado, tem de estar
+  pousada, essa é a física» → throw rebuilt on the arm's section + fringe (L25).
+- Sala — móvel de TV: «tem duas Tv´s e o livro e o vaso estão a flutuar» → prism height bug fixed library-wide (L24).
+- Sala — notes: «avança com as tuas sugestões sobre o que podes melhorar também.» → olive stand-in `potted_plant_01`
+  (local CC0, no download), the throw's fringe; rust already darkened.
+- Jantar — mesa: «acho que a textura pode ficar mais realista e mais próxima da imagem, dá uns tweaks e vai comparando com
+  a imagem de referência que usaste» → staves material `M.tabuas` (L26).
+- Jantar — cadeira: «as cadeiras estão muito diferentes da referência e a madeira que suporta a parte superior está a
+  entrar dentro da almofada» → chair rebuilt as REF-CQ-06 (L26).
+- Jantar — notes: «sim avança com essa sugestão de ter 6 cadeiras, 2 de cada lado e 1 em cada ponta» → layout changed.
+- Cozinha — globos: «sobe só um pouco, ou seja ter  a base a 1,45» → contradictory (1,45 from the floor is 20 cm lower
+  than today's 1,65): asked whether 1,45 above the worktop or 1,85 from the floor. Pending.
+- Cozinha — decoração: «os vasos estão um bom detalhe mas prefiro só ter um ou dois e posiciona-os melhor e um deles está
+  a flutuar» → two pots inside the worktop (L25).
+- Quarto — cabeceira: «deve ser apenas da largura da cama e não da largura da cama+mesinha de cabeceira» → 1,66 wide,
+  the bedside table back against the wall (spec change: tell the apartment session).
+- Quarto — notes: «aplica as duas primeiras sugestões» → (1) tonal canvas in a darker clay; (2) lamp at the back of the
+  bedside table (already so).

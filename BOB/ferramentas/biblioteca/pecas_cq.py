@@ -53,6 +53,12 @@ def mats_cq():
         "nogueira": M.textura("CQ_nogueira", "walnut_veneer", 1.0, tinta="#5C3F2B", rug_mult=0.6, rug_add=0.12,
                               normal=0.7, coat=0.3, coat_rug=0.22),
         "carvalho_escuro": M.textura("CQ_carvalho_fumado", "oak_veneer_01", 1.83, tinta="#6E5640", rug_mult=0.8, normal=0.5),
+        # dining (REF-CQ-06): golden walnut staves for the table top, taupe plush for the chairs
+        "nogueira_tabuas": M.tabuas("CQ_nogueira_tabuas", "wood_table_001", 1.4, largura_tabua=0.12, tinta="#6E452A",
+                                    rug_mult=0.5, rug_add=0.3, normal=0.6, coat=0.1, coat_rug=0.35,
+                                    variacao_tabua=0.14, contraste=0.8, faixa=(0.25, 0.65), veios=0.45),
+        "veludo_taupe": M.textura("CQ_veludo_taupe", "velour_velvet", 0.28, tinta="#7D6C5C", rug_add=0.25, normal=0.8,
+                                  sheen=0.6, variacao=0.15),
         # bed linen (T3 q1): washed linen in warm white, a finer weave than the upholstery
         "lencol": M.textura("CQ_lencol_linho", "rough_linen", 0.55, tinta="#ECE5D8", rug_add=0.16, normal=1.1, sheen=0.5,
                             variacao=0.1, desgaste=0.12),
@@ -312,7 +318,7 @@ def pendente_linear(nome="CQ_pendente_linear", comprimento=1.10, altura_base=1.5
         cabo = G.tubo(f"{nome}_cabo{s}", [Vector((x, 0, altura_base + 0.05)), Vector((x, 0, teto - 0.01))], 0.0009, res=3)
         M.aplicar(cabo, mats["latao"]); partes.append(cabo)
         flor = G.prisma_arredondado(f"{nome}_florao{s}", 0.07, 0.07, 0.012, 0.035, 0.003)
-        flor.location = (x, 0, teto - 0.012)
+        flor.location = (x, 0, teto - 0.006)
         M.aplicar(flor, mats["latao"]); partes.append(flor)
     partes.append(_luz(nome + "_luz", "AREA", 35, (0, 0, altura_base - 0.005), (comprimento - 0.05, 0.04),
                        rot=(math.radians(180), 0, 0)))
@@ -359,7 +365,7 @@ def mesa_jantar_oval(nome="CQ_mesa_jantar_oval", comprimento=1.80, largura=0.90,
     topo_h = 0.045
     topo = G.prisma_arredondado(nome + "_tampo", comprimento, largura, topo_h, largura / 2, 0.015)
     topo.location.z += altura - topo_h
-    M.aplicar(topo, mats["nogueira_macica"]); partes.append(topo)
+    M.aplicar(topo, mats["nogueira_tabuas"]); partes.append(topo)       # staves 12 cm, as REF-CQ-06
     perna_h = altura - topo_h + 0.003
     for sx in (-1, 1):
         for sy in (-1, 1):
@@ -369,42 +375,47 @@ def mesa_jantar_oval(nome="CQ_mesa_jantar_oval", comprimento=1.80, largura=0.90,
     return G.juntar(nome, partes)
 
 
-def cadeira_jantar(nome="CQ_cadeira_jantar", largura=0.48, prof=0.52, altura=0.80, assento=0.46, mats=None):
-    """Dining chair (PEC-CQ-24; T3 p_s_cad, «costas curvas em nogueira, assento em bouclé creme»): four round tapered walnut
-    legs, a cream bouclé seat cushion on a slim walnut seat frame, and a curved walnut back band wrapping round the
-    sitter like a horseshoe, carried by the rear legs. Origin: floor centre; front −y."""
+def cadeira_jantar(nome="CQ_cadeira_jantar", largura=0.50, prof=0.50, altura=0.78, assento=0.46, mats=None,
+                   estofo="veludo_taupe"):
+    """Dining chair as REF-CQ-06 (PEC-CQ-24; T3 p_s_cad), 0,50 × 0,50 × 0,78, seat 0,46: a fully upholstered curved back —
+    a soft horseshoe band 0,13 high and 6 cm thick wrapping round the sitter and reaching forward past mid-seat — carried
+    by the walnut rear legs, a thick upholstered seat on a slim walnut frame, four round tapered walnut legs. The rear
+    legs stand BEHIND the seat cushion (user 2026-12-02: «muito diferentes da referência e a madeira que suporta a parte
+    superior está a entrar dentro da almofada»). Origin: floor centre; front −y."""
     mats = mats or mats_cq()
     partes = []
-    hw, hd = largura / 2, prof / 2
-    lx, ly = hw - 0.045, hd - 0.06
-    r_arco = math.hypot(lx, ly + 0.02)
-    banda_h, banda_e = 0.085, 0.024
+    est = mats[estofo]
+    banda_h, banda_e = 0.13, 0.06
     z_banda = altura - banda_h / 2
-    for sx in (-1, 1):
-        for sy, top in ((-1, assento - 0.04), (1, z_banda)):
-            # round walnut legs tapering towards the floor (Ø 3,2 cm at the seat → 2,2 cm at the foot)
-            bpy.ops.mesh.primitive_cone_add(vertices=24, radius1=0.011, radius2=0.016, depth=top,
-                                            location=(sx * lx, sy * ly, top / 2))
-            perna = bpy.context.active_object
-            perna.name = f"{nome}_perna{sx}{sy}"
-            bev = perna.modifiers.new("bisel", "BEVEL"); bev.width = 0.003; bev.segments = 2
-            bpy.ops.object.shade_smooth()
-            M.aplicar(perna, mats["nogueira_macica"]); partes.append(perna)
-    aro = G.prisma_arredondado(nome + "_aro_assento", largura - 0.06, prof - 0.08, 0.03, 0.03, 0.008)
-    aro.location.z = assento - 0.075
+    lxt, lyt = largura / 2 - 0.085, prof / 2 - 0.085          # rear legs
+    lxf, lyf = largura / 2 - 0.065, -prof / 2 + 0.05           # front legs
+    z_aro = assento - 0.075 - 0.025
+    for x, y, topo in ((lxf, lyf, z_aro + 0.012), (-lxf, lyf, z_aro + 0.012),
+                       (lxt, lyt, z_banda - banda_h / 2 + 0.025), (-lxt, lyt, z_banda - banda_h / 2 + 0.025)):
+        bpy.ops.mesh.primitive_cone_add(vertices=24, radius1=0.012, radius2=0.017, depth=topo, location=(x, y, topo / 2))
+        perna = bpy.context.active_object
+        perna.name = f"{nome}_perna{int(x * 100)}_{int(y * 100)}"
+        bev = perna.modifiers.new("bisel", "BEVEL"); bev.width = 0.003; bev.segments = 2
+        bpy.ops.object.shade_smooth()
+        M.aplicar(perna, mats["nogueira_macica"]); partes.append(perna)
+    frente, tras = -prof / 2 + 0.01, lyt + 0.015
+    aro = G.prisma_arredondado(nome + "_aro_assento", largura - 0.08, tras - frente - 0.02, 0.025, 0.03, 0.006)
+    aro.location.y = (tras + frente) / 2
+    aro.location.z += z_aro
     M.aplicar(aro, mats["nogueira_macica"]); partes.append(aro)
-    seat = G.almofada(nome + "_assento", largura - 0.05, prof - 0.06, 0.06, 0.025, crown=0.012, crown_baixo=0.0,
-                      bulge=0.004, rugas=0.002, res=30, semente=81)
-    seat.location.z = assento - 0.06
-    M.aplicar(seat, mats["boucle_creme"]); partes.append(seat)
-    # the back band: an arc of ≈ 230° through both rear legs, ends reaching forward past mid-seat
-    perfil = G.perfil_retangulo_arredondado(nome + "_perfil", banda_e, banda_h, 0.01)
-    a0, a1 = math.radians(-25), math.radians(205)
-    cy = -0.02
-    pts = [Vector((r_arco * math.cos(a0 + (a1 - a0) * i / 48), cy + r_arco * math.sin(a0 + (a1 - a0) * i / 48), z_banda))
-           for i in range(49)]
+    fim = lyt - 0.03                                         # the cushion stops in front of the rear legs
+    seat = G.almofada(nome + "_assento", largura - 0.06, fim - frente, 0.075, 0.03, crown=0.012, crown_baixo=0.0,
+                      bulge=0.005, rugas=0.002, res=30, semente=81)
+    seat.location = (0, (fim + frente) / 2, assento - 0.075)
+    M.aplicar(seat, est); partes.append(seat)
+    perfil = G.perfil_retangulo_arredondado(nome + "_perfil", banda_e, banda_h, 0.027)
+    cy = 0.02
+    r = math.hypot(lxt, lyt - cy)                           # the band runs through both rear legs
+    a0, a1 = math.radians(-30), math.radians(210)
+    pts = [Vector((r * math.cos(a0 + (a1 - a0) * i / 60), cy + r * math.sin(a0 + (a1 - a0) * i / 60), z_banda))
+           for i in range(61)]
     banda = G.tubo(nome + "_costas", pts, 0.01, perfil=perfil)
-    M.aplicar(banda, mats["nogueira_macica"]); partes.append(banda)
+    M.aplicar(banda, est); partes.append(banda)
     return G.juntar(nome, partes)
 
 
@@ -429,7 +440,7 @@ def aparador_canelado(nome="CQ_aparador_canelado", largura=1.60, prof=0.42, altu
     for i in range(portas):
         x0 = -(largura - 0.01) / 2 + folga + i * (pw + folga)
         porta = G.prisma_arredondado(f"{nome}_porta{i}", pw, 0.018, ph, 0.002, 0.002)
-        porta.location = (x0 + pw / 2, y_frente + 0.009, plinto_h + folga)
+        porta.location = (x0 + pw / 2, y_frente + 0.009, plinto_h + folga + ph / 2)
         M.aplicar(porta, mats["nogueira_macica"]); partes.append(porta)
         n = max(1, int(pw / flauta))
         passo = pw / n
@@ -455,13 +466,13 @@ def movel_tv_suspenso(nome="CQ_movel_tv", largura=1.60, prof=0.40, altura=0.35, 
     mats = mats or mats_cq()
     partes = []
     cx = G.prisma_arredondado(nome + "_caixa", largura, prof - 0.02, altura, 0.004, 0.003)
-    cx.location = (0, 0.01, base)
+    cx.location = (0, 0.01, base + altura / 2)       # prism origin: mid-height
     M.aplicar(cx, mats["nogueira_macica"]); partes.append(cx)
     n, folga = 3, 0.003
     fw = (largura - folga * (n + 1)) / n
     for i in range(n):
         f = G.prisma_arredondado(f"{nome}_frente{i}", fw, 0.02, altura - 2 * folga, 0.002, 0.002)
-        f.location = (-largura / 2 + folga + fw / 2 + i * (fw + folga), -prof / 2 + 0.01, base + folga)
+        f.location = (-largura / 2 + folga + fw / 2 + i * (fw + folga), -prof / 2 + 0.01, base + altura / 2)
         M.aplicar(f, mats["nogueira_macica"]); partes.append(f)
     led = G.prisma_arredondado(nome + "_led", largura - 0.12, 0.012, 0.006, 0.003, 0.002)
     led.location = (0, -prof / 2 + 0.09, base - 0.004)
@@ -481,16 +492,16 @@ def televisor(nome="CQ_tv", polegadas=65, mats=None):
     corpo = G.prisma_arredondado(nome + "_corpo", w, 0.028, h, 0.004, 0.002)
     M.aplicar(corpo, mats["tv_corpo"]); partes.append(corpo)
     ecra = G.prisma_arredondado(nome + "_ecra", w - 0.012, 0.002, h - 0.012, 0.002, 0.0005)
-    ecra.location = (0, -0.0145, 0.006)
+    ecra.location = (0, -0.0145, h / 2)              # the screen on the body, not below it
     M.aplicar(ecra, mats["ecra"]); partes.append(ecra)
     return G.juntar(nome, partes)
 
 
 # --- T3 master bedroom (q1) -----------------------------------------------------------------------------------------
 
-def cabeceira_painel(nome="CQ_cabeceira", largura=2.20, altura=1.15, esp=0.06, mats=None):
-    """Full-width upholstered headboard panel (T3 p_q1_cabeceira 2,20 x 0,06 x 1,15, behind the bed and its bedside table)
-    in sand linen: soft rounded edges, gently filled faces, a warm LED line on its top back edge washing the wall above
+def cabeceira_painel(nome="CQ_cabeceira", largura=1.66, altura=1.15, esp=0.06, mats=None):
+    """Upholstered headboard panel as wide as the bed (T3 p_q1_cabeceira 1,66 x 0,06 x 1,15 — user 2026-12-02: «deve ser
+    apenas da largura da cama e não da largura da cama+mesinha de cabeceira»; it was 2,20) in sand linen: soft rounded edges, gently filled faces, a warm LED line on its top back edge washing the wall above
     (2700 K). Origin: floor centre; the back (+y) against the wall."""
     mats = mats or mats_cq()
     partes = []

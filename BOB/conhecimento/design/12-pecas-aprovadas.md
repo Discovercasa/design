@@ -37,3 +37,19 @@ user per room with measurements; each row moves to the table above (or gets a le
 | `decoracao_cq.tela_tonal` | Tonal greige canvas 0,80 × 0,60 × 0,04, trowelled relief, centred on the bed at 1,40–2,00 | q1 | `cq_quarto_quarto.png` |
 | `decoracao_cq.copo_agua`, `livro` | Fluted water glass Ø 0,075 × 0,10; two books 0,22 × 0,15 and 0,20 × 0,14 | q1 | `cq_quarto_mesa_cabeceira.png` |
 | `decoracao_cq.estore_rolo` | Translucent linen roller blind 1,10 wide, let down 45 % of a 1,30 window, roll Ø 0,045 | q1 | `cq_quarto_estore.png` |
+
+## Approved on the per-room review page (2026-12-02, the user's «Está bom» on each piece)
+| Function | Piece — measurements | Render (`_trabalho/biblioteca/`) |
+|---|---|---|
+| `pecas_cq.aparador_canelado` | Fluted walnut sideboard 1,60 × 0,42 × 0,75, honed travertine top (doors' height fixed 2026-12-02, look unchanged) | `cq_sala_aparador_perto.png` |
+| `decoracao_cq.*` (sala) | Books + candle, turned bowl, sideboard group, horizon canvas 1,20 × 0,80, table lamp 0,55 | `cq_sala_decoracao.png` |
+| `pecas_cq.cama_estofada` | Upholstered base 1,66 × 1,96 × 0,30 + mattress 1,60 × 1,90 × 0,22 | `cq_quarto_pes_manta.png` |
+| `decoracao_cq.edredao`, `manta_pes` | Washed-linen duvet 5 cm, folded back 0,50; rust throw band 0,60 | `cq_quarto_cama_perto.png` |
+| `decoracao_cq.almofadas_cama` | 2 × 0,70 × 0,50, rust 0,50 × 0,50, bouclé lumbar 0,60 × 0,30 | `cq_quarto_almofadas.png` |
+| `pecas_cq.mesa_cabeceira` (+ low lamp, glass, books) | Walnut 0,45 × 0,40 × 0,50, finger-pull drawer, open niche; lamp at the back | `cq_quarto_mesa_cabeceira.png` |
+| `decoracao_cq.tela_tonal` | 0,80 × 0,60 × 0,04 trowelled relief — approved, then made a darker clay at the user's «aplica as duas primeiras sugestões» | `cq_quarto_quarto.png` |
+| `decoracao_cq.estore_rolo` | Translucent linen roller blind 1,10 wide | `cq_quarto_estore.png` |
+
+Changed after the review (back to the user on the next page version): TV unit + TV (heights), throw on the sofa arm
+(rests on it, fringe), dining chair (rebuilt as REF-CQ-06, 0,50 × 0,50 × 0,78, taupe plush) and table top (walnut
+staves), six chairs 2 + 2 + 1 + 1, herb pots (two), headboard (bed width 1,66), globes (height question open).
