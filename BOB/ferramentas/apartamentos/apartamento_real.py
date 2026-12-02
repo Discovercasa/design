@@ -396,7 +396,10 @@ BIBLIOTECA = {
     # T3 living room — PEC-CQ-18 sofa (approved 2026-12-02) with the T3 throw-pillow set; bouclé rug with a rust binding
     "p_s_sofa": ("sofa_baixo", lambda L, P, A, lib: dict(largura=L, prof=P, altura=A, assentos=2, soltas=lib.SOLTAS_T3)),
     "p_s_tapete": ("tapete_boucle", lambda L, P, A, lib: dict(largura=L, prof=P)),                 # approved 2026-12-02
-    "p_s_mesa_centro": ("mesa_centro_travertino", lambda L, P, A, lib: dict(largura=L, prof=P, altura=A)),
+    "p_s_mesa_centro": ("mesa_centro_travertino", lambda L, P, A, lib: dict(largura=L, prof=P, altura=A)),   # approved
+    "p_s_candeeiro_pe": ("candeeiro_pe", lambda L, P, A, lib: dict()),                       # Ø0,30 × 1,60, 2700 K inside
+    # linear pendant: heights absolute (root at the floor under it), bar along the library's x -> along the table
+    "p_s_pendente": ("pendente_linear", lambda L, P, A, lib: dict(altura_base=1.55, teto=H), {"chao": True, "ao_longo": True}),
 }
 ROT = {"z+": 0.0, "z-": math.pi, "x-": -math.pi / 2, "x+": math.pi / 2}   # library front -Y -> the layout's "frente"
 
@@ -409,13 +412,16 @@ def pecas():
         reg = BIBLIOTECA.get(p["id"]) or BIBLIOTECA.get(p["peca"])
         if not reg:
             continue
-        fn, kw = reg
+        fn, kw, op = reg if len(reg) == 3 else (*reg, {})
         f = p.get("frente") or "z-"
         dx, dz, A = p["x"][1] - p["x"][0], p["z"][1] - p["z"][0], p["y"][1] - p["y"][0]
         L, P = (dz, dx) if f in ("x-", "x+") else (dx, dz)
         raiz = getattr(pecas_cq, fn)(mats=mats, **kw(L, P, A, pecas_cq))
-        raiz.location = ((p["x"][0] + p["x"][1]) / 2, -(p["z"][0] + p["z"][1]) / 2, p["y"][0])
-        raiz.rotation_euler = (0, 0, ROT[f])
+        raiz.location = ((p["x"][0] + p["x"][1]) / 2, -(p["z"][0] + p["z"][1]) / 2, 0.0 if op.get("chao") else p["y"][0])
+        if op.get("ao_longo"):          # a long piece (local x) laid along the box's longer side
+            raiz.rotation_euler = (0, 0, math.pi / 2 if dz > dx else 0.0)
+        else:
+            raiz.rotation_euler = (0, 0, ROT[f])
         print("peça da biblioteca:", p["id"], fn, f"{L:.2f} x {P:.2f} x {A:.2f}", flush=True)
 
 
