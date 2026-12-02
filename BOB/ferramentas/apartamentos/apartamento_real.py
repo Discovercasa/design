@@ -43,7 +43,8 @@ opc = lambda n, d=None: ARGV[ARGV.index(n) + 1] if n in ARGV else d
 CAMARAS = {
     "t3": {"sala_entrada": ((9.25, 1.35, 1.5), (11.6, 5.9, 1.15), 18),
            "sala_janela": ((9.65, 6.35, 1.55), (11.4, 1.6, 1.0), 18),
-           "cozinha": ((7.65, 2.75, 1.6), (8.4, 6.4, 1.0), 18)},
+           "cozinha": ((7.65, 2.75, 1.6), (8.4, 6.4, 1.0), 18),
+           "quarto1": ((2.55, 3.0, 1.55), (0.6, 0.5, 0.8), 18)},
 }
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -265,21 +266,31 @@ def vaos():
 
 
 def janela(nome, eixo, r, a, b, sill, head, perfil=0.055):
-    """A two-leaf sliding aluminium window set 2/3 out in the wall; a stone sill inside; the reveal plastered."""
+    """A two-leaf sliding aluminium window set ~half-way out in the wall; a stone sill inside; the reveal plastered.
+    Works on walls along x or along z: the inside is the side with a room."""
     x0, z0, x1, z1 = r
-    if eixo != "x":
-        return                                  # (the T3's windows are all on x-walls; z-walls: to do when needed)
-    zi, ze = z0, z1                             # interior face z0 (the rooms are on the smaller z side for E6)
-    zf0, zf1 = zi + (ze - zi) * 0.55, zi + (ze - zi) * 0.55 + 0.06
-    fr = [(a, zf0, b, zf1, sill, sill + perfil), (a, zf0, b, zf1, head - perfil, head),
-          (a, zf0, a + perfil, zf1, sill, head), (b - perfil, zf0, b, zf1, sill, head)]
     m = (a + b) / 2
-    fr += [(m - perfil * 0.6, zf0, m + perfil * 0.6, zf1, sill, head)]
+    if eixo == "x":
+        dentro_menor = _numa_divisao(m, z0 - 0.05)
+        fi, fe = (z0, z1) if dentro_menor else (z1, z0)
+    else:
+        dentro_menor = _numa_divisao(x0 - 0.05, m)
+        fi, fe = (x0, x1) if dentro_menor else (x1, x0)
+    s = 1 if fe > fi else -1                              # from the inside face towards the outside
+    f0 = fi + s * (abs(fe - fi) * 0.55)
+    f1 = f0 + s * 0.06
+    lo, hi = min(f0, f1), max(f0, f1)
+
+    def C(p, q, d0, d1, y0, y1):                          # a box from along-wall (p, q) and across-wall (d0, d1)
+        return (p, min(d0, d1), q, max(d0, d1), y0, y1) if eixo == "x" else (min(d0, d1), p, max(d0, d1), q, y0, y1)
+    fr = [C(a, b, lo, hi, sill, sill + perfil), C(a, b, lo, hi, head - perfil, head), C(a, a + perfil, lo, hi, sill, head),
+          C(b - perfil, b, lo, hi, sill, head), C(m - perfil * 0.6, m + perfil * 0.6, lo, hi, sill, head)]
     caixas(f"caixilho_{nome}_{a}", fr, MAT["aluminio"], COL["vaos"])
-    caixas(f"vidro_{nome}_{a}", [(a + perfil, zf0 + 0.02, m - perfil * 0.6, zf0 + 0.026, sill + perfil, head - perfil),
-                                 (m + perfil * 0.6, zf0 + 0.034, b - perfil, zf0 + 0.04, sill + perfil, head - perfil)],
+    g0 = f0 + s * 0.02
+    caixas(f"vidro_{nome}_{a}", [C(a + perfil, m - perfil * 0.6, g0, g0 + s * 0.006, sill + perfil, head - perfil),
+                                 C(m + perfil * 0.6, b - perfil, g0 + s * 0.014, g0 + s * 0.02, sill + perfil, head - perfil)],
            MAT["vidro"], COL["vaos"])
-    caixas(f"peitoril_{nome}_{a}", [(a - 0.03, zi - 0.03, b + 0.03, zf0, sill - 0.03, sill)], MAT["quartzito"], COL["vaos"])
+    caixas(f"peitoril_{nome}_{a}", [C(a - 0.03, b + 0.03, fi - s * 0.03, f0, sill - 0.03, sill)], MAT["quartzito"], COL["vaos"])
 
 
 def porta(nome, eixo, r, a, b, head, tipo, ext):
@@ -413,13 +424,42 @@ BIBLIOTECA = {
     "p_s_taca": ("D.grupo_aparador", lambda L, P, A, lib: dict(), {"origem": (10.9, 1.31)}),     # the bowl's centre (plan)
     "p_s_quadro": ("D.tela_abstrata", lambda L, P, A, lib: dict(largura=L, altura=A), {"na_parede": True}),
     "p_s_cortinado": ("D.cortinado_onda", lambda L, P, A, lib: dict(largura=L, altura=round(A - 0.02, 3)), {"na_parede": True}),
+    "p_k_ervas": ("D.vasos_ervas", lambda L, P, A, lib: dict()),                       # 3 pots Ø0,13, 0,47 along x
+    # T3 master bedroom (q1)
+    "p_q1_cabeceira": ("cabeceira_painel", lambda L, P, A, lib: dict(largura=L, altura=A, esp=P)),   # 2,20 × 0,06 × 1,15
+    "p_q1_cama": ("cama_estofada", lambda L, P, A, lib: dict(colchao=(1.60, 1.90))),                 # base 1,66 × 1,96
+    "p_q1_mc": ("mesa_cabeceira", lambda L, P, A, lib: dict(largura=L, prof=P, altura=A)),           # 0,45 × 0,40 × 0,50
+    "p_q1_cand": ("D.candeeiro_mesa", lambda L, P, A, lib: dict(altura=0.35, abajur_d=0.25, abajur_h=0.15, base_r=0.065,
+                                                                 potencia=9), {"origem": (1.83, 0.24)}),  # back, bed side
+}
+# pieces that follow another piece (same origin and turn): the bedding on the bed
+SEGUEM = {
+    "p_q1_cama": [("D.edredao", {"parede": "esq"}), ("D.manta_pes", {"parede": "esq"}),
+                  ("D.almofadas_cama", {"cabeceira_y": None})],        # None -> the headboard's front face, measured
+}
+# anything else at an explicit place: (function, arguments, plan (x, z), height, turn in degrees)
+AVULSOS = {
+    "t3_proposta": [("D.tela_tonal", {}, (0.83, 0.0), 1.40, 0),                  # above the bed, on the head wall
+                    ("D.estore_rolo", {"largura": 1.10, "altura_janela": 1.30, "descido": 0.45}, (0.05, 0.70), 2.27, 90)],
 }
 # decoration resting on a piece that has no box of its own in the layout: (function, arguments, the piece it rests on,
 # offset from that piece's centre in plan (dx, dz), turn about the vertical (degrees))
 POUSADOS = {
     "t3_proposta": [("D.livros_com_vela", {}, "p_s_mesa_centro", (0.05, -0.38), 8),
                     ("D.taca_madeira", {}, "p_s_mesa_centro", (-0.05, 0.36), 0),
-                    ("D.centro_mesa", {}, "p_s_mesa", (0.0, 0.0), 90)],
+                    ("D.centro_mesa", {}, "p_s_mesa", (0.0, 0.0), 90),
+                    # kitchen: board leaning on the wall in the corner, jar of spoons by the hob, fruit at the pass-through
+                    ("D.tabua_cortar", {}, "p_k_canto", (0.23, -0.10), -90),
+                    ("D.jarra_colheres", {}, "p_k_bancada_a", (0.17, 1.29), 0),
+                    ("D.fruteira", {}, "p_k_bancada_a", (0.03, -1.03), 0),
+                    # bedside table: a book and a glass at the front, the lamp at the back (bed side)
+                    ("D.livro", {"nome": "CQ_livro_cabeceira", "largura": 0.22, "prof": 0.15, "espessura": 0.03,
+                                 "capa": "tela_creme"}, "p_q1_mc", (0.085, 0.09), 4),
+                    ("D.copo_agua", {}, "p_q1_mc", (-0.15, 0.12), 0),
+                    # TV unit top (0,60): a book flat along the unit and a small plant, 0,18 off the wall, window end
+                    ("D.livro", {"nome": "CQ_livro_tv1", "largura": 0.28, "prof": 0.22, "espessura": 0.03, "capa": "tela_creme"},
+                     "p_s_movel_tv", (-0.02, 0.50), 90),
+                    ("D._importar", {"ativo": "potted_plant_04", "nome": "CQ_vaso_tv"}, "p_s_movel_tv", (-0.02, 0.25), 0)],
 }
 
 
@@ -502,9 +542,38 @@ def pecas():
             o = f_(mats=m_, **args)
         except TypeError:
             o = f_(**args)
+        if isinstance(o, tuple):               # D._importar returns (root, meshes)
+            o = o[0]
         o.location = ((b["x"][0] + b["x"][1]) / 2 + dx, -((b["z"][0] + b["z"][1]) / 2 + dz), b["y"][1])
         o.rotation_euler = (0, 0, math.radians(rot))
         print("decoração:", fn, "em", base, flush=True)
+    for base, lista in SEGUEM.items():
+        b = raizes.get(base)
+        if b is None:
+            continue
+        for fn, args in lista:
+            args = dict(args)
+            if "cabeceira_y" in args and args["cabeceira_y"] is None:   # the headboard's front face in the bed's frame
+                cab, cama = caixa_de.get("p_q1_cabeceira"), caixa_de.get(base)
+                if cab and cama:
+                    args["cabeceira_y"] = round((cama["z"][0] + cama["z"][1]) / 2 - cab["z"][1], 3)
+            f_, m_ = _funcao(fn, mods)
+            try:
+                o = f_(mats=m_, **args)
+            except TypeError:
+                o = f_(**args)
+            o.parent = b
+            o.location = (0, 0, 0)
+            print("decoração:", fn, "segue", base, flush=True)
+    for fn, args, (x, z), y, rot in AVULSOS.get(VAR, []):
+        f_, m_ = _funcao(fn, mods)
+        try:
+            o = f_(mats=m_, **args)
+        except TypeError:
+            o = f_(**args)
+        o.location = (x, -z, y)
+        o.rotation_euler = (0, 0, math.radians(rot))
+        print("decoração:", fn, "avulsa", flush=True)
     sofa = raizes.get("p_s_sofa")
     if sofa is not None:                       # the sand throw over the window-side arm (local +x after the sofa's turn)
         bpy.context.view_layer.update()
