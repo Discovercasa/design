@@ -400,7 +400,22 @@ BIBLIOTECA = {
     "p_s_candeeiro_pe": ("candeeiro_pe", lambda L, P, A, lib: dict()),                       # Ø0,30 × 1,60, 2700 K inside
     # linear pendant: heights absolute (root at the floor under it), bar along the library's x -> along the table
     "p_s_pendente": ("pendente_linear", lambda L, P, A, lib: dict(altura_base=1.55, teto=H), {"chao": True, "ao_longo": True}),
+    "p_s_mesa": ("mesa_jantar_oval", lambda L, P, A, lib: dict(), {"ao_longo": True}),              # 1,80 × 0,90 × 0,75
+    # dining chairs: the layout's "frente" is the side a chair is pulled out to (its back): the seat faces the other way
+    "p_s_cad_*": ("cadeira_jantar", lambda L, P, A, lib: dict(), {"inverte": True, "acaso": 1.5}),   # 0,48 × 0,52 × 0,80
+    # three amber globes over the pass-through counter, 0,75 above it (user 2026-12-02: three)
+    "p_k_globo*": ("pendente_globo", lambda L, P, A, lib: dict(altura_base=1.65, teto=H), {"chao": True}),
 }
+
+
+def registo(p):
+    """The library entry of a layout piece: by id, by id prefix ('p_s_cad_*'), then by type."""
+    if p["id"] in BIBLIOTECA:
+        return BIBLIOTECA[p["id"]]
+    for k, v in BIBLIOTECA.items():
+        if k.endswith("*") and p["id"].startswith(k[:-1]):
+            return v
+    return BIBLIOTECA.get(p["peca"])
 ROT = {"z+": 0.0, "z-": math.pi, "x-": -math.pi / 2, "x+": math.pi / 2}   # library front -Y -> the layout's "frente"
 
 
@@ -409,7 +424,7 @@ def pecas():
     from biblioteca import pecas_cq
     mats = pecas_cq.mats_cq()
     for p in MOB:
-        reg = BIBLIOTECA.get(p["id"]) or BIBLIOTECA.get(p["peca"])
+        reg = registo(p)
         if not reg:
             continue
         fn, kw, op = reg if len(reg) == 3 else (*reg, {})
@@ -421,7 +436,10 @@ def pecas():
         if op.get("ao_longo"):          # a long piece (local x) laid along the box's longer side
             raiz.rotation_euler = (0, 0, math.pi / 2 if dz > dx else 0.0)
         else:
-            raiz.rotation_euler = (0, 0, ROT[f])
+            rz = ROT[f] + (math.pi if op.get("inverte") else 0.0)
+            if op.get("acaso"):         # a degree or two of turn, fixed per piece (a laid table is never perfect)
+                rz += math.radians(op["acaso"]) * ((sum(map(ord, p["id"])) % 7) / 3.0 - 1.0)
+            raiz.rotation_euler = (0, 0, rz)
         print("peça da biblioteca:", p["id"], fn, f"{L:.2f} x {P:.2f} x {A:.2f}", flush=True)
 
 
