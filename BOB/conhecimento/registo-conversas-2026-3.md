@@ -1685,3 +1685,7 @@ window; the book title is garbled, a typical sign of an AI-generated image — C
 - Answer: see `conhecimento/insights.md` 2026-12-02 (ShaderAgent: reference photo → editable Blender procedural
   material, MIT code, needs a paid vision-LLM API and an 8B scorer model; TRELLIS.2: image → textured 3D mesh, MIT,
   needs Linux + a 24 GB GPU). Nothing installed or downloaded.
+> Tenho ajustes, deve ser um pouco mais baixa e o tampo da mesa com mais largura e comprimento e menos grossa
+- Verdict (user) on the coffee table v1: lower, a wider and longer top, thinner. Done: 1,00 × 0,55 × 0,36 → 1,20 × 0,70 ×
+  0,32, top 6,5 → 4,5 cm (bullnose 2 cm). The T3 spec (p_s_mesa_centro 1,00 × 0,55) changes with it — told the hub
+  session. Filed: `design/11-licoes.md` L22.

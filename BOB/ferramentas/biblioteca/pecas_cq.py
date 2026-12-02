@@ -215,19 +215,20 @@ def tapete_boucle(nome="CQ_tapete_boucle", largura=2.0, prof=2.0, mats=None, deb
     return G.juntar(nome, partes)
 
 
-def mesa_centro_travertino(nome="CQ_mesa_centro_travertino", largura=1.00, prof=0.55, altura=0.36, mats=None):
+def mesa_centro_travertino(nome="CQ_mesa_centro_travertino", largura=1.20, prof=0.70, altura=0.32, mats=None):
     """Honed travertine coffee table as REF-CQ-32 (PEC-CQ-31; Senhora da Hora T3 p_s_mesa_centro 1,00 × 0,55): a thick
-    rounded-rectangle top (≈ 6,5 cm, bullnose edge r ≈ 2,8 cm, plan corners r ≈ 9 cm) on two recessed slab legs with
+    rounded-rectangle top (≈ 4,5 cm, bullnose edge r ≈ 2 cm, plan corners r ≈ 10 cm) on two recessed slab legs with
     rounded edges — all the same stone so it reads as one monolith. Origin: floor centre."""
     mats = mats or mats_cq()
     partes = []
-    topo_h = 0.065
-    topo = G.prisma_arredondado(nome + "_tampo", largura, prof, topo_h, 0.09, 0.028)
+    # low, large and slim (user 2026-12-02, lesson L22): top 4,5 cm with a 2 cm bullnose
+    topo_h = 0.045
+    topo = G.prisma_arredondado(nome + "_tampo", largura, prof, topo_h, 0.10, 0.02)
     topo.location.z += altura - topo_h
     M.aplicar(topo, mats["travertino"]); partes.append(topo)
     perna_h = altura - topo_h + 0.004
     for s in (-1, 1):
-        pe = G.prisma_arredondado(f"{nome}_pe{'E' if s < 0 else 'D'}", 0.11, prof * 0.68, perna_h, 0.035, 0.012)
-        pe.location.x = s * (largura / 2 - 0.20)
+        pe = G.prisma_arredondado(f"{nome}_pe{'E' if s < 0 else 'D'}", 0.10, prof * 0.66, perna_h, 0.035, 0.012)
+        pe.location.x = s * (largura / 2 - 0.24)
         M.aplicar(pe, mats["travertino"]); partes.append(pe)
     return G.juntar(nome, partes)
