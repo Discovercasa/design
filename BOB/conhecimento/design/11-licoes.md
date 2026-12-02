@@ -198,7 +198,8 @@ Entry format:
 - Problem: «ainda precisam de parecer mais almofadas, de ser mais fofos e ter mais grossura tal como na imagem, deves
   também ter algumas imperfeições para dar enhance no realismo (like creases, sun faded, …)»
 - Correction: back cushions as big plump pillows (thicker belly, soft rounded top that droops forward under its own
-  weight, corners pinched); imperfections chosen for washed linen: soft creases radiating from the corners and a
+  weight, corners pinched to points — a small edge radius ≈ 2,5 cm: «os cantos muito redondos», 2026-12-02);
+  imperfections chosen for washed linen: soft creases radiating from the corners and a
   compression crease where a back cushion meets the seat, a slight sitting dent in each seat cushion (not equal),
   fabric a touch lighter on the faces the light reaches and a little warmer/darker deep in the folds.
 - Resulting guideline: [EST] realism needs controlled imperfection that belongs to the material — washed linen

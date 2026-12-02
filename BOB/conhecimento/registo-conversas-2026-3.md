@@ -1656,3 +1656,7 @@ window; the book title is garbled, a typical sign of an AI-generated image — C
   `materiais.textura` (`desgaste`: lighter where light falls, warmer deep in folds; off by default so the apartment shell
   that reuses the module is unchanged); seat cushions dented unequally, creases from the corners. Close-up beside the
   zoomed reference sent; the seat-front puckers are still subtler than REF-CQ-04.
+> melhor mas as almofadas de cima que estão encostadas atrás estão muito rounded, com os cantos muito redondos
+- Verdict (user): better; the back cushions are still too rounded, their corners too round. Done: edge radius 7,5 → 2,5 cm
+  (it also rounded the outline seen from the front), sides pulled in a little more so the corners end in points as in
+  REF-CQ-04. Filed: L21 updated.

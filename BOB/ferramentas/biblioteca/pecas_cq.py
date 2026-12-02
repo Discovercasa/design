@@ -87,7 +87,8 @@ def sofa_baixo(nome="CQ_sofa_baixo", largura=2.30, prof=1.00, mats=None, altura=
         # back cushions are big knife-edge cushions (two panels sewn at the perimeter): thin crisp edge, full belly,
         # pointed top corners, leaning ≈ 8° on the straight back
         bc = almofada_solta(f"{nome}_encosto{i}", 1.0, mats["linho"], semente=20 + i, espessura=esp_enc,
-                            cheio=cheio_enc, largura=w - 0.012, altura=alt_enc, repuxo=0.04, perfil=2.2, raio=0.075,
+                            # small radius: square outline ending in pointed corners (user 2026-12-02)
+                            cheio=cheio_enc, largura=w - 0.012, altura=alt_enc, repuxo=0.055, perfil=2.4, raio=0.025,
                             vincos=5, vinco_prof=0.006, vinco_larg=0.009, vinco_base=0.008, cair=0.03 + 0.008 * i)
         bc.location = (x, y_enc, z_enc)
         bc.rotation_euler = (math.radians(90) - incl_enc, 0, 0)
