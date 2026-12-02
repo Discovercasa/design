@@ -2,7 +2,7 @@
 approved in a close-up next to its reference). Run inside Blender:
 
   blender -b --factory-startup -P ferramentas/biblioteca/render_peca.py -- --cena cq_sala --saida _trabalho/biblioteca
-          [--amostras 160] [--so <camera>] [--pre]
+          [--amostras 160] [--so <camera>[,<camera>…]] [--pre]
 
 Outputs (git-ignored): <saida>/<cena>_<camera>.png, <cena>_<camera>_vs_ref.png (render | reference), <cena>.blend.
 References stay local (`_trabalho/referencias/`, copyright)."""
@@ -289,7 +289,7 @@ def quarto_cq(sc):
     fo.location = (xw - 0.05, (y0 + y1) / 2, (peit + verga) / 2)
     fo.rotation_euler = (0, math.radians(-90), 0)
     # what the window sees: a soft bright overcast backdrop (the opening read as a black hole)
-    plano("exterior", 6, 4, M.simples("contexto_exterior", "#DCE1E2", rug=1.0, emissao="#E4E8EA", forca=1.4),
+    plano("exterior", 14, 6, M.simples("contexto_exterior", "#DCE1E2", rug=1.0, emissao="#E4E8EA", forca=1.4),
           loc=(xw - 2.5, (y0 + y1) / 2, 1.6), rot=(r90, 0, r90))
     mundo(sc)
 
@@ -364,7 +364,7 @@ def main():
     os.makedirs(a.saida, exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(a.saida, a.cena + ".blend"))
     for (co, (rx, ry), rid) in cams:
-        if a.so and co.name != a.so:
+        if a.so and co.name not in a.so.split(","):
             continue
         sc.camera = co
         fundo = sc.objects.get("parede_fundo")

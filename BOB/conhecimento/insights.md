@@ -822,3 +822,12 @@ he answers (`metodo-construtivo.md`). Condensed 2026-10-28 (history in git).
   textures; our parametric pieces keep exact sizes, clean topology, LODs and the approval loop. Copyright: generating a
   replica of a photographed designer object is the same issue as modelling it by hand.
   Status: told the user 2026-12-02; no action unless they want to try the TRELLIS.2 demo on decor objects.
+- **2026-12-02** — Senhora da Hora T3, batch review of the master bedroom and dining room (shown on the per-room review
+  page). (1) The tonal greige canvas (0,80 × 0,60) almost vanishes on the greige wall under the headboard LED: a darker
+  clay tone or a thin rust line would make it read. (2) A Ø 0,25 lamp in the middle of the 0,45 bedside table leaves no
+  room for the books and glass the decor list puts «ao lado do candeeiro»: lamp moved to the back on the bed side;
+  alternative a wall lamp. (3) Only one bedside table (the bed is against the window wall): the wall side has nowhere to
+  put a glass or phone — a narrow shelf on the headboard would solve it. (4) Six chairs at a 1,80 oval table give
+  0,55 per place (0,60 is the norm): four on the sides and two at the ends, or a 2,00 table. (5) The washed-linen rust
+  read salmon-pink under 2700 K light: `linho_ferrugem` darkened to #8A4224 with less sheen (also changes the T3 sofa
+  pillows). Status: on the review page for the user's answer.
