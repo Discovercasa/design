@@ -30,13 +30,32 @@ finishes and placement. Built (`revestimentos()`): sand mineral lime paint #DDD0
 (wc1: back wall + both sides over the 0,90 depth; wc2: back wall above the tub + both ends over 0,70), the joint grid
 centred on the fixture (no slivers); floors 60 × 60 centred; every tile (walls and the rectangular wet floors, the
 kitchen too) its own piece of stone (random texture offset per tile, so no vein runs across a joint). WC pre-walls 0,18 ×
-1,10 at the back of each WC box (wc1 x 4,17–4,35 z 1,10–1,65; wc2 x 4,45–4,63 z 0,85–1,40) with a porcelain shelf and a
-brass flush plate. Cameras `wc1`, `wc2`; `--luz_auxiliar` adds a test ceiling light for previews only. Open with the
-library: the wc1 glass panel 1 cm into the tile, who builds the wc2 tub's tiled apron (alcove 1,55, tub 1,50), and a
-recessed 2700 K IP65 downlight per bathroom (the spec has only backlit mirrors: the rooms have no window).
+1,10 at the back of each WC box (wc1 x 4,17–4,35 z 1,10–1,65; wc2 x 4,45–4,63 z 0,85–1,40) with a porcelain shelf and
+our brass flush plate 0,25 × 0,16 at 0,95 (the library's WC is called with `placa=0`). The bath: the library's tub with
+its rim wall to wall (`largura=1.55, frente=False`), our tiled front up to 0,53 under the rim (tiled returns close any
+gap at a fixture's end). The library's bathroom pieces (`casa_banho_cq`) are placed by `_wc_pecas()` by hand: the
+library's close-up scenes are the plan's mirror, so options tied to the plan (screen's wall end, waste end, hand shower
+away from the glass) are set for the plan, options tied to the piece (the vanity's ledge on the user's right) are the
+library's. The wc1 screen is 0,773 (its brass profile reaches 0,016 past the glass: it sits on the tile face) and
+stands on the tray (z 0,895). Downlights (`FOCOS`, `focos()`): two recessed 2700 K IP65 per bathroom, over the
+shower/bath and in the middle of the dry side, 80 W spot 115° — suggested by both sessions, **the user's yes pending**.
+Cameras `wc1`, `wc2` carry their own exposure (−0,25, the library's: no window); `--luz_auxiliar` is a test light only.
 
-Still to do here: place the bathroom pieces when their calls arrive (then q2, q3, hall, corridor), the evening light with
-the lamps, exposure/white balance calibration, bake, the page with the 360° view.
+**Render time (risk):** with every piece in, the scene uses 3,2 of the GTX 1050 Ti's 4 GB; a half-size 64-sample
+preview takes 1,5–7 min and the kitchen 15 min (memory spill). Final renders and the bake need the render station
+(`conhecimento/posto-render.md`, RTX 2060) or lighter textures.
+
+**The user's review of the T3 pieces (2026-12-02, relayed by the library session), applied here:** six dining chairs
+(REF-CQ-06, 0,50 × 0,50 × 0,78), two on each side at ±0,42 along the table, centres 0,62 from its axis, one at each end
+1,02 from its centre (`mobiliario.json` updated; the plan check flags the end chairs: 0,46 to the sideboard where 0,60
+is needed, and the south one 5 cm from the sofa's corner — reported to the user); two herb pots on the worktop; the
+headboard only the bed's width (1,66) and the bedside table back against the wall (z 0–0,40), its lamp at the back
+(0,13 from the wall: the shade clears it; the library moved its scene too), two books and a glass at the front; the throw following the arm's section
+(origin on the arm top, 0,636); the olive stand-in (CC0 `potted_plant_01`) at the sideboard's end. The kitchen globes'
+height is waiting for the user (their message contradicts itself).
+
+Still to do here: q2, q3, hall, corridor as their pieces arrive, the evening light with the lamps, exposure/white
+balance calibration, bake, the page with the 360° view.
 
 **Next: stage 4, the pilot room (the T3 living room + its open kitchen), at the extending-table quality** — plan:
 1. The room shell from `plantas.json` (T3, "pro" walls): walls with openings, floor, ceiling, skirting, the east window

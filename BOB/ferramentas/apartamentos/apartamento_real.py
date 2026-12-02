@@ -46,8 +46,9 @@ CAMARAS = {
            "sala_janela": ((9.65, 6.35, 1.55), (11.4, 1.6, 1.0), 18),
            "cozinha": ((7.65, 2.75, 1.6), (8.4, 6.4, 1.0), 18),
            "quarto1": ((2.55, 3.0, 1.55), (0.6, 0.5, 0.8), 18),
-           "wc1": ((2.95, 1.5, 1.6), (4.3, 0.3, 0.95), 14),          # from the door: shower, WC
-           "wc2": ((5.35, 2.1, 1.6), (5.0, 0.0, 0.85), 14)},         # from the door: bath, WC
+           # bathrooms: no window, lit by their downlights and mirrors -> their own exposure (4th value)
+           "wc1": ((2.95, 1.5, 1.6), (4.3, 0.3, 0.95), 14, -0.25),   # from the door: shower, WC
+           "wc2": ((5.35, 2.1, 1.6), (5.0, 0.0, 0.85), 14, -0.25)},  # from the door: bath, WC
 }
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -333,8 +334,9 @@ def _faces_molhadas(did):
 def revestimentos():
     """The bathrooms: sand mineral lime paint on every wall face; 120 x 60 travertine-look porcelain (2 mm joints,
     the layout centred on the shower or bath) floor to ceiling on each face a shower base or a bath stands against,
-    from the top of that fixture where it stands flush; the pre-wall of each wall-hung WC (0,18 deep x 1,10 high, the
-    WC box's width) with a porcelain shelf and a brass flush plate."""
+    from that fixture's top; tiled returns closing the gaps between a fixture's ends and the walls; the bath's tiled
+    front wall to wall; the pre-wall of each wall-hung WC (0,18 deep x 1,10 high, the WC box's width) with a porcelain
+    shelf."""
     tinta, ladrilho, juntas, pre, placas = [], [], [], [], []
     for d in PL["divisoes"]:
         if not d["id"].startswith(MOLHADAS_PAREDE):
@@ -353,7 +355,7 @@ def revestimentos():
                 lo = a if al[0] - a <= 0.07 else max(al[0], a)  # into the corner when the fixture fills the wall
                 hi = b if b - al[1] <= 0.07 else min(al[1], b)
                 topo = fx["y"][1]
-                y0 = topo if folga < 0.015 else 0.0             # flush: from the fixture's top; a gap: from the floor
+                y0 = topo                                       # from the fixture's top (a gap below is filled, below)
                 t0, t1 = sorted((f + s * 0.003, f + s * 0.011))
                 filas = _juntas(topo, H, 0.6, y0, H)            # rows: the same on every face of this fixture
                 colunas = _juntas(max(al[0], a), min(al[1], b), 1.2, lo, hi)
@@ -367,21 +369,49 @@ def revestimentos():
                     juntas.append(C(lo, hi, y - 0.001, y + 0.001))
                 for q in colunas:
                     juntas.append(C(q - 0.001, q + 0.001, y0, H))
+        for fx in fixos:
+            topo = fx["y"][1]
+            ao_x = fx.get("frente", "z+") in ("z+", "z-")      # the fixture's length runs along plan x
+            al, perp = (fx["x"], fx["z"]) if ao_x else (fx["z"], fx["x"])
+            # the gap between each end of the fixture and the wall there: a tiled return up to the fixture's top
+            for eixo, f, s, a, b, ab in faces:
+                if eixo != ("z" if ao_x else "x") or not a - 0.01 <= (perp[0] + perp[1]) / 2 <= b + 0.01:
+                    continue
+                sup = f + s * 0.003
+                for ponta in al:
+                    if 0.002 < (ponta - sup) * s < 0.07:
+                        p0, p1 = sorted((sup, ponta))
+                        ladrilho.append((p0, perp[0], p1, perp[1], 0.0, topo) if ao_x
+                                        else (perp[0], p0, perp[1], p1, 0.0, topo))
+            if fx["peca"] != "banheira":
+                continue
+            # the built-in bath: the library's tub (frente=False: rim, basin, waste) and our tiled front, 2 cm, up to
+            # the rim's underside, its joints on the back wall's columns
+            fr = fx.get("frente", "z+")
+            sg = 1 if fr.endswith("+") else -1
+            q1 = perp[1] if sg > 0 else perp[0]
+            g0, g1 = sorted((q1, q1 - sg * 0.02))
+            colunas = _juntas(al[0], al[1], 1.2)
+            for m, n in _tiras(al[0], al[1], colunas):
+                ladrilho.append((m, g0, n, g1, 0.0, topo - 0.02) if ao_x else (g0, m, g1, n, 0.0, topo - 0.02))
+            j0, j1 = sorted((q1, q1 + sg * 0.0005))
+            for q in colunas:
+                juntas.append((q - 0.001, j0, q + 0.001, j1, 0.0, topo - 0.02) if ao_x
+                              else (j0, q - 0.001, j1, q + 0.001, 0.0, topo - 0.02))
         for p in MOB:
             if p["divisao"] != d["id"] or p["peca"] != "sanita":
                 continue
             x0, x1, z0, z1 = p["x"][0], p["x"][1], p["z"][0], p["z"][1]
-            fr = p.get("frente")
             c = {"x-": (x1 - 0.18, z0, x1, z1), "x+": (x0, z0, x0 + 0.18, z1),
-                 "z-": (x0, z1 - 0.18, x1, z1), "z+": (x0, z0, x1, z0 + 0.18)}[fr]
+                 "z-": (x0, z1 - 0.18, x1, z1), "z+": (x0, z0, x1, z0 + 0.18)}[p.get("frente")]
             pre.append((*c, 0.0, 1.10))
             ladrilho.append((c[0] - 0.01, c[1] - 0.01, c[2] + 0.01, c[3] + 0.01, 1.10, 1.12))   # porcelain shelf
-            cx, cz = (c[0] + c[2]) / 2, (c[1] + c[3]) / 2          # flush plate 0,22 x 0,15 on the pre-wall's front
-            sg = -1 if fr.endswith("-") else 1
+            fr = p.get("frente")                       # brass flush plate 0,25 x 0,16 at 0,95 (the WC is called placa=0)
+            cx, cz = (c[0] + c[2]) / 2, (c[1] + c[3]) / 2
             frente = {"x-": c[0], "x+": c[2], "z-": c[1], "z+": c[3]}[fr]
-            g = sorted((frente, frente + sg * 0.006))
-            placas.append((g[0], cz - 0.11, g[1], cz + 0.11, 0.88, 1.03) if fr[0] == "x"
-                          else (cx - 0.11, g[0], cx + 0.11, g[1], 0.88, 1.03))
+            g = sorted((frente, frente + (-1 if fr.endswith("-") else 1) * 0.006))
+            placas.append((g[0], cz - 0.125, g[1], cz + 0.125, 0.87, 1.03) if fr[0] == "x"
+                          else (cx - 0.125, g[0], cx + 0.125, g[1], 0.87, 1.03))
     caixas("wc_tinta", tinta, MAT["parede_wc"], COL["casca"])
     ladrilhos("wc_revestimento", ladrilho, MAT["revestimento_wc"], COL["casca"])
     caixas("wc_juntas", juntas, MAT["junta"], COL["casca"])
@@ -578,7 +608,8 @@ BIBLIOTECA = {
     "p_s_pendente": ("pendente_linear", lambda L, P, A, lib: dict(altura_base=1.55, teto=H), {"chao": True, "ao_longo": True}),
     "p_s_mesa": ("mesa_jantar_oval", lambda L, P, A, lib: dict(), {"ao_longo": True}),              # 1,80 × 0,90 × 0,75
     # dining chairs: the layout's "frente" is the side a chair is pulled out to (its back): the seat faces the other way
-    "p_s_cad_*": ("cadeira_jantar", lambda L, P, A, lib: dict(), {"inverte": True, "acaso": 1.5}),   # 0,48 × 0,52 × 0,80
+    # six (user 2026-12-02: two each side, one at each end), REF-CQ-06 upholstered, 0,50 × 0,50 × 0,78
+    "p_s_cad_*": ("cadeira_jantar", lambda L, P, A, lib: dict(), {"inverte": True, "acaso": 1.5}),
     # three amber globes over the pass-through counter, 0,75 above it (user 2026-12-02: three)
     "p_k_globo*": ("pendente_globo", lambda L, P, A, lib: dict(altura_base=1.65, teto=H), {"chao": True}),
     "p_s_aparador": ("aparador_canelado", lambda L, P, A, lib: dict(largura=L, prof=P, altura=A)),   # 1,60 × 0,42 × 0,75
@@ -589,13 +620,17 @@ BIBLIOTECA = {
     "p_s_taca": ("D.grupo_aparador", lambda L, P, A, lib: dict(), {"origem": (10.9, 1.31)}),     # the bowl's centre (plan)
     "p_s_quadro": ("D.tela_abstrata", lambda L, P, A, lib: dict(largura=L, altura=A), {"na_parede": True}),
     "p_s_cortinado": ("D.cortinado_onda", lambda L, P, A, lib: dict(largura=L, altura=round(A - 0.02, 3)), {"na_parede": True}),
-    "p_k_ervas": ("D.vasos_ervas", lambda L, P, A, lib: dict()),                       # 3 pots Ø0,13, 0,47 along x
+    "p_k_ervas": ("D.vasos_ervas", lambda L, P, A, lib: dict()),             # 2 pots Ø0,13, 0,16 apart, along x
+    # olive tree stand-in at the sideboard's end (user OK 2026-12-02): a local CC0 potted plant
+    "p_s_oliveira": ("D._importar", lambda L, P, A, lib: dict(ativo="potted_plant_01", nome="CQ_oliveira_substituta"),
+                     {"chao": True}),
     # T3 master bedroom (q1)
-    "p_q1_cabeceira": ("cabeceira_painel", lambda L, P, A, lib: dict(largura=L, altura=A, esp=P)),   # 2,20 × 0,06 × 1,15
+    "p_q1_cabeceira": ("cabeceira_painel", lambda L, P, A, lib: dict(largura=L, altura=A, esp=P)),   # bed's width 1,66
     "p_q1_cama": ("cama_estofada", lambda L, P, A, lib: dict(colchao=(1.60, 1.90))),                 # base 1,66 × 1,96
     "p_q1_mc": ("mesa_cabeceira", lambda L, P, A, lib: dict(largura=L, prof=P, altura=A)),           # 0,45 × 0,40 × 0,50
     "p_q1_cand": ("D.candeeiro_mesa", lambda L, P, A, lib: dict(altura=0.35, abajur_d=0.25, abajur_h=0.15, base_r=0.065,
-                                                                 potencia=9), {"origem": (1.83, 0.24)}),  # back, bed side
+                                                                 potencia=9), {"origem": (1.87, 0.13)}),  # back, bed side
+    # (the shade Ø 0,25 clears the wall by 5 mm; the library's scene has it 0,12 out: 5 mm into the wall)
 }
 # pieces that follow another piece (same origin and turn): the bedding on the bed
 SEGUEM = {
@@ -608,7 +643,7 @@ AVULSOS = {
                     ("D.estore_rolo", {"largura": 1.10, "altura_janela": 1.30, "descido": 0.45}, (0.05, 0.70), 2.27, 90)],
 }
 # decoration resting on a piece that has no box of its own in the layout: (function, arguments, the piece it rests on,
-# offset from that piece's centre in plan (dx, dz), turn about the vertical (degrees))
+# offset from that piece's centre in plan (dx, dz), turn about the vertical (degrees)[, extra height: stacked])
 POUSADOS = {
     "t3_proposta": [("D.livros_com_vela", {}, "p_s_mesa_centro", (0.05, -0.38), 8),
                     ("D.taca_madeira", {}, "p_s_mesa_centro", (-0.05, 0.36), 0),
@@ -617,10 +652,12 @@ POUSADOS = {
                     ("D.tabua_cortar", {}, "p_k_canto", (0.23, -0.10), -90),
                     ("D.jarra_colheres", {}, "p_k_bancada_a", (0.17, 1.29), 0),
                     ("D.fruteira", {}, "p_k_bancada_a", (0.03, -1.03), 0),
-                    # bedside table: a book and a glass at the front, the lamp at the back (bed side)
+                    # bedside table: two books and a glass at the front, the lamp at the back (bed side)
                     ("D.livro", {"nome": "CQ_livro_cabeceira", "largura": 0.22, "prof": 0.15, "espessura": 0.03,
-                                 "capa": "tela_creme"}, "p_q1_mc", (0.085, 0.09), 4),
-                    ("D.copo_agua", {}, "p_q1_mc", (-0.15, 0.12), 0),
+                                 "capa": "tela_creme"}, "p_q1_mc", (0.075, 0.10), 6),
+                    ("D.livro", {"nome": "CQ_livro_cabeceira2", "largura": 0.20, "prof": 0.14, "espessura": 0.025,
+                                 "capa": "tela_ferrugem"}, "p_q1_mc", (0.08, 0.095), -4, 0.03),    # on the first one
+                    ("D.copo_agua", {}, "p_q1_mc", (-0.14, 0.12), 0),
                     # TV unit top (0,60): a book flat along the unit and a small plant, 0,18 off the wall, window end
                     ("D.livro", {"nome": "CQ_livro_tv1", "largura": 0.28, "prof": 0.22, "espessura": 0.03, "capa": "tela_creme"},
                      "p_s_movel_tv", (-0.02, 0.50), 90),
@@ -640,9 +677,73 @@ ROT = {"z+": 0.0, "z-": math.pi, "x-": -math.pi / 2, "x+": math.pi / 2}   # libr
 
 
 def _funcao(nome, mods):
-    """'D.x' -> decoracao_cq.x with its materials, else pecas_cq.x."""
-    (P_, mp), (D_, md) = mods
-    return (getattr(D_, nome[2:]), md) if nome.startswith("D.") else (getattr(P_, nome), mp)
+    """'D.x' -> decoracao_cq.x, 'W.x' -> casa_banho_cq.x (with their materials), else pecas_cq.x."""
+    pre, _, curto = nome.rpartition(".")
+    mod, m = mods[pre]
+    return getattr(mod, curto), m
+
+
+def _criar(nome, args, mods):
+    """Call a library function with its materials (imported models take none; D._importar returns (root, meshes))."""
+    f_, m_ = _funcao(nome, mods)
+    try:
+        o = f_(mats=m_, **args)
+    except TypeError:
+        o = f_(**args)
+    return o[0] if isinstance(o, tuple) else o
+
+
+def _wc_pecas(W):
+    """The T3 bathrooms' pieces (casa_banho_cq, user 2026-12-02: generic sanitary ware now, brands later), placed by
+    hand: (function, arguments, plan (x, z), height, turn in degrees in this model, [children: (function, arguments,
+    local (x, y, z), turn)]). Wall pieces have their origin on the finished wall plane (paint +0,003, tiles +0,011),
+    front -y. The library's close-up scenes map plan z to +Y (a mirror of this model's -z): options tied to the plan
+    (which end a screen is fixed to, the bath's waste end, the hand shower away from the glass) are set here for the
+    plan; options tied to the piece (a vanity's ledge on the user's right, the accessories' local places) are the
+    library's (2026-12-02 calls). The wc1 screen is fitted to the tiles: its brass profile reaches 0,016 past the glass,
+    so the glass is 0,773 (not 0,79) for the profile to sit on the tile face, and it stands on the tray (z 0,895)."""
+    t = lambda nome, larg, frente, tras, raio, mat, k: (            # a towel on rail bar k (from the bottom)
+        "W.toalha_varao", {"nome": nome, "largura": larg, "frente": frente, "tras": tras, "raio": raio, "mat": mat,
+                           "semente": k + int(raio * 100)}, (0.0, -0.06, W.barra_z(0.90, 0.80, 7, k)), 0)
+    return [
+        # wc1 — level shower across the far end behind a fixed glass, the WC on its pre-wall, vanity + mirror north
+        ("W.base_duche", {}, (3.60, 0.45), 0.0, 0, []),                       # linear drain along the back wall
+        ("W.resguardo_vidro", {"largura": 0.773, "altura": 2.00, "base": 0.02, "parede": "esq", "barra": -0.884},
+         (3.9365, 0.895), 0.0, 180, []),                # fixed at the x 4,339 end (local -x after the turn); bar to z 0
+        ("W.chuveiro_conjunto", {"lado_mao": -1}, (3.85, 0.011), 0.0, 0, []),  # hand shower away from the glass
+        ("W.sanita_suspensa", {"prof": 0.52, "placa": 0}, (4.17, 1.375), 0.0, -90, []),   # the plate: our pre-wall
+        ("W.lavatorio_suspenso", {"largura": 0.70, "topo": 0.88, "cuba": (0.40, 0.30), "cuba_x": -0.11},
+         (3.25, 2.197), 0.0, 180, [("W.tabuleiro_travertino", {}, (0.22, -0.30, 0.88), 90),   # the right-hand ledge
+                                   ("W.doseador", {}, (0.22, -0.36, 0.895), 0),
+                                   ("D.vela_copo", {}, (0.22, -0.25, 0.895), 0),
+                                   ("D._importar", {"ativo": "potted_plant_04", "nome": "CQ_suculenta_wc1"},
+                                    (0.24, -0.10, 0.88), 0)]),
+        ("W.espelho_retroiluminado", {"largura": 0.60, "altura": 0.80, "base": 1.00}, (3.25, 2.197), 0.0, 180, []),
+        ("W.toalheiro_eletrico", {"largura": 0.45, "altura": 0.80, "base": 0.90}, (4.347, 1.925), 0.0, -90,
+         [t("CQ_toalha_banho1", 0.38, 0.42, 0.30, 0.026, "toalha_areia", 6),
+          t("CQ_toalha_banho2", 0.38, 0.36, 0.26, 0.043, "toalha_areia", 6),
+          t("CQ_toalha_rosto", 0.34, 0.20, 0.15, 0.026, "toalha_areia", 1)]),
+        # wc2 — the built-in bath across the far end (our tiled front), a glass screen at the shower end, the WC back
+        # to back with wc1's, the compact vanity and its rounded mirror, the towel rail beside the door
+        # the tub's rim 1,56 x 0,71 wall to wall (0,53-0,55) over our tiled front; waste at the I3 (shower) end
+        ("W.banheira_encastrada", {"largura": 1.55, "lado_ralo": -1, "frente": False}, (5.225, 0.35), 0.0, 0, []),
+        ("W.tabuleiro_teca", {"comprimento": 0.66}, (5.40, 0.35), 0.55, 90,
+         [("W.esponja_natural", {}, (0.10, 0.03, 0.012), 0), ("W.frasco_ambar", {}, (-0.12, -0.02, 0.012), 0)]),
+        ("W.resguardo_vidro", {"largura": 0.70, "altura": 1.45, "base": 0.55, "parede": "dir", "barra": -0.60},
+         (4.827, 0.61), 0.0, 180, []),
+        ("W.chuveiro_conjunto", {"lado_mao": 1}, (4.461, 0.35), 0.0, 90, []),   # hand shower away from the glass
+        ("W.torneira_parede", {"nome": "CQ_bica_banheira", "bica": 0.20}, (4.461, 0.24), 0.75, 90, []),
+        ("W.sanita_suspensa", {"prof": 0.52, "placa": 0}, (4.63, 1.125), 0.0, 90, []),
+        ("W.lavatorio_suspenso", {"largura": 0.58, "topo": 0.85, "cuba": (0.36, 0.28), "cuba_x": 0.0},
+         (4.453, 1.91), 0.0, 90, [("W.doseador", {}, (-0.235, -0.10, 0.85), 0),
+                                  ("W.copo_ceramica", {}, (0.235, -0.10, 0.85), 0)]),
+        ("W.espelho_retroiluminado", {"largura": 0.52, "altura": 0.80, "raio": 0.08, "base": 1.00},
+         (4.453, 1.91), 0.0, 90, []),
+        ("W.toalheiro_eletrico", {"largura": 0.30, "altura": 0.80, "base": 0.90}, (5.77, 2.197), 0.0, 180,
+         [t("CQ_toalha_branca1", 0.26, 0.42, 0.30, 0.026, "toalha_branca", 6),
+          t("CQ_toalha_branca2", 0.26, 0.36, 0.26, 0.043, "toalha_branca", 6),
+          t("CQ_toalha_crianca", 0.26, 0.22, 0.16, 0.026, "toalha_ferrugem", 1)]),
+    ]
 
 
 def _topo_braco(raiz, braco=0.22):
@@ -661,9 +762,9 @@ def _topo_braco(raiz, braco=0.22):
 def pecas():
     """Place the piece library's pieces at their layout boxes (origin floor-centre, front -y in the library), the
     decoration resting on pieces (POUSADOS) and the throw on the sofa's window-side arm."""
-    from biblioteca import pecas_cq, decoracao_cq
+    from biblioteca import pecas_cq, decoracao_cq, casa_banho_cq
     mats = pecas_cq.mats_cq()
-    mods = ((pecas_cq, mats), (decoracao_cq, decoracao_cq.mats_deco()))
+    mods = {"": (pecas_cq, mats), "D": (decoracao_cq, decoracao_cq.mats_deco()), "W": (casa_banho_cq, casa_banho_cq.mats_wc())}
     raizes = {}
     for p in MOB:
         reg = registo(p)
@@ -673,12 +774,7 @@ def pecas():
         f = p.get("frente") or "z-"
         dx, dz, A = p["x"][1] - p["x"][0], p["z"][1] - p["z"][0], p["y"][1] - p["y"][0]
         L, P = (dz, dx) if f in ("x-", "x+") else (dx, dz)
-        f_, m_ = _funcao(fn, mods)
-        args = kw(L, P, A, pecas_cq)
-        try:
-            raiz = f_(mats=m_, **args)
-        except TypeError:                      # decoration made of imported models takes no materials
-            raiz = f_(**args)
+        raiz = _criar(fn, kw(L, P, A, pecas_cq), mods)
         cx, cz = (p["x"][0] + p["x"][1]) / 2, (p["z"][0] + p["z"][1]) / 2
         if op.get("na_parede"):                # origin on the wall face behind the piece (the side opposite its front)
             if f == "x+": cx = p["x"][0]
@@ -698,20 +794,26 @@ def pecas():
             raiz.rotation_euler = (0, 0, rz)
         print("peça da biblioteca:", p["id"], fn, f"{L:.2f} x {P:.2f} x {A:.2f}", flush=True)
     caixa_de = {p["id"]: p for p in MOB}
-    for fn, args, base, (dx, dz), rot in POUSADOS.get(VAR, []):
+    for fn, args, base, (dx, dz), rot, *extra in POUSADOS.get(VAR, []):
         b = caixa_de.get(base)
         if not b:
             continue
-        f_, m_ = _funcao(fn, mods)
-        try:
-            o = f_(mats=m_, **args)
-        except TypeError:
-            o = f_(**args)
-        if isinstance(o, tuple):               # D._importar returns (root, meshes)
-            o = o[0]
-        o.location = ((b["x"][0] + b["x"][1]) / 2 + dx, -((b["z"][0] + b["z"][1]) / 2 + dz), b["y"][1])
+        o = _criar(fn, args, mods)
+        o.location = ((b["x"][0] + b["x"][1]) / 2 + dx, -((b["z"][0] + b["z"][1]) / 2 + dz),
+                      b["y"][1] + (extra[0] if extra else 0.0))
         o.rotation_euler = (0, 0, math.radians(rot))
         print("decoração:", fn, "em", base, flush=True)
+    if VAR == "t3_proposta":                   # the bathrooms
+        for fn, args, (x, z), y, rot, filhos in _wc_pecas(casa_banho_cq):
+            o = _criar(fn, args, mods)
+            o.location = (x, -z, y)
+            o.rotation_euler = (0, 0, math.radians(rot))
+            for fn2, args2, loc, rot2 in filhos:
+                c = _criar(fn2, args2, mods)
+                c.parent = o
+                c.location = loc
+                c.rotation_euler = (0, 0, math.radians(rot2))
+            print("casa de banho:", fn, (x, z), flush=True)
     for base, lista in SEGUEM.items():
         b = raizes.get(base)
         if b is None:
@@ -722,20 +824,12 @@ def pecas():
                 cab, cama = caixa_de.get("p_q1_cabeceira"), caixa_de.get(base)
                 if cab and cama:
                     args["cabeceira_y"] = round((cama["z"][0] + cama["z"][1]) / 2 - cab["z"][1], 3)
-            f_, m_ = _funcao(fn, mods)
-            try:
-                o = f_(mats=m_, **args)
-            except TypeError:
-                o = f_(**args)
+            o = _criar(fn, args, mods)
             o.parent = b
             o.location = (0, 0, 0)
             print("decoração:", fn, "segue", base, flush=True)
     for fn, args, (x, z), y, rot in AVULSOS.get(VAR, []):
-        f_, m_ = _funcao(fn, mods)
-        try:
-            o = f_(mats=m_, **args)
-        except TypeError:
-            o = f_(**args)
+        o = _criar(fn, args, mods)
         o.location = (x, -z, y)
         o.rotation_euler = (0, 0, math.radians(rot))
         print("decoração:", fn, "avulsa", flush=True)
@@ -744,11 +838,14 @@ def pecas():
         bpy.context.view_layer.update()
         x, topo = _topo_braco(sofa)
         if topo is not None:
-            manta = decoracao_cq.manta_dobrada(mats=mods[1][1])
+            # it follows the arm's section (flat top, corner radius, both faces; the inner end on the seat): origin on
+            # the arm-top centre, on the smoothed upholstery (the measured body less 4 mm: 0,636 on the T3 sofa),
+            # 0,16 forward of the sofa's middle as in the library's scene
+            manta = decoracao_cq.manta_dobrada(mats=mods["D"][1])
             manta.parent = sofa
-            manta.location = (x, 0.0, topo)
+            manta.location = (x, -0.16, round(topo - 0.004, 3))
             manta.rotation_euler = (0, 0, math.pi)     # its seat side (+x) towards the sofa's seat (-x)
-            print("decoração: manta no braço a", round(topo, 3), flush=True)
+            print("decoração: manta no braço a", round(topo - 0.004, 3), "x", round(x, 3), flush=True)
 
 
 # ------------------------------------------------------------------ outside: ground and the surveyed trees
@@ -892,8 +989,41 @@ def luz_auxiliar():
         ob.location = ((min(xs) + max(xs)) / 2, -(min(zs) + max(zs)) / 2, H - 0.02)     # points down by default
 
 
+FOCOS = {    # recessed 2700 K IP65 downlights (user's choice pending; the library session and this one suggest them,
+             # 2026-12-02): plan (x, z) — over the shower or bath, and in the middle of the dry side
+    "t3_proposta": [(3.60, 0.45), (3.60, 1.65), (5.225, 0.40), (5.225, 1.60)],
+}
+
+
+def focos():
+    """The recessed downlights in the ceiling: a flush white trim Ø 0,085 with a warm lens, and a 2700 K spot (80 W, a
+    115° beam: the library's bathroom check renders, at their exposure)."""
+    aros, lentes = [], []
+    for k, (x, z) in enumerate(FOCOS.get(VAR, [])):
+        bpy.ops.mesh.primitive_cylinder_add(vertices=40, radius=0.0425, depth=0.004, location=(x, -z, H - 0.002))
+        aro = bpy.context.active_object
+        aro.name = f"foco{k}_aro"
+        aro.data.materials.append(MAT["lacado"])
+        for c in aro.users_collection:
+            c.objects.unlink(aro)
+        COL["casca"].objects.link(aro)
+        bpy.ops.mesh.primitive_cylinder_add(vertices=32, radius=0.03, depth=0.002, location=(x, -z, H - 0.0045))
+        le = bpy.context.active_object
+        le.name = f"foco{k}_lente"
+        le.data.materials.append(MAT["led"])
+        for c in le.users_collection:
+            c.objects.unlink(le)
+        COL["casca"].objects.link(le)
+        ld = bpy.data.lights.new(f"foco{k}", "SPOT")
+        ld.energy, ld.color = 80.0, (1.0, 0.70, 0.42)
+        ld.spot_size, ld.spot_blend, ld.shadow_soft_size = math.radians(115), 0.85, 0.03
+        ob = bpy.data.objects.new(ld.name, ld)
+        CENA.collection.objects.link(ob)
+        ob.location = (x, -z, H - 0.012)                      # points down by default
+
+
 def camara(nome, c):
-    (px, pz, py), (tx, tz, ty), lente = c
+    (px, pz, py), (tx, tz, ty), lente = c[:3]
     cd = bpy.data.cameras.new(nome)
     cd.lens = lente
     cd.clip_start = 0.05
@@ -914,15 +1044,19 @@ if "--pecas" in ARGV:
     pecas()
 luz()
 portais()
+focos()
 if "--luz_auxiliar" in ARGV:
     luz_auxiliar()
 cams = {k: camara(k, v) for k, v in CAMARAS.get(AP, {}).items()}
 if "--guardar" in ARGV:
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(SAIDA, "cena.blend"))
 pedidas = opc("--previa")
+EXPO = CENA.view_settings.exposure
 if pedidas:
     for k in (cams if pedidas == "todas" else pedidas.split(",")):
         CENA.camera = cams[k]
+        c = CAMARAS[AP][k]                     # a view may carry its own exposure (a room lit only by its lamps)
+        CENA.view_settings.exposure = c[3] if len(c) > 3 and "--exposicao" not in ARGV else EXPO
         CENA.render.filepath = os.path.join(SAIDA, f"previa_{k}.png")
         bpy.ops.render.render(write_still=True)
         print("prévia", k, flush=True)
