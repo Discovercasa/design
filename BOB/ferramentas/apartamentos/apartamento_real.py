@@ -393,7 +393,9 @@ def suspenso(nome, x0, z0, x1, z1, y0, y1, f):
 # ------------------------------------------------------------------ pieces from the library (another session's work)
 # layout piece id or type -> (library function, its arguments from the layout box: width across the front, depth, height)
 BIBLIOTECA = {
-    "p_s_sofa": ("sofa_baixo", lambda L, P, A: dict(largura=L, prof=P, altura=A, assentos=2)),   # T3 living room (PEC-CQ-18)
+    # T3 living room — PEC-CQ-18 sofa (approved 2026-12-02) with the T3 throw-pillow set; bouclé rug with a rust binding
+    "p_s_sofa": ("sofa_baixo", lambda L, P, A, lib: dict(largura=L, prof=P, altura=A, assentos=2, soltas=lib.SOLTAS_T3)),
+    "p_s_tapete": ("tapete_boucle", lambda L, P, A, lib: dict(largura=L, prof=P)),
 }
 ROT = {"z+": 0.0, "z-": math.pi, "x-": -math.pi / 2, "x+": math.pi / 2}   # library front -Y -> the layout's "frente"
 
@@ -410,7 +412,7 @@ def pecas():
         f = p.get("frente") or "z-"
         dx, dz, A = p["x"][1] - p["x"][0], p["z"][1] - p["z"][0], p["y"][1] - p["y"][0]
         L, P = (dz, dx) if f in ("x-", "x+") else (dx, dz)
-        raiz = getattr(pecas_cq, fn)(mats=mats, **kw(L, P, A))
+        raiz = getattr(pecas_cq, fn)(mats=mats, **kw(L, P, A, pecas_cq))
         raiz.location = ((p["x"][0] + p["x"][1]) / 2, -(p["z"][0] + p["z"][1]) / 2, p["y"][0])
         raiz.rotation_euler = (0, 0, ROT[f])
         print("peça da biblioteca:", p["id"], fn, f"{L:.2f} x {P:.2f} x {A:.2f}", flush=True)
