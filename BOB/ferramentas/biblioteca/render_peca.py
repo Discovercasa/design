@@ -247,7 +247,104 @@ def cena_cq_jantar(sc):
     ]
 
 
-CENAS = {"cq_sala": cena_cq_sala, "cq_jantar": cena_cq_jantar}
+def quarto_cq(sc):
+    """The T3 master bedroom (q1) as in mobiliario.json t3_proposta: the bed's head wall at y = 1,04 (the bed's origin at
+    0, 0), the window wall on the left at x = −0,83 with the bed against it (window 1,00 wide, 0,20–1,20 from the head
+    wall, sill 0,90, head 2,20), the right wall at x = 2,17; plaster, oak floor, low sun through the window."""
+    piso = M.textura("CQ_piso_carvalho", "wood_floor", 1.70, rug_mult=0.9, normal=0.6, brilho=0.95)
+    reboco = M.textura("CQ_reboco", "painted_plaster_wall", 2.0, tinta="#D9CDBA", rug_add=0.2, normal=0.4)
+    caixilho = M.simples("contexto_caixilho", "#E6E1D8", rug=0.35)
+    r90 = math.radians(90)
+    xw, xd, yf = -0.83, 2.17, 1.04
+    y0, y1, peit, verga = -0.16, 0.84, 0.90, 2.20
+    plano("piso", 9, 9, piso)
+    plano("parede_fundo", xd - xw, 2.7, reboco, loc=((xw + xd) / 2, yf, 1.35), rot=(r90, 0, 0))
+    plano("parede_dir", 6, 2.7, reboco, loc=(xd, yf - 3, 1.35), rot=(r90, 0, r90))
+    plano("teto", xd - xw, 6.2, reboco, loc=((xw + xd) / 2, yf - 3.1, 2.60), rot=(math.pi, 0, 0))
+    plano("parede_esq_a", yf - y1, 2.7, reboco, loc=(xw, (yf + y1) / 2, 1.35), rot=(r90, 0, r90))
+    plano("parede_esq_b", y0 + 5, 2.7, reboco, loc=(xw, (y0 - 5) / 2, 1.35), rot=(r90, 0, r90))
+    plano("parede_esq_peitoril", y1 - y0, peit, reboco, loc=(xw, (y0 + y1) / 2, peit / 2), rot=(r90, 0, r90))
+    plano("parede_esq_verga", y1 - y0, 2.7 - verga, reboco, loc=(xw, (y0 + y1) / 2, (verga + 2.7) / 2),
+          rot=(r90, 0, r90))
+    # a warm-white window frame with a central mullion (context only)
+    for nb, sy, sz, y, z in (("caixilho_topo", y1 - y0, 0.05, (y0 + y1) / 2, verga - 0.05),
+                             ("caixilho_base", y1 - y0, 0.05, (y0 + y1) / 2, peit),
+                             ("caixilho_esq", 0.05, verga - peit, y0 + 0.025, peit),
+                             ("caixilho_dir", 0.05, verga - peit, y1 - 0.025, peit),
+                             ("caixilho_meio", 0.04, verga - peit, (y0 + y1) / 2, peit)):
+        b = G.prisma_arredondado("contexto_" + nb, 0.07, sy, sz, 0.004, 0.003)
+        b.location.x, b.location.y = xw, y
+        b.location.z += z
+        M.aplicar(b, caixilho)
+    sol = bpy.data.lights.new("sol", "SUN")
+    sol.energy = 4.2
+    sol.angle = math.radians(1.2)
+    sol.color = (1.0, 0.78, 0.56)
+    so = bpy.data.objects.new("sol", sol); sc.collection.objects.link(so)
+    so.rotation_euler = (math.radians(64), 0, math.radians(-112))     # through the window, across the bed
+    fill = bpy.data.lights.new("janela", "AREA")
+    fill.shape = "RECTANGLE"; fill.size = y1 - y0; fill.size_y = verga - peit
+    fill.energy = 140; fill.color = (1.0, 0.93, 0.84)
+    fo = bpy.data.objects.new("janela", fill); sc.collection.objects.link(fo)
+    fo.location = (xw - 0.05, (y0 + y1) / 2, (peit + verga) / 2)
+    fo.rotation_euler = (0, math.radians(-90), 0)
+    # what the window sees: a soft bright overcast backdrop (the opening read as a black hole)
+    plano("exterior", 6, 4, M.simples("contexto_exterior", "#DCE1E2", rug=1.0, emissao="#E4E8EA", forca=1.4),
+          loc=(xw - 2.5, (y0 + y1) / 2, 1.6), rot=(r90, 0, r90))
+    mundo(sc)
+
+
+def mundo(sc, forca=0.22):
+    w = bpy.data.worlds.new("mundo"); sc.world = w
+    w.use_nodes = True
+    bg = w.node_tree.nodes["Background"]
+    hdr = os.path.join(M.ATIVOS, "kloofendal_38d_partly_cloudy_puresky")
+    hdri = [f for f in os.listdir(hdr) if f.lower().endswith((".hdr", ".exr"))] if os.path.isdir(hdr) else []
+    if hdri:
+        env = w.node_tree.nodes.new("ShaderNodeTexEnvironment")
+        env.image = bpy.data.images.load(os.path.join(hdr, hdri[0]))
+        w.node_tree.links.new(env.outputs["Color"], bg.inputs["Color"])
+    else:
+        bg.inputs["Color"].default_value = (0.75, 0.82, 0.95, 1)
+    bg.inputs["Strength"].default_value = forca
+
+
+def cena_cq_quarto(sc):
+    """T3 master bedroom (q1) placed as mobiliario.json t3_proposta: the bed against the window wall, the full-width
+    headboard behind the bed and its one bedside table, the tonal canvas above the bed, the wool rug under the foot."""
+    quarto_cq(sc)
+    mats = pecas_cq.mats_cq()
+    md = D.mats_deco()
+    tap = pecas_cq.tapete_boucle(nome="CQ_tapete_quarto", largura=2.05, prof=1.55, mats=mats)
+    tap.location = (0.595, -0.485, 0.0)
+    cab = pecas_cq.cabeceira_painel(mats=mats)
+    cab.location = (0.27, 1.04 - 0.03, 0.0)                  # x 0 … 2,20 from the window wall
+    for f in (pecas_cq.cama_estofada(mats=mats), D.edredao(mats=md, parede="esq"), D.manta_pes(mats=md, parede="esq"),
+              D.almofadas_cama(mats=md, cabeceira_y=0.972)):
+        f.location = (0.0, 0.0, 0.012)                       # the bed stands on the rug
+    mc = pecas_cq.mesa_cabeceira(mats=mats)
+    mc.location = (1.085, 1.04 - 0.30, 0.0)                  # 4 cm clear of the headboard
+    ct = D.candeeiro_mesa(nome="CQ_candeeiro_quarto", altura=0.35, abajur_d=0.25, abajur_h=0.15, base_r=0.065,
+                          potencia=9, mats=md)
+    ct.location = (1.04, 0.83, 0.50)                         # at the back: a Ø 0,25 lamp in the middle leaves no room
+    l1 = D.livro("CQ_livro_q1", 0.22, 0.15, 0.03, "tela_creme", md); l1.location = (1.16, 0.64, 0.50)
+    l1.rotation_euler.z = math.radians(6)
+    l2 = D.livro("CQ_livro_q2", 0.20, 0.14, 0.025, "tela_ferrugem", md); l2.location = (1.165, 0.645, 0.53)
+    l2.rotation_euler.z = math.radians(-4)
+    cp = D.copo_agua(mats=md); cp.location = (0.945, 0.62, 0.50)
+    tt = D.tela_tonal(mats=md); tt.location = (0.0, 1.04 - 0.02, 1.40)
+    es = D.estore_rolo(mats=md); es.location = (-0.83 + 0.035, 0.34, 2.25); es.rotation_euler.z = math.radians(90)
+    return [
+        camara(sc, "quarto", (1.25, -2.15, 1.45), (0.15, 0.55, 0.78), 24, (1600, 1100)) + ("REF-CQ-13",),
+        camara(sc, "cama_perto", (1.45, -1.05, 1.10), (-0.05, 0.55, 0.62), 30, (1500, 1000)) + ("REF-CQ-13",),
+        camara(sc, "almofadas", (0.55, -0.35, 0.98), (-0.05, 0.80, 0.72), 38, (1400, 1000)) + (None,),
+        camara(sc, "mesa_cabeceira", (0.35, -0.05, 0.98), (1.08, 0.74, 0.58), 36, (1100, 1300)) + (None,),
+        camara(sc, "pes_manta", (1.65, -2.0, 0.95), (0.2, -0.95, 0.38), 32, (1400, 1000)) + (None,),
+        camara(sc, "estore", (1.6, -1.3, 1.45), (-0.83, 0.34, 1.55), 30, (1100, 1300)) + (None,),
+    ]
+
+
+CENAS = {"cq_sala": cena_cq_sala, "cq_jantar": cena_cq_jantar, "cq_quarto": cena_cq_quarto}
 
 
 def main():

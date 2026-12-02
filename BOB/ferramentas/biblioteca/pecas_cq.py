@@ -28,8 +28,8 @@ def mats_cq():
                                   sheen=0.45),
         "boucle": M.boucle("CQ_boucle_taupe", "#56412F", "#9A7E62", laco_mm=7.0, relevo=1.0),
         # Senhora da Hora T3 set (estilos.json t3): rust and sand washed linen, cream bouclé; the rug and its binding
-        "linho_ferrugem": M.textura("CQ_linho_ferrugem", "rough_linen", 0.75, tinta="#94502F", rug_add=0.14, normal=1.5,
-                                    sheen=0.6, variacao=0.2, desgaste=0.3),
+        "linho_ferrugem": M.textura("CQ_linho_ferrugem", "rough_linen", 0.75, tinta="#8A4224", rug_add=0.14, normal=1.5,
+                                    sheen=0.3, variacao=0.2, desgaste=0.2),
         "linho_areia": M.textura("CQ_linho_areia", "rough_linen", 0.75, tinta="#C8B596", rug_add=0.14, normal=1.5,
                                  sheen=0.6, variacao=0.2, desgaste=0.3),
         "boucle_creme": M.boucle("CQ_boucle_creme", "#CDBFA9", "#EFE6D7", laco_mm=6.0, relevo=0.9),
@@ -53,6 +53,9 @@ def mats_cq():
         "nogueira": M.textura("CQ_nogueira", "walnut_veneer", 1.0, tinta="#5C3F2B", rug_mult=0.6, rug_add=0.12,
                               normal=0.7, coat=0.3, coat_rug=0.22),
         "carvalho_escuro": M.textura("CQ_carvalho_fumado", "oak_veneer_01", 1.83, tinta="#6E5640", rug_mult=0.8, normal=0.5),
+        # bed linen (T3 q1): washed linen in warm white, a finer weave than the upholstery
+        "lencol": M.textura("CQ_lencol_linho", "rough_linen", 0.55, tinta="#ECE5D8", rug_add=0.16, normal=1.1, sheen=0.5,
+                            variacao=0.1, desgaste=0.12),
     }
 
 
@@ -480,4 +483,72 @@ def televisor(nome="CQ_tv", polegadas=65, mats=None):
     ecra = G.prisma_arredondado(nome + "_ecra", w - 0.012, 0.002, h - 0.012, 0.002, 0.0005)
     ecra.location = (0, -0.0145, 0.006)
     M.aplicar(ecra, mats["ecra"]); partes.append(ecra)
+    return G.juntar(nome, partes)
+
+
+# --- T3 master bedroom (q1) -----------------------------------------------------------------------------------------
+
+def cabeceira_painel(nome="CQ_cabeceira", largura=2.20, altura=1.15, esp=0.06, mats=None):
+    """Full-width upholstered headboard panel (T3 p_q1_cabeceira 2,20 x 0,06 x 1,15, behind the bed and its bedside table)
+    in sand linen: soft rounded edges, gently filled faces, a warm LED line on its top back edge washing the wall above
+    (2700 K). Origin: floor centre; the back (+y) against the wall."""
+    mats = mats or mats_cq()
+    partes = []
+    p = G.almofada(nome + "_painel", largura, esp, altura, 0.025, crown=0.0, bulge=0.010, rugas=0.0015, res=36,
+                   semente=90)
+    M.aplicar(p, mats["linho_areia"]); partes.append(p)
+    led = G.prisma_arredondado(nome + "_led", largura - 0.12, 0.008, 0.006, 0.003, 0.002)
+    led.location.y = esp / 2 - 0.008
+    led.location.z += altura - 0.002
+    M.aplicar(led, mats["led_quente"]); partes.append(led)
+    # the wash: a thin area light just above the top back edge, aimed up the wall
+    partes.append(_luz(nome + "_luz_led", "AREA", 6, (0, esp / 2 - 0.012, altura + 0.006), (largura - 0.14, 0.012),
+                       rot=(math.radians(180), 0, 0)))
+    return G.juntar(nome, partes)
+
+
+def cama_estofada(nome="CQ_cama_estofada", colchao=(1.60, 1.90), mats=None):
+    """Double bed on an upholstered sand-linen platform (T3 p_q1_cama: 1,60 x 1,90 mattress, 1,66 x 1,96 base): one soft
+    rounded base 0,30 high, a 0,22 mattress in a warm-white linen fitted sheet (top ≈ 0,51–0,52). The bedding is
+    separate (decoracao_cq: edredao, manta_pes, almofadas_cama), all with the same origin.
+    Origin: floor centre; the head at +y (against the headboard), the foot at −y."""
+    mats = mats or mats_cq()
+    partes = []
+    cw, cl = colchao
+    base_h = 0.30
+    base = G.almofada(nome + "_estrado", cw + 0.06, cl + 0.06, base_h, 0.04, crown=0.004, bulge=0.008, rugas=0.0015,
+                      res=40, semente=91)
+    M.aplicar(base, mats["linho_areia"]); partes.append(base)
+    col = G.almofada(nome + "_colchao", cw, cl, 0.22, 0.05, crown=0.01, bulge=0.01, rugas=0.002, res=40, semente=92)
+    col.location.z = base_h - 0.01
+    M.aplicar(col, mats["lencol"]); partes.append(col)
+    return G.juntar(nome, partes)
+
+
+def mesa_cabeceira(nome="CQ_mesa_cabeceira", largura=0.45, prof=0.40, altura=0.50, mats=None):
+    """Walnut bedside table with one drawer (T3 p_q1_mc 0,45 x 0,40 x 0,50): a top board over a drawer whose front stops
+    1,8 cm short of it (the finger-pull recess, no handle), an open niche below between two side boards, on a recessed
+    dark plinth 4 cm high. Origin: floor centre; front −y."""
+    mats = mats or mats_cq()
+    partes = []
+    hw, hp, t = largura / 2, prof / 2, 0.02
+    plinto, z_nicho = 0.04, 0.30
+    puxador = 0.018
+
+    def tabua(n, sx, sy, sz, x, y, z0, mat="nogueira_macica", r=0.003):
+        b = G.prisma_arredondado(f"{nome}_{n}", sx, sy, sz, r, r)
+        b.location.x, b.location.y = x, y
+        b.location.z += z0
+        M.aplicar(b, mats[mat]); partes.append(b)
+        return b
+
+    tabua("plinto", largura - 0.06, prof - 0.06, plinto, 0, 0, 0, "carvalho_escuro", 0.004)
+    tabua("fundo", largura, prof, t, 0, 0, plinto)
+    for s, n in ((-1, "lado_esq"), (1, "lado_dir")):
+        tabua(n, t, prof, z_nicho - plinto - t, s * (hw - t / 2), 0, plinto + t)
+    tabua("costas", largura - 2 * t, 0.012, z_nicho - plinto - t, 0, hp - 0.006, plinto + t)
+    # the drawer block: its carcass 2 cm behind the drawer front, the top board over it
+    tabua("caixa_gaveta", largura, prof - 0.02, altura - t - z_nicho, 0, 0.01, z_nicho)
+    tabua("tampo", largura, prof, t, 0, 0, altura - t)
+    tabua("gaveta", largura - 0.006, 0.02, altura - t - puxador - z_nicho - 0.003, 0, -hp + 0.01, z_nicho + 0.003)
     return G.juntar(nome, partes)

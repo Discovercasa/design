@@ -13,3 +13,27 @@ Rulebook v1.0 (2026-11-27). Only pieces the user approved in a close-up render n
 
 Renders of approved pieces live with the tool that makes them (path in the table); a piece that changes after approval is
 approved again (new row, the old one marked superseded).
+
+## Built in batch mode — waiting for the per-room review (not approved yet)
+Batch mode (user 2026-12-02, `10-discovercasa.md` §5): built and checked by Claude beside the references, shown to the
+user per room with measurements; each row moves to the table above (or gets a lesson) after the user's verdict.
+
+| Function | Piece — measurements | Room (T3) | Check renders (`_trabalho/biblioteca/`) |
+|---|---|---|---|
+| `pecas_cq.pendente_globo` | Amber glass globe pendant Ø 0,20, base 1,65 above the floor, brass canopy (×3 over the pass-through) | sala / cozinha | `cq_sala_balcao_globos.png` |
+| `pecas_cq.mesa_jantar_oval` | Oval solid-walnut dining table 1,80 × 0,90 × 0,75 | sala (jantar) | `cq_jantar_jantar.png` |
+| `pecas_cq.cadeira_jantar` | Walnut dining chair 0,48 × 0,52 × 0,80, seat 0,46, tapered legs, horseshoe back band | sala (jantar) | `cq_jantar_cadeira_perto.png` |
+| `pecas_cq.aparador_canelado` | Fluted walnut sideboard 1,60 × 0,42 × 0,75, four doors | sala | `cq_sala_aparador_perto.png` |
+| `pecas_cq.movel_tv_suspenso` + `televisor` | Wall-hung walnut TV unit 1,60 × 0,40 × 0,35 at 0,25; 65" TV | sala | `cq_sala_movel_tv.png` |
+| `decoracao_cq.*` (sala) | Books + candle, turned bowl, sideboard group, horizon canvas 1,20 × 0,80, table lamp 0,55 (shade Ø 0,36), voile wave curtain 2,00 × 2,48, folded throw on the arm | sala | `cq_sala_decoracao.png`, `…_manta_cortinado.png` |
+| `decoracao_cq.*` (cozinha) | Live-edge walnut board 0,45 × 0,25, stoneware jar with spoons Ø 0,11 × 0,16, fruit bowl Ø 0,30 × 0,09, three herb pots Ø 0,13 × 0,12 | cozinha | `cq_sala_cozinha_deco.png` |
+| `pecas_cq.cabeceira_painel` | Upholstered sand-linen headboard 2,20 × 0,06 × 1,15, warm LED wash on the top back edge | q1 | `cq_quarto_quarto.png`, `…_cama_perto.png` |
+| `pecas_cq.cama_estofada` | Upholstered sand-linen base 1,66 × 1,96 × 0,30 + mattress 1,60 × 1,90 × 0,22 (top 0,51–0,52) | q1 | `cq_quarto_pes_manta.png` |
+| `pecas_cq.mesa_cabeceira` | Walnut bedside table 0,45 × 0,40 × 0,50: drawer with a 1,8 cm finger-pull recess, open niche 0,24 high, dark plinth 0,04 | q1 | `cq_quarto_mesa_cabeceira.png` |
+| `decoracao_cq.edredao` | Washed warm-white linen duvet, 5 cm thick, falls 0,38 (sides) / 0,34 (foot), folded back 0,50 from the head (0,30 flap + roll); tucked on a wall side (`parede`) | q1 | `cq_quarto_cama_perto.png` |
+| `decoracao_cq.manta_pes` | Rust linen throw across the foot: 0,60 band, ≈ 2,1 m long, falls 0,27, 2 cm (folded) | q1 | `cq_quarto_pes_manta.png` |
+| `decoracao_cq.almofadas_cama` | 2 sleeping pillows 0,70 × 0,50 (warm white), rust 0,50 × 0,50, cream bouclé lumbar 0,60 × 0,30, placed by contact | q1 | `cq_quarto_almofadas.png` |
+| `decoracao_cq.candeeiro_mesa(altura=0.35, abajur_d=0.25, …)` | Low ceramic lamp Ø 0,25 × 0,35 (ceramic base Ø 0,13, linen shade 0,25 × 0,15) | q1 | `cq_quarto_mesa_cabeceira.png` |
+| `decoracao_cq.tela_tonal` | Tonal greige canvas 0,80 × 0,60 × 0,04, trowelled relief, centred on the bed at 1,40–2,00 | q1 | `cq_quarto_quarto.png` |
+| `decoracao_cq.copo_agua`, `livro` | Fluted water glass Ø 0,075 × 0,10; two books 0,22 × 0,15 and 0,20 × 0,14 | q1 | `cq_quarto_mesa_cabeceira.png` |
+| `decoracao_cq.estore_rolo` | Translucent linen roller blind 1,10 wide, let down 45 % of a 1,30 window, roll Ø 0,045 | q1 | `cq_quarto_estore.png` |

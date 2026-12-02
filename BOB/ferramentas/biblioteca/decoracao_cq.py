@@ -237,27 +237,31 @@ def centro_mesa(nome="CQ_centro_mesa", mats=None):
     return G.juntar(nome, partes)
 
 
-def candeeiro_mesa(nome="CQ_candeeiro_mesa", altura=0.55, mats=None):
-    """Table lamp (T3 p_s_cand_mesa): a cream matt ceramic gourd base, brass stem, linen drum shade Ø 0,36 (2700 K)."""
+def candeeiro_mesa(nome="CQ_candeeiro_mesa", altura=0.55, mats=None, abajur_d=0.36, abajur_h=0.22, base_r=0.11,
+                   potencia=14):
+    """Table lamp: a cream matt ceramic gourd base, brass stem, linen drum shade (2700 K). Living room (T3 p_s_cand_mesa):
+    the defaults, 0,55 high, shade Ø 0,36. Master bedroom (p_q1_cand, low, 0,25 x 0,35): altura=0.35, abajur_d=0.25,
+    abajur_h=0.15, base_r=0.065, potencia=9."""
     mats = mats or mats_deco()
     partes = []
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.11, segments=48, ring_count=24, location=(0, 0, 0.12))
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=base_r, segments=48, ring_count=24, location=(0, 0, base_r * 1.1 - 0.001))
     b = bpy.context.active_object
     b.name = nome + "_base"
     b.scale = (1.0, 1.0, 1.1)
     bpy.ops.object.shade_smooth()
     M.aplicar(b, mats["ceramica_creme"]); partes.append(b)
-    hs = G.tubo(nome + "_haste", [Vector((0, 0, 0.24)), Vector((0, 0, altura - 0.18))], 0.006, res=6)
+    hs = G.tubo(nome + "_haste", [Vector((0, 0, base_r * 2.2 - 0.002)), Vector((0, 0, altura - abajur_h + 0.04))], 0.006,
+                res=6)
     M.aplicar(hs, mats["latao"]); partes.append(hs)
-    h_ab = 0.22
-    bpy.ops.mesh.primitive_cone_add(vertices=64, radius1=0.18, radius2=0.165, depth=h_ab, end_fill_type="NOTHING",
-                                    location=(0, 0, altura - h_ab / 2))
+    h_ab = abajur_h
+    bpy.ops.mesh.primitive_cone_add(vertices=64, radius1=abajur_d / 2, radius2=abajur_d / 2 * 0.9167, depth=h_ab,
+                                    end_fill_type="NOTHING", location=(0, 0, altura - h_ab / 2))
     ab = bpy.context.active_object
     ab.name = nome + "_abajur"
     s = ab.modifiers.new("espessura", "SOLIDIFY"); s.thickness = 0.0025
     bpy.ops.object.shade_smooth()
     M.aplicar(ab, mats["abajur"]); partes.append(ab)
-    partes.append(P._luz(nome + "_lampada", "POINT", 14, (0, 0, altura - h_ab * 0.55), 0.02))
+    partes.append(P._luz(nome + "_lampada", "POINT", potencia, (0, 0, altura - h_ab * 0.55), 0.02))
     return G.juntar(nome, partes)
 
 
@@ -460,3 +464,277 @@ def vasos_ervas(nome="CQ_ervas", mats=None):
             f.rotation_euler = (rnd.uniform(-0.6, 0.6), rnd.uniform(-0.6, 0.6), a)
             M.aplicar(f, mats["erva" if tipo == "manjericao" else "alecrim"]); partes.append(f)
     return G.juntar(nome, partes)
+
+
+# --- T3 master bedroom (q1) -----------------------------------------------------------------------------------------
+
+def _cai(d, r):
+    """Cloth leaving a flat top over a rounded edge of radius r: after a run d it is h out and dz down."""
+    q = r * math.pi / 2
+    if d <= q:
+        return r * math.sin(d / r), r * (1 - math.cos(d / r))
+    return r, r + (d - q)
+
+
+def _amarrotado(X, Y, semente):
+    """Washed-linen crumple height (m) at a point of the bed — one field for every layer, so a throw lying on the duvet
+    follows its hollows instead of cutting through them."""
+    from mathutils import noise
+    p = Vector((X * 3.0 + semente * 3.1, Y * 3.0 + semente * 1.7, semente * 0.9))
+    ondas = 0.016 * (noise.noise(p * 0.45) + 0.55)           # broad soft swells (≈ 0,7 m), mostly upwards
+    meio = 0.009 * noise.noise(p * 1.6)
+    vincos = 0.008 * (1.0 - abs(noise.noise(p * 1.2 + Vector((5.0, 0.0, 0.0))))) ** 5     # soft crease ridges
+    fino = 0.0035 * noise.noise(p * 6.0) + 0.0008 * noise.noise(p * 20.0)
+    return ondas + meio + vincos + fino
+
+
+def _prega(t, semente, fase):
+    """0…1 profile of the loose vertical folds of a fall, along its edge coordinate t."""
+    from mathutils import noise
+    return 0.5 + 0.5 * math.sin(t * 16 + 2.5 * noise.noise(Vector((t * 3.0, semente * 1.3, fase))))
+
+
+def _pano(nome, ax_e, ax_d, ay0, ay1, topo, r, cai_e, cai_d, cai_pe, esp, mat, semente=7, res=0.014, pregas=0.02):
+    """A cloth lying on a bed: flat on x ∈ [−ax_e, ax_d], y ∈ [ay0, ay1] with its upper surface at `topo`, rounding over
+    the left / right sides and the foot (−y) with radius r and falling cai_e / cai_d / cai_pe below `topo` (0: no fall).
+    Each corner falls as a cone with one cascade fold (the extra cloth a real duvet gathers there), its tip a little
+    lower. Thickness `esp` goes inwards; washed-linen crumple on top; loose vertical folds in the falls."""
+    q = r * math.pi / 2
+
+    def run(c):
+        return (q + max(0.0, c - r)) if c > 0 else 0.0
+
+    le, ld, lp = run(cai_e), run(cai_d), run(cai_pe)
+    W, U = ax_e + le + ax_d + ld, (ay1 - ay0) + lp
+    bpy.ops.mesh.primitive_grid_add(x_subdivisions=max(8, int(W / res)), y_subdivisions=max(4, int(U / res)), size=1)
+    ob = bpy.context.active_object
+    ob.name = nome
+    for v in ob.data.vertices:
+        s = -(ax_e + le) + (v.co.x + 0.5) * W
+        u = ay0 - lp + (v.co.y + 0.5) * U
+        cx, cy = max(-ax_e, min(ax_d, s)), max(ay0, u)
+        dx, dy = s - cx, u - cy
+        d = math.hypot(dx, dy)
+        if d < 1e-9:
+            X, Y, dz = s, u, 0.0
+        else:
+            h, dz = _cai(d, r)
+            X, Y = cx + dx / d * h, cy + dy / d * h
+            pend = min(1.0, max(0.0, dz - r) / 0.18)
+            if abs(dx) > 1e-9 and dy < -1e-9:          # corner: one cascade fold out along the diagonal
+                ex = 0.045 * pend * math.sin(2 * math.atan2(-dy, abs(dx)))
+                X += math.copysign(ex * 0.7, dx)
+                Y -= ex * 0.7
+            elif abs(dx) > 1e-9:                       # side fall
+                X += math.copysign(pregas * pend * _prega(Y, semente, 0.5), dx)
+            else:                                      # foot fall
+                Y -= pregas * pend * _prega(X, semente, 1.5)
+        v.co = Vector((X, Y, topo - dz + _amarrotado(X, Y, semente) * (1.0 - 0.6 * min(1.0, dz / r))))
+    sol = ob.modifiers.new("espessura", "SOLIDIFY"); sol.thickness = esp; sol.offset = -1
+    sub = ob.modifiers.new("suave", "SUBSURF"); sub.levels = sub.render_levels = 1
+    bpy.ops.object.shade_smooth()
+    M.aplicar(ob, mat)
+    return ob
+
+
+def _lados(parede, folga, cai, folga_parede=0.025, cai_parede=0.16):
+    """(stand-off, fall) for the left and right sides: against a wall the cloth only turns down and is tucked."""
+    fe, ce = (folga_parede, cai_parede) if parede == "esq" else (folga, cai)
+    fd, cd = (folga_parede, cai_parede) if parede == "dir" else (folga, cai)
+    return fe, ce, fd, cd
+
+
+def edredao(nome="CQ_edredao", colchao=(1.60, 1.90), topo=0.585, folga=0.08, cai=0.38, cai_pe=0.34, parede=None,
+            dobra=0.50, aba=0.30, mats=None, semente=7):
+    """Washed-linen duvet in warm white (T3 q1) over a 1,60 x 1,90 mattress: natural crumple on the bed, rounding over
+    the sides and the foot and falling ≈ 0,38 (≈ 0,34 at the foot) with loose folds, the corners to a soft point, 5 cm
+    thick; its head end folded back `dobra` (0,50) from the head of the mattress — a 0,30 flap lying towards the foot, a soft roll at the fold — so the
+    pillows stand on the sheet. `folga`: how far the falls stand off the mattress (clears the upholstered base, 3 cm
+    wider each side). `parede` "esq"/"dir": that side is against a wall — there it only turns down, tucked.
+    Origin: bed floor centre; head at +y."""
+    mats = mats or mats_deco()
+    hw, hl = colchao[0] / 2, colchao[1] / 2
+    r, esp = 0.09, 0.05
+    fe, ce, fd, cd = _lados(parede, folga, cai)
+    axe, axd = hw + fe - r, hw + fd - r
+    ay0, yd = -(hl + folga) + r, hl - dobra
+    corpo = _pano(nome, axe, axd, ay0, yd, topo, r, ce, cd, cai_pe, esp, mats["lencol"], semente)
+    # the folded-back part is the same cloth turned over: on top, concentric, falling a little shorter
+    ce2, cd2 = max(0.0, ce - 0.06), max(0.0, cd - 0.06)
+    capa = _pano(nome + "_aba", axe, axd, yd - aba, yd, topo + esp, r + esp, ce2, cd2, 0.0, esp, mats["lencol"],
+                 semente, res=0.012)
+    # the fold itself: a soft roll on the fold line, across the top and down both falls
+    q = r * math.pi / 2
+    le, ld = q + max(0.0, ce2 - r), q + max(0.0, cd2 - r)
+    pts = []
+    for i in range(161):
+        s = -(axe + le) + (axe + le + axd + ld) * i / 160
+        cx = max(-axe, min(axd, s))
+        dx = s - cx
+        if abs(dx) < 1e-9:
+            X, dz = s, 0.0
+        else:
+            h, dz = _cai(abs(dx), r)
+            pend = min(1.0, max(0.0, dz - r) / 0.18)
+            X = cx + math.copysign(h + 0.02 * pend * _prega(yd, semente, 0.5), dx)
+        pts.append(Vector((X, yd, topo - dz + _amarrotado(X, yd, semente) * (1.0 - 0.6 * min(1.0, dz / r)))))
+    rolo = G.tubo(nome + "_dobra", pts, esp + 0.002, res=6)
+    M.aplicar(rolo, mats["lencol"])
+    return G.juntar(nome + "_raiz", [corpo, capa, rolo])
+
+
+def manta_pes(nome="CQ_manta_pes", colchao=(1.60, 1.90), topo_edredao=0.585, folga=0.08, faixa=0.60, cai=0.27,
+              parede=None, mats=None, semente=7):
+    """Rust linen throw folded across the foot of the bed (T3 q1: a 0,60 band seen from above, ≈ 2,1 m long): it lies
+    on the duvet following its crumple (same field, same `semente` as edredao), rounds over the foot and the free
+    side(s) and falls ≈ 0,27, folded in layers (2 cm). Origin: bed floor centre; head at +y."""
+    mats = mats or mats_deco()
+    hw, hl = colchao[0] / 2, colchao[1] / 2
+    r_ed, esp_ed = 0.09, 0.05
+    esp, vao = 0.02, 0.004
+    r = r_ed + esp + vao
+    fe, ce, fd, cd = _lados(parede, folga, cai, cai_parede=0.12)
+    axe, axd = hw + fe - r_ed, hw + fd - r_ed
+    ay0 = -(hl + folga) + r_ed
+    m = _pano(nome, axe, axd, ay0, ay0 + faixa - r, topo_edredao + esp + vao, r, ce, cd, cai, esp,
+              mats["linho_ferrugem"], semente)
+    return G.juntar(nome + "_raiz", [m])
+
+
+def almofadas_cama(nome="CQ_almofadas_cama", colchao=(1.60, 1.90), topo=0.515, cabeceira_y=None, mats=None):
+    """Bed pillows (T3 q1) placed by contact, as on the sofa: two warm-white linen sleeping pillows 0,70 x 0,50 standing
+    against the headboard, a rust linen 0,50 x 0,50 and a cream bouclé lumbar 0,60 x 0,30 leaning on them.
+    `topo`: the mattress top; `cabeceira_y`: the headboard's front face (default 3,5 cm behind the mattress head).
+    Origin: bed floor centre; head at +y."""
+    mats = mats or mats_deco()
+    partes = []
+    apoio = colchao[1] / 2 + 0.035 if cabeceira_y is None else cabeceira_y
+    esp, aperto, afundar = 0.03, 0.012, 0.012
+
+    def pousar(k, x, mk, lw, lh, apoio_y, incl_g, rz, cheio, plano=False, **forma):
+        incl = math.radians(incl_g)
+        t = esp + 2 * cheio
+        c = P.almofada_solta(f"{nome}{k}", lw, mats[mk], semente=60 + k, espessura=esp, cheio=cheio, largura=lw,
+                             altura=lh, **{"repuxo": 0.06, "raio": 0.02, **forma})
+        recuo = (t / 2) * math.cos(incl) - aperto
+        if plano:     # against a flat headboard the thin top edge touches first, not the belly
+            recuo = max(recuo, (lh / 2) * math.sin(incl) + (esp / 2) * math.cos(incl))
+        yc = apoio_y - recuo
+        c.location = (x, yc, topo + (lh / 2) * math.cos(incl) - afundar)
+        c.rotation_euler = (math.radians(90) - incl, 0, math.radians(rz))
+        partes.append(c)
+        return yc - (t / 2) * math.cos(incl)
+
+    # sleeping pillows: full and soft, ears, a drooping top, creases, leaning well back (they read as boards upright)
+    dormir = dict(plano=True, repuxo=0.065, raio=0.03, perfil=2.4, cair=0.03, vincos=5, vinco_prof=0.006,
+                  vinco_base=0.006)
+    f0 = pousar(0, -0.39, "lencol", 0.70, 0.50, apoio, 28, 2, 0.08, **dormir)
+    f1 = pousar(1, 0.39, "lencol", 0.70, 0.50, apoio, 31, -3, 0.08, **dormir)
+    pousar(2, -0.31, "linho_ferrugem", 0.50, 0.50, f0, 20, 5, 0.085)
+    pousar(3, 0.29, "boucle_creme", 0.60, 0.30, f1, 18, -2, 0.07)
+    return G.juntar(nome, partes)
+
+
+def tela_tonal(nome="CQ_tela_tonal", largura=0.80, altura=0.60, espessura=0.04, mats=None):
+    """Our tonal canvas (T3 q1): monochrome greige, plaster and pigment in soft relief, 0,80 x 0,60 on a 4 cm stretcher,
+    no frame. Origin: bottom centre against the wall (+y)."""
+    m, bsdf = M._novo("CQ_tela_tonal_gesso")
+    if bsdf is not None:
+        nt = m.node_tree
+        tc = nt.nodes.new("ShaderNodeTexCoord")
+        manchas = nt.nodes.new("ShaderNodeTexNoise"); manchas.inputs["Scale"].default_value = 2.2
+        manchas.inputs["Detail"].default_value = 3.0
+        nt.links.new(tc.outputs["Object"], manchas.inputs["Vector"])
+        cor = nt.nodes.new("ShaderNodeMix"); cor.data_type = "RGBA"
+        cor.inputs["A"].default_value = M._hex("#AE9A80"); cor.inputs["B"].default_value = M._hex("#DCCFBB")
+        nt.links.new(manchas.outputs["Fac"], cor.inputs["Factor"])
+        nt.links.new(cor.outputs["Result"], bsdf.inputs["Base Color"])
+        # trowelled plaster: broad soft ridges (stretched noise) plus a fine sandy grain
+        esc = nt.nodes.new("ShaderNodeMapping"); esc.inputs["Scale"].default_value = (1.0, 1.0, 3.5)
+        nt.links.new(tc.outputs["Object"], esc.inputs["Vector"])
+        relevo = nt.nodes.new("ShaderNodeTexNoise"); relevo.inputs["Scale"].default_value = 4.0
+        relevo.inputs["Detail"].default_value = 9.0; relevo.inputs["Roughness"].default_value = 0.62
+        nt.links.new(esc.outputs["Vector"], relevo.inputs["Vector"])
+        bump = nt.nodes.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 1.0
+        bump.inputs["Distance"].default_value = 0.014
+        nt.links.new(relevo.outputs["Fac"], bump.inputs["Height"])
+        grao = nt.nodes.new("ShaderNodeTexNoise"); grao.inputs["Scale"].default_value = 700.0
+        nt.links.new(tc.outputs["Object"], grao.inputs["Vector"])
+        bump2 = nt.nodes.new("ShaderNodeBump"); bump2.inputs["Strength"].default_value = 0.25
+        bump2.inputs["Distance"].default_value = 0.001
+        nt.links.new(grao.outputs["Fac"], bump2.inputs["Height"])
+        nt.links.new(bump.outputs["Normal"], bump2.inputs["Normal"])
+        nt.links.new(bump2.outputs["Normal"], bsdf.inputs["Normal"])
+        bsdf.inputs["Roughness"].default_value = 0.93
+    t = G.prisma_arredondado(nome, largura, espessura - 0.004, altura, 0.003, 0.002)
+    t.location.y = 0.002
+    M.aplicar(t, m)
+    bpy.ops.mesh.primitive_grid_add(x_subdivisions=220, y_subdivisions=165, size=1)
+    g = bpy.context.active_object
+    g.name = nome + "_relevo"
+    for v in g.data.vertices:                      # the painted face, towards −y
+        v.co = Vector((v.co.x * (largura - 0.006), -espessura / 2 + 0.003, (v.co.y + 0.5) * (altura - 0.006) + 0.003))
+    for nt_, esc, forca in (("CQ_tela_tonal_espatula", 0.16, 0.007), ("CQ_tela_tonal_grao", 0.03, 0.0015)):
+        tx = bpy.data.textures.get(nt_) or bpy.data.textures.new(nt_, "CLOUDS")
+        tx.noise_scale, tx.noise_depth = esc, 4
+        dm = g.modifiers.new(nt_, "DISPLACE")
+        dm.texture, dm.texture_coords, dm.strength, dm.mid_level = tx, "LOCAL", forca, 0.3
+    bpy.ops.object.shade_smooth()
+    M.aplicar(g, m)
+    return G.juntar(nome + "_raiz", [t, g])
+
+
+def copo_agua(nome="CQ_copo_agua", d=0.075, h=0.10, mats=None):
+    """Fluted water glass Ø 0,075 x 0,10 (24 vertical flutes, thick base), two-thirds full of water."""
+    mats = mats or mats_deco()
+    if "vidro_claro" not in mats:
+        mats["vidro_claro"] = M.vidro("CQ_vidro_claro", "#F2F3EE", 0.02)
+        mats["agua"] = M.vidro("CQ_agua", "#EEF3F2", 0.0, ior=1.33)
+    partes = []
+    bpy.ops.mesh.primitive_cylinder_add(vertices=96, radius=d / 2, depth=h, location=(0, 0, h / 2),
+                                        end_fill_type="NOTHING")
+    c = bpy.context.active_object
+    c.name = nome
+    for v in c.data.vertices:                     # the flutes: 24 soft vertical grooves
+        a = math.atan2(v.co.y, v.co.x)
+        rr = d / 2 * (1 - 0.035 * (0.5 - 0.5 * math.cos(24 * a)))
+        v.co.x, v.co.y = rr * math.cos(a), rr * math.sin(a)
+    s = c.modifiers.new("vidro", "SOLIDIFY"); s.thickness = 0.0022; s.offset = -1
+    bpy.ops.object.shade_smooth()
+    M.aplicar(c, mats["vidro_claro"]); partes.append(c)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=d / 2 - 0.003, depth=0.008, location=(0, 0, 0.004))
+    b = bpy.context.active_object
+    b.name = nome + "_fundo"
+    M.aplicar(b, mats["vidro_claro"]); partes.append(b)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=d / 2 - 0.004, depth=h * 0.6, location=(0, 0, 0.008 + h * 0.3))
+    a = bpy.context.active_object
+    a.name = nome + "_agua"
+    M.aplicar(a, mats["agua"]); partes.append(a)
+    return G.juntar(nome + "_raiz", partes)
+
+
+def estore_rolo(nome="CQ_estore", largura=1.10, altura_janela=1.30, descido=0.45, mats=None):
+    """Translucent natural-linen roller blind (T3 p_q1_estore) on the window head: a linen-wrapped roll Ø 0,045, the
+    cloth let down `descido` of the window height with a slim linen-pocket bottom bar and a very slight sway.
+    Origin: the roll's centre-line; the cloth hangs in −z with its face towards −y (turn it to face the room)."""
+    mats = mats or mats_deco()
+    if "estore" not in mats:
+        mats["estore"] = M.abajur_linho("CQ_estore_linho", "#E2D8C8", 0.6)
+    partes = []
+    rr = 0.0225
+    rolo = G.tubo(nome + "_rolo", [Vector((-largura / 2, 0, 0)), Vector((largura / 2, 0, 0))], rr, res=6)
+    M.aplicar(rolo, mats["estore"]); partes.append(rolo)
+    queda = altura_janela * descido
+    bpy.ops.mesh.primitive_grid_add(x_subdivisions=60, y_subdivisions=30, size=1)
+    p = bpy.context.active_object
+    p.name = nome + "_tela"
+    for v in p.data.vertices:
+        x, f = v.co.x * (largura - 0.02), v.co.y + 0.5          # f: 1 at the roll … 0 at the bottom bar
+        v.co = Vector((x, -rr + 0.003 * math.sin(x * 9 + 1) * (1 - f), -(1 - f) * queda))
+    s = p.modifiers.new("espessura", "SOLIDIFY"); s.thickness = 0.0008
+    M.aplicar(p, mats["estore"]); partes.append(p)
+    barra = G.prisma_arredondado(nome + "_barra", largura - 0.02, 0.012, 0.022, 0.003, 0.003)
+    barra.location.y = -rr
+    barra.location.z += -queda - 0.012
+    M.aplicar(barra, mats["estore"]); partes.append(barra)
+    return G.juntar(nome + "_raiz", partes)
