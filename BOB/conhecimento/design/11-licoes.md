@@ -49,7 +49,7 @@ Entry format:
 - Resulting guideline: deep "contemporary warm" sofas have thick, plump cushions (seat ≥ 18 cm, round edges); fabric
   texture must read at the camera distance of the page renders, not only at its true thread size — Applies when: any
   upholstered piece in close-up or mid-shot — Exceptions: tailored, thin-cushion styles (classic Danish, mid-century).
-- Filed in: pending the user's verdict on the new render.
+- Filed in: `05-pecas.md` §8.2 (via L6); confirmed by the approval of 2026-12-02.
 
 ### L5 — 2026-11-28 — CQ armchair (PEC-CQ-67), seat — execution error
 - Problem: «o cadeirão no sítio de sentar tem tipo um relevo que não permitiria a ninguém sentar lá de resto está bom o cadeirão»

@@ -1660,3 +1660,7 @@ window; the book title is garbled, a typical sign of an AI-generated image — C
 - Verdict (user): better; the back cushions are still too rounded, their corners too round. Done: edge radius 7,5 → 2,5 cm
   (it also rounded the outline seen from the front), sides pulled in a little more so the corners end in points as in
   REF-CQ-04. Filed: L21 updated.
+> Sim, aprovado
+- Verdict (user): the sofa is approved → piece 1 (sofa + armchair, contemporâneo quente) approved. Filed:
+  `design/12-pecas-aprovadas.md` (both pieces, functions, references, renders); L4 confirmed. Next: the rug (in both the
+  user's five and the pilot room's list); the order of the rest still to confirm with the user.

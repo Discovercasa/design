@@ -4,7 +4,8 @@ Rulebook v1.0 (2026-11-27). Only pieces the user approved in a close-up render n
 
 | Catalogue id | Piece | Style(s) | Reference (local, `_trabalho/referencias/…`) | Approved render | Versions (full / web / AR, `ar_tris`) | Approved (date, user's words) |
 |---|---|---|---|---|---|---|
-| — | (none yet) | | | | | |
+| `pecas_cq.cadeirao_moldura` (PEC-CQ-67) | Bouclé lounge armchair in a bent walnut frame — 0,92 × 0,86 × 0,61, seat 0,44; taupe bouclé roll (back + arms), full-width seat, U rail + low rail, four posts | contemporâneo quente | REF-CQ-24 | `_trabalho/biblioteca/cq_sala_cadeirao.png`, `…_cadeirao_tras.png` (+ `_vs_ref`) | full only (web/AR to do) | 2026-11-28 «cadeirão aprovado» |
+| `pecas_cq.sofa_baixo` (PEC-CQ-18) | Low deep linen sofa — default 2,30 × 1,00 × 0,88, parameters `largura`, `prof`, `altura`, `assentos`; one seamless body (arms + straight back + deck), tight-edged box seat cushions with puckers and unequal sitting dents, plump knife-edge back cushions with pointed corners, three throw pillows placed by contact, recessed smoked-oak plinth; washed cream linen with lived-in wear | contemporâneo quente | REF-CQ-04 | `_trabalho/biblioteca/cq_sala_sofa_perto.png`, `…_conjunto.png`, `…_sofa_tras.png`, `…_sofa_perto_vs_ref_zoom.png` | full only (web/AR to do) | 2026-12-02 «Sim, aprovado» (after lessons L4, L6, L8, L9, L21) |
 
 Renders of approved pieces live with the tool that makes them (path in the table); a piece that changes after approval is
 approved again (new row, the old one marked superseded).
