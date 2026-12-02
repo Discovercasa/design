@@ -81,7 +81,7 @@ def plano(nome, sx, sy, mat, loc=(0, 0, 0), rot=(0, 0, 0)):
     return ob
 
 
-def sala_cq(sc):
+def sala_cq(sc, tapete=True):
     """A warm room corner: oak floor, warm plaster back wall, a window wall on the left letting in low sun, jute rug."""
     piso = M.textura("CQ_piso_carvalho", "wood_floor", 1.70, rug_mult=0.9, normal=0.6, brilho=0.95)
     reboco = M.textura("CQ_reboco", "painted_plaster_wall", 2.0, tinta="#D9CDBA", rug_add=0.2, normal=0.4)
@@ -92,8 +92,9 @@ def sala_cq(sc):
     plano("parede_esq_b", 3.0, 2.7, reboco, loc=(-2.6, -1.6 - 1.5, 1.35), rot=(math.radians(90), 0, math.radians(90)))
     plano("parede_esq_topo", 2.5, 0.35, reboco, loc=(-2.6, -0.35, 2.52), rot=(math.radians(90), 0, math.radians(90)))
     plano("parede_dir", 9, 2.7, reboco, loc=(3.3, 0, 1.35), rot=(math.radians(90), 0, math.radians(90)))
-    tap = pecas_cq.tapete_boucle(nome="CQ_tapete_boucle", largura=3.0, prof=2.2, mats=pecas_cq.mats_cq())
-    tap.location = (0.25, 0.25, 0.0)
+    if tapete:
+        tap = pecas_cq.tapete_boucle(nome="CQ_tapete_boucle", largura=3.0, prof=2.2, mats=pecas_cq.mats_cq())
+        tap.location = (0.25, 0.25, 0.0)
     # light: low warm sun through the window + soft sky + a window-sized fill
     sol = bpy.data.lights.new("sol", "SUN")
     sol.energy = 4.6
@@ -196,7 +197,27 @@ def cena_cq_sala(sc):
     ]
 
 
-CENAS = {"cq_sala": cena_cq_sala}
+def cena_cq_jantar(sc):
+    """The dining set in its own context: oval walnut table, six chairs, the linear pendant over it (lesson L23)."""
+    sala_cq(sc, tapete=False)
+    mats = pecas_cq.mats_cq()
+    mesa = pecas_cq.mesa_jantar_oval(mats=mats)
+    mesa.location = (0.0, 0.35, 0.0)
+    # chairs face the table: front row turned 180° (their front is −y), back row as built
+    for k, (x, y, rz) in enumerate(((-0.55, -0.27, 180), (0.0, -0.27, 180), (0.55, -0.27, 180),
+                                     (-0.55, 0.97, 0), (0.0, 0.97, 0), (0.55, 0.97, 0))):
+        c = pecas_cq.cadeira_jantar(nome=f"CQ_cadeira_jantar{k}", mats=mats)
+        c.location = (x, y, 0.0)
+        c.rotation_euler = (0, 0, math.radians(rz + (k * 7 % 5 - 2)))      # chairs never perfectly aligned
+    pl = pecas_cq.pendente_linear(mats=mats, altura_base=1.55, teto=2.60)
+    pl.location = (0.0, 0.35, 0.0)
+    return [
+        camara(sc, "jantar", (2.15, -1.75, 1.95), (0.0, 0.35, 0.55), 32, (1500, 1100)) + ("REF-CQ-06",),
+        camara(sc, "cadeira_perto", (0.95, -1.25, 0.95), (0.0, -0.27, 0.55), 45, (1000, 1300)) + ("REF-CQ-06",),
+    ]
+
+
+CENAS = {"cq_sala": cena_cq_sala, "cq_jantar": cena_cq_jantar}
 
 
 def main():

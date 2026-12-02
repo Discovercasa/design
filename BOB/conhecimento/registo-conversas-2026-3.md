@@ -1727,3 +1727,8 @@ window; the book title is garbled, a typical sign of an AI-generated image — C
 - Done: `pecas_cq.pendente_globo()` — amber glass globe Ø 0,20 (3 mm glass), filament bulb 2700 K, brass neck Ø 0,045,
   rod Ø 0,008, rose Ø 0,09; bottom at 1,65 (≈ 0,75 above a 0,90 counter), `altura_base`, `teto`; three in a row at
   0,50 spacing over a stand-in counter in the test scene (`cq_sala_balcao_globos.png`). Material `materiais.vidro`.
+- Done (batch mode): `pecas_cq.mesa_jantar_oval()` (PEC-CQ-16 / T3 p_s_mesa, REF-CQ-06: racetrack solid walnut
+  1,80 × 0,90 × 0,75, 4,5 cm top, two pairs of slab legs) and `pecas_cq.cadeira_jantar()` (PEC-CQ-24 / T3 p_s_cad_*:
+  0,48 × 0,52 × 0,80, seat 0,46; curved walnut back band, cream bouclé seat, round tapered legs Ø 3,2→2,2 cm); new
+  material `nogueira_macica` (natural figure) for solid-walnut furniture — the approved armchair keeps `nogueira`.
+  Dining scene `render_peca.py --cena cq_jantar` with the approved linear pendant over the table.

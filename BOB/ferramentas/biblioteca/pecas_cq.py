@@ -42,6 +42,9 @@ def mats_cq():
         "opalino": M.simples("CQ_difusor_opalino", "#FBF3E6", rug=0.35, emissao="#FFD7A3", forca=4.0),
         "vidro_ambar": M.vidro("CQ_vidro_ambar", "#C9822F", 0.04),
         "filamento": M.simples("CQ_filamento", "#FFE2B0", rug=0.3, emissao="#FFB866", forca=25.0),
+        # solid walnut for tables, chairs and cabinets: the veneer's natural figure, darkened, oiled satin
+        "nogueira_macica": M.textura("CQ_nogueira_macica", "walnut_veneer", 1.1, rug_mult=0.55, rug_add=0.18, normal=0.6,
+                                     coat=0.2, coat_rug=0.3, brilho=0.62, variacao=0.1),
         "debrum_ferrugem": M.textura("CQ_debrum_ferrugem", "rough_linen", 0.25, tinta="#7A3F27", rug_add=0.18, normal=1.6,
                                      sheen=0.35, variacao=0.15),
         "nogueira": M.textura("CQ_nogueira", "walnut_veneer", 1.0, tinta="#5C3F2B", rug_mult=0.6, rug_add=0.12,
@@ -338,4 +341,62 @@ def pendente_globo(nome="CQ_pendente_globo", diametro=0.20, altura_base=1.65, te
     fil.scale = (0.8, 0.8, 1.3)
     M.aplicar(fil, mats["filamento"]); partes.append(fil)
     partes.append(_luz(nome + "_lampada", "POINT", 14, (0, 0, zc), 0.015))
+    return G.juntar(nome, partes)
+
+
+def mesa_jantar_oval(nome="CQ_mesa_jantar_oval", comprimento=1.80, largura=0.90, altura=0.75, mats=None):
+    """Racetrack dining table in solid walnut as REF-CQ-06 (PEC-CQ-16; T3 p_s_mesa 1,80 × 0,90 × 0,75): a 4,5 cm top with
+    semicircular ends and an eased edge, on two pairs of rounded slab legs near the middle. Origin: floor centre, the
+    long side along x."""
+    mats = mats or mats_cq()
+    partes = []
+    topo_h = 0.045
+    topo = G.prisma_arredondado(nome + "_tampo", comprimento, largura, topo_h, largura / 2, 0.015)
+    topo.location.z += altura - topo_h
+    M.aplicar(topo, mats["nogueira_macica"]); partes.append(topo)
+    perna_h = altura - topo_h + 0.003
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            pe = G.prisma_arredondado(f"{nome}_pe{sx}{sy}", 0.065, 0.19, perna_h, 0.03, 0.01)
+            pe.location.x, pe.location.y = sx * comprimento * 0.22, sy * 0.115
+            M.aplicar(pe, mats["nogueira_macica"]); partes.append(pe)
+    return G.juntar(nome, partes)
+
+
+def cadeira_jantar(nome="CQ_cadeira_jantar", largura=0.48, prof=0.52, altura=0.80, assento=0.46, mats=None):
+    """Dining chair (PEC-CQ-24; T3 p_s_cad, «costas curvas em nogueira, assento em bouclé creme»): four round tapered walnut
+    legs, a cream bouclé seat cushion on a slim walnut seat frame, and a curved walnut back band wrapping round the
+    sitter like a horseshoe, carried by the rear legs. Origin: floor centre; front −y."""
+    mats = mats or mats_cq()
+    partes = []
+    hw, hd = largura / 2, prof / 2
+    lx, ly = hw - 0.045, hd - 0.06
+    r_arco = math.hypot(lx, ly + 0.02)
+    banda_h, banda_e = 0.085, 0.024
+    z_banda = altura - banda_h / 2
+    for sx in (-1, 1):
+        for sy, top in ((-1, assento - 0.04), (1, z_banda)):
+            # round walnut legs tapering towards the floor (Ø 3,2 cm at the seat → 2,2 cm at the foot)
+            bpy.ops.mesh.primitive_cone_add(vertices=24, radius1=0.011, radius2=0.016, depth=top,
+                                            location=(sx * lx, sy * ly, top / 2))
+            perna = bpy.context.active_object
+            perna.name = f"{nome}_perna{sx}{sy}"
+            bev = perna.modifiers.new("bisel", "BEVEL"); bev.width = 0.003; bev.segments = 2
+            bpy.ops.object.shade_smooth()
+            M.aplicar(perna, mats["nogueira_macica"]); partes.append(perna)
+    aro = G.prisma_arredondado(nome + "_aro_assento", largura - 0.06, prof - 0.08, 0.03, 0.03, 0.008)
+    aro.location.z = assento - 0.075
+    M.aplicar(aro, mats["nogueira_macica"]); partes.append(aro)
+    seat = G.almofada(nome + "_assento", largura - 0.05, prof - 0.06, 0.06, 0.025, crown=0.012, crown_baixo=0.0,
+                      bulge=0.004, rugas=0.002, res=30, semente=81)
+    seat.location.z = assento - 0.06
+    M.aplicar(seat, mats["boucle_creme"]); partes.append(seat)
+    # the back band: an arc of ≈ 230° through both rear legs, ends reaching forward past mid-seat
+    perfil = G.perfil_retangulo_arredondado(nome + "_perfil", banda_e, banda_h, 0.01)
+    a0, a1 = math.radians(-25), math.radians(205)
+    cy = -0.02
+    pts = [Vector((r_arco * math.cos(a0 + (a1 - a0) * i / 48), cy + r_arco * math.sin(a0 + (a1 - a0) * i / 48), z_banda))
+           for i in range(49)]
+    banda = G.tubo(nome + "_costas", pts, 0.01, perfil=perfil)
+    M.aplicar(banda, mats["nogueira_macica"]); partes.append(banda)
     return G.juntar(nome, partes)
