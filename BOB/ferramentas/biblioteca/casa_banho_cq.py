@@ -48,6 +48,29 @@ def favo(nome, cor):
     return m
 
 
+def vidro_arquitetura(nome, cor="#F6F8F7"):
+    """Thin architectural glass (shower screens): clear transmission plus a Fresnel reflection, no refraction — a real
+    8 mm pane barely shifts what is behind it, but a solid refracting slab bent the pre-wall seen through it."""
+    m, bsdf = M._novo(nome)
+    if bsdf is None:
+        return m
+    nt = m.node_tree
+    out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
+    nt.nodes.remove(bsdf)
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    tr.inputs["Color"].default_value = M._hex(cor)
+    gl = nt.nodes.new("ShaderNodeBsdfGlossy")
+    gl.inputs["Roughness"].default_value = 0.02
+    fr = nt.nodes.new("ShaderNodeFresnel")
+    fr.inputs["IOR"].default_value = 1.5
+    mx = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(fr.outputs["Fac"], mx.inputs["Fac"])
+    nt.links.new(tr.outputs["BSDF"], mx.inputs[1])
+    nt.links.new(gl.outputs["BSDF"], mx.inputs[2])
+    nt.links.new(mx.outputs["Shader"], out.inputs["Surface"])
+    return m
+
+
 def mats_wc(mats=None):
     """The bathroom materials on top of the living-room and decoration sets."""
     m = mats or D.mats_deco()
@@ -61,7 +84,7 @@ def mats_wc(mats=None):
                             normal=0.35),
         "latao_v": M.metal_escovado("CQ_latao_envelhecido_t3", "#A88B5A", 0.34, 0.5),
         "espelho": M.simples("CQ_espelho", "#EDEDEA", rug=0.015, metal=1.0),
-        "vidro_extra": M.vidro("CQ_vidro_extraclaro", "#F4F7F5", 0.008),
+        "vidro_extra": vidro_arquitetura("CQ_vidro_extraclaro"),
         "acrilico": M.simples("CQ_acrilico_branco", "#F4F1EB", rug=0.1),
         "fundo_escuro": M.simples("CQ_fundo_espelho", "#2A2622", rug=0.8),
         "led_halo": M.simples("CQ_led_halo", "#FFE6C4", rug=0.4, emissao="#FFC27A", forca=60.0),

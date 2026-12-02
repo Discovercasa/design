@@ -330,7 +330,7 @@ def cena_cq_quarto(sc):
     mc.location = (1.085, 1.04 - 0.20, 0.0)                  # against the wall: no headboard behind it now
     ct = D.candeeiro_mesa(nome="CQ_candeeiro_quarto", altura=0.35, abajur_d=0.25, abajur_h=0.15, base_r=0.065,
                           potencia=9, mats=md)
-    ct.location = (1.04, 0.92, 0.50)                         # at the back: a Ø 0,25 lamp in the middle leaves no room
+    ct.location = (1.04, 0.91, 0.50)                         # at the back, shade Ø 0,25 clear of the bare wall
     l1 = D.livro("CQ_livro_q1", 0.22, 0.15, 0.03, "tela_creme", md); l1.location = (1.16, 0.74, 0.50)
     l1.rotation_euler.z = math.radians(6)
     l2 = D.livro("CQ_livro_q2", 0.20, 0.14, 0.025, "tela_ferrugem", md); l2.location = (1.165, 0.745, 0.53)
@@ -426,7 +426,7 @@ def cena_cq_wc1(sc):
         t.parent = tw
         t.location = (0, -0.06, W.barra_z(0.90, 0.80, 7, k))
     return [
-        camara(sc, "wc1", (-0.55, -0.55, 1.62), (0.15, 0.85, 0.95), 16, (1200, 1500)) + ("REF-CQ-28",),
+        camara(sc, "wc1", (-0.50, -0.12, 1.62), (0.20, 0.95, 0.90), 16, (1200, 1500)) + ("REF-CQ-28",),
         camara(sc, "wc1_lavatorio", (0.25, -0.05, 1.45), (-0.30, 1.05, 1.05), 24, (1100, 1400)) + ("REF-CQ-28",),
         camara(sc, "wc1_duche", (-0.45, 0.95, 1.65), (0.25, -0.95, 1.00), 18, (1100, 1400)) + ("REF-CQ-30",),
         camara(sc, "wc1_sanita", (-0.55, -0.05, 1.25), (0.65, 0.55, 0.75), 22, (1400, 1100)) + (None,),
