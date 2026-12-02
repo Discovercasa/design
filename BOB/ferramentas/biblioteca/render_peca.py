@@ -180,6 +180,14 @@ def cena_cq_sala(sc):
     for k, y in enumerate((0.45, 0.95, 1.45)):
         gl = pecas_cq.pendente_globo(nome=f"CQ_pendente_globo{k}", mats=mats, altura_base=1.65, teto=2.60)
         gl.location = (-1.85, y, 0.0)
+    ap = pecas_cq.aparador_canelado(mats=mats)
+    ap.location = (2.40, 1.62 - 0.21, 0.0)                    # against the back wall, right of the floor lamp
+    mt = pecas_cq.movel_tv_suspenso(mats=mats)
+    mt.location = (3.30 - 0.20, -0.35, 0.0)                   # on the right wall, front facing −x
+    mt.rotation_euler = (0, 0, math.radians(-90))
+    tv = pecas_cq.televisor(mats=mats)
+    tv.location = (3.30 - 0.015, -0.35, 0.98)
+    tv.rotation_euler = (0, 0, math.radians(-90))
     cad = pecas_cq.cadeirao_moldura(mats=mats)
     cad.location = (1.80, -0.38, 0)
     cad.rotation_euler = (0, 0, math.radians(-128))          # facing the sofa, as in REF-CQ-24
@@ -193,6 +201,8 @@ def cena_cq_sala(sc):
         camara(sc, "candeeiros", (-0.65, -2.55, 1.35), (0.75, 0.55, 1.05), 30, (1400, 1000)) + ("REF-CQ-32",),
         camara(sc, "candeeiro_pe_perto", (0.45, -0.35, 1.05), (1.42, 1.30, 0.82), 35, (1000, 1400)) + ("REF-CQ-32",),
         camara(sc, "balcao_globos", (-0.55, -0.85, 1.55), (-1.85, 0.95, 1.45), 35, (1000, 1300)) + (None,),
+        camara(sc, "aparador_perto", (1.55, -0.35, 1.10), (2.40, 1.40, 0.45), 40, (1400, 1000)) + ("REF-CQ-07",),
+        camara(sc, "movel_tv", (0.75, 1.15, 1.35), (3.20, -0.35, 0.75), 32, (1400, 1000)) + ("REF-CQ-05",),
         camara(sc, "tapete_perto", (-0.45, -1.75, 0.62), (-1.05, -0.72, 0.02), 45, (1400, 1000)) + ("REF-BR-14",),
     ]
 

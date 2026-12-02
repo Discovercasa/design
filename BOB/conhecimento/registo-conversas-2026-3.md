@@ -1732,3 +1732,7 @@ window; the book title is garbled, a typical sign of an AI-generated image — C
   0,48 × 0,52 × 0,80, seat 0,46; curved walnut back band, cream bouclé seat, round tapered legs Ø 3,2→2,2 cm); new
   material `nogueira_macica` (natural figure) for solid-walnut furniture — the approved armchair keeps `nogueira`.
   Dining scene `render_peca.py --cena cq_jantar` with the approved linear pendant over the table.
+- Done (batch): `pecas_cq.aparador_canelado()` (T3 p_s_aparador 1,60 × 0,42 × 0,75: walnut carcass on a recessed
+  plinth, 4 doors with half-round flutes ≈ 2,4 cm and 3 mm gaps, 3 cm travertine top; REF-CQ-07), `movel_tv_suspenso()`
+  (p_s_movel_tv 1,60 × 0,40 × 0,35 at 0,25: 3 push-open fronts, warm LED line underneath; REF-CQ-05), `televisor()`
+  (65'': 1,44 × 0,81 × 0,028). Previews `cq_sala_aparador_perto.png`, `cq_sala_movel_tv.png`.

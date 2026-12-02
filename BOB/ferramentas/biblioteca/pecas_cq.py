@@ -45,6 +45,9 @@ def mats_cq():
         # solid walnut for tables, chairs and cabinets: the veneer's natural figure, darkened, oiled satin
         "nogueira_macica": M.textura("CQ_nogueira_macica", "walnut_veneer", 1.1, rug_mult=0.55, rug_add=0.18, normal=0.6,
                                      coat=0.2, coat_rug=0.3, brilho=0.62, variacao=0.1),
+        "led_quente": M.simples("CQ_led_quente", "#FFE6C4", rug=0.4, emissao="#FFC27A", forca=12.0),
+        "ecra": M.simples("CQ_ecra_tv", "#050506", rug=0.08),
+        "tv_corpo": M.simples("CQ_tv_corpo", "#1A1A1C", rug=0.45, metal=0.4),
         "debrum_ferrugem": M.textura("CQ_debrum_ferrugem", "rough_linen", 0.25, tinta="#7A3F27", rug_add=0.18, normal=1.6,
                                      sheen=0.35, variacao=0.15),
         "nogueira": M.textura("CQ_nogueira", "walnut_veneer", 1.0, tinta="#5C3F2B", rug_mult=0.6, rug_add=0.12,
@@ -399,4 +402,82 @@ def cadeira_jantar(nome="CQ_cadeira_jantar", largura=0.48, prof=0.52, altura=0.8
            for i in range(49)]
     banda = G.tubo(nome + "_costas", pts, 0.01, perfil=perfil)
     M.aplicar(banda, mats["nogueira_macica"]); partes.append(banda)
+    return G.juntar(nome, partes)
+
+
+def aparador_canelado(nome="CQ_aparador_canelado", largura=1.60, prof=0.42, altura=0.75, portas=4, mats=None):
+    """Low sideboard (T3 p_s_aparador 1,60 × 0,42 × 0,75; fluted walnut like REF-CQ-07): a walnut carcass on a recessed
+    shadow plinth, four doors with vertical half-round flutes (≈ 2,4 cm) and 3 mm gaps, a 3 cm honed travertine top
+    with an eased edge. Origin: floor centre; front −y."""
+    mats = mats or mats_cq()
+    partes = []
+    plinto_h, topo_h = 0.07, 0.03
+    pl = G.prisma_arredondado(nome + "_plinto", largura - 0.08, prof - 0.08, plinto_h, 0.005, 0.003)
+    M.aplicar(pl, mats["carvalho_escuro"]); partes.append(pl)
+    corpo_h = altura - plinto_h - topo_h
+    cx = G.prisma_arredondado(nome + "_caixa", largura - 0.01, prof - 0.03, corpo_h, 0.006, 0.003)
+    cx.location.z += plinto_h
+    cx.location.y = 0.015
+    M.aplicar(cx, mats["nogueira_macica"]); partes.append(cx)
+    folga, flauta = 0.003, 0.024
+    pw = (largura - 0.01 - folga * (portas + 1)) / portas
+    ph = corpo_h - 2 * folga
+    y_frente = -(prof / 2) + 0.012
+    for i in range(portas):
+        x0 = -(largura - 0.01) / 2 + folga + i * (pw + folga)
+        porta = G.prisma_arredondado(f"{nome}_porta{i}", pw, 0.018, ph, 0.002, 0.002)
+        porta.location = (x0 + pw / 2, y_frente + 0.009, plinto_h + folga)
+        M.aplicar(porta, mats["nogueira_macica"]); partes.append(porta)
+        n = max(1, int(pw / flauta))
+        passo = pw / n
+        for k in range(n):                     # half-round flutes standing proud of the door face
+            x = x0 + passo * (k + 0.5)
+            bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=passo / 2 * 0.96, depth=ph - 0.012,
+                                                location=(x, y_frente, plinto_h + folga + ph / 2))
+            fl = bpy.context.active_object
+            fl.name = f"{nome}_flauta{i}_{k}"
+            fl.scale.y = 0.45
+            bpy.ops.object.shade_smooth()
+            M.aplicar(fl, mats["nogueira_macica"]); partes.append(fl)
+    topo = G.prisma_arredondado(nome + "_tampo", largura + 0.01, prof + 0.005, topo_h, 0.01, 0.006)
+    topo.location.z += altura - topo_h
+    M.aplicar(topo, mats["travertino"]); partes.append(topo)
+    return G.juntar(nome, partes)
+
+
+def movel_tv_suspenso(nome="CQ_movel_tv", largura=1.60, prof=0.40, altura=0.35, base=0.25, mats=None):
+    """Wall-hung walnut TV unit (T3 p_s_movel_tv 1,60 × 0,40 × 0,35, bottom at 0,25; PEC-CQ-14, REF-CQ-05): a slim
+    handleless box with three push-open fronts (3 mm shadow gaps) and a warm LED line set back underneath that washes
+    the wall and floor (2700 K). Origin: floor below its centre; back against the wall at +y."""
+    mats = mats or mats_cq()
+    partes = []
+    cx = G.prisma_arredondado(nome + "_caixa", largura, prof - 0.02, altura, 0.004, 0.003)
+    cx.location = (0, 0.01, base)
+    M.aplicar(cx, mats["nogueira_macica"]); partes.append(cx)
+    n, folga = 3, 0.003
+    fw = (largura - folga * (n + 1)) / n
+    for i in range(n):
+        f = G.prisma_arredondado(f"{nome}_frente{i}", fw, 0.02, altura - 2 * folga, 0.002, 0.002)
+        f.location = (-largura / 2 + folga + fw / 2 + i * (fw + folga), -prof / 2 + 0.01, base + folga)
+        M.aplicar(f, mats["nogueira_macica"]); partes.append(f)
+    led = G.prisma_arredondado(nome + "_led", largura - 0.12, 0.012, 0.006, 0.003, 0.002)
+    led.location = (0, -prof / 2 + 0.09, base - 0.004)
+    M.aplicar(led, mats["led_quente"]); partes.append(led)
+    partes.append(_luz(nome + "_luz_led", "AREA", 30, (0, -prof / 2 + 0.09, base - 0.01), (largura - 0.14, 0.02),
+                       rot=(math.radians(180), 0, 0)))
+    return G.juntar(nome, partes)
+
+
+def televisor(nome="CQ_tv", polegadas=65, mats=None):
+    """Wall-mounted flat TV (T3 p_s_tv 65''): thin black body, glossy screen, 6 mm bezel. Origin: bottom centre on the
+    wall (+y = wall side), so place its bottom at the wanted height (≈ 0,95–1,05 above the floor for 65'')."""
+    mats = mats or mats_cq()
+    partes = []
+    diag = polegadas * 0.0254
+    w, h = diag * 16 / math.hypot(16, 9), diag * 9 / math.hypot(16, 9)
+    corpo = G.prisma_arredondado(nome + "_corpo", w, 0.028, h, 0.004, 0.002)
+    M.aplicar(corpo, mats["tv_corpo"]); partes.append(corpo)
+    ecra = G.prisma_arredondado(nome + "_ecra", w - 0.012, 0.002, h - 0.012, 0.002, 0.0005)
+    ecra.location = (0, -0.0145, 0.006)
+    M.aplicar(ecra, mats["ecra"]); partes.append(ecra)
     return G.juntar(nome, partes)
