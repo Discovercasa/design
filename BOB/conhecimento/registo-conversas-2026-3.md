@@ -1689,3 +1689,7 @@ window; the book title is garbled, a typical sign of an AI-generated image — C
 - Verdict (user) on the coffee table v1: lower, a wider and longer top, thinner. Done: 1,00 × 0,55 × 0,36 → 1,20 × 0,70 ×
   0,32, top 6,5 → 4,5 cm (bullnose 2 cm). The T3 spec (p_s_mesa_centro 1,00 × 0,55) changes with it — told the hub
   session. Filed: `design/11-licoes.md` L22.
+> faz 1,20 x 1,00 m e com 3,5 cm de grossura e podes avançar para o próximo
+- Verdict (user): coffee table approved at 1,20 × 1,00 with a 3,5 cm top (height 0,32 kept); move on to the next piece.
+  Done: new defaults, render, catalogued (`design/12-pecas-aprovadas.md`), L22 updated, hub session told (the T3
+  plan's p_s_mesa_centro grows to 1,20 × 1,00). Next: floor lamp + linear pendant.

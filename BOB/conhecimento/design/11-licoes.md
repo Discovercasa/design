@@ -210,7 +210,8 @@ Entry format:
 
 ### L22 — 2026-12-02 — CQ travertine coffee table proportions — company preference
 - Problem: «deve ser um pouco mais baixa e o tampo da mesa com mais largura e comprimento e menos grossa»
-- Correction: 1,00 × 0,55 × 0,36 → 1,20 × 0,70 × 0,32; top 6,5 → 4,5 cm.
+- Correction: 1,00 × 0,55 × 0,36 → 1,20 × 0,70 × 0,32; top 6,5 → 4,5 cm; then «faz 1,20 x 1,00 m e com 3,5 cm de
+  grossura» → approved at 1,20 × 1,00 × 0,32 with a 3,5 cm top.
 - Resulting guideline: [EST] contemporâneo quente coffee tables: low (≈ 0,32) with a large, slim stone top — the
   user's taste for DiscoverCasa pages; check the clearance to the sofa (≥ 0,40) when the top grows — Applies when: CQ
   living rooms — Exceptions: small rooms where 1,20 × 0,70 blocks the passage.
