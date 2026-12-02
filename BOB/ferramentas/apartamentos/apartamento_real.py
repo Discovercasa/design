@@ -42,7 +42,7 @@ opc = lambda n, d=None: ARGV[ARGV.index(n) + 1] if n in ARGV else d
 # cameras: (position x, z, eye height), (target x, z, height), lens mm
 CAMARAS = {
     "t3": {"sala_entrada": ((9.25, 1.35, 1.5), (11.6, 5.9, 1.15), 18),
-           "sala_janela": ((10.6, 6.3, 1.55), (9.2, 2.2, 1.15), 18),
+           "sala_janela": ((9.65, 6.35, 1.55), (11.4, 1.6, 1.0), 18),
            "cozinha": ((7.65, 2.75, 1.6), (8.4, 6.4, 1.0), 18)},
 }
 
@@ -405,6 +405,21 @@ BIBLIOTECA = {
     "p_s_cad_*": ("cadeira_jantar", lambda L, P, A, lib: dict(), {"inverte": True, "acaso": 1.5}),   # 0,48 × 0,52 × 0,80
     # three amber globes over the pass-through counter, 0,75 above it (user 2026-12-02: three)
     "p_k_globo*": ("pendente_globo", lambda L, P, A, lib: dict(altura_base=1.65, teto=H), {"chao": True}),
+    "p_s_aparador": ("aparador_canelado", lambda L, P, A, lib: dict(largura=L, prof=P, altura=A)),   # 1,60 × 0,42 × 0,75
+    "p_s_movel_tv": ("movel_tv_suspenso", lambda L, P, A, lib: dict(largura=L, prof=P, base=0.25), {"chao": True}),
+    "p_s_tv": ("televisor", lambda L, P, A, lib: dict(polegadas=65), {"na_parede": True}),
+    # decoration (biblioteca/decoracao_cq, "D." functions)
+    "p_s_cand_mesa": ("D.candeeiro_mesa", lambda L, P, A, lib: dict(altura=A)),
+    "p_s_taca": ("D.grupo_aparador", lambda L, P, A, lib: dict(), {"origem": (10.9, 1.31)}),     # the bowl's centre (plan)
+    "p_s_quadro": ("D.tela_abstrata", lambda L, P, A, lib: dict(largura=L, altura=A), {"na_parede": True}),
+    "p_s_cortinado": ("D.cortinado_onda", lambda L, P, A, lib: dict(largura=L, altura=round(A - 0.02, 3)), {"na_parede": True}),
+}
+# decoration resting on a piece that has no box of its own in the layout: (function, arguments, the piece it rests on,
+# offset from that piece's centre in plan (dx, dz), turn about the vertical (degrees))
+POUSADOS = {
+    "t3_proposta": [("D.livros_com_vela", {}, "p_s_mesa_centro", (0.05, -0.38), 8),
+                    ("D.taca_madeira", {}, "p_s_mesa_centro", (-0.05, 0.36), 0),
+                    ("D.centro_mesa", {}, "p_s_mesa", (0.0, 0.0), 90)],
 }
 
 
@@ -419,10 +434,32 @@ def registo(p):
 ROT = {"z+": 0.0, "z-": math.pi, "x-": -math.pi / 2, "x+": math.pi / 2}   # library front -Y -> the layout's "frente"
 
 
+def _funcao(nome, mods):
+    """'D.x' -> decoracao_cq.x with its materials, else pecas_cq.x."""
+    (P_, mp), (D_, md) = mods
+    return (getattr(D_, nome[2:]), md) if nome.startswith("D.") else (getattr(P_, nome), mp)
+
+
+def _topo_braco(raiz, braco=0.22):
+    """Height of the sofa's +x arm top (local), measured on its upholstered body (not the cushions)."""
+    inv = raiz.matrix_world.inverted()
+    filhos = [o for o in raiz.children_recursive if o.type == "MESH"
+              and not any(k in o.name.lower() for k in ("almof", "solta", "assento", "costa", "plinto"))]
+    pts = [inv @ o.matrix_world @ v.co for o in filhos for v in o.data.vertices]
+    if not pts:
+        return None, None
+    hw = max(q.x for q in pts)
+    zona = [q for q in pts if q.x > hw - braco]
+    return hw - braco / 2, max(q.z for q in zona)
+
+
 def pecas():
-    """Place the piece library's pieces at their layout boxes (origin floor-centre, front -y in the library)."""
-    from biblioteca import pecas_cq
+    """Place the piece library's pieces at their layout boxes (origin floor-centre, front -y in the library), the
+    decoration resting on pieces (POUSADOS) and the throw on the sofa's window-side arm."""
+    from biblioteca import pecas_cq, decoracao_cq
     mats = pecas_cq.mats_cq()
+    mods = ((pecas_cq, mats), (decoracao_cq, decoracao_cq.mats_deco()))
+    raizes = {}
     for p in MOB:
         reg = registo(p)
         if not reg:
@@ -431,8 +468,22 @@ def pecas():
         f = p.get("frente") or "z-"
         dx, dz, A = p["x"][1] - p["x"][0], p["z"][1] - p["z"][0], p["y"][1] - p["y"][0]
         L, P = (dz, dx) if f in ("x-", "x+") else (dx, dz)
-        raiz = getattr(pecas_cq, fn)(mats=mats, **kw(L, P, A, pecas_cq))
-        raiz.location = ((p["x"][0] + p["x"][1]) / 2, -(p["z"][0] + p["z"][1]) / 2, 0.0 if op.get("chao") else p["y"][0])
+        f_, m_ = _funcao(fn, mods)
+        args = kw(L, P, A, pecas_cq)
+        try:
+            raiz = f_(mats=m_, **args)
+        except TypeError:                      # decoration made of imported models takes no materials
+            raiz = f_(**args)
+        cx, cz = (p["x"][0] + p["x"][1]) / 2, (p["z"][0] + p["z"][1]) / 2
+        if op.get("na_parede"):                # origin on the wall face behind the piece (the side opposite its front)
+            if f == "x+": cx = p["x"][0]
+            elif f == "x-": cx = p["x"][1]
+            elif f == "z+": cz = p["z"][0]
+            else: cz = p["z"][1]
+        if op.get("origem"):
+            cx, cz = op["origem"]
+        raiz.location = (cx, -cz, 0.0 if op.get("chao") else p["y"][0])
+        raizes[p["id"]] = raiz
         if op.get("ao_longo"):          # a long piece (local x) laid along the box's longer side
             raiz.rotation_euler = (0, 0, math.pi / 2 if dz > dx else 0.0)
         else:
@@ -441,6 +492,29 @@ def pecas():
                 rz += math.radians(op["acaso"]) * ((sum(map(ord, p["id"])) % 7) / 3.0 - 1.0)
             raiz.rotation_euler = (0, 0, rz)
         print("peça da biblioteca:", p["id"], fn, f"{L:.2f} x {P:.2f} x {A:.2f}", flush=True)
+    caixa_de = {p["id"]: p for p in MOB}
+    for fn, args, base, (dx, dz), rot in POUSADOS.get(VAR, []):
+        b = caixa_de.get(base)
+        if not b:
+            continue
+        f_, m_ = _funcao(fn, mods)
+        try:
+            o = f_(mats=m_, **args)
+        except TypeError:
+            o = f_(**args)
+        o.location = ((b["x"][0] + b["x"][1]) / 2 + dx, -((b["z"][0] + b["z"][1]) / 2 + dz), b["y"][1])
+        o.rotation_euler = (0, 0, math.radians(rot))
+        print("decoração:", fn, "em", base, flush=True)
+    sofa = raizes.get("p_s_sofa")
+    if sofa is not None:                       # the sand throw over the window-side arm (local +x after the sofa's turn)
+        bpy.context.view_layer.update()
+        x, topo = _topo_braco(sofa)
+        if topo is not None:
+            manta = decoracao_cq.manta_dobrada(mats=mods[1][1])
+            manta.parent = sofa
+            manta.location = (x, 0.0, topo)
+            manta.rotation_euler = (0, 0, math.pi)     # its seat side (+x) towards the sofa's seat (-x)
+            print("decoração: manta no braço a", round(topo, 3), flush=True)
 
 
 # ------------------------------------------------------------------ outside: ground and the surveyed trees
