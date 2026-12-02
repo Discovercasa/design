@@ -374,14 +374,18 @@ def base_duche(nome="CQ_base_duche", largura=1.50, prof=0.90, esp=0.02, mats=Non
 
 
 def banheira_encastrada(nome="CQ_banheira", largura=1.50, prof=0.70, altura=0.55, fundo=0.42, lado_ralo=-1,
-                        mats=None):
+                        frente=True, mats=None):
     """Built-in bath 1,50 × 0,70 × 0,55 (T3 p_w2_banheira): a white acrylic tub with a soft rounded basin 0,42 deep
     inside a narrow flat rim, the front panel clad in the 120 × 60 travertine-effect porcelain of the walls, a brass
     drain and overflow at the tap end (`lado_ralo`: −1 the −x end, 1 the +x end). Origin: floor centre; front −y (its
-    back long side against the wall)."""
+    back long side against the wall). frente=False: the tub only (rim, basin, waste, overflow) — its body set 2 cm back
+    and hidden, for an apron the apartment model builds wall to wall up to the rim's underside (altura − 0,02)."""
     m = mats_wc(mats)
-    corpo = _malha(G.prisma_arredondado(nome + "_frente", largura, prof, altura - 0.02, 0.003, 0.002))
-    M.aplicar(corpo, m["gres_frente"])
+    corpo = _malha(G.prisma_arredondado(nome + "_frente", largura, prof - (0 if frente else 0.02), altura - 0.02,
+                                        0.003, 0.002))
+    if not frente:
+        corpo.location.y += 0.01
+    M.aplicar(corpo, m["gres_frente"] if frente else m["acrilico"])
     rb = _malha(G.prisma_arredondado(nome + "_rebordo", largura + 0.01, prof + 0.01, 0.02, 0.004, 0.003))
     rb.location.z += altura - 0.02
     M.aplicar(rb, m["acrilico"])
