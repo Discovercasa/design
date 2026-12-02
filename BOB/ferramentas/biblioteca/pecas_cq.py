@@ -26,6 +26,15 @@ def mats_cq():
         "veludo_oliva": M.textura("CQ_veludo_oliva", "velour_velvet", 0.28, tinta="#575236", rug_add=0.25, normal=0.8,
                                   sheen=0.45),
         "boucle": M.boucle("CQ_boucle_taupe", "#56412F", "#9A7E62", laco_mm=7.0, relevo=1.0),
+        # Senhora da Hora T3 set (estilos.json t3): rust and sand washed linen, cream bouclé; the rug and its binding
+        "linho_ferrugem": M.textura("CQ_linho_ferrugem", "rough_linen", 0.75, tinta="#94502F", rug_add=0.14, normal=1.5,
+                                    sheen=0.6, variacao=0.2, desgaste=0.3),
+        "linho_areia": M.textura("CQ_linho_areia", "rough_linen", 0.75, tinta="#C8B596", rug_add=0.14, normal=1.5,
+                                 sheen=0.6, variacao=0.2, desgaste=0.3),
+        "boucle_creme": M.boucle("CQ_boucle_creme", "#CDBFA9", "#EFE6D7", laco_mm=6.0, relevo=0.9),
+        "la_boucle": M.boucle("CQ_la_boucle_creme", "#B3A389", "#E2D6C2", laco_mm=10.0, relevo=1.8),
+        "debrum_ferrugem": M.textura("CQ_debrum_ferrugem", "rough_linen", 0.25, tinta="#7A3F27", rug_add=0.18, normal=1.6,
+                                     sheen=0.35, variacao=0.15),
         "nogueira": M.textura("CQ_nogueira", "walnut_veneer", 1.0, tinta="#5C3F2B", rug_mult=0.6, rug_add=0.12,
                               normal=0.7, coat=0.3, coat_rug=0.22),
         "carvalho_escuro": M.textura("CQ_carvalho_fumado", "oak_veneer_01", 1.83, tinta="#6E5640", rug_mult=0.8, normal=0.5),
@@ -45,7 +54,14 @@ def almofada_solta(nome, lado, mat, semente=0, espessura=0.03, cheio=0.085, larg
     return c
 
 
-def sofa_baixo(nome="CQ_sofa_baixo", largura=2.30, prof=1.00, mats=None, altura=0.88, assentos=2):
+# throw pillows: (x as a fraction of the seat width/1,86, material, (width, height), z-turn °, leans on the previous one)
+SOLTAS_CQ = [(-0.64, "linho_taupe", (0.50, 0.50), 5, False), (-0.42, "veludo_oliva", (0.42, 0.42), -4, True),
+             (0.66, "linho", (0.52, 0.52), -6, False)]
+SOLTAS_T3 = [(-0.66, "linho_ferrugem", (0.50, 0.50), 5, False), (-0.44, "linho_areia", (0.50, 0.50), -4, True),
+             (0.68, "linho_ferrugem", (0.50, 0.50), -6, False), (0.42, "boucle_creme", (0.60, 0.30), 3, True)]
+
+
+def sofa_baixo(nome="CQ_sofa_baixo", largura=2.30, prof=1.00, mats=None, altura=0.88, assentos=2, soltas=None):
     """Low deep sofa as REF-CQ-04 (largura × prof × altura overall, `assentos` seat cushions): a straight upholstered back panel as high as the back cushions, which lean on it;
     clean rounded arms (no bulges); thick fluffy seat cushions with a seam on the top edge only; recessed plinth.
     User 2026-11-28: no bulges on the arms or cushion edges, the back straight, cushions «mais fluffy»."""
@@ -102,19 +118,21 @@ def sofa_baixo(nome="CQ_sofa_baixo", largura=2.30, prof=1.00, mats=None, altura=
     frente_encosto = y_enc - (t_enc / 2) * math.cos(incl_enc)   # the back cushions' front belly
     aperto, afundar = 0.012, 0.015
 
-    def pousar(k, x, mk, s, rz, apoio_y):
-        c = almofada_solta(f"{nome}_solta{k}", s, mats[mk], semente=40 + k, espessura=esp, cheio=cheio)
+    def pousar(k, x, mk, tam, rz, apoio_y):
+        lw, lh = tam
+        c = almofada_solta(f"{nome}_solta{k}", lw, mats[mk], semente=40 + k, espessura=esp, cheio=cheio,
+                           largura=lw, altura=lh)
         yc = apoio_y - (t / 2) * math.cos(inclin) + aperto
-        zc = topo_assento + (s / 2) * math.cos(inclin) - afundar
+        zc = topo_assento + (lh / 2) * math.cos(inclin) - afundar
         c.location = (x, yc, zc)
         c.rotation_euler = (math.radians(90) - inclin, 0, math.radians(rz))
         partes.append(c)
         return yc - (t / 2) * math.cos(inclin)        # its front belly: where a pillow in front can lean
 
     k = interior / 1.86                               # pillow positions scale with the seat width
-    frente = pousar(0, -0.64 * k, "linho_taupe", 0.50, 5, frente_encosto)
-    pousar(1, -0.42 * k, "veludo_oliva", 0.42, -4, frente)          # layered in front of the taupe one
-    pousar(2, 0.66 * k, "linho", 0.52, -6, frente_encosto)
+    frente = frente_encosto
+    for j, (fx, mk, tam, rz, sobre) in enumerate(soltas or SOLTAS_CQ):
+        frente = pousar(j, fx * k, mk, tam, rz, frente if sobre else frente_encosto)
     return G.juntar(nome, partes)
 
 
@@ -166,4 +184,29 @@ def cadeirao_moldura(nome="CQ_cadeirao_moldura", largura=0.92, prof=0.86, mats=N
                       crown_baixo=0.0, bulge=0.014, seam=0.005, rugas=0.002, semente=60)
     # its front stands 3–4 cm proud of the recessed body, in shadow below
     seat.location = (0, -0.015, 0.30); M.aplicar(seat, mats["boucle"]); partes.append(seat)
+    return G.juntar(nome, partes)
+
+
+def tapete_boucle(nome="CQ_tapete_boucle", largura=2.0, prof=2.0, mats=None, debrum=0.035, esp=0.012):
+    """Warm-cream bouclé wool rug with a rust binding (Senhora da Hora T3 p_s_tapete, 2,00 × 2,00 × 12 mm): looped pile
+    (procedural, ≈ 8 mm loops), a cloth binding band wrapping the edge, a gentle ripple and lifted corners so it lies
+    like a real rug (lessons L21: imperfection by material). Origin: floor centre."""
+    mats = mats or mats_cq()
+    partes = []
+    hw, hd = largura / 2, prof / 2
+    corpo = G.almofada(nome + "_la", largura - 2 * debrum + 0.012, prof - 2 * debrum + 0.012, esp - 0.0015, 0.004,
+                       crown=0.0012, crown_baixo=0.0, rugas=0.0007, res=40, edge_frac=0.08, semente=70)
+    M.aplicar(corpo, mats["la_boucle"]); partes.append(corpo)
+    b = esp
+    anel = G.corpo_unico(nome + "_debrum", [
+        (largura, debrum, b, 0.004, (0, -hd + debrum / 2, 0)), (largura, debrum, b, 0.004, (0, hd - debrum / 2, 0)),
+        (debrum, prof, b, 0.004, (-hw + debrum / 2, 0, 0)), (debrum, prof, b, 0.004, (hw - debrum / 2, 0, 0)),
+    ], voxel=0.0025, suavizar=1)                  # a flat cloth tape, not a rounded cord
+    M.aplicar(anel, mats["debrum_ferrugem"]); partes.append(anel)
+    ondas = bpy.data.textures.get("CQ_tapete_ondas") or bpy.data.textures.new("CQ_tapete_ondas", "CLOUDS")
+    ondas.noise_scale = 0.45
+    for o in (corpo, anel):                       # the same world-space ripple on wool and binding: only upwards
+        d = o.modifiers.new("ondas", "DISPLACE")
+        d.texture, d.direction, d.texture_coords = ondas, "Z", "GLOBAL"
+        d.strength, d.mid_level = 0.014, 0.0
     return G.juntar(nome, partes)

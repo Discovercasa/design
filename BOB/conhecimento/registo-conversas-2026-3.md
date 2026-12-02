@@ -1664,3 +1664,14 @@ window; the book title is garbled, a typical sign of an AI-generated image — C
 - Verdict (user): the sofa is approved → piece 1 (sofa + armchair, contemporâneo quente) approved. Filed:
   `design/12-pecas-aprovadas.md` (both pieces, functions, references, renders); L4 confirmed. Next: the rug (in both the
   user's five and the pilot room's list); the order of the rest still to confirm with the user.
+- Hub session (relaying the T3 spec): the T3 sofa's throw pillows follow estilos.json — two rust washed-linen 50 × 50,
+  one sand linen 50 × 50, one cream bouclé lumbar 30 × 60 — plus a sand wool-and-linen throw 1,30 × 1,70 with a short
+  fringe over the window-side arm; no armchair in the T3 living room; rug next (p_s_tapete, 2,00 × 2,00).
+> o que preferires
+- Answer to "after the rug: pilot room or bedroom first?": Claude's choice → the pilot room first (another session is
+  assembling it): coffee table → floor lamp + pendants → dining table + chairs → sideboard → TV unit → decor; then the
+  bedroom (bedding, bedside table, lamp).
+- Done: `pecas_cq.sofa_baixo(soltas=pecas_cq.SOLTAS_T3)` (pillow sets as data; the approved CQ set stays the default);
+  `pecas_cq.tapete_boucle()` — warm-cream bouclé wool, flat rust binding tape, 12 mm, gentle ripple; close-up v1 beside
+  REF-BR-14 (closest reference: ivory wool rug; none with a binding) sent for approval. The throw blanket comes with the
+  decor pieces.

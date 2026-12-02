@@ -92,13 +92,8 @@ def sala_cq(sc):
     plano("parede_esq_b", 3.0, 2.7, reboco, loc=(-2.6, -1.6 - 1.5, 1.35), rot=(math.radians(90), 0, math.radians(90)))
     plano("parede_esq_topo", 2.5, 0.35, reboco, loc=(-2.6, -0.35, 2.52), rot=(math.radians(90), 0, math.radians(90)))
     plano("parede_dir", 9, 2.7, reboco, loc=(3.3, 0, 1.35), rot=(math.radians(90), 0, math.radians(90)))
-    bpy.ops.mesh.primitive_cube_add(size=1, location=(0.25, 0.25, 0.006))
-    tap = bpy.context.active_object
-    tap.name = "tapete"
-    tap.scale = (3.0, 2.2, 0.012)
-    bpy.ops.object.transform_apply(scale=True)
-    bev = tap.modifiers.new("bev", "BEVEL"); bev.width = 0.005; bev.segments = 2
-    M.aplicar(tap, M.juta("CQ_juta"))
+    tap = pecas_cq.tapete_boucle(nome="CQ_tapete_boucle", largura=3.0, prof=2.2, mats=pecas_cq.mats_cq())
+    tap.location = (0.25, 0.25, 0.0)
     # light: low warm sun through the window + soft sky + a window-sized fill
     sol = bpy.data.lights.new("sol", "SUN")
     sol.energy = 4.6
@@ -179,6 +174,7 @@ def cena_cq_sala(sc):
         camara(sc, "cadeirao_tras", (2.75, -2.05, 1.05), (1.75, -0.30, 0.40), 40, (1100, 1400)) + ("REF-CQ-24",),
         camara(sc, "sofa_perto", (-0.55, -0.55, 0.92), (0.15, 0.95, 0.42), 40, (1400, 1000)) + ("REF-CQ-04",),
         camara(sc, "sofa_tras", (1.35, 3.7, 1.45), (0.0, 1.05, 0.45), 30, (1400, 1000)) + (None,),
+        camara(sc, "tapete_perto", (-0.45, -1.75, 0.62), (-1.05, -0.72, 0.02), 45, (1400, 1000)) + ("REF-BR-14",),
     ]
 
 
