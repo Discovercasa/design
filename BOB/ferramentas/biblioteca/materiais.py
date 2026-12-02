@@ -254,3 +254,34 @@ def aplicar(ob, mat):
     if ob.type in ("MESH", "CURVE"):
         ob.data.materials.clear()
         ob.data.materials.append(mat)
+
+
+def metal_escovado(nome, cor="#B48A52", rug=0.32, aniso=0.7):
+    """Brushed metal (brass by default): fully metallic, anisotropic highlights along the brushing."""
+    m, bsdf = _novo(nome)
+    if bsdf is None:
+        return m
+    bsdf.inputs["Base Color"].default_value = _hex(cor)
+    bsdf.inputs["Metallic"].default_value = 1.0
+    bsdf.inputs["Roughness"].default_value = rug
+    if "Anisotropic" in bsdf.inputs:
+        bsdf.inputs["Anisotropic"].default_value = aniso
+    return m
+
+
+def abajur_linho(nome, tinta="#E8DCC6", translucidez=0.55):
+    """A linen lampshade: the linen texture outside plus light passing through the cloth (translucent BSDF)."""
+    m = textura(nome, "rough_linen", 0.22, tinta=tinta, rug_add=0.2, normal=2.0, sheen=0.3, variacao=0.15)
+    nt = m.node_tree
+    out = next((n for n in nt.nodes if n.type == "OUTPUT_MATERIAL"), None)
+    bsdf = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
+    if out is None or bsdf is None or any(n.type == "BSDF_TRANSLUCENT" for n in nt.nodes):
+        return m
+    tr = nt.nodes.new("ShaderNodeBsdfTranslucent")
+    tr.inputs["Color"].default_value = _hex(tinta)
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    mix.inputs["Fac"].default_value = translucidez
+    nt.links.new(bsdf.outputs["BSDF"], mix.inputs[1])
+    nt.links.new(tr.outputs["BSDF"], mix.inputs[2])
+    nt.links.new(mix.outputs["Shader"], out.inputs["Surface"])
+    return m

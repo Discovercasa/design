@@ -1693,3 +1693,7 @@ window; the book title is garbled, a typical sign of an AI-generated image — C
 - Verdict (user): coffee table approved at 1,20 × 1,00 with a 3,5 cm top (height 0,32 kept); move on to the next piece.
   Done: new defaults, render, catalogued (`design/12-pecas-aprovadas.md`), L22 updated, hub session told (the T3
   plan's p_s_mesa_centro grows to 1,20 × 1,00). Next: floor lamp + linear pendant.
+- Done: `pecas_cq.candeeiro_pe()` (T3 p_s_candeeiro_pe, PEC-CQ-43, REF-CQ-32: brushed-brass disc base and straight stem,
+  tapered linen shade with brass rims, 2700 K bulb, Ø 0,30 × 1,60) and `pecas_cq.pendente_linear()` (T3 p_s_pendente:
+  brushed-brass bar 1,10 with a warm opal diffuser on two fine cables; `altura_base`, `teto`); new materials
+  `metal_escovado`, `abajur_linho` (new functions, nothing changed for the apartment shell). Renders v1 sent.

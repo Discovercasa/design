@@ -167,6 +167,10 @@ def cena_cq_sala(sc):
     sofa.location = (0.0, 1.08, 0)
     mc = pecas_cq.mesa_centro_travertino(mats=mats, altura=0.308)          # 0,32 overall, standing on the rug
     mc.location = (0.05, -0.39, 0.012)                       # on the rug, ≈ 42 cm in front of the sofa
+    cp = pecas_cq.candeeiro_pe(mats=mats)
+    cp.location = (1.42, 1.30, 0.0)                          # beside the sofa's right arm
+    pl = pecas_cq.pendente_linear(mats=mats, altura_base=1.55, teto=2.60)
+    pl.location = (0.05, -0.39, 0.0)                         # preview: over the coffee table
     cad = pecas_cq.cadeirao_moldura(mats=mats)
     cad.location = (1.80, -0.38, 0)
     cad.rotation_euler = (0, 0, math.radians(-128))          # facing the sofa, as in REF-CQ-24
@@ -177,6 +181,8 @@ def cena_cq_sala(sc):
         camara(sc, "sofa_perto", (-0.55, -0.55, 0.92), (0.15, 0.95, 0.42), 40, (1400, 1000)) + ("REF-CQ-04",),
         camara(sc, "sofa_tras", (1.35, 3.7, 1.45), (0.0, 1.05, 0.45), 30, (1400, 1000)) + (None,),
         camara(sc, "mesa_centro_perto", (1.30, -1.95, 0.88), (0.05, -0.20, 0.17), 40, (1400, 1000)) + ("REF-CQ-32",),
+        camara(sc, "candeeiros", (-0.65, -2.55, 1.35), (0.75, 0.55, 1.05), 30, (1400, 1000)) + ("REF-CQ-32",),
+        camara(sc, "candeeiro_pe_perto", (0.45, -0.35, 1.05), (1.42, 1.30, 0.82), 35, (1000, 1400)) + ("REF-CQ-32",),
         camara(sc, "tapete_perto", (-0.45, -1.75, 0.62), (-1.05, -0.72, 0.02), 45, (1400, 1000)) + ("REF-BR-14",),
     ]
 

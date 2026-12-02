@@ -9,6 +9,7 @@ Origin of every piece: floor, centre; the front faces −y (as `interiores/catal
 import math
 
 import bpy
+from mathutils import Vector
 
 from . import geometria as G
 from . import materiais as M
@@ -36,6 +37,9 @@ def mats_cq():
         # honed (amaciado) travertine: matt-satin, open pores — not polished
         "travertino": M.textura("CQ_travertino", "acg_Travertine009", 1.2, tinta="#D4C1A1", rug_mult=0.5, rug_add=0.42,
                                 normal=1.7, variacao=0.14, desgaste=0.15),
+        "latao": M.metal_escovado("CQ_latao_escovado", "#B48A52", 0.32, 0.7),
+        "abajur": M.abajur_linho("CQ_abajur_linho", "#DCCBAE", 0.42),
+        "opalino": M.simples("CQ_difusor_opalino", "#FBF3E6", rug=0.35, emissao="#FFD7A3", forca=4.0),
         "debrum_ferrugem": M.textura("CQ_debrum_ferrugem", "rough_linen", 0.25, tinta="#7A3F27", rug_add=0.18, normal=1.6,
                                      sheen=0.35, variacao=0.15),
         "nogueira": M.textura("CQ_nogueira", "walnut_veneer", 1.0, tinta="#5C3F2B", rug_mult=0.6, rug_add=0.12,
@@ -231,4 +235,74 @@ def mesa_centro_travertino(nome="CQ_mesa_centro_travertino", largura=1.20, prof=
         pe = G.prisma_arredondado(f"{nome}_pe{'E' if s < 0 else 'D'}", 0.10, prof * 0.66, perna_h, 0.035, 0.012)
         pe.location.x = s * (largura / 2 - 0.24)
         M.aplicar(pe, mats["travertino"]); partes.append(pe)
+    return G.juntar(nome, partes)
+
+
+LUZ_2700K = (1.0, 0.70, 0.42)          # a warm 2700 K lamp, as linear RGB
+
+
+def _luz(nome, tipo, energia, pos, tamanho=0.02, rot=(0, 0, 0)):
+    ld = bpy.data.lights.new(nome, tipo)
+    ld.energy = energia
+    ld.color = LUZ_2700K
+    if tipo == "AREA":
+        ld.shape = "RECTANGLE"
+        ld.size, ld.size_y = tamanho
+    else:
+        ld.shadow_soft_size = tamanho
+    lo = bpy.data.objects.new(nome, ld)
+    bpy.context.scene.collection.objects.link(lo)
+    lo.location, lo.rotation_euler = pos, rot
+    return lo
+
+
+def candeeiro_pe(nome="CQ_candeeiro_pe", altura=1.60, abajur_d=0.30, mats=None):
+    """Reading floor lamp (T3 p_s_candeeiro_pe; PEC-CQ-43, REF-CQ-32): brushed-brass disc base and thin straight stem,
+    a tapered linen drum shade that glows warm (2700 K bulb inside). Footprint ≈ the shade (Ø 0,30), origin floor centre."""
+    mats = mats or mats_cq()
+    partes = []
+    base = G.prisma_arredondado(nome + "_base", 0.26, 0.26, 0.018, 0.13, 0.006)
+    M.aplicar(base, mats["latao"]); partes.append(base)
+    h_ab = 0.26
+    z_ab = altura - h_ab
+    haste = G.tubo(nome + "_haste", [Vector((0, 0, 0.015)), Vector((0, 0, z_ab + 0.06))], 0.008, res=6)
+    M.aplicar(haste, mats["latao"]); partes.append(haste)
+    bpy.ops.mesh.primitive_cone_add(vertices=64, radius1=abajur_d / 2, radius2=abajur_d / 2 * 0.78, depth=h_ab,
+                                    end_fill_type="NOTHING", location=(0, 0, z_ab + h_ab / 2))
+    ab = bpy.context.active_object
+    ab.name = nome + "_abajur"
+    sol = ab.modifiers.new("espessura", "SOLIDIFY"); sol.thickness = 0.0025
+    bpy.ops.object.shade_smooth()
+    M.aplicar(ab, mats["abajur"]); partes.append(ab)
+    for z, r in ((z_ab, abajur_d / 2), (z_ab + h_ab, abajur_d / 2 * 0.78)):   # thin brass rims, as a real shade
+        bpy.ops.mesh.primitive_torus_add(major_radius=r + 0.001, minor_radius=0.0022, major_segments=96,
+                                         minor_segments=8, location=(0, 0, z))
+        aro = bpy.context.active_object
+        aro.name = nome + "_aro"
+        M.aplicar(aro, mats["latao"]); partes.append(aro)
+    partes.append(_luz(nome + "_lampada", "POINT", 22, (0, 0, z_ab + h_ab * 0.45), 0.025))
+    return G.juntar(nome, partes)
+
+
+def pendente_linear(nome="CQ_pendente_linear", comprimento=1.10, altura_base=1.55, teto=2.50, mats=None):
+    """Linear pendant over the dining table (T3 p_s_pendente): a slim brushed-brass bar 1,10 × 0,06 × 0,045 with an opal
+    diffuser glowing warm underneath (2700 K), hung by two fine cables from small brass canopies. Origin: floor
+    centre below it (z = 0), so altura_base and teto are absolute heights."""
+    mats = mats or mats_cq()
+    partes = []
+    barra = G.prisma_arredondado(nome + "_barra", comprimento, 0.06, 0.045, 0.02, 0.006)
+    barra.location.z += altura_base + 0.008
+    M.aplicar(barra, mats["latao"]); partes.append(barra)
+    dif = G.prisma_arredondado(nome + "_difusor", comprimento - 0.03, 0.045, 0.012, 0.015, 0.005)
+    dif.location.z += altura_base
+    M.aplicar(dif, mats["opalino"]); partes.append(dif)
+    for s in (-1, 1):
+        x = s * (comprimento / 2 - 0.12)
+        cabo = G.tubo(f"{nome}_cabo{s}", [Vector((x, 0, altura_base + 0.05)), Vector((x, 0, teto - 0.01))], 0.0009, res=3)
+        M.aplicar(cabo, mats["latao"]); partes.append(cabo)
+        flor = G.prisma_arredondado(f"{nome}_florao{s}", 0.07, 0.07, 0.012, 0.035, 0.003)
+        flor.location = (x, 0, teto - 0.012)
+        M.aplicar(flor, mats["latao"]); partes.append(flor)
+    partes.append(_luz(nome + "_luz", "AREA", 35, (0, 0, altura_base - 0.005), (comprimento - 0.05, 0.04),
+                       rot=(math.radians(180), 0, 0)))
     return G.juntar(nome, partes)
