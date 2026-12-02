@@ -395,7 +395,8 @@ def suspenso(nome, x0, z0, x1, z1, y0, y1, f):
 BIBLIOTECA = {
     # T3 living room — PEC-CQ-18 sofa (approved 2026-12-02) with the T3 throw-pillow set; bouclé rug with a rust binding
     "p_s_sofa": ("sofa_baixo", lambda L, P, A, lib: dict(largura=L, prof=P, altura=A, assentos=2, soltas=lib.SOLTAS_T3)),
-    "p_s_tapete": ("tapete_boucle", lambda L, P, A, lib: dict(largura=L, prof=P)),
+    "p_s_tapete": ("tapete_boucle", lambda L, P, A, lib: dict(largura=L, prof=P)),                 # approved 2026-12-02
+    "p_s_mesa_centro": ("mesa_centro_travertino", lambda L, P, A, lib: dict(largura=L, prof=P, altura=A)),
 }
 ROT = {"z+": 0.0, "z-": math.pi, "x-": -math.pi / 2, "x+": math.pi / 2}   # library front -Y -> the layout's "frente"
 
