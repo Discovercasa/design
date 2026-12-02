@@ -1744,3 +1744,6 @@ window; the book title is garbled, a typical sign of an AI-generated image — C
   0,55 tall); linen voile wave curtain 2,00 × 2,48 (sheer, see-through); sand throw draped across the sofa arm (strip
   0,43 × 0,90: 0,25 into the seat, 0,65 towards the floor). Still to do: kitchen decor, the olive tree (no CC0 olive —
   stand-in needs the user's OK for a download), the throw's fringe; then the bedroom.
+- Done (batch, kitchen decor): `D.tabua_cortar()` (walnut live-edge board 0,45 × 0,25 × 0,02, leaning), `D.jarra_colheres()`
+  (matt white stoneware jar Ø 0,11 × 0,16, four wooden spoons), `D.fruteira()` (sand stoneware bowl Ø 0,30 × 0,09, three
+  lemons, three oranges), `D.vasos_ervas()` (three terracotta pots Ø 0,13 × 0,12 with soil, basil and rosemary).

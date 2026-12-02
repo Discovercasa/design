@@ -201,6 +201,10 @@ def cena_cq_sala(sc):
     pv, _ = D._importar("potted_plant_04", "CQ_vaso_tv"); pv.location = (3.12, -0.60, 0.60)
     cr = D.cortinado_onda(mats=md); cr.location = (-2.55, -0.35, 0.0); cr.rotation_euler.z = math.radians(90)
     mn = D.manta_dobrada(mats=md); mn.location = (-1.04, 0.92, 0.625)
+    tb = D.tabua_cortar(mats=md); tb.location = (-2.05, 1.50, 0.92)
+    jc = D.jarra_colheres(mats=md); jc.location = (-1.95, 1.20, 0.92)
+    fr = D.fruteira(mats=md); fr.location = (-1.80, 0.75, 0.92)
+    ev = D.vasos_ervas(mats=md); ev.location = (-1.98, 0.30, 0.92); ev.rotation_euler.z = math.radians(90)
     cad = pecas_cq.cadeirao_moldura(mats=mats)
     cad.location = (1.80, -0.38, 0)
     cad.rotation_euler = (0, 0, math.radians(-128))          # facing the sofa, as in REF-CQ-24
@@ -218,6 +222,7 @@ def cena_cq_sala(sc):
         camara(sc, "movel_tv", (0.75, 1.15, 1.35), (3.20, -0.35, 0.75), 32, (1400, 1000)) + ("REF-CQ-05",),
         camara(sc, "decoracao", (-0.20, -1.85, 1.25), (0.9, 0.6, 0.65), 32, (1500, 1000)) + (None,),
         camara(sc, "manta_cortinado", (-0.05, -1.05, 1.15), (-1.45, 0.85, 0.70), 35, (1400, 1000)) + (None,),
+        camara(sc, "cozinha_deco", (-0.75, -0.25, 1.45), (-1.90, 0.85, 1.00), 38, (1400, 1000)) + (None,),
         camara(sc, "tapete_perto", (-0.45, -1.75, 0.62), (-1.05, -0.72, 0.02), 45, (1400, 1000)) + ("REF-BR-14",),
     ]
 

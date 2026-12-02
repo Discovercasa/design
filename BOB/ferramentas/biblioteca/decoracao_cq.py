@@ -315,3 +315,148 @@ def manta_dobrada(nome="CQ_manta", largura=0.43, interior=0.25, exterior=0.65, m
     bpy.ops.object.shade_smooth()
     M.aplicar(m, mats["manta"])
     return G.juntar(nome + "_raiz", [m])
+
+
+def _mats_cozinha(mats):
+    if "gres_branco" not in mats:
+        mats.update({
+            "gres_branco": M.textura("CQ_gres_branco", "beige_wall_001", 0.4, tinta="#EEE8DE", rug_mult=0.6, rug_add=0.3,
+                                     normal=0.4),
+            "gres_areia": M.textura("CQ_gres_areia", "beige_wall_001", 0.4, tinta="#D4C3A8", rug_mult=0.6, rug_add=0.3,
+                                    normal=0.5),
+            "barro": M.textura("CQ_barro", "beige_wall_001", 0.4, tinta="#B5653F", rug_mult=0.7, rug_add=0.3, normal=0.8),
+            "madeira_clara": M.textura("CQ_madeira_colher", "oak_veneer_01", 0.6, rug_add=0.2, normal=0.4),
+            "limao": M.simples("CQ_limao", "#E3C33A", rug=0.45),
+            "laranja": M.simples("CQ_laranja", "#E2852A", rug=0.45),
+            "erva": M.simples("CQ_erva_folha", "#5A6E3A", rug=0.6),
+            "alecrim": M.simples("CQ_alecrim", "#58644A", rug=0.7),
+            "terra": M.simples("CQ_terra_vaso", "#3B2C22", rug=0.95),
+        })
+    return mats
+
+
+def _contorno_vivo(nome, sx, sy, sz, semente=3):
+    """A board with one live (wavy) long edge: the +y edge undulates by about 6 mm."""
+    pts = []
+    n = 40
+    for i in range(n + 1):
+        pts.append((-sx / 2 + sx * i / n, -sy / 2))
+    for i in range(n + 1):
+        x = sx / 2 - sx * i / n
+        pts.append((x, sy / 2 + 0.006 * math.sin(x * 23 + semente) + 0.003 * math.sin(x * 61)))
+    cu = bpy.data.curves.new(nome, "CURVE")
+    cu.dimensions, cu.fill_mode = "2D", "BOTH"
+    sp = cu.splines.new("POLY")
+    sp.points.add(len(pts) - 1)
+    for p, (x, y) in zip(sp.points, pts):
+        p.co = (x, y, 0, 1)
+    sp.use_cyclic_u = True
+    cu.extrude, cu.bevel_depth, cu.bevel_resolution = sz / 2 - 0.002, 0.002, 2
+    ob = bpy.data.objects.new(nome, cu)
+    bpy.context.scene.collection.objects.link(ob)
+    return ob
+
+
+def tabua_cortar(nome="CQ_tabua", mats=None):
+    """Walnut chopping board with a live edge 0,45 x 0,25 x 0,02, leaning against the wall (about 78 degrees)."""
+    mats = mats or mats_deco()
+    t = _contorno_vivo(nome, 0.45, 0.25, 0.02)
+    M.aplicar(t, mats["nogueira_macica"])
+    t.rotation_euler.x = math.radians(78)
+    t.location = (0, 0.0, 0.125)
+    return G.juntar(nome + "_raiz", [t])
+
+
+def jarra_colheres(nome="CQ_jarra_colheres", mats=None):
+    """Matt white stoneware jar 0,11 x 0,16 with four wooden spoons, beside the hob."""
+    mats = _mats_cozinha(mats or mats_deco())
+    partes = []
+    bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=0.055, depth=0.16, location=(0, 0, 0.08))
+    j = bpy.context.active_object
+    j.name = nome + "_jarra"
+    s = j.modifiers.new("parede", "SOLIDIFY"); s.thickness = 0.006
+    b = j.modifiers.new("bisel", "BEVEL"); b.width = 0.004; b.segments = 3
+    bpy.ops.object.shade_smooth()
+    M.aplicar(j, mats["gres_branco"]); partes.append(j)
+    for k in range(4):
+        a = math.radians(k * 90 + 20)
+        base = Vector((0.018 * math.cos(a), 0.018 * math.sin(a), 0.03))
+        topo = Vector((0.07 * math.cos(a), 0.07 * math.sin(a), 0.33 + 0.02 * (k % 2)))
+        cabo = G.tubo(f"{nome}_cabo{k}", [base, topo], 0.006, res=4)
+        M.aplicar(cabo, mats["madeira_clara"]); partes.append(cabo)
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.03, segments=16, ring_count=8, location=topo)
+        c = bpy.context.active_object
+        c.name = f"{nome}_concha{k}"
+        c.scale = (0.85, 1.25, 0.28)
+        c.rotation_euler.z = a
+        M.aplicar(c, mats["madeira_clara"]); partes.append(c)
+    return G.juntar(nome, partes)
+
+
+def fruteira(nome="CQ_fruteira", mats=None, semente=5):
+    """Wide sand stoneware bowl 0,30 x 0,09 with three lemons and three oranges, on the pass-through."""
+    import random
+    mats = _mats_cozinha(mats or mats_deco())
+    rnd = random.Random(semente)
+    partes = []
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.15, segments=64, ring_count=32, location=(0, 0, 0.0))
+    t = bpy.context.active_object
+    t.name = nome + "_taca"
+    import bmesh
+    bm = bmesh.new(); bm.from_mesh(t.data)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z > -0.15 + 0.09], context="VERTS")
+    bm.to_mesh(t.data); bm.free()      # the lower cap only: a shallow open bowl 0,30 x 0,09
+    t.location.z = 0.15
+    s = t.modifiers.new("parede", "SOLIDIFY"); s.thickness = 0.007
+    bpy.ops.object.shade_smooth()
+    M.aplicar(t, mats["gres_areia"]); partes.append(t)
+    for k in range(6):
+        ang, rr = k * 1.05 + rnd.uniform(-0.2, 0.2), (0.06 if k < 5 else 0.0)
+        lim = k % 2 == 0
+        r = 0.032 if lim else 0.038
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=r, segments=32, ring_count=16,
+                                             location=(rr * math.cos(ang), rr * math.sin(ang),
+                                                       0.012 + r + (0.035 if k == 5 else 0)))
+        f = bpy.context.active_object
+        f.name = f"{nome}_fruta{k}"
+        if lim:
+            f.scale = (1.0, 1.0, 1.25)
+            f.rotation_euler = (math.radians(rnd.uniform(60, 100)), 0, ang)
+        bpy.ops.object.shade_smooth()
+        M.aplicar(f, mats["limao" if lim else "laranja"]); partes.append(f)
+    return G.juntar(nome, partes)
+
+
+def vasos_ervas(nome="CQ_ervas", mats=None):
+    """Three terracotta pots 0,13 x 0,12 with herbs (basil, rosemary, basil) under the kitchen window."""
+    import random
+    mats = _mats_cozinha(mats or mats_deco())
+    rnd = random.Random(11)
+    partes = []
+    for k, (x, tipo) in enumerate(((-0.17, "manjericao"), (0.0, "alecrim"), (0.17, "manjericao"))):
+        bpy.ops.mesh.primitive_cone_add(vertices=40, radius1=0.05, radius2=0.065, depth=0.12, location=(x, 0, 0.06),
+                                        end_fill_type="NOTHING")
+        v = bpy.context.active_object
+        bpy.ops.mesh.primitive_circle_add(vertices=40, radius=0.05, fill_type="NGON", location=(x, 0, 0.0))
+        fundo = bpy.context.active_object
+        fundo.name = f"{nome}_fundo{k}"
+        M.aplicar(fundo, mats["barro"]); partes.append(fundo)
+        bpy.ops.mesh.primitive_circle_add(vertices=40, radius=0.059, fill_type="NGON", location=(x, 0, 0.105))
+        terra = bpy.context.active_object
+        terra.name = f"{nome}_terra{k}"
+        M.aplicar(terra, mats["terra"]); partes.append(terra)
+        v.name = f"{nome}_vaso{k}"
+        s = v.modifiers.new("parede", "SOLIDIFY"); s.thickness = 0.008
+        bpy.ops.object.shade_smooth()
+        M.aplicar(v, mats["barro"]); partes.append(v)
+        for j in range(70 if tipo == "manjericao" else 110):
+            a, rr = rnd.uniform(0, 6.283), rnd.uniform(0, 0.045)
+            z = 0.11 + rnd.uniform(0.01, 0.13 if tipo == "manjericao" else 0.19) * (1 - rr / 0.07)
+            bpy.ops.mesh.primitive_uv_sphere_add(radius=(0.02 if tipo == "manjericao" else 0.012), segments=10,
+                                                 ring_count=6, location=(x + rr * math.cos(a), rr * math.sin(a), z))
+            f = bpy.context.active_object
+            f.name = f"{nome}_folha{k}_{j}"
+            f.scale = (0.9, 0.55, 0.12) if tipo == "manjericao" else (0.12, 0.12, 1.6)
+            f.rotation_euler = (rnd.uniform(-0.6, 0.6), rnd.uniform(-0.6, 0.6), a)
+            M.aplicar(f, mats["erva" if tipo == "manjericao" else "alecrim"]); partes.append(f)
+    return G.juntar(nome, partes)
