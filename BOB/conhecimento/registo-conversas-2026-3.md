@@ -1697,3 +1697,18 @@ window; the book title is garbled, a typical sign of an AI-generated image — C
   tapered linen shade with brass rims, 2700 K bulb, Ø 0,30 × 1,60) and `pecas_cq.pendente_linear()` (T3 p_s_pendente:
   brushed-brass bar 1,10 with a warm opal diffuser on two fine cables; `altura_base`, `teto`); new materials
   `metal_escovado`, `abajur_linho` (new functions, nothing changed for the apartment shell). Renders v1 sent.
+- Hub session: the approved 1,20 × 1,00 coffee table fits the T3 living room at the minimum — 0,40 m to the sofa and 0,40
+  to the TV unit (x 9,85–10,85, on the rug); 0,90 deep would give 0,45 each side. Told the user (their choice).
+> o candeeiro do teto não gosto
+- Verdict (user): the linear brass pendant (p_s_pendente v1) is not liked. Asked which direction instead.
+- Answers (user) to: pendant type / floor lamp / T3 coffee-table size:
+> esse candeeiro esta na sala de estar não na sala de jantar certo? pelo menos pela imagem que mandaste parece estar por cima da mesa que esta a frente do sofá que é uma mesa da sala de estar certo?
+> Mas destas opções que deste os Três globos de vidro
+> Sim, aprovado
+> mudar de 1,20x1,00 para 1,50x0,90
+> bom para uma sala de jantar mas para uma sala de estar não
+- Facts (user): the linear pendant was judged where the preview hung it — over the living-room coffee table (Claude's
+  preview placement); for a dining room it is good → approved for the dining table only. Of the alternatives: three
+  glass globes → used for the kitchen pass-through pendants (the T3 spec already asks for small brass + amber-glass
+  pendants there) — to confirm. Floor lamp approved. Coffee table → 1,50 × 0,90 (top 3,5 cm, height 0,32).
+  Filed: `design/12-pecas-aprovadas.md`, L22 updated, L23.

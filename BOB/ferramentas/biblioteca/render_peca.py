@@ -166,11 +166,9 @@ def cena_cq_sala(sc):
     sofa = pecas_cq.sofa_baixo(mats=mats)
     sofa.location = (0.0, 1.08, 0)
     mc = pecas_cq.mesa_centro_travertino(mats=mats, altura=0.308)          # 0,32 overall, standing on the rug
-    mc.location = (0.05, -0.39, 0.012)                       # on the rug, ≈ 42 cm in front of the sofa
+    mc.location = (0.05, -0.34, 0.012)                       # on the rug, ≈ 42 cm in front of the sofa
     cp = pecas_cq.candeeiro_pe(mats=mats)
     cp.location = (1.42, 1.30, 0.0)                          # beside the sofa's right arm
-    pl = pecas_cq.pendente_linear(mats=mats, altura_base=1.55, teto=2.60)
-    pl.location = (0.05, -0.39, 0.0)                         # preview: over the coffee table
     cad = pecas_cq.cadeirao_moldura(mats=mats)
     cad.location = (1.80, -0.38, 0)
     cad.rotation_euler = (0, 0, math.radians(-128))          # facing the sofa, as in REF-CQ-24
