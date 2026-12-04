@@ -1832,3 +1832,8 @@ window; the book title is garbled, a typical sign of an AI-generated image — C
   the doors are floating on the wall» → the shell's walls were planes with no openings, so the closed leaves stood in
   front of them: the corridor walls rebuilt with real openings (reveals 0,10 on jambs and head), the leaf recessed 3,5 cm
   in the opening, 7 cm architraves 1,5 cm proud; the hall gap that showed the sky closed. Re-rendered and published.
+
+## 2026-12-04 (T3 approved)
+- User: «tudo aprovado» → every T3 piece on the review page (version 4 + the corridor with doors) is approved: living,
+  dining (chair round 3, walnut-grain table), kitchen decor and globes at 1,65, master bedroom, bathrooms 1 and 2
+  (generic sanitary ware until the brands), bedrooms 2 and 3, hall, corridor. Filed: `design/12-pecas-aprovadas.md`.

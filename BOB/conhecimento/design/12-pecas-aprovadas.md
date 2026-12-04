@@ -74,3 +74,12 @@ staves), six chairs 2 + 2 + 1 + 1, herb pots (two), headboard (bed width 1,66), 
 | `V.jarra_ramos()`, `V.taca_pedra()` | Sand vase 0,40 with our olive twigs; travertine key bowl Ø 0,15 | hall |
 | `V.pendente_papel()` | Rice-paper pendant Ø 0,40, base 2,05 | hall |
 | `V.aplique_gesso()` ×3 | Plaster ceiling bowls Ø 0,25, grazing up-light | corridor |
+
+## 2026-12-04 — the whole T3 set approved («tudo aprovado»)
+Every piece listed above as built in batch mode or changed after the review is now approved, in its latest version:
+TV unit + TV, throw on the sofa arm (with fringe), olive stand-in (`potted_plant_01`), dining chair (round 3: shallow
+circular-arc back, cushion seat on a walnut cross, plush velvet, 0,50 × 0,52 × 0,76) and table (`M.nogueira_veios`),
+six chairs 2 + 2 + 1 + 1, kitchen globes at base 1,65 and decor (two herb pots), headboard 1,66, darker clay canvas,
+both bathrooms (generic sanitary ware and taps — swap when the brands arrive, task 185), bedrooms 2 and 3, hall and
+corridor pieces (module `divisoes_cq`). Renders: `_trabalho/biblioteca/cq_*.png`; review page (private artifact
+«Revisão interiores T3»). Web/AR versions of all pieces are still to do.
