@@ -656,19 +656,61 @@ def cena_cq_hall(sc):
     ]
 
 
+def _porta(nome, largura, x, y, rz, md, altura=2.05, abre=0.0):
+    """A warm-white lacquered door in its frame (context, as the proposal: «portas e aros lacados branco quente»): leaf
+    4 cm, frame 6 cm round the opening, a slim aged-brass lever. Origin: the opening's bottom centre on the wall's
+    corridor face; rz turns it to its wall; the leaf may stand `abre` radians open into the room behind."""
+    lac = md["lacado_creme"] if "lacado_branco" not in md else md["lacado_branco"]
+    partes = []
+    for nb, sx, sz, xx, z0 in (("aro_topo", largura + 0.12, 0.06, 0, altura), ("aro_e", 0.06, altura, -largura / 2 - 0.03, 0),
+                               ("aro_d", 0.06, altura, largura / 2 + 0.03, 0)):
+        b = G.prisma_arredondado(f"{nome}_{nb}", sx, 0.015, sz, 0.002, 0.002)
+        b.location.x, b.location.y = xx, -0.035
+        b.location.z += z0
+        M.aplicar(b, lac); partes.append(b)
+    # the shell's walls are planes without openings: the closed leaf stands just in front of the wall face
+    folha = G.prisma_arredondado(f"{nome}_folha", largura - 0.006, 0.04, altura - 0.006, 0.002, 0.002)
+    folha.location.y = -0.023
+    folha.location.z += 0.003
+    M.aplicar(folha, lac); partes.append(folha)
+    pux = G.tubo(f"{nome}_puxador", [Vector((largura / 2 - 0.08, -0.04, 1.02)), Vector((largura / 2 - 0.08, -0.095, 1.02)),
+                                     Vector((largura / 2 - 0.20, -0.095, 1.02))], 0.008, res=4)
+    M.aplicar(pux, md["latao_t3"]); partes.append(pux)
+    r = G.juntar(nome, partes)
+    r.location = (x, y, 0)
+    r.rotation_euler.z = rz
+    return r
+
+
 def cena_cq_corredor(sc):
-    """T3 corridor, placed as mobiliario.json t3_proposta (x → X − 4,85, z → Y = 2,75 − z): the hand-woven wool and jute
-    runner with terracotta stripes, three plaster ceiling lights throwing grazing light, and the arched canvas in its
-    walnut box frame closing the view at the east end."""
-    divisao_cq(sc, -1.90, 1.90, -0.45, 0.45, forca_ceu=0.05)
+    """T3 corridor as in plantas.json (x 2,80–6,00, z 2,25–3,25, then the hall to the end wall face x 6,75; here X = x − 4,85,
+    Y = 2,75 − z): the hand-woven runner, three plaster ceiling lights throwing grazing light, the arched canvas in its
+    walnut box frame closing the view, and the doors as in the plan — master bedroom at the west end, bedrooms 2 and 3
+    on the south wall, bathroom 2 on the north wall (user 2026-12-04: «o corredor … não tem portas?»)."""
+    r90 = math.radians(90)
+    divisao_cq(sc, -2.05, 1.90, -0.50, 0.50, forca_ceu=0.05)          # end wall face at x 6,75 (I7 axis 6,80)
     md = V.mats_div()
+    md["lacado_branco"] = M.simples("CQ_lacado_branco_quente", "#ECE5D8", rug=0.4)
+    # the hall opens on the north side beyond x 6,0: cut the north wall there, close the view further back
+    for o in list(bpy.data.objects):
+        if o.name == "parede_n":
+            bpy.data.objects.remove(o, do_unlink=True)
+    cal = bpy.data.materials.get("CQ_parede_branca")
+    plano("parede_n", 3.20, 2.50, cal, loc=(-2.05 + 1.60, 0.50, 1.25), rot=(r90, 0, 0))
+    plano("parede_hall_fundo", 2.0, 2.50, cal, loc=(1.55, 1.85, 1.25), rot=(r90, 0, 0))
+    plano("parede_hall_lado", 1.35, 2.50, cal, loc=(1.15, 1.175, 1.25), rot=(r90, 0, r90))
+    plano("piso_hall", 1.0, 1.4, bpy.data.materials.get("CQ_piso_carvalho"), loc=(1.55, 1.2, 0.0))
+    _porta("contexto_porta_q1", 0.80, -2.05, 0.0, math.radians(90), md)
+    _porta("contexto_porta_q2", 0.80, -1.60, -0.50, math.pi, md)
+    _porta("contexto_porta_q3", 0.80, 0.55, -0.50, math.pi, md)
+    _porta("contexto_porta_wc2", 0.65, 0.425, 0.50, 0.0, md)
     ps = V.tapete_padrao("CQ_passadeira", largura=2.85, prof=0.60, padrao="riscas", mats=md); ps.location = (-0.425, 0, 0)
     for k, x in enumerate((-1.30, -0.30, 0.65)):
         a = V.aplique_gesso(f"CQ_aplique_{k}", mats=md); a.location = (x, 0, 0)
     q = V.quadro_moldura("CQ_quadro_arco", 0.50, 0.90, "arco", moldura="nogueira_macica", caixa=True, mats=md)
     q.location = (1.90, -0.10, 1.00); q.rotation_euler.z = math.radians(-90)
     return [
-        camara(sc, "corredor", (-1.85, 0.05, 1.55), (1.90, -0.10, 1.25), 24, (1100, 1400)) + (None,),
+        camara(sc, "corredor", (-1.90, 0.10, 1.55), (1.90, -0.10, 1.20), 24, (1100, 1400)) + (None,),
         camara(sc, "corredor_luz", (-0.75, 0.30, 1.30), (-0.30, 0.0, 2.45), 22, (1100, 1300)) + (None,),
     ]
 

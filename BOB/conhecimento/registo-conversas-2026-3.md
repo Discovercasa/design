@@ -1820,3 +1820,11 @@ window; the book title is garbled, a typical sign of an AI-generated image — C
   built-in wardrobes left to the apartment model (joinery). Design choices flagged on the review page: work chair turned
   to face the desk (the plan's «frente z−» faced away), q2 rug small, a low oak headboard on the child's bed, one knitted
   bunny for «peluches», our own olive twigs (the CC0 «dry branches» is a whole log), the corridor canvas under-lit.
+- User: «esta tudo done ? e o corredor que mandaste não tem portas? ou eu estou a confundir a divisão?» → right: the
+  corridor shell was simplified; the plan's doors (plantas.json: q1 at the west end, q2 and q3 on the south wall, wc2 on
+  the north wall, lacquered warm white) added to the `cq_corredor` scene.
+- User: «não renderizes já tanquilo depois eu vejo na versão final» → no extra corridor render now; the page notes the
+  corridor image is still the door-less shell.
+- Correction (apartment session, 2026-12-04): in mobiliario.json a chair's «frente» is its pull-out side (where the plan
+  check needs clearance), so «frente z−» on the study chairs was right — they always faced the desk. The flag was
+  removed from the review page. The corridor's end wall face is x 6,75 (I7 axis 6,80): the scene follows.
