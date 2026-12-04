@@ -1,6 +1,12 @@
 # Apartamentos Senhora da Hora — status
 
 ## ▶ Where we stopped (2026-12-04)
+**All T3 pieces approved** (user «tudo aprovado», 2026-12-04, through the library session's review page v4: living,
+dining with the round-3 chair, kitchen, master bedroom, both bathrooms with generic sanitary ware until the brands,
+bedrooms 2 and 3, hall, corridor; library state 85a337c, `conhecimento/design/12-pecas-aprovadas.md`). Still the
+user's to answer here: the two end chairs vs their clearances, and the bathroom downlights. Next in this session:
+light calibration (exposure, white balance), the bake and the page with the 360° views.
+
 **Stage 3 approved** (user: «Aprovo e autorizo»): the three styles as on `modelos/estilos/Quadros_estilo.html`; the two
 CC0 textures downloaded into the local library (ambientCG `Travertine009` 2K, Poly Haven `hessian_230` 2k) and linked in
 `dados/estilos.json`. The minimalist sheet stays a draft with its defaults (no references sent yet); the T3 ceiling stays
