@@ -1828,3 +1828,7 @@ window; the book title is garbled, a typical sign of an AI-generated image — C
 - Correction (apartment session, 2026-12-04): in mobiliario.json a chair's «frente» is its pull-out side (where the plan
   check needs clearance), so «frente z−» on the study chairs was right — they always faced the desk. The flag was
   removed from the review page. The corridor's end wall face is x 6,75 (I7 axis 6,80): the scene follows.
+- User: «volta a renderizar o corredor com as portas agora» → rendered; then (with the render) «in this print looks like
+  the doors are floating on the wall» → the shell's walls were planes with no openings, so the closed leaves stood in
+  front of them: the corridor walls rebuilt with real openings (reveals 0,10 on jambs and head), the leaf recessed 3,5 cm
+  in the opening, 7 cm architraves 1,5 cm proud; the hall gap that showed the sky closed. Re-rendered and published.

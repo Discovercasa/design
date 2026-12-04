@@ -656,25 +656,25 @@ def cena_cq_hall(sc):
     ]
 
 
-def _porta(nome, largura, x, y, rz, md, altura=2.05, abre=0.0):
-    """A warm-white lacquered door in its frame (context, as the proposal: «portas e aros lacados branco quente»): leaf
-    4 cm, frame 6 cm round the opening, a slim aged-brass lever. Origin: the opening's bottom centre on the wall's
-    corridor face; rz turns it to its wall; the leaf may stand `abre` radians open into the room behind."""
-    lac = md["lacado_creme"] if "lacado_branco" not in md else md["lacado_branco"]
+def _porta(nome, largura, x, y, rz, md, altura=2.05, parede=0.10):
+    """A warm-white lacquered door set IN its opening (context, as the proposal: «portas e aros lacados branco quente»):
+    the leaf 4 cm thick recessed in the wall thickness, the architraves 7 cm wide round the opening standing 1,5 cm proud
+    of the wall face, a slim aged-brass lever. Origin: the opening's bottom centre on the wall's corridor face; local −y
+    is the corridor side (user 2026-12-04: the doors stuck on the wall read as «floating»)."""
+    lac = md["lacado_branco"]
     partes = []
-    for nb, sx, sz, xx, z0 in (("aro_topo", largura + 0.12, 0.06, 0, altura), ("aro_e", 0.06, altura, -largura / 2 - 0.03, 0),
-                               ("aro_d", 0.06, altura, largura / 2 + 0.03, 0)):
+    for nb, sx, sz, xx, z0 in (("aro_topo", largura + 0.14, 0.07, 0, altura), ("aro_e", 0.07, altura, -largura / 2 - 0.035, 0),
+                               ("aro_d", 0.07, altura, largura / 2 + 0.035, 0)):
         b = G.prisma_arredondado(f"{nome}_{nb}", sx, 0.015, sz, 0.002, 0.002)
-        b.location.x, b.location.y = xx, -0.035
+        b.location.x, b.location.y = xx, -0.0075
         b.location.z += z0
         M.aplicar(b, lac); partes.append(b)
-    # the shell's walls are planes without openings: the closed leaf stands just in front of the wall face
     folha = G.prisma_arredondado(f"{nome}_folha", largura - 0.006, 0.04, altura - 0.006, 0.002, 0.002)
-    folha.location.y = -0.023
+    folha.location.y = 0.035                          # in the opening, behind the face
     folha.location.z += 0.003
     M.aplicar(folha, lac); partes.append(folha)
-    pux = G.tubo(f"{nome}_puxador", [Vector((largura / 2 - 0.08, -0.04, 1.02)), Vector((largura / 2 - 0.08, -0.095, 1.02)),
-                                     Vector((largura / 2 - 0.20, -0.095, 1.02))], 0.008, res=4)
+    pux = G.tubo(f"{nome}_puxador", [Vector((largura / 2 - 0.08, 0.015, 1.02)), Vector((largura / 2 - 0.08, -0.04, 1.02)),
+                                     Vector((largura / 2 - 0.20, -0.04, 1.02))], 0.008, res=4)
     M.aplicar(pux, md["latao_t3"]); partes.append(pux)
     r = G.juntar(nome, partes)
     r.location = (x, y, 0)
@@ -682,24 +682,56 @@ def _porta(nome, largura, x, y, rz, md, altura=2.05, abre=0.0):
     return r
 
 
+def _parede_vaos(nome, eixo, fixo, a0, a1, vaos, lado, cal, teto=2.50, altura=2.05, esp=0.10):
+    """A wall face (a plane) from a0 to a1 along `eixo` ('x' or 'y') at `fixo`, with door openings `vaos` = [(centre,
+    width)]: full-height pieces between them, a piece over each, and the reveals — both jambs and the head — showing the
+    wall's thickness `esp` towards `lado` (+1 / −1 on the other axis, the room behind)."""
+    r90 = math.radians(90)
+    rot_face = (r90, 0, 0) if eixo == "x" else (r90, 0, r90)
+    rot_ombr = (r90, 0, r90) if eixo == "x" else (r90, 0, 0)
+
+    def pos(a, b_, z):
+        return (a, b_, z) if eixo == "x" else (b_, a, z)
+
+    cortes = sorted(vaos)
+    ini = a0
+    for k, (c, w) in enumerate(cortes):
+        if c - w / 2 > ini + 1e-4:
+            plano(f"{nome}_{k}a", c - w / 2 - ini, teto, cal, loc=pos((ini + c - w / 2) / 2, fixo, teto / 2), rot=rot_face)
+        plano(f"{nome}_{k}padieira", w, teto - altura, cal, loc=pos(c, fixo, (altura + teto) / 2), rot=rot_face)
+        for s in (-1, 1):
+            plano(f"{nome}_{k}ombreira{s}", esp, altura, cal, loc=pos(c + s * w / 2, fixo + lado * esp / 2, altura / 2),
+                  rot=rot_ombr)
+        sof = plano(f"{nome}_{k}teto_vao", w if eixo == "x" else esp, esp if eixo == "x" else w, cal,
+                    loc=pos(c, fixo + lado * esp / 2, altura), rot=(math.pi, 0, 0))
+        ini = c + w / 2
+    if a1 > ini + 1e-4:
+        plano(f"{nome}_fim", a1 - ini, teto, cal, loc=pos((ini + a1) / 2, fixo, teto / 2), rot=rot_face)
+
+
 def cena_cq_corredor(sc):
     """T3 corridor as in plantas.json (x 2,80–6,00, z 2,25–3,25, then the hall to the end wall face x 6,75; here X = x − 4,85,
     Y = 2,75 − z): the hand-woven runner, three plaster ceiling lights throwing grazing light, the arched canvas in its
-    walnut box frame closing the view, and the doors as in the plan — master bedroom at the west end, bedrooms 2 and 3
-    on the south wall, bathroom 2 on the north wall (user 2026-12-04: «o corredor … não tem portas?»)."""
+    walnut box frame closing the view, and the doors as in the plan, set in real openings — master bedroom at the west
+    end, bedrooms 2 and 3 on the south wall, bathroom 2 on the north wall (user 2026-12-04: «o corredor … não tem
+    portas?», then «looks like the doors are floating on the wall»)."""
     r90 = math.radians(90)
     divisao_cq(sc, -2.05, 1.90, -0.50, 0.50, forca_ceu=0.05)          # end wall face at x 6,75 (I7 axis 6,80)
     md = V.mats_div()
     md["lacado_branco"] = M.simples("CQ_lacado_branco_quente", "#ECE5D8", rug=0.4)
-    # the hall opens on the north side beyond x 6,0: cut the north wall there, close the view further back
-    for o in list(bpy.data.objects):
-        if o.name == "parede_n":
+    for o in list(bpy.data.objects):                  # rebuild the three walls that carry doors, with their openings
+        if o.name in ("parede_n", "parede_s", "parede_w"):
             bpy.data.objects.remove(o, do_unlink=True)
     cal = bpy.data.materials.get("CQ_parede_branca")
-    plano("parede_n", 3.20, 2.50, cal, loc=(-2.05 + 1.60, 0.50, 1.25), rot=(r90, 0, 0))
+    _parede_vaos("parede_s", "x", -0.50, -2.05, 1.90, [(-1.60, 0.80), (0.55, 0.80)], -1, cal)
+    _parede_vaos("parede_n", "x", 0.50, -2.05, 1.15, [(0.425, 0.65)], 1, cal)
+    _parede_vaos("parede_w", "y", -2.05, -0.50, 0.50, [(0.0, 0.80)], -1, cal)
+    # the hall beyond x 6,0 on the north side: closed round so no sky shows through
     plano("parede_hall_fundo", 2.0, 2.50, cal, loc=(1.55, 1.85, 1.25), rot=(r90, 0, 0))
     plano("parede_hall_lado", 1.35, 2.50, cal, loc=(1.15, 1.175, 1.25), rot=(r90, 0, r90))
+    plano("parede_hall_e", 1.40, 2.50, cal, loc=(1.90, 1.175, 1.25), rot=(r90, 0, r90))
     plano("piso_hall", 1.0, 1.4, bpy.data.materials.get("CQ_piso_carvalho"), loc=(1.55, 1.2, 0.0))
+    plano("teto_hall", 0.80, 1.40, cal, loc=(1.525, 1.175, 2.50), rot=(math.pi, 0, 0))
     _porta("contexto_porta_q1", 0.80, -2.05, 0.0, math.radians(90), md)
     _porta("contexto_porta_q2", 0.80, -1.60, -0.50, math.pi, md)
     _porta("contexto_porta_q3", 0.80, 0.55, -0.50, math.pi, md)
