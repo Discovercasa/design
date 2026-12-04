@@ -46,6 +46,16 @@ CAMARAS = {
            "sala_janela": ((9.65, 6.35, 1.55), (11.4, 1.6, 1.0), 18),
            "cozinha": ((7.65, 2.75, 1.6), (8.4, 6.4, 1.0), 18),
            "quarto1": ((2.55, 3.0, 1.55), (0.6, 0.5, 0.8), 18),
+           "quarto1_roupeiro": ((2.4, 0.5, 1.5), (0.9, 3.0, 1.2), 16),              # from beside the bed
+           "quarto2": ((2.95, 6.35, 1.55), (0.7, 3.6, 1.15), 18),                   # from the window corner
+           "quarto3": ((6.45, 6.25, 1.55), (4.3, 3.6, 1.1), 18),
+           "hall": ((8.7, 2.3, 1.55), (6.5, 1.35, 1.15), 18),
+           "hall_roupeiro": ((6.45, 3.15, 1.55), (6.7, 1.3, 1.1), 16),             # the wardrobe's front, from the L
+           # the library's check-scene views of these rooms, in this frame
+           "quarto2_porta": ((3.30, 3.65, 1.6), (1.30, 5.80, 0.8), 18),
+           "quarto3_porta": ((5.075, 4.0, 1.6), (5.825, 5.65, 0.6), 18),
+           "hall_consola": ((7.35, 2.375, 1.6), (8.5, 1.225, 1.1), 22),
+           "corredor": ((2.95, 2.70, 1.55), (6.70, 2.85, 1.2), 20),
            # bathrooms: no window, lit by their downlights and mirrors -> their own exposure (4th value)
            "wc1": ((2.95, 1.5, 1.6), (4.3, 0.3, 0.95), 14, -0.25),   # from the door: shower, WC
            "wc2": ((5.35, 2.1, 1.6), (5.0, 0.0, 0.85), 14, -0.25)},  # from the door: bath, WC
@@ -89,6 +99,8 @@ MAT = {
     "nogueira": material("frentes de cozinha", normal=0.4, coat=0.15),
     "quartzito": material("bancada", normal=0.3, coat=0.3, coat_rug=0.15, rug_mult=0.6),
     "lacado": M.simples("AR_lacado", "#EDE6DA", rug=0.32),
+    "lacado_creme": M.simples("AR_lacado_creme", "#E3D7C1", rug=0.3),            # q3 wardrobe fronts
+    "carvalho": material("pavimento sala", normal=0.4, rug_add=0.15),            # oak pulls (the floor's oak)
     "teto": M.simples("AR_teto", "#F1ECE3", rug=0.9),
     "aluminio": M.simples("AR_aluminio", "#E4E3DF", rug=0.35, metal=0.6),
     "inox": M.simples("AR_inox", "#B9B8B4", rug=0.28, metal=1.0),
@@ -521,7 +533,9 @@ def carpintarias():
         f = p.get("frente") or _frente_livre(p)
         if tipo == "bancada":
             baixo(p["id"], x0, z0, x1, z1, y1, f)
-        elif tipo in ("armario_alto", "frigorifico", "roupeiro"):
+        elif tipo == "roupeiro":
+            roupeiro(p["id"], x0, z0, x1, z1, y1, f)
+        elif tipo in ("armario_alto", "frigorifico"):
             coluna(p["id"], x0, z0, x1, z1, y1, f)
         elif tipo == "armario_suspenso":
             suspenso(p["id"], x0, z0, x1, z1, y0, y1, f)
@@ -587,6 +601,84 @@ def coluna(nome, x0, z0, x1, z1, topo, f):
     corpo, frentes = _frentes(x0, z0, x1, z1, 0.10, topo, f, passo=0.55)
     caixas(nome + "_corpo", corpo, MAT["lacado"], COL["carpintarias"])
     caixas(nome + "_frentes", frentes, MAT["nogueira"], COL["carpintarias"])
+
+
+# built-in wardrobes: layout piece -> doors, sliding or hinged, front finish, handles (the layout's names say which)
+ROUPEIROS = {
+    "p_q1_roupeiro": dict(portas=2, correr=True),                                    # sliding, walnut, flush brass pulls
+    "p_q2_roupeiro": dict(portas=3),                                                 # three doors, walnut, push to open
+    "p_q3_roupeiro": dict(portas=2, frente="lacado_creme", puxador="carvalho"),      # cream lacquer, oak pulls
+    "p_h_roupeiro": dict(portas=2),                                                  # walnut, no handles
+}
+
+
+def _parede_em(eixo, v, lo, hi, tol=0.03):
+    """A wall face at plan coordinate v (x if eixo == "x", else z) running past lo..hi along the other axis."""
+    for w in PAREDES:
+        (ax, az), (bx, bz), t = w["a"], w["b"], w["t"]
+        if eixo == "x" and abs(ax - bx) < 1e-6 and min(az, bz) <= lo + tol and max(az, bz) >= hi - tol:
+            if min(abs(ax - t / 2 - v), abs(ax + t / 2 - v)) < tol:
+                return True
+        if eixo == "z" and abs(az - bz) < 1e-6 and min(ax, bx) <= lo + tol and max(ax, bx) >= hi - tol:
+            if min(abs(az - t / 2 - v), abs(az + t / 2 - v)) < tol:
+                return True
+    return False
+
+
+def roupeiro(nome, x0, z0, x1, z1, topo, f):
+    """A built-in wardrobe: carcass, recessed plinth, doors (hinged with 3 mm shadow gaps, or two sliding leaves on two
+    tracks), a finished end panel on each end that is not against a wall (design rulebook 8.7: no unit ending without a
+    trim), and a painted bulkhead from its top to the ceiling so it reads built in."""
+    op = ROUPEIROS.get(nome, {})
+    fm = MAT[op.get("frente", "nogueira")]
+    e = 0.019
+    run = "x" if f in ("z-", "z+") else "z"                  # the fronts run along this axis
+    ua, ub = (x0, x1) if run == "x" else (z0, z1)
+    lo, hi = (z0, z1) if run == "x" else (x0, x1)
+    df, s = {"z-": (z0, 1), "z+": (z1, -1), "x-": (x0, 1), "x+": (x1, -1)}[f]    # front plane; s: towards the back
+    db = df + s * (hi - lo)
+
+    def B(u0, u1, d0, d1, y0, y1):
+        return (u0, min(d0, d1), u1, max(d0, d1), y0, y1) if run == "x" else (min(d0, d1), u0, max(d0, d1), u1, y0, y1)
+
+    eixo_pontas = run                                          # an end's wall is a wall at u = ua / ub
+    livre_a = not _parede_em(eixo_pontas, ua, lo, hi)
+    livre_b = not _parede_em(eixo_pontas, ub, lo, hi)
+    ia, ib = ua + (e if livre_a else 0.0), ub - (e if livre_b else 0.0)
+    pontas = ([B(ua, ua + e, df, db, 0.0, topo)] if livre_a else []) + ([B(ub - e, ub, df, db, 0.0, topo)] if livre_b else [])
+    if pontas:
+        caixas(nome + "_ilhargas", pontas, fm, COL["carpintarias"])
+    fundo_frentes = 2 * e + 0.016 if op.get("correr") else e
+    caixas(nome + "_rodape", [B(ia, ib, df + s * 0.06, db, 0.0, 0.10)], MAT["sombra"], COL["carpintarias"])
+    caixas(nome + "_corpo", [B(ia, ib, df + s * fundo_frentes, db, 0.10, topo)], MAT["lacado"], COL["carpintarias"])
+    caixas(nome + "_sanca", [B(ua, ub, df, db, topo, H - 0.001)], MAT["parede"], COL["casca"])
+    n = op.get("portas", max(1, round((ib - ia) / 0.55)))
+    frentes, pux, rasgos = [], [], []
+    if op.get("correr"):                                       # two leaves, the left one on the back track, 3 cm overlap
+        w = (ib - ia) / 2 + 0.015
+        for i, (u0, u1) in enumerate(((ia + 0.002, ia + w), (ib - w, ib - 0.002))):
+            d0 = df + s * (e + 0.008) if i == 0 else df
+            frentes.append(B(u0, u1, d0, d0 + s * e, 0.105, topo - 0.005))
+            uc = u0 + 0.06 if i == 0 else u1 - 0.06           # flush pull near each leaf's outer edge
+            pux.append(B(uc - 0.0125, uc + 0.0125, d0 - s * 0.001, d0, 0.92, 1.08))
+            rasgos.append(B(uc - 0.0075, uc + 0.0075, d0 - s * 0.0015, d0 - s * 0.001, 0.935, 1.065))
+    else:
+        for i in range(n):
+            u0, u1 = ia + (ib - ia) * i / n + 0.0015, ia + (ib - ia) * (i + 1) / n - 0.0015
+            frentes.append(B(u0, u1, df, df + s * e, 0.103, topo - 0.003))
+            if op.get("puxador"):                              # a bar pull on each door's edge nearer the middle
+                uc = u1 - 0.045 if (u0 + u1) / 2 < (ia + ib) / 2 - 0.01 else u0 + 0.045
+                pux.append(B(uc - 0.011, uc + 0.011, df - s * 0.028, df - s * 0.010, 0.90, 1.22))
+                for yy in (0.93, 1.19):
+                    pux.append(B(uc - 0.006, uc + 0.006, df - s * 0.010, df, yy - 0.006, yy + 0.006))
+    caixas(nome + "_frentes", frentes, fm, COL["carpintarias"])
+    if pux:
+        caixas(nome + "_puxadores", pux, MAT["carvalho"] if op.get("puxador") == "carvalho" else MAT["latao"],
+               COL["carpintarias"])
+    if rasgos:
+        caixas(nome + "_rasgos", rasgos, MAT["sombra"], COL["carpintarias"])
+    print(f"roupeiro {nome}: {n} portas{' de correr' if op.get('correr') else ''}, ilhargas "
+          f"{'a ' if livre_a else ''}{'b' if livre_b else ''}", flush=True)
 
 
 def suspenso(nome, x0, z0, x1, z1, y0, y1, f):
@@ -759,6 +851,103 @@ def _topo_braco(raiz, braco=0.22):
     return hw - braco / 2, max(q.z for q in zona)
 
 
+# the library's check scenes for these rooms are this model's frame moved (render_peca cena_cq_q2/q3/hall/corredor:
+# X = x − ox, Y = oz − z, no mirror): room -> (ox, oz)
+DIVISOES_T3 = {"q2": (1.85, 4.95), "q3": (5.275, 4.95), "hall": (7.50, 1.775), "corr": (4.85, 2.75)}
+
+
+def _lapis(raiz, n, mats, semente=3):
+    """A few pencils standing in a cup (children of `raiz`) — the library scene helper render_peca._lapis."""
+    from biblioteca import geometria as G
+    rnd = random.Random(semente)
+    for k in range(n):
+        a = rnd.uniform(0, 6.28)
+        p0 = Vector((0.012 * math.cos(a), 0.012 * math.sin(a), 0.01))
+        p1 = p0 + Vector((0.03 * math.cos(a), 0.03 * math.sin(a), 0.16 + rnd.uniform(-0.02, 0.02)))
+        t = G.tubo(f"{raiz.name}_lapis{k}", [p0, p1], 0.0035, res=2)
+        M.aplicar(t, mats[rnd.choice(("mostarda", "capa_salva", "capa_terracota", "capa_azul"))])
+        t.parent = raiz
+
+
+def divisoes_t3():
+    """T3 bedrooms 2 and 3, hall and corridor (library 2cde0ac, divisoes_cq): the library's calls placed exactly as its
+    check scenes place them (DIVISOES_T3), so every piece stands where the library checked it. The wardrobes and doors
+    are this model's (`roupeiro()`, `vaos()`); the library's are context blocks in its scenes only."""
+    from biblioteca import pecas_cq as P, decoracao_cq as D, casa_banho_cq as W, divisoes_cq as V
+    md = V.mats_div()
+
+    def por(o, sala, X, Y, Z=0.0, rz=None):
+        ox, oz = DIVISOES_T3[sala]
+        o.location = (X + ox, Y - oz, Z)
+        if rz is not None:
+            o.rotation_euler.z = math.radians(rz)
+        return o
+
+    # bedroom 2 (study / guest): bookcase on the west wall, desk under the window, sofa-bed on the east wall
+    por(V.estante_aberta(mats=md), "q2", -1.66, -0.35, 0, 90)
+    por(V.secretaria(mats=md), "q2", -0.025, -1.325, 0, 180)
+    por(V.candeeiro_secretaria(mats=md), "q2", 0.78, -1.47, 0.75, 180)          # its arm reaches over the desk
+    por(V.cadeira_trabalho(mats=md), "q2", -0.15, -0.71, 0, 8)                   # facing the desk
+    por(D.livro("CQ_caderno_q2", 0.21, 0.15, 0.012, "tela_creme", md), "q2", -0.45, -1.30, 0.75, 8)
+    for nome, X, a in (("CQ_livro_aberto_q2", 0.05, -5), ("CQ_livro_aberto_q2b", 0.22, 5)):
+        lv = por(D.livro(nome, 0.17, 0.23, 0.01, "tela_areia", md), "q2", X, -1.25, 0.75)
+        lv.rotation_euler.y = math.radians(a)
+    cp = por(W.copo_ceramica("CQ_caneca_q2", mats=md), "q2", 0.45, -1.42, 0.75)
+    _lapis(cp, 5, md)
+    sf = por(P.sofa_baixo(nome="CQ_sofa_cama", largura=1.70, prof=0.95, altura=0.80, assentos=2, soltas=V.SOLTAS_Q2,
+                          tecido="veludo_ferrugem", mats=md), "q2", 1.375, -0.10, 0, -90)
+    mn = D.manta_dobrada(mats=md)
+    mn.parent = sf
+    mn.location, mn.rotation_euler.z = (0.74, -0.16, 0.636), math.pi                # on the window-side arm
+    por(P.candeeiro_pe(mats=md), "q2", 1.65, -1.15, 0)
+    por(V.tapete_padrao(mats=md), "q2", -0.425, -0.05, 0)
+    por(V.quadro_moldura("CQ_quadro_q2", 0.90, 0.70, "monotipia", mats=md), "q2", 1.85, -0.10, 1.20, -90)
+    por(D.estore_rolo("CQ_estore_q2", largura=1.80, altura_janela=1.35, descido=0.38, mats=md), "q2",
+        -0.15, -1.65 + 0.035, 2.25, 180)
+    # bedroom 3 (child): single bed on the east wall, desk under the window, cube unit and book ledges on the west wall
+    cm = por(V.cama_solteiro(mats=md), "q3", 1.0, 0.17, 0)                     # head +y: at the bedside table (z 3,75)
+    por(D.edredao("CQ_edredao_q3", colchao=(0.90, 2.00), topo=0.52, cai=0.20, cai_pe=0.20, parede="dir",
+                  mat="linho_salva", dobra=0.45, mats=md), "q3", 1.0, 0.17, 0)
+    al = P.almofada_solta("CQ_almofada_q3", 0.50, md["linho_mostarda"], semente=7, largura=0.50, altura=0.38)
+    al.parent = cm
+    al.location, al.rotation_euler = (0.0, 1.0 - 0.12, 0.46 + 0.17), (math.radians(72), 0, 0)
+    por(V.peluche_coelho(mats=md), "q3", 0.80, 0.70, 0.46, -60)
+    por(P.mesa_cabeceira("CQ_mesa_cabeceira_q3", altura=0.45, madeira="carvalho_claro", mats=md), "q3", 1.25, 1.45, 0)
+    por(D.candeeiro_mesa("CQ_candeeiro_q3", altura=0.35, abajur_d=0.22, abajur_h=0.14, base_r=0.06, potencia=8,
+                         ceramica="ceramica_ocre", mats=md), "q3", 1.24, 1.47, 0.45)
+    for k, Y in enumerate((0.38, -0.02)):
+        por(V.quadro_moldura(f"CQ_aguarela_q3_{k}", 0.30, 0.40, "aguarela", passe=0.04, mats=md), "q3", 1.475, Y, 1.15, -90)
+    por(V.secretaria("CQ_secretaria_q3", largura=1.40, prof=0.60, altura=0.72, madeira="carvalho_claro", mats=md),
+        "q3", -0.175, -1.35, 0, 180)
+    por(V.candeeiro_secretaria("CQ_candeeiro_secretaria_q3", altura=0.38, articulado=True, cor="mostarda", mats=md),
+        "q3", -0.78, -1.47, 0.72, 180)
+    cp = por(W.copo_ceramica("CQ_copo_lapis_q3", mats=md), "q3", 0.30, -1.45, 0.72)
+    _lapis(cp, 7, md, semente=9)
+    ox, oz = DIVISOES_T3["q3"]
+    bl = V._caixa([], "CQ_bloco_desenho_q3", 0.30, 0.21, 0.006, -0.10 + ox, -1.30 - oz, 0.72, md["papel_desenho"], 0.001)
+    bl.rotation_euler.z = math.radians(-6)
+    por(V.cadeira_estudo(mats=md), "q3", -0.30, -0.80, 0, -6)                  # facing the desk
+    por(V.movel_cubos(mats=md), "q3", -1.275, -0.40, 0, 90)
+    por(V.prateleiras_livros(mats=md), "q3", -1.475, -0.40, 1.20, 90)
+    por(V.tapete_padrao("CQ_tapete_redondo_q3", padrao="pintas", d=1.30, mats=md), "q3", -0.375, 0.10, 0)
+    por(D.estore_rolo("CQ_estore_q3", largura=1.60, altura_janela=1.35, descido=0.38, mats=md), "q3",
+        0.025, -1.65 + 0.035, 2.25, 180)
+    # hall: wall-hung console and round mirror on the entrance wall, olive twigs, key bowl, rice-paper pendant
+    por(V.consola_suspensa(mats=md), "hall", 1.025, 0.675, 0)
+    por(V.espelho_redondo(mats=md), "hall", 1.03, 0.675, 0)
+    por(V.jarra_ramos(mats=md), "hall", 1.21, 0.50, 0.86)
+    por(V.taca_pedra(mats=md), "hall", 0.86, 0.48, 0.86)
+    por(V.pendente_papel(mats=md), "hall", 0.10, -0.475, 0)
+    # corridor: the runner, three plaster ceiling lights, the arched canvas closing the view
+    por(V.tapete_padrao("CQ_passadeira", largura=2.85, prof=0.60, padrao="riscas", mats=md), "corr", -0.425, 0, 0)
+    for k, X in enumerate((-1.30, -0.30, 0.65)):
+        por(V.aplique_gesso(f"CQ_aplique_{k}", mats=md), "corr", X, 0, 0)
+    # the end wall's face is x 6,75 here (I7 axis 6,80, 0,10 thick); the library's scene has it at 6,80
+    por(V.quadro_moldura("CQ_quadro_arco", 0.50, 0.90, "arco", moldura="nogueira_macica", caixa=True, mats=md),
+        "corr", 1.90, -0.10, 1.00, -90)
+    print("divisões q2, q3, hall, corredor: peças da biblioteca colocadas", flush=True)
+
+
 def pecas():
     """Place the piece library's pieces at their layout boxes (origin floor-centre, front -y in the library), the
     decoration resting on pieces (POUSADOS) and the throw on the sofa's window-side arm."""
@@ -814,6 +1003,7 @@ def pecas():
                 c.location = loc
                 c.rotation_euler = (0, 0, math.radians(rot2))
             print("casa de banho:", fn, (x, z), flush=True)
+        divisoes_t3()
     for base, lista in SEGUEM.items():
         b = raizes.get(base)
         if b is None:
@@ -974,16 +1164,18 @@ def portais():
             ob.rotation_euler = (math.radians(90), 0, 0)     # emits along +Y in Blender = -z in the plan: into the room
 
 
-def luz_auxiliar():
-    """--luz_auxiliar: a 2700 K ceiling panel in each room without a window (the bathrooms), ONLY to check finishes
-    in a preview before the library's light fittings arrive; never in the delivered renders."""
+def luz_auxiliar(ids=None):
+    """--luz_auxiliar: a 2700 K ceiling panel in each room without a window (the bathrooms); --luz_teste q2,q3,hall:
+    the same in the rooms named (rooms whose light fittings the library has not made yet). ONLY to check finishes in a
+    preview before the library's fittings arrive; never in the delivered renders."""
     for d in PL["divisoes"]:
-        if not d["id"].startswith(MOLHADAS_PAREDE):
+        if not (d["id"] in ids if ids else d["id"].startswith(MOLHADAS_PAREDE)):
             continue
         xs, zs = [p[0] for p in d["contorno"]], [p[1] for p in d["contorno"]]
         ld = bpy.data.lights.new("aux_" + d["id"], "AREA")
         ld.shape, ld.size, ld.size_y = "RECTANGLE", 0.6, 0.6
-        ld.energy, ld.color = 4.0, (1.0, 0.78, 0.55)
+        area = (max(xs) - min(xs)) * (max(zs) - min(zs))
+        ld.energy, ld.color = 4.0 * max(1.0, area / 3.5), (1.0, 0.78, 0.55)
         ob = bpy.data.objects.new(ld.name, ld)
         CENA.collection.objects.link(ob)
         ob.location = ((min(xs) + max(xs)) / 2, -(min(zs) + max(zs)) / 2, H - 0.02)     # points down by default
@@ -1047,6 +1239,8 @@ portais()
 focos()
 if "--luz_auxiliar" in ARGV:
     luz_auxiliar()
+if "--luz_teste" in ARGV:
+    luz_auxiliar(opc("--luz_teste").split(","))
 cams = {k: camara(k, v) for k, v in CAMARAS.get(AP, {}).items()}
 if "--guardar" in ARGV:
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(SAIDA, "cena.blend"))

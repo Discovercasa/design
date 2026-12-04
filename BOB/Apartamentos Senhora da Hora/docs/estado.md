@@ -1,6 +1,6 @@
 # Apartamentos Senhora da Hora — status
 
-## ▶ Where we stopped (2026-12-02)
+## ▶ Where we stopped (2026-12-04)
 **Stage 3 approved** (user: «Aprovo e autorizo»): the three styles as on `modelos/estilos/Quadros_estilo.html`; the two
 CC0 textures downloaded into the local library (ambientCG `Travertine009` 2K, Poly Haven `hessian_230` 2k) and linked in
 `dados/estilos.json`. The minimalist sheet stays a draft with its defaults (no references sent yet); the T3 ceiling stays
@@ -51,10 +51,35 @@ preview takes 1,5–7 min and the kitchen 15 min (memory spill). Final renders a
 is needed, and the south one 5 cm from the sofa's corner — reported to the user); two herb pots on the worktop; the
 headboard only the bed's width (1,66) and the bedside table back against the wall (z 0–0,40), its lamp at the back
 (0,13 from the wall: the shade clears it; the library moved its scene too), two books and a glass at the front; the throw following the arm's section
-(origin on the arm top, 0,636); the olive stand-in (CC0 `potted_plant_01`) at the sideboard's end. The kitchen globes'
-height is waiting for the user (their message contradicts itself).
+(origin on the arm top, 0,636); the olive stand-in (CC0 `potted_plant_01`) at the sideboard's end.
 
-Still to do here: q2, q3, hall, corridor as their pieces arrive, the evening light with the lamps, exposure/white
+**Dining round 2 (2026-12-04, the user with the library session):** the chair is now 0,50 × 0,52 × 0,76 (seat 0,46;
+shallow-arc back, cushion seat on two crossed walnut diagonals, plush velvet) and the table top drawn walnut grain
+(`M.nogueira_veios`). Here: the six chair boxes are 0,52 deep around the same centres, 0,76 high; the plan check still
+flags the end chairs (north back 0,45 from the sideboard where 0,60 is needed; south 6 cm into the sofa's front zone),
+the user's answer pending. `M.tabuas` now turns the grain for planks along x: this model does not use it (checked). The
+kitchen globes stay at base 1,65 (user: «Leave them as they are now»).
+
+**Built-in wardrobes (2026-12-04; joinery, this session's part — the library makes the rooms' loose pieces):**
+`roupeiro()` with `ROUPEIROS` per layout piece — q1 two sliding walnut leaves on two tracks (3 cm overlap, flush brass
+pulls), q2 three walnut doors, q3 two cream-lacquer doors with oak bar pulls, hall two walnut doors without handles
+(push to open); 3 mm shadow gaps, recessed plinth, a finished end panel (the front's finish) on every end not against a
+wall (found from the walls: rulebook 8.7, no unit ending untrimmed — q1's end was bare lacquer in its preview), and a
+painted bulkhead from 2,40 to the ceiling so each reads built in. The hall and q3 wardrobes were 2 cm into the door
+architraves (0,07 wide on the wall face; `plantas.py` does not check trims): now x 6,05–7,12 and 3,80–4,92. Cameras
+`quarto1_roupeiro`, `quarto2`, `quarto3`, `hall` added.
+
+**Bedrooms 2 and 3, hall, corridor (2026-12-04, library 2cde0ac, `divisoes_cq`):** placed by `divisoes_t3()` with the
+library's own calls at the places its check scenes use (those scenes are this frame moved, `DIVISOES_T3`, no mirror),
+so each piece stands where the library checked it; the layout boxes agree with them (checked piece by piece). One
+difference: the corridor's end wall face is x 6,75 here (the library's scene has the axis, 6,80), so the arched canvas
+goes on 6,75. The study chairs face their desks; the layout's «frente z−» on them is the pull-out side, the same
+convention as the dining chairs (placed with `inverte`), so it stays. Cameras `quarto2_porta`, `quarto3_porta`,
+`hall_consola`, `corredor` (the library's views in this frame). `--luz_teste q2,q3,hall` lights rooms whose fittings
+are not in yet (previews only).
+
+Still to do here: q2, q3, hall, corridor (the library makes their loose pieces, light and decor; the three built-in
+wardrobes — q2, q3, hall — are joinery, ours, as the kitchen), the evening light with the lamps, exposure/white
 balance calibration, bake, the page with the 360° view.
 
 **Next: stage 4, the pilot room (the T3 living room + its open kitchen), at the extending-table quality** — plan:
