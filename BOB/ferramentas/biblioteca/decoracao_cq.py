@@ -239,6 +239,7 @@ def centro_mesa(nome="CQ_centro_mesa", mats=None):
 
 
 def candeeiro_mesa(nome="CQ_candeeiro_mesa", altura=0.55, mats=None, abajur_d=0.36, abajur_h=0.22, base_r=0.11,
+                   ceramica="ceramica_creme",
                    potencia=14):
     """Table lamp: a cream matt ceramic gourd base, brass stem, linen drum shade (2700 K). Living room (T3 p_s_cand_mesa):
     the defaults, 0,55 high, shade Ø 0,36. Master bedroom (p_q1_cand, low, 0,25 x 0,35): altura=0.35, abajur_d=0.25,
@@ -250,7 +251,7 @@ def candeeiro_mesa(nome="CQ_candeeiro_mesa", altura=0.55, mats=None, abajur_d=0.
     b.name = nome + "_base"
     b.scale = (1.0, 1.0, 1.1)
     bpy.ops.object.shade_smooth()
-    M.aplicar(b, mats["ceramica_creme"]); partes.append(b)
+    M.aplicar(b, mats[ceramica]); partes.append(b)
     hs = G.tubo(nome + "_haste", [Vector((0, 0, base_r * 2.2 - 0.002)), Vector((0, 0, altura - abajur_h + 0.04))], 0.006,
                 res=6)
     M.aplicar(hs, mats["latao"]); partes.append(hs)
@@ -588,6 +589,7 @@ def _lados(parede, folga, cai, folga_parede=0.025, cai_parede=0.16):
 
 
 def edredao(nome="CQ_edredao", colchao=(1.60, 1.90), topo=0.585, folga=0.08, cai=0.38, cai_pe=0.34, parede=None,
+            mat="lencol",
             dobra=0.50, aba=0.30, mats=None, semente=7):
     """Washed-linen duvet in warm white (T3 q1) over a 1,60 x 1,90 mattress: natural crumple on the bed, rounding over
     the sides and the foot and falling ≈ 0,38 (≈ 0,34 at the foot) with loose folds, the corners to a soft point, 5 cm
@@ -601,10 +603,10 @@ def edredao(nome="CQ_edredao", colchao=(1.60, 1.90), topo=0.585, folga=0.08, cai
     fe, ce, fd, cd = _lados(parede, folga, cai)
     axe, axd = hw + fe - r, hw + fd - r
     ay0, yd = -(hl + folga) + r, hl - dobra
-    corpo = _pano(nome, axe, axd, ay0, yd, topo, r, ce, cd, cai_pe, esp, mats["lencol"], semente)
+    corpo = _pano(nome, axe, axd, ay0, yd, topo, r, ce, cd, cai_pe, esp, mats[mat], semente)
     # the folded-back part is the same cloth turned over: on top, concentric, falling a little shorter
     ce2, cd2 = max(0.0, ce - 0.06), max(0.0, cd - 0.06)
-    capa = _pano(nome + "_aba", axe, axd, yd - aba, yd, topo + esp, r + esp, ce2, cd2, 0.0, esp, mats["lencol"],
+    capa = _pano(nome + "_aba", axe, axd, yd - aba, yd, topo + esp, r + esp, ce2, cd2, 0.0, esp, mats[mat],
                  semente, res=0.012)
     # the fold itself: a soft roll on the fold line, across the top and down both falls
     q = r * math.pi / 2
@@ -622,7 +624,7 @@ def edredao(nome="CQ_edredao", colchao=(1.60, 1.90), topo=0.585, folga=0.08, cai
             X = cx + math.copysign(h + 0.02 * pend * _prega(yd, semente, 0.5), dx)
         pts.append(Vector((X, yd, topo - dz + _amarrotado(X, yd, semente) * (1.0 - 0.6 * min(1.0, dz / r)))))
     rolo = G.tubo(nome + "_dobra", pts, esp + 0.002, res=6)
-    M.aplicar(rolo, mats["lencol"])
+    M.aplicar(rolo, mats[mat])
     return G.juntar(nome + "_raiz", [corpo, capa, rolo])
 
 

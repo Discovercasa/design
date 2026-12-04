@@ -53,3 +53,24 @@ user per room with measurements; each row moves to the table above (or gets a le
 Changed after the review (back to the user on the next page version): TV unit + TV (heights), throw on the sofa arm
 (rests on it, fringe), dining chair (rebuilt as REF-CQ-06, 0,50 × 0,50 × 0,78, taupe plush) and table top (walnut
 staves), six chairs 2 + 2 + 1 + 1, herb pots (two), headboard (bed width 1,66), globes (height question open).
+
+## Built in batch mode on 2026-12-04 — bedrooms 2 and 3, hall, corridor (module `divisoes_cq`, waiting for review)
+| Function | Piece — measurements | Room |
+|---|---|---|
+| `pecas_cq.sofa_baixo(largura=1.70, prof=0.95, altura=0.80, tecido="veludo_ferrugem", soltas=V.SOLTAS_Q2)` | Sofa-bed in rust plush velvet 1,70 × 0,95 × 0,80 (shown closed) | q2 |
+| `V.estante_aberta()` | Open walnut bookcase 1,20 × 0,38 × 2,00, LED under the top, books / ceramics / box | q2 |
+| `V.secretaria()` | Desk 1,85 × 0,65 × 0,75 walnut (q3: 1,40 × 0,60 × 0,72 light oak) | q2, q3 |
+| `V.candeeiro_secretaria()` | Desk lamp, brass curved arm, h 0,45 (q3: articulated, mustard, 0,38) | q2, q3 |
+| `V.cadeira_trabalho()` | Low-back work chair, walnut star base on castors, cognac leather, 0,56 × 0,58 × 0,84 | q2 |
+| `V.tapete_padrao()` | Wool rugs: diamonds 1,65 × 0,60 (q2), dots Ø 1,30 (q3), striped runner 2,85 × 0,60 (corridor) | q2, q3, corr |
+| `V.quadro_moldura()` + `_arte` | Framed art: monotype 0,90 × 0,70 (q2), two watercolours 0,30 × 0,40 (q3), arch canvas 0,50 × 0,90 box frame (corridor) | q2, q3, corr |
+| `V.cama_solteiro()` | Light-oak single bed 0,95 × 2,06, drawer, low headboard 0,70, mattress top 0,46 | q3 |
+| `D.edredao(colchao=(0.90, 2.00), mat="linho_salva", cai=0.20)` + mustard pillow + `V.peluche_coelho()` | Bedding (sage), pillow 0,50 × 0,38, knitted bunny ≈ 0,26 | q3 |
+| `P.mesa_cabeceira(altura=0.45, madeira="carvalho_claro")` + ochre lamp | Bedside table 0,45 × 0,40 × 0,45 | q3 |
+| `V.cadeira_estudo()` | Oak study chair, mustard seat, 0,45 × 0,50 × 0,85 | q3 |
+| `V.movel_cubos()` | Oak cube unit 1,20 × 0,40 × 0,75 with three baskets | q3 |
+| `V.prateleiras_livros()` | Cover-out book ledges 1,10 × 0,12 at 1,20 and 1,60 | q3 |
+| `V.consola_suspensa()`, `V.espelho_redondo()` | Wall console 0,75 × 0,35 × 0,14 (0,72–0,86) travertine top, LED; round mirror Ø 0,70 brass ring | hall |
+| `V.jarra_ramos()`, `V.taca_pedra()` | Sand vase 0,40 with our olive twigs; travertine key bowl Ø 0,15 | hall |
+| `V.pendente_papel()` | Rice-paper pendant Ø 0,40, base 2,05 | hall |
+| `V.aplique_gesso()` ×3 | Plaster ceiling bowls Ø 0,25, grazing up-light | corridor |

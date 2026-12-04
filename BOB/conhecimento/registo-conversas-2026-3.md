@@ -1807,3 +1807,16 @@ window; the book title is garbled, a typical sign of an AI-generated image — C
   had been mapped ACROSS the planks (why the top read as laminate); chair back as an open U (superellipse plan) 0,15 × 0,08
   tapering to 0,085 × 0,05 with rounded tips; plush velvet (`M.veludo`: sheen, crushed patches, pile); chair-only
   check scene `cq_cadeira` (top, three-quarter, side, back) beside REF-CQ-06.
+- User (during the work, with the three-quarter chair render): «the bottom pillow needs to be bigger and more close to the
+  back wood pieces. this back wood pieces need to be a little smaller so the top pillow is closer to the bottom pillow and
+  the top pillow needs to be thicker» → seat cushion 9,5 cm, wider, its back edge reaching the rear legs; chair top
+  lowered to 0,76; back 0,19 × 0,11 at the back, 0,10 × 0,065 at the tips.
+- User: «plus the shape of the top pillow is still too much of an U needs to be like the bottom part of a circle not half
+  a circle» → back on a shallow circular arc, R 0,26, ≈ 140° (20°–160°). Chair now 0,50 × 0,52 × 0,76, seat 0,46.
+- User: «as divisões estão todas finalizadas?» → no: living, dining, kitchen decor, master bedroom and both bathrooms
+  done (some awaiting review); bedrooms 2 and 3, hall and corridor not started.
+- User: «inicia todas e quando acabares dou-te o meu feddback» → batch: bedroom 2 (study/guest), bedroom 3 (child), hall,
+  corridor built in `ferramentas/biblioteca/divisoes_cq.py` (V) with scenes `cq_q2`, `cq_q3`, `cq_hall`, `cq_corredor`;
+  built-in wardrobes left to the apartment model (joinery). Design choices flagged on the review page: work chair turned
+  to face the desk (the plan's «frente z−» faced away), q2 rug small, a low oak headboard on the child's bed, one knitted
+  bunny for «peluches», our own olive twigs (the CC0 «dry branches» is a whole log), the corridor canvas under-lit.

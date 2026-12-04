@@ -83,7 +83,8 @@ SOLTAS_T3 = [(-0.66, "linho_ferrugem", (0.50, 0.50), 5, False), (-0.44, "linho_a
              (0.68, "linho_ferrugem", (0.50, 0.50), -6, False), (0.42, "boucle_creme", (0.60, 0.30), 3, True)]
 
 
-def sofa_baixo(nome="CQ_sofa_baixo", largura=2.30, prof=1.00, mats=None, altura=0.88, assentos=2, soltas=None):
+def sofa_baixo(nome="CQ_sofa_baixo", largura=2.30, prof=1.00, mats=None, altura=0.88, assentos=2, soltas=None,
+               tecido="linho"):
     """Low deep sofa as REF-CQ-04 (largura × prof × altura overall, `assentos` seat cushions): a straight upholstered back panel as high as the back cushions, which lean on it;
     clean rounded arms (no bulges); thick fluffy seat cushions with a seam on the top edge only; recessed plinth.
     User 2026-11-28: no bulges on the arms or cushion edges, the back straight, cushions «mais fluffy»."""
@@ -102,7 +103,7 @@ def sofa_baixo(nome="CQ_sofa_baixo", largura=2.30, prof=1.00, mats=None, altura=
         (largura - braco, 0.20, alt, 0.06, (0, hd - 0.10, 0)),
         (largura - braco, prof - 0.02, deck_top - plinto_h, 0.035, (0, 0, 0)),
     ])
-    corpo.location.z = plinto_h; M.aplicar(corpo, mats["linho"]); partes.append(corpo)
+    corpo.location.z = plinto_h; M.aplicar(corpo, mats[tecido]); partes.append(corpo)
     n, interior = assentos, largura - 2 * braco
     topo_assento = deck_top + 0.19 + 0.02            # seat cushion + crown
     # thick back cushions (user 2026-11-28: «demasiado finas»): ≈ 12 cm boxing at the edge, ≈ 27 cm at the belly,
@@ -121,10 +122,10 @@ def sofa_baixo(nome="CQ_sofa_baixo", largura=2.30, prof=1.00, mats=None, altura=
         sc = G.almofada(f"{nome}_assento{i}", w - 0.008, prof - 0.24, 0.19, 0.035, crown=0.042, crown_baixo=0.006,
                         bulge=0.015, rugas=0.003, pregas=0.0055, perfil=2.0, semente=10 + i,
                         vincos=4, vinco_prof=0.0055, vinco_larg=0.008, afundo=0.009 + 0.005 * i)  # used, not equally
-        sc.location = (x, -0.11, deck_top); M.aplicar(sc, mats["linho"]); partes.append(sc)
+        sc.location = (x, -0.11, deck_top); M.aplicar(sc, mats[tecido]); partes.append(sc)
         # back cushions are big knife-edge cushions (two panels sewn at the perimeter): thin crisp edge, full belly,
         # pointed top corners, leaning ≈ 8° on the straight back
-        bc = almofada_solta(f"{nome}_encosto{i}", 1.0, mats["linho"], semente=20 + i, espessura=esp_enc,
+        bc = almofada_solta(f"{nome}_encosto{i}", 1.0, mats[tecido], semente=20 + i, espessura=esp_enc,
                             # small radius: square outline ending in pointed corners (user 2026-12-02)
                             cheio=cheio_enc, largura=w - 0.012, altura=alt_enc, repuxo=0.055, perfil=2.4, raio=0.025,
                             vincos=5, vinco_prof=0.006, vinco_larg=0.009, vinco_base=0.008, cair=0.03 + 0.008 * i)
@@ -670,7 +671,8 @@ def cama_estofada(nome="CQ_cama_estofada", colchao=(1.60, 1.90), mats=None):
     return G.juntar(nome, partes)
 
 
-def mesa_cabeceira(nome="CQ_mesa_cabeceira", largura=0.45, prof=0.40, altura=0.50, mats=None):
+def mesa_cabeceira(nome="CQ_mesa_cabeceira", largura=0.45, prof=0.40, altura=0.50, mats=None,
+                   madeira="nogueira_macica"):
     """Walnut bedside table with one drawer (T3 p_q1_mc 0,45 x 0,40 x 0,50): a top board over a drawer whose front stops
     1,8 cm short of it (the finger-pull recess, no handle), an open niche below between two side boards, on a recessed
     dark plinth 4 cm high. Origin: floor centre; front −y."""
@@ -680,11 +682,11 @@ def mesa_cabeceira(nome="CQ_mesa_cabeceira", largura=0.45, prof=0.40, altura=0.5
     plinto, z_nicho = 0.04, 0.30
     puxador = 0.018
 
-    def tabua(n, sx, sy, sz, x, y, z0, mat="nogueira_macica", r=0.003):
+    def tabua(n, sx, sy, sz, x, y, z0, mat=None, r=0.003):
         b = G.prisma_arredondado(f"{nome}_{n}", sx, sy, sz, r, r)
         b.location.x, b.location.y = x, y
         b.location.z += z0
-        M.aplicar(b, mats[mat]); partes.append(b)
+        M.aplicar(b, mats[mat or madeira]); partes.append(b)
         return b
 
     tabua("plinto", largura - 0.06, prof - 0.06, plinto, 0, 0, 0, "carvalho_escuro", 0.004)

@@ -9,6 +9,7 @@ References stay local (`_trabalho/referencias/`, copyright)."""
 import argparse
 import math
 import os
+import random
 import sys
 
 import bpy
@@ -22,6 +23,7 @@ from biblioteca import materiais as M  # noqa: E402
 from biblioteca import pecas_cq  # noqa: E402
 from biblioteca import decoracao_cq as D  # noqa: E402
 from biblioteca import casa_banho_cq as W  # noqa: E402
+from biblioteca import divisoes_cq as V  # noqa: E402
 
 REFS = os.path.join(BOB, "_trabalho", "referencias")
 
@@ -492,8 +494,188 @@ def cena_cq_cadeira(sc):
     ]
 
 
+def divisao_cq(sc, x0, x1, y0, y1, teto=2.50, janela=None, parede="#EDE6DA", forca_ceu=0.25):
+    """A plain room shell for close-ups (context — the real rooms are the apartment model's): oak floor, warm-white walls
+    and ceiling; `janela` = (xa, xb, peitoril, verga) in the south wall (y0) with a frame, a bright overcast outside and
+    its daylight. Returns the wall material."""
+    r90 = math.radians(90)
+    piso = M.textura("CQ_piso_carvalho", "wood_floor", 1.70, rug_mult=0.9, normal=0.6, brilho=0.95)
+    cal = M.textura("CQ_parede_branca", "painted_plaster_wall", 2.0, tinta=parede, rug_add=0.2, normal=0.3)
+    cx, cy, w, d = (x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0
+    plano("piso", w + 0.2, d + 0.2, piso, loc=(cx, cy, 0))
+    plano("teto", w, d, cal, loc=(cx, cy, teto), rot=(math.pi, 0, 0))
+    plano("parede_n", w, teto, cal, loc=(cx, y1, teto / 2), rot=(r90, 0, 0))
+    plano("parede_e", d, teto, cal, loc=(x1, cy, teto / 2), rot=(r90, 0, r90))
+    plano("parede_w", d, teto, cal, loc=(x0, cy, teto / 2), rot=(r90, 0, r90))
+    if janela:
+        xa, xb, pe, ve = janela
+        plano("parede_s_a", xa - x0, teto, cal, loc=((x0 + xa) / 2, y0, teto / 2), rot=(r90, 0, 0))
+        plano("parede_s_b", x1 - xb, teto, cal, loc=((xb + x1) / 2, y0, teto / 2), rot=(r90, 0, 0))
+        plano("parede_s_peitoril", xb - xa, pe, cal, loc=((xa + xb) / 2, y0, pe / 2), rot=(r90, 0, 0))
+        plano("parede_s_verga", xb - xa, teto - ve, cal, loc=((xa + xb) / 2, y0, (ve + teto) / 2), rot=(r90, 0, 0))
+        caixilho = M.simples("contexto_caixilho", "#E6E1D8", rug=0.35)
+        for nb, sx, sz, x, z in (("topo", xb - xa, 0.05, (xa + xb) / 2, ve - 0.05), ("base", xb - xa, 0.05, (xa + xb) / 2, pe),
+                                 ("esq", 0.05, ve - pe, xa + 0.025, pe), ("dir", 0.05, ve - pe, xb - 0.025, pe),
+                                 ("meio", 0.04, ve - pe, (xa + xb) / 2, pe)):
+            b = G.prisma_arredondado("contexto_caixilho_" + nb, sx, 0.07, sz, 0.004, 0.003)
+            b.location.x, b.location.y = x, y0
+            b.location.z += z
+            M.aplicar(b, caixilho)
+        plano("exterior", 14, 6, M.simples("contexto_exterior", "#DCE1E2", rug=1.0, emissao="#E4E8EA", forca=1.4),
+              loc=((xa + xb) / 2, y0 - 2.5, 1.6), rot=(r90, 0, 0))
+        fill = bpy.data.lights.new("janela", "AREA")
+        fill.shape, fill.size, fill.size_y = "RECTANGLE", xb - xa, ve - pe
+        fill.energy, fill.color = 160, (1.0, 0.95, 0.88)
+        fo = bpy.data.objects.new("janela", fill); sc.collection.objects.link(fo)
+        fo.location = ((xa + xb) / 2, y0 - 0.05, (pe + ve) / 2)
+        fo.rotation_euler = (r90, 0, 0)
+    else:
+        plano("parede_s", w, teto, cal, loc=(cx, y0, teto / 2), rot=(r90, 0, 0))
+    mundo(sc, forca_ceu)
+    return cal
+
+
+def _contexto(nome, sx, sy, sz, x, y, mat):
+    b = G.prisma_arredondado("contexto_" + nome, sx, sy, sz, 0.004, 0.003)
+    b.location.x, b.location.y = x, y
+    M.aplicar(b, mat)
+    return b
+
+
+def _lapis(raiz, base, n, mats, semente=3):
+    """A few pencils standing in a cup (children of `raiz`)."""
+    rnd = random.Random(semente)
+    for k in range(n):
+        a = rnd.uniform(0, 6.28)
+        p0 = base + Vector((0.012 * math.cos(a), 0.012 * math.sin(a), 0.01))
+        p1 = p0 + Vector((0.03 * math.cos(a), 0.03 * math.sin(a), 0.16 + rnd.uniform(-0.02, 0.02)))
+        t = G.tubo(f"{raiz.name}_lapis{k}", [p0, p1], 0.0035, res=2)
+        M.aplicar(t, mats[rnd.choice(("mostarda", "capa_salva", "capa_terracota", "capa_azul"))])
+        t.parent = raiz
+
+
+def cena_cq_q2(sc):
+    """T3 bedroom 2 (study / guest), placed as mobiliario.json t3_proposta (x → X − 1,85, z → Y = 4,95 − z): the desk
+    under the window, the open bookcase on the west wall, the rust velvet sofa-bed on the east wall with the canvas over
+    it, the floor lamp beside it, the work chair at the desk, the wardrobe (context) by the door."""
+    divisao_cq(sc, -1.85, 1.85, -1.65, 1.65, janela=(-1.0, 0.70, 0.85, 2.20))
+    md = V.mats_div()
+    _contexto("roupeiro", 2.0, 0.60, 2.40, -0.85, 1.35, md["nogueira_macica"])
+    es = V.estante_aberta(mats=md); es.location = (-1.66, -0.35, 0); es.rotation_euler.z = math.radians(90)
+    sec = V.secretaria(mats=md); sec.location = (-0.025, -1.325, 0); sec.rotation_euler.z = math.pi
+    cd = V.candeeiro_secretaria(mats=md); cd.location = (0.78, -1.47, 0.75); cd.rotation_euler.z = math.pi
+    cad = V.cadeira_trabalho(mats=md); cad.location = (-0.15, -0.71, 0); cad.rotation_euler.z = math.radians(8)
+    cn = D.livro("CQ_caderno_q2", 0.21, 0.15, 0.012, "tela_creme", md); cn.location = (-0.45, -1.30, 0.75)
+    cn.rotation_euler.z = math.radians(8)
+    ab = D.livro("CQ_livro_aberto_q2", 0.17, 0.23, 0.01, "tela_areia", md); ab.location = (0.05, -1.25, 0.75)
+    ab2 = D.livro("CQ_livro_aberto_q2b", 0.17, 0.23, 0.01, "tela_areia", md); ab2.location = (0.22, -1.25, 0.75)
+    for o, a in ((ab, -5), (ab2, 5)):
+        o.rotation_euler.y = math.radians(a)
+    cp = W.copo_ceramica("CQ_caneca_q2", mats=md); cp.location = (0.45, -1.42, 0.75)
+    _lapis(cp, Vector((0, 0, 0)), 5, md)
+    sf = pecas_cq.sofa_baixo(nome="CQ_sofa_cama", largura=1.70, prof=0.95, altura=0.80, assentos=2,
+                             soltas=V.SOLTAS_Q2, tecido="veludo_ferrugem", mats=md)
+    sf.location = (1.375, -0.10, 0); sf.rotation_euler.z = math.radians(-90)
+    mn = D.manta_dobrada(mats=md); mn.parent = sf; mn.location = (0.74, -0.16, 0.636); mn.rotation_euler.z = math.pi
+    cpe = pecas_cq.candeeiro_pe(mats=md); cpe.location = (1.65, -1.15, 0)
+    tp = V.tapete_padrao(mats=md); tp.location = (-0.425, -0.05, 0)
+    qd = V.quadro_moldura("CQ_quadro_q2", 0.90, 0.70, "monotipia", mats=md); qd.location = (1.85, -0.10, 1.20)
+    qd.rotation_euler.z = math.radians(-90)
+    et = D.estore_rolo("CQ_estore_q2", largura=1.80, altura_janela=1.35, descido=0.38, mats=md)
+    et.location = (-0.15, -1.65 + 0.035, 2.25); et.rotation_euler.z = math.pi
+    return [
+        camara(sc, "q2", (1.45, 1.30, 1.60), (-0.55, -0.85, 0.80), 18, (1600, 1100)) + (None,),
+        camara(sc, "q2_sofa", (-1.0, 0.6, 1.35), (1.40, -0.20, 0.80), 24, (1400, 1000)) + (None,),
+        camara(sc, "q2_secretaria", (0.55, 0.10, 1.40), (-0.10, -1.35, 0.80), 26, (1400, 1000)) + (None,),
+        camara(sc, "q2_estante", (0.45, 0.55, 1.30), (-1.66, -0.35, 1.05), 24, (1100, 1300)) + (None,),
+    ]
+
+
+def cena_cq_q3(sc):
+    """T3 bedroom 3 (child), placed as mobiliario.json t3_proposta (x → X − 5,275, z → Y = 4,95 − z): the single bed
+    along the east wall with the two framed watercolours over it, the bedside table at its head, the desk under the
+    window with the mustard lamp and the study chair, the cube unit and the cover-out book ledges on the west wall, the
+    round rug, the wardrobe (context) by the door."""
+    divisao_cq(sc, -1.475, 1.475, -1.65, 1.65, janela=(-0.725, 0.775, 0.85, 2.20))
+    md = V.mats_div()
+    _contexto("roupeiro", 1.15, 0.60, 2.40, -0.90, 1.35, md["lacado_creme"])
+    cm = V.cama_solteiro(mats=md); cm.location = (1.0, 0.17, 0)
+    ed = D.edredao("CQ_edredao_q3", colchao=(0.90, 2.00), topo=0.52, cai=0.20, cai_pe=0.20, parede="dir",
+                   mat="linho_salva", dobra=0.45, mats=md)
+    ed.location = (1.0, 0.17, 0)
+    al = pecas_cq.almofada_solta("CQ_almofada_q3", 0.50, md["linho_mostarda"], semente=7, largura=0.50, altura=0.38)
+    al.parent = cm
+    al.location = (0.0, 1.0 - 0.12, 0.46 + 0.17); al.rotation_euler = (math.radians(72), 0, 0)
+    pl = V.peluche_coelho(mats=md); pl.location = (0.80, 0.70, 0.46); pl.rotation_euler.z = math.radians(-60)
+    mc = pecas_cq.mesa_cabeceira("CQ_mesa_cabeceira_q3", altura=0.45, madeira="carvalho_claro", mats=md)
+    mc.location = (1.25, 1.45, 0)
+    ct = D.candeeiro_mesa("CQ_candeeiro_q3", altura=0.35, abajur_d=0.22, abajur_h=0.14, base_r=0.06, potencia=8,
+                          ceramica="ceramica_ocre", mats=md)
+    ct.location = (1.24, 1.47, 0.45)
+    for k, y in enumerate((0.38, -0.02)):
+        q = V.quadro_moldura(f"CQ_aguarela_q3_{k}", 0.30, 0.40, "aguarela", passe=0.04, mats=md)
+        q.location = (1.475, y, 1.15); q.rotation_euler.z = math.radians(-90)
+    sec = V.secretaria("CQ_secretaria_q3", largura=1.40, prof=0.60, altura=0.72, madeira="carvalho_claro", mats=md)
+    sec.location = (-0.175, -1.35, 0); sec.rotation_euler.z = math.pi
+    cd = V.candeeiro_secretaria("CQ_candeeiro_secretaria_q3", altura=0.38, articulado=True, cor="mostarda", mats=md)
+    cd.location = (-0.78, -1.47, 0.72); cd.rotation_euler.z = math.pi
+    cp = W.copo_ceramica("CQ_copo_lapis_q3", mats=md); cp.location = (0.30, -1.45, 0.72)
+    _lapis(cp, Vector((0, 0, 0)), 7, md, semente=9)
+    bl = V._caixa([], "CQ_bloco_desenho_q3", 0.30, 0.21, 0.006, -0.10, -1.30, 0.72, md["papel_desenho"], 0.001)
+    bl.rotation_euler.z = math.radians(-6)
+    bl.parent = G.juntar("CQ_bloco_raiz", [])
+    ce = V.cadeira_estudo(mats=md); ce.location = (-0.30, -0.80, 0); ce.rotation_euler.z = math.radians(-6)
+    mv = V.movel_cubos(mats=md); mv.location = (-1.275, -0.40, 0); mv.rotation_euler.z = math.radians(90)
+    pr = V.prateleiras_livros(mats=md); pr.location = (-1.475, -0.40, 1.20); pr.rotation_euler.z = math.radians(90)
+    tp = V.tapete_padrao("CQ_tapete_redondo_q3", padrao="pintas", d=1.30, mats=md); tp.location = (-0.375, 0.10, 0)
+    et = D.estore_rolo("CQ_estore_q3", largura=1.60, altura_janela=1.35, descido=0.38, mats=md)
+    et.location = (0.025, -1.65 + 0.035, 2.25); et.rotation_euler.z = math.pi
+    return [
+        camara(sc, "q3", (-0.20, 0.95, 1.60), (0.55, -0.70, 0.60), 18, (1600, 1100)) + (None,),
+        camara(sc, "q3_cama", (-0.55, -0.60, 1.25), (1.00, 0.60, 0.55), 24, (1400, 1000)) + (None,),
+        camara(sc, "q3_secretaria", (0.55, -0.15, 1.35), (-0.30, -1.40, 0.78), 26, (1400, 1000)) + (None,),
+        camara(sc, "q3_arrumacao", (0.55, 0.35, 1.25), (-1.30, -0.40, 0.90), 24, (1100, 1300)) + (None,),
+    ]
+
+
+def cena_cq_hall(sc):
+    """T3 hall, placed as mobiliario.json t3_proposta (x → X − 7,50, z → Y = 1,775 − z): the wall-hung console with the
+    round mirror over it, the tall vase with dry olive branches and the travertine key bowl, the rice-paper pendant; the
+    entrance wardrobe (context)."""
+    divisao_cq(sc, -1.45, 1.45, -0.675, 0.675, forca_ceu=0.12)
+    md = V.mats_div()
+    _contexto("roupeiro", 1.10, 0.60, 2.40, -0.90, 0.375, md["nogueira_macica"])
+    co = V.consola_suspensa(mats=md); co.location = (1.025, 0.675, 0)
+    es = V.espelho_redondo(mats=md); es.location = (1.03, 0.675, 0)
+    jr = V.jarra_ramos(mats=md); jr.location = (1.21, 0.50, 0.86)
+    tc = V.taca_pedra(mats=md); tc.location = (0.86, 0.48, 0.86)
+    pd = V.pendente_papel(mats=md); pd.location = (0.10, -0.475, 0)
+    return [
+        camara(sc, "hall", (-0.15, -0.60, 1.60), (1.00, 0.55, 1.10), 24, (1400, 1100)) + (None,),
+        camara(sc, "hall_consola", (0.40, -0.40, 1.35), (1.03, 0.60, 1.00), 30, (1100, 1300)) + (None,),
+    ]
+
+
+def cena_cq_corredor(sc):
+    """T3 corridor, placed as mobiliario.json t3_proposta (x → X − 4,85, z → Y = 2,75 − z): the hand-woven wool and jute
+    runner with terracotta stripes, three plaster ceiling lights throwing grazing light, and the arched canvas in its
+    walnut box frame closing the view at the east end."""
+    divisao_cq(sc, -1.90, 1.90, -0.45, 0.45, forca_ceu=0.05)
+    md = V.mats_div()
+    ps = V.tapete_padrao("CQ_passadeira", largura=2.85, prof=0.60, padrao="riscas", mats=md); ps.location = (-0.425, 0, 0)
+    for k, x in enumerate((-1.30, -0.30, 0.65)):
+        a = V.aplique_gesso(f"CQ_aplique_{k}", mats=md); a.location = (x, 0, 0)
+    q = V.quadro_moldura("CQ_quadro_arco", 0.50, 0.90, "arco", moldura="nogueira_macica", caixa=True, mats=md)
+    q.location = (1.90, -0.10, 1.00); q.rotation_euler.z = math.radians(-90)
+    return [
+        camara(sc, "corredor", (-1.85, 0.05, 1.55), (1.90, -0.10, 1.25), 24, (1100, 1400)) + (None,),
+        camara(sc, "corredor_luz", (-0.75, 0.30, 1.30), (-0.30, 0.0, 2.45), 22, (1100, 1300)) + (None,),
+    ]
+
+
 CENAS = {"cq_sala": cena_cq_sala, "cq_jantar": cena_cq_jantar, "cq_quarto": cena_cq_quarto,
-         "cq_wc1": cena_cq_wc1, "cq_wc2": cena_cq_wc2, "cq_cadeira": cena_cq_cadeira}
+         "cq_wc1": cena_cq_wc1, "cq_wc2": cena_cq_wc2, "cq_cadeira": cena_cq_cadeira,
+         "cq_q2": cena_cq_q2, "cq_q3": cena_cq_q3, "cq_hall": cena_cq_hall, "cq_corredor": cena_cq_corredor}
 
 
 def main():
