@@ -494,29 +494,33 @@ def _banda_costas(nome, a, b, cy, z_topo, alturas, espessuras, th0, n=96, seg=20
     return ob
 
 
-def cadeira_jantar(nome="CQ_cadeira_jantar", largura=0.50, prof=0.50, altura=0.78, assento=0.46, mats=None,
+def cadeira_jantar(nome="CQ_cadeira_jantar", largura=0.50, prof=0.52, altura=0.76, assento=0.46, mats=None,
                    estofo="veludo_taupe"):
-    """Dining chair as REF-CQ-06 (PEC-CQ-24; T3 p_s_cad), 0,50 × 0,50 × 0,78, seat 0,46, in taupe plush velvet:
-    - the back: a soft upholstered band shaped as an open U seen from above (a flatter back, rounded corners, the sides
-      coming forward to about mid-seat — not a half circle), 0,15 high and 8 cm thick at the back, narrowing to 0,085 × 0,05 at the tips,
+    """Dining chair as REF-CQ-06 (PEC-CQ-24; T3 p_s_cad), 0,50 × 0,52 × 0,76, seat 0,46, in taupe plush velvet:
+    - the back: a soft upholstered band on a shallow circular arc seen from above (R 0,26, ≈ 140°: the lower part of a
+      circle, not a U nor a half circle), 0,19 high and 11 cm thick at the back, narrowing to 0,10 × 0,065 at the tips,
       which end rounded; its top edge level (user 2026-12-04: «not a semi circle … more like the bottom part of the
       circle and then they narrow on the tips and are rounded in the tips aswell is a smooth edge»);
-    - the seat: a thick cushion (8,5 cm, domed) whose plan is a soft rounded trapezoid, wider at the front, front edge
+    - the seat: a thick cushion (9,5 cm, domed) whose plan is a soft rounded trapezoid, wider at the front, front edge
       bowed («it is not a rectangle»), sitting on four walnut arms that cross in the middle — the cushion is the seat;
     - four round tapered walnut legs; the rear legs stand behind the seat cushion and carry the back.
     Origin: floor centre; front −y."""
     mats = mats or mats_cq()
     partes = []
     est = mats[estofo]
-    a, b, th0 = largura / 2 - 0.04, 0.19, math.radians(-25)
-    cy = prof / 2 - 0.03 - b                          # the back of the U 3 cm inside the chair's depth
-    th_perna = math.radians(45)
-    pl = _centro_u(a, b, cy, 2.6)(th_perna)
+    # a shallow circular arc — the lower part of a circle, ≈ 140° — not a U (user 2026-12-04: «still too much of an U
+    # needs to be like the bottom part of a circle not half a circle»)
+    a = b = 0.26
+    th0 = math.radians(20)
+    cy = prof / 2 - 0.055 - b                         # the back of the arc: its outer face at the chair's depth
+    th_perna = math.acos(0.165 / a)                   # rear legs at x ±0,165
+    pl = _centro_u(a, b, cy, 2.0)(th_perna)
     lxt, lyt = pl.x, pl.y                             # rear legs under the band
     lxf, lyf = largura / 2 - 0.07, -prof / 2 + 0.06
-    altura_almofada = 0.085
+    altura_almofada = 0.095
     z_cruz = assento - altura_almofada                # the cross the cushion sits on
-    alturas, espessuras = (0.15, 0.085), (0.08, 0.05)
+    # user 2026-12-04: the back «needs to be thicker» and closer to the seat («back wood pieces … a little smaller»)
+    alturas, espessuras = (0.19, 0.10), (0.11, 0.065)
     s_perna = abs(th_perna - math.pi / 2) / (math.pi / 2 - th0)
     base_banda = altura - (alturas[0] - (alturas[0] - alturas[1]) * s_perna ** 1.5)
     for x, y, topo in ((lxf, lyf, z_cruz), (-lxf, lyf, z_cruz),
@@ -537,12 +541,14 @@ def cadeira_jantar(nome="CQ_cadeira_jantar", largura=0.50, prof=0.50, altura=0.7
         br.location.z += z_cruz - 0.028 - 0.004 * k        # the second arm just under the first where they cross
         br.rotation_euler.z = math.atan2(y1 - y0, x1 - x0)
         M.aplicar(br, mats["nogueira_macica"]); partes.append(br)
-    frente = -prof / 2 + 0.005
-    fim = lyt - 0.028                                 # the cushion stops in front of the rear legs
-    seat = _almofada_planta(nome + "_assento", largura / 2 - 0.012, (fim - frente) / 2, altura_almofada, 0.03, 0.022)
+    # a bigger seat reaching back to the rear legs (user 2026-12-04: «bigger and more close to the back wood pieces»):
+    # its rounded back edge passes just in front of each leg and between them reaches the legs' line
+    frente = -prof / 2 - 0.005
+    fim = lyt + 0.015
+    seat = _almofada_planta(nome + "_assento", largura / 2 - 0.004, (fim - frente) / 2, altura_almofada, 0.032, 0.024)
     seat.location = (0, (fim + frente) / 2, z_cruz)
     M.aplicar(seat, est); partes.append(seat)
-    banda = _banda_costas(nome + "_costas", a, b, cy, altura, alturas, espessuras, th0, expo=2.2)
+    banda = _banda_costas(nome + "_costas", a, b, cy, altura, alturas, espessuras, th0, expo=2.2, e_planta=2.0)
     M.aplicar(banda, est); partes.append(banda)
     return G.juntar(nome, partes)
 
