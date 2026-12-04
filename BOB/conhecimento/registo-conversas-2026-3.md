@@ -1787,3 +1787,23 @@ window; the book title is garbled, a typical sign of an AI-generated image — C
   the bedside table back against the wall (spec change: tell the apartment session).
 - Quarto — notes: «aplica as duas primeiras sugestões» → (1) tonal canvas in a darker clay; (2) lamp at the back of the
   bedside table (already so).
+
+## 2026-12-04 (dining review, round 2 — user in chat with annotated screenshots)
+- User: «For the globes, Leave them as they are now» → kitchen globes stay at base 1,65 (question closed).
+- User: «For the dining table the texture is still not quite there, in the reference image we can tell more the stripes
+  on the wood and its more natural ours looks fake.» → table wood rebuilt (lesson L26 continued).
+- User: «On the chair the top of the chair is too round it is not a semi circle look at the reference image is more like
+  the bottom part of the circle and then they narrow on the tips and are rounded in the tips aswell is a smooth edge, look
+  closely at the edge from different perspectives and make it right plus the texture is way off, its some kind of
+  velvet. Regarding the sit pellow on the chairs ours is a rectangle in the reference image as you can see it is not a
+  rectangle, adjust the shape.» (screenshots: our chair beside REF-CQ-06 with the back band and its tips circled) →
+  chair back as a shallow arc tapering to rounded tips, velvet re-made, seat cushion rounded; checked in a chair-only
+  scene from several sides beside the reference.
+- User (during the work): «the base of the chair is just 4 pieces of wood that cross in the middle and the pillow sits
+  on top of that, the pillow is the base. plus the shape is good but has some things on the corners that are bot supposed
+  to be there» → the walnut seat frame removed: two walnut diagonals (four arms) crossing under the seat, the cushion
+  sits on them and is the seat; the cushion rebuilt as one smooth loft (no corner pinches). Filed: L27.
+- Done (2026-12-04): table top in drawn walnut grain (`M.nogueira_veios`): the photo veneers' grain runs up the image and
+  had been mapped ACROSS the planks (why the top read as laminate); chair back as an open U (superellipse plan) 0,15 × 0,08
+  tapering to 0,085 × 0,05 with rounded tips; plush velvet (`M.veludo`: sheen, crushed patches, pile); chair-only
+  check scene `cq_cadeira` (top, three-quarter, side, back) beside REF-CQ-06.

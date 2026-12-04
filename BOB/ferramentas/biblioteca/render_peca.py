@@ -475,8 +475,25 @@ def cena_cq_wc2(sc):
     ]
 
 
+def cena_cq_cadeira(sc):
+    """One dining chair alone, seen from above (as REF-CQ-06), three-quarter, side and back (user 2026-12-04: «look
+    closely at the edge from different perspectives and make it right»)."""
+    sala_cq(sc, tapete=False)
+    mats = pecas_cq.mats_cq()
+    c = pecas_cq.cadeira_jantar(mats=mats)
+    c.location = (0.0, 0.30, 0.0)
+    c.rotation_euler.z = math.radians(-20)
+    alvo = (0.0, 0.30, 0.50)
+    return [
+        camara(sc, "cadeira_topo", (0.55, -0.85, 2.05), alvo, 50, (1100, 1100)) + ("REF-CQ-06",),
+        camara(sc, "cadeira_34", (1.05, -0.75, 1.05), alvo, 50, (1100, 1100)) + ("REF-CQ-06",),
+        camara(sc, "cadeira_lado", (1.45, 0.45, 0.80), alvo, 50, (1100, 1100)) + (None,),
+        camara(sc, "cadeira_tras", (-0.75, 1.35, 1.20), alvo, 50, (1100, 1100)) + (None,),
+    ]
+
+
 CENAS = {"cq_sala": cena_cq_sala, "cq_jantar": cena_cq_jantar, "cq_quarto": cena_cq_quarto,
-         "cq_wc1": cena_cq_wc1, "cq_wc2": cena_cq_wc2}
+         "cq_wc1": cena_cq_wc1, "cq_wc2": cena_cq_wc2, "cq_cadeira": cena_cq_cadeira}
 
 
 def main():

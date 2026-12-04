@@ -379,7 +379,7 @@ def tabuas(nome, ativo, tamanho_m, largura_tabua=0.12, eixo="x", tinta=None, rug
     mp = nt.nodes.new("ShaderNodeMapping")
     s = 1.0 / tamanho_m
     mp.inputs["Scale"].default_value = (s, s, s)
-    if eixo == "y":
+    if eixo == "x":                                       # the photo's grain runs up the image (v)
         mp.inputs["Rotation"].default_value = (0, 0, 1.5707963)
     nt.links.new(add.outputs["Vector"], mp.inputs["Vector"])
     vec = mp.outputs["Vector"]
@@ -474,4 +474,167 @@ def tabuas(nome, ativo, tamanho_m, largura_tabua=0.12, eixo="x", tinta=None, rug
     if coat:
         bsdf.inputs["Coat Weight"].default_value = coat
         bsdf.inputs["Coat Roughness"].default_value = coat_rug
+    return m
+
+
+def veludo(nome, cor, tamanho_m=0.16, esmagado=0.35, normal=1.6):
+    """Plush velvet / mohair (REF-CQ-06 chairs): the velour weave tinted, a strong soft sheen lighting the pile at
+    grazing angles, and crushed light/dark patches where the pile lies differently (user 2026-12-04: «the texture is
+    way off, its some kind of velvet»)."""
+    if bpy.data.materials.get(nome):
+        return bpy.data.materials[nome]
+    m = textura(nome, "velour_velvet", tamanho_m, tinta=cor, rug_add=0.3, normal=normal, sheen=1.0, variacao=esmagado)
+    bsdf = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    bsdf.inputs["Sheen Roughness"].default_value = 0.3
+    if "Sheen Tint" in bsdf.inputs:
+        bsdf.inputs["Sheen Tint"].default_value = _hex("#E8D9C6")
+    nt = m.node_tree                                       # the pile: fine tufts over the weave
+    prev = bsdf.inputs["Normal"].links[0].from_socket
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    nz = nt.nodes.new("ShaderNodeTexNoise")
+    nz.inputs["Scale"].default_value = 260.0
+    nz.inputs["Detail"].default_value = 4.0
+    nt.links.new(tc.outputs["Object"], nz.inputs["Vector"])
+    bp = nt.nodes.new("ShaderNodeBump")
+    bp.inputs["Strength"].default_value = 0.4
+    bp.inputs["Distance"].default_value = 0.0015
+    nt.links.new(nz.outputs["Fac"], bp.inputs["Height"])
+    nt.links.new(prev, bp.inputs["Normal"])
+    nt.links.new(bp.outputs["Normal"], bsdf.inputs["Normal"])
+    return m
+
+
+def nogueira_veios(nome, largura_tabua=0.12, cores=("#2E1F15", "#47301F", "#62432C", "#85603E"), escala_veio=14.0,
+                   distorcao=7.0, poro="walnut_veneer", coat=0.08):
+    """Solid walnut top in staves with a drawn grain (REF-CQ-06; user 2026-12-04: «in the reference image we can tell
+    more the stripes on the wood and its more natural ours looks fake»): per plank, long wavering light/dark stripes
+    running along x (a distorted band pattern, its phase shifted plank by plank), slow heartwood/sapwood patches, the
+    photographic veneer kept only for the fine pores, fine glue lines between the planks; oiled satin."""
+    m, bsdf = _novo(nome)
+    if bsdf is None:
+        return m
+    nt = m.node_tree
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(tc.outputs["Object"], sep.inputs["Vector"])
+    dv = nt.nodes.new("ShaderNodeMath"); dv.operation = "DIVIDE"; dv.inputs[1].default_value = largura_tabua
+    nt.links.new(sep.outputs["Y"], dv.inputs[0])
+    fl = nt.nodes.new("ShaderNodeMath"); fl.operation = "FLOOR"
+    nt.links.new(dv.outputs["Value"], fl.inputs[0])
+    wn = nt.nodes.new("ShaderNodeTexWhiteNoise"); wn.noise_dimensions = "1D"
+    nt.links.new(fl.outputs["Value"], wn.inputs["W"])
+    off = nt.nodes.new("ShaderNodeVectorMath"); off.operation = "SCALE"; off.inputs["Scale"].default_value = 7.0
+    nt.links.new(wn.outputs["Color"], off.inputs[0])
+    add = nt.nodes.new("ShaderNodeVectorMath"); add.operation = "ADD"
+    nt.links.new(tc.outputs["Object"], add.inputs[0]); nt.links.new(off.outputs["Vector"], add.inputs[1])
+    # the stripes: bands across y, wavering slowly along x
+    mg = nt.nodes.new("ShaderNodeMapping"); mg.inputs["Scale"].default_value = (0.12, 1.0, 1.0)
+    nt.links.new(add.outputs["Vector"], mg.inputs["Vector"])
+    wv = nt.nodes.new("ShaderNodeTexWave")
+    wv.wave_type, wv.bands_direction, wv.wave_profile = "BANDS", "Y", "SIN"
+    wv.inputs["Scale"].default_value = escala_veio
+    wv.inputs["Distortion"].default_value = distorcao
+    wv.inputs["Detail"].default_value = 4.0
+    wv.inputs["Detail Scale"].default_value = 1.6
+    wv.inputs["Detail Roughness"].default_value = 0.7
+    ph = nt.nodes.new("ShaderNodeMath"); ph.operation = "MULTIPLY"; ph.inputs[1].default_value = 40.0
+    nt.links.new(wn.outputs["Value"], ph.inputs[0])
+    nt.links.new(ph.outputs["Value"], wv.inputs["Phase Offset"])
+    nt.links.new(mg.outputs["Vector"], wv.inputs["Vector"])
+    # wider streaks: a second, coarser band layer
+    wv2 = nt.nodes.new("ShaderNodeTexWave")
+    wv2.wave_type, wv2.bands_direction, wv2.wave_profile = "BANDS", "Y", "SIN"
+    wv2.inputs["Scale"].default_value = escala_veio * 0.3
+    wv2.inputs["Distortion"].default_value = distorcao * 1.4
+    wv2.inputs["Detail"].default_value = 3.0
+    nt.links.new(mg.outputs["Vector"], wv2.inputs["Vector"])
+    mx0 = nt.nodes.new("ShaderNodeMix"); mx0.data_type = "FLOAT"; mx0.inputs["Factor"].default_value = 0.5
+    nt.links.new(wv.outputs["Fac"], mx0.inputs["A"]); nt.links.new(wv2.outputs["Fac"], mx0.inputs["B"])
+    # figure comes and goes: large calm areas where the stripes fade towards the mid tone
+    mk0 = nt.nodes.new("ShaderNodeMapping"); mk0.inputs["Scale"].default_value = (0.6, 3.0, 1.0)
+    nt.links.new(add.outputs["Vector"], mk0.inputs["Vector"])
+    nm0 = nt.nodes.new("ShaderNodeTexNoise"); nm0.inputs["Scale"].default_value = 1.4
+    nt.links.new(mk0.outputs["Vector"], nm0.inputs["Vector"])
+    am = nt.nodes.new("ShaderNodeMapRange")
+    am.inputs["From Min"].default_value, am.inputs["From Max"].default_value = 0.35, 0.7
+    am.inputs["To Min"].default_value, am.inputs["To Max"].default_value = 0.2, 0.85
+    nt.links.new(nm0.outputs["Fac"], am.inputs["Value"])
+    mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "FLOAT"
+    mx.inputs["A"].default_value = 0.55
+    nt.links.new(am.outputs["Result"], mx.inputs["Factor"])
+    nt.links.new(mx0.outputs["Result"], mx.inputs["B"])
+    rp = nt.nodes.new("ShaderNodeValToRGB")
+    cr = rp.color_ramp
+    cr.interpolation = "B_SPLINE"
+    cr.elements[0].position, cr.elements[0].color = 0.05, _hex(cores[0])
+    cr.elements[1].position, cr.elements[1].color = 0.95, _hex(cores[3])
+    for pos, c in ((0.3, cores[1]), (0.6, cores[2])):
+        e = cr.elements.new(pos); e.color = _hex(c)
+    nt.links.new(mx.outputs["Result"], rp.inputs["Fac"])
+    cor = rp.outputs["Color"]
+    # heartwood / sapwood patches and the plank's own tone
+    mp2 = nt.nodes.new("ShaderNodeMapping"); mp2.inputs["Scale"].default_value = (0.35, 2.5, 1.0)
+    nt.links.new(add.outputs["Vector"], mp2.inputs["Vector"])
+    nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 2.0; nz.inputs["Detail"].default_value = 3
+    nt.links.new(mp2.outputs["Vector"], nz.inputs["Vector"])
+    soma = nt.nodes.new("ShaderNodeMath"); soma.operation = "MULTIPLY_ADD"
+    soma.inputs[1].default_value = 0.5
+    nt.links.new(nz.outputs["Fac"], soma.inputs[0])
+    nt.links.new(wn.outputs["Value"], soma.inputs[2])
+    mv = nt.nodes.new("ShaderNodeMapRange")
+    mv.inputs["From Min"].default_value, mv.inputs["From Max"].default_value = 0.35, 1.25
+    mv.inputs["To Min"].default_value, mv.inputs["To Max"].default_value = 0.78, 1.18
+    nt.links.new(soma.outputs["Value"], mv.inputs["Value"])
+    hv = nt.nodes.new("ShaderNodeHueSaturation")
+    nt.links.new(mv.outputs["Result"], hv.inputs["Value"])
+    nt.links.new(cor, hv.inputs["Color"])
+    cor = hv.outputs["Color"]
+    # the photo veneer for its fine pores only
+    p = _pasta(poro)
+    mp3 = nt.nodes.new("ShaderNodeMapping"); mp3.inputs["Scale"].default_value = (1 / 1.2, 1 / 1.2, 1 / 1.2)
+    mp3.inputs["Rotation"].default_value = (0, 0, 1.5707963)
+    nt.links.new(add.outputs["Vector"], mp3.inputs["Vector"])
+    ft = _img(nt, os.path.join(p, "Diffuse.jpg"), mp3.outputs["Vector"])
+    ov = nt.nodes.new("ShaderNodeMix"); ov.data_type, ov.blend_type = "RGBA", "OVERLAY"
+    ov.inputs["Factor"].default_value = 0.35
+    nt.links.new(cor, ov.inputs["A"]); nt.links.new(ft.outputs["Color"], ov.inputs["B"])
+    cor = ov.outputs["Result"]
+    # glue lines between planks
+    fr = nt.nodes.new("ShaderNodeMath"); fr.operation = "FRACT"
+    nt.links.new(dv.outputs["Value"], fr.inputs[0])
+    inv = nt.nodes.new("ShaderNodeMath"); inv.operation = "SUBTRACT"; inv.inputs[0].default_value = 1.0
+    nt.links.new(fr.outputs["Value"], inv.inputs[1])
+    mn = nt.nodes.new("ShaderNodeMath"); mn.operation = "MINIMUM"
+    nt.links.new(fr.outputs["Value"], mn.inputs[0]); nt.links.new(inv.outputs["Value"], mn.inputs[1])
+    mm = nt.nodes.new("ShaderNodeMath"); mm.operation = "MULTIPLY"; mm.inputs[1].default_value = largura_tabua
+    nt.links.new(mn.outputs["Value"], mm.inputs[0])
+    mk = nt.nodes.new("ShaderNodeMapRange")
+    mk.inputs["From Max"].default_value = 0.0012
+    mk.inputs["To Min"].default_value, mk.inputs["To Max"].default_value = 0.5, 0.0
+    nt.links.new(mm.outputs["Value"], mk.inputs["Value"])
+    jm = nt.nodes.new("ShaderNodeMix"); jm.data_type, jm.blend_type = "RGBA", "MULTIPLY"
+    jm.inputs["B"].default_value = _hex("#4A2E1C")
+    nt.links.new(mk.outputs["Result"], jm.inputs["Factor"])
+    nt.links.new(cor, jm.inputs["A"])
+    nt.links.new(jm.outputs["Result"], bsdf.inputs["Base Color"])
+    # oiled satin: a little rougher in the dark latewood, the grain faintly in relief
+    rr = nt.nodes.new("ShaderNodeMapRange")
+    rr.inputs["To Min"].default_value, rr.inputs["To Max"].default_value = 0.52, 0.40
+    nt.links.new(mx.outputs["Result"], rr.inputs["Value"])
+    nt.links.new(rr.outputs["Result"], bsdf.inputs["Roughness"])
+    nor = _img(nt, os.path.join(p, "nor_gl.jpg"), mp3.outputs["Vector"], cor=False)
+    nm = nt.nodes.new("ShaderNodeNormalMap"); nm.inputs["Strength"].default_value = 0.5
+    nt.links.new(nor.outputs["Color"], nm.inputs["Color"])
+    bp = nt.nodes.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = 0.12
+    bp.inputs["Distance"].default_value = 0.0006
+    nt.links.new(mx.outputs["Result"], bp.inputs["Height"])
+    nt.links.new(nm.outputs["Normal"], bp.inputs["Normal"])
+    bp2 = nt.nodes.new("ShaderNodeBump"); bp2.invert = True
+    bp2.inputs["Strength"].default_value = 0.3; bp2.inputs["Distance"].default_value = 0.0008
+    nt.links.new(mk.outputs["Result"], bp2.inputs["Height"])
+    nt.links.new(bp.outputs["Normal"], bp2.inputs["Normal"])
+    nt.links.new(bp2.outputs["Normal"], bsdf.inputs["Normal"])
+    if coat:
+        bsdf.inputs["Coat Weight"].default_value = coat
+        bsdf.inputs["Coat Roughness"].default_value = 0.35
     return m

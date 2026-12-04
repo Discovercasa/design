@@ -8,8 +8,9 @@ Dimensions are the sheets' estimates (seat 0,42, deep seat), to be approved in t
 Origin of every piece: floor, centre; the front faces −y (as `interiores/catalogo.json`)."""
 import math
 
+import bmesh
 import bpy
-from mathutils import Vector
+from mathutils import Vector, noise
 
 from . import geometria as G
 from . import materiais as M
@@ -54,11 +55,8 @@ def mats_cq():
                               normal=0.7, coat=0.3, coat_rug=0.22),
         "carvalho_escuro": M.textura("CQ_carvalho_fumado", "oak_veneer_01", 1.83, tinta="#6E5640", rug_mult=0.8, normal=0.5),
         # dining (REF-CQ-06): golden walnut staves for the table top, taupe plush for the chairs
-        "nogueira_tabuas": M.tabuas("CQ_nogueira_tabuas", "wood_table_001", 1.4, largura_tabua=0.12, tinta="#6E452A",
-                                    rug_mult=0.5, rug_add=0.3, normal=0.6, coat=0.1, coat_rug=0.35,
-                                    variacao_tabua=0.14, contraste=0.8, faixa=(0.25, 0.65), veios=0.45),
-        "veludo_taupe": M.textura("CQ_veludo_taupe", "velour_velvet", 0.28, tinta="#7D6C5C", rug_add=0.25, normal=0.8,
-                                  sheen=0.6, variacao=0.15),
+        "nogueira_tabuas": M.nogueira_veios("CQ_nogueira_tabuas", largura_tabua=0.12),
+        "veludo_taupe": M.veludo("CQ_veludo_taupe", "#8E7B69", tamanho_m=0.11, esmagado=0.4, normal=2.2),
         # bed linen (T3 q1): washed linen in warm white, a finer weave than the upholstery
         "lencol": M.textura("CQ_lencol_linho", "rough_linen", 0.55, tinta="#ECE5D8", rug_add=0.16, normal=1.1, sheen=0.5,
                             variacao=0.1, desgaste=0.12),
@@ -375,46 +373,176 @@ def mesa_jantar_oval(nome="CQ_mesa_jantar_oval", comprimento=1.80, largura=0.90,
     return G.juntar(nome, partes)
 
 
+def _almofada_planta(nome, hx, hy, altura, r, crown, n=2.8, estreita=0.12, bojo=0.015, pontos=96, semente=81):
+    """A seat cushion with a clean soft plan — a rounded trapezoid (superellipse exponent n, `estreita` narrower at the
+    back +y, the front edge bowed forward by `bojo`) — round edges of radius r all round and a domed top (`crown`).
+    Built as one smooth loft, so its corners carry no pinches (user 2026-12-04: «has some things on the corners that are
+    not supposed to be there»). Origin: bottom centre."""
+    def contorno(th):
+        c, s = math.cos(th), math.sin(th)
+        u, w = math.copysign(abs(c) ** (2 / n), c), math.copysign(abs(s) ** (2 / n), s)
+        return Vector((u * hx * (1 - estreita * (w + 1) / 2), w * hy - bojo * max(0.0, -w) * (1 - u * u), 0.0))
+
+    base, nor = [], []
+    for k in range(pontos):
+        th = 2 * math.pi * k / pontos
+        p = contorno(th)
+        t = (contorno(th + 1e-4) - contorno(th - 1e-4)).normalized()
+        base.append(p)
+        nor.append(Vector((t.y, -t.x, 0.0)))
+
+    def anel(d, z):
+        return [p - nn * d + Vector((0, 0, z)) for p, nn in zip(base, nor)]
+
+    def escala(s, z, d=r):
+        return [(p - nn * d) * s + Vector((0, 0, z)) for p, nn in zip(base, nor)]
+
+    aneis = [escala(s, 0.0) for s in (0.15, 0.5, 0.85)]
+    for i in range(7):                                    # the bottom edge round
+        f = math.radians(90 * i / 6)
+        aneis.append(anel(r * (1 - math.sin(f)), r * (1 - math.cos(f))))
+    for i in range(7):                                    # the top edge round
+        f = math.radians(90 * i / 6)
+        aneis.append(anel(r * (1 - math.cos(f)), altura - r + r * math.sin(f)))
+    for s in (0.92, 0.78, 0.6, 0.4, 0.2, 0.06):           # the domed top
+        aneis.append(escala(s, altura + crown * (1 - s * s)))
+    bm = bmesh.new()
+    rings = [[bm.verts.new(p) for p in rg] for rg in aneis]
+    for i in range(len(rings) - 1):
+        for k in range(pontos):
+            bm.faces.new((rings[i][k], rings[i][(k + 1) % pontos], rings[i + 1][(k + 1) % pontos], rings[i + 1][k]))
+    bm.faces.new(rings[0][::-1])
+    bm.faces.new(rings[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    sd = Vector((semente * 1.7, semente * 0.3, 0))
+    for v in bm.verts:                                    # a touch of softness in the cover
+        if v.co.z > altura * 0.5:
+            v.co.z += 0.0015 * noise.noise(v.co * 18 + sd)
+    me = bpy.data.meshes.new(nome)
+    bm.to_mesh(me)
+    bm.free()
+    for f in me.polygons:
+        f.use_smooth = True
+    ob = bpy.data.objects.new(nome, me)
+    bpy.context.scene.collection.objects.link(ob)
+    sub = ob.modifiers.new("suave", "SUBSURF")
+    sub.levels = sub.render_levels = 2
+    return ob
+
+
+def _centro_u(a, b, cy, e):
+    """Centre line of the chair back: a superellipse U (exponent e > 2: a flatter back, rounded corners, straighter
+    sides), x = a·|cosθ|^(2/e), y = cy + b·|sinθ|^(2/e) with signs."""
+    def f(th):
+        c, s = math.cos(th), math.sin(th)
+        return Vector((a * math.copysign(abs(c) ** (2 / e), c), cy + b * math.copysign(abs(s) ** (2 / e), s), 0.0))
+    return f
+
+
+def _banda_costas(nome, a, b, cy, z_topo, alturas, espessuras, th0, n=96, seg=20, expo=2.6, e_planta=2.6):
+    """The upholstered back of the dining chair: a soft band swept along a U seen from above (`_centro_u`, θ from th0 to
+    π − th0) — not a half circle — tallest and thickest at the back and tapering towards the tips, which end in rounded
+    caps; its section is a soft superellipse, its top edge level at z_topo. alturas / espessuras = (back, tip)."""
+    centro = _centro_u(a, b, cy, e_planta)
+
+    def anel(th, f=1.0, avanco=0.0, sinal=0):
+        s = abs(th - math.pi / 2) / (math.pi / 2 - th0)
+        h = alturas[0] - (alturas[0] - alturas[1]) * s ** 1.5
+        w = espessuras[0] - (espessuras[0] - espessuras[1]) * s ** 1.5
+        p = centro(th) + Vector((0, 0, z_topo - h / 2))
+        t = (centro(th + 1e-4) - centro(th - 1e-4)).normalized()
+        nn = Vector((t.y, -t.x, 0.0))                     # outwards (the arc runs anticlockwise)
+        p += t * (sinal * avanco)
+        pts = []
+        for k in range(seg):
+            q = 2 * math.pi * k / seg
+            c, sn = math.cos(q), math.sin(q)
+            ex = math.copysign(abs(c) ** (2 / expo), c) * (w / 2) * f
+            ez = math.copysign(abs(sn) ** (2 / expo), sn) * (h / 2) * (0.35 + 0.65 * f)
+            pts.append(p + nn * ex + Vector((0, 0, ez)))
+        return pts, w
+
+    th1 = math.pi - th0
+    aneis = []
+    _, w0 = anel(th0)
+    for i in range(6, 0, -1):                    # rounded cap at the start, built outwards → inwards
+        phi = (math.pi / 2) * i / 6
+        aneis.append(anel(th0, max(0.06, math.cos(phi)), (w0 / 2) * math.sin(phi), -1)[0])
+    for i in range(n + 1):
+        aneis.append(anel(th0 + (th1 - th0) * i / n)[0])
+    _, w1 = anel(th1)
+    for i in range(1, 7):                        # and at the end
+        phi = (math.pi / 2) * i / 6
+        aneis.append(anel(th1, max(0.06, math.cos(phi)), (w1 / 2) * math.sin(phi), 1)[0])
+    bm = bmesh.new()
+    rings = [[bm.verts.new(p) for p in r] for r in aneis]
+    for i in range(len(rings) - 1):
+        for k in range(seg):
+            bm.faces.new((rings[i][k], rings[i][(k + 1) % seg], rings[i + 1][(k + 1) % seg], rings[i + 1][k]))
+    bm.faces.new(rings[0])
+    bm.faces.new(rings[-1][::-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(nome)
+    bm.to_mesh(me)
+    bm.free()
+    for f in me.polygons:
+        f.use_smooth = True
+    ob = bpy.data.objects.new(nome, me)
+    bpy.context.scene.collection.objects.link(ob)
+    sub = ob.modifiers.new("suave", "SUBSURF")
+    sub.levels = sub.render_levels = 2
+    return ob
+
+
 def cadeira_jantar(nome="CQ_cadeira_jantar", largura=0.50, prof=0.50, altura=0.78, assento=0.46, mats=None,
                    estofo="veludo_taupe"):
-    """Dining chair as REF-CQ-06 (PEC-CQ-24; T3 p_s_cad), 0,50 × 0,50 × 0,78, seat 0,46: a fully upholstered curved back —
-    a soft horseshoe band 0,13 high and 6 cm thick wrapping round the sitter and reaching forward past mid-seat — carried
-    by the walnut rear legs, a thick upholstered seat on a slim walnut frame, four round tapered walnut legs. The rear
-    legs stand BEHIND the seat cushion (user 2026-12-02: «muito diferentes da referência e a madeira que suporta a parte
-    superior está a entrar dentro da almofada»). Origin: floor centre; front −y."""
+    """Dining chair as REF-CQ-06 (PEC-CQ-24; T3 p_s_cad), 0,50 × 0,50 × 0,78, seat 0,46, in taupe plush velvet:
+    - the back: a soft upholstered band shaped as an open U seen from above (a flatter back, rounded corners, the sides
+      coming forward to about mid-seat — not a half circle), 0,15 high and 8 cm thick at the back, narrowing to 0,085 × 0,05 at the tips,
+      which end rounded; its top edge level (user 2026-12-04: «not a semi circle … more like the bottom part of the
+      circle and then they narrow on the tips and are rounded in the tips aswell is a smooth edge»);
+    - the seat: a thick cushion (8,5 cm, domed) whose plan is a soft rounded trapezoid, wider at the front, front edge
+      bowed («it is not a rectangle»), sitting on four walnut arms that cross in the middle — the cushion is the seat;
+    - four round tapered walnut legs; the rear legs stand behind the seat cushion and carry the back.
+    Origin: floor centre; front −y."""
     mats = mats or mats_cq()
     partes = []
     est = mats[estofo]
-    banda_h, banda_e = 0.13, 0.06
-    z_banda = altura - banda_h / 2
-    lxt, lyt = largura / 2 - 0.085, prof / 2 - 0.085          # rear legs
-    lxf, lyf = largura / 2 - 0.065, -prof / 2 + 0.05           # front legs
-    z_aro = assento - 0.075 - 0.025
-    for x, y, topo in ((lxf, lyf, z_aro + 0.012), (-lxf, lyf, z_aro + 0.012),
-                       (lxt, lyt, z_banda - banda_h / 2 + 0.025), (-lxt, lyt, z_banda - banda_h / 2 + 0.025)):
+    a, b, th0 = largura / 2 - 0.04, 0.19, math.radians(-25)
+    cy = prof / 2 - 0.03 - b                          # the back of the U 3 cm inside the chair's depth
+    th_perna = math.radians(45)
+    pl = _centro_u(a, b, cy, 2.6)(th_perna)
+    lxt, lyt = pl.x, pl.y                             # rear legs under the band
+    lxf, lyf = largura / 2 - 0.07, -prof / 2 + 0.06
+    altura_almofada = 0.085
+    z_cruz = assento - altura_almofada                # the cross the cushion sits on
+    alturas, espessuras = (0.15, 0.085), (0.08, 0.05)
+    s_perna = abs(th_perna - math.pi / 2) / (math.pi / 2 - th0)
+    base_banda = altura - (alturas[0] - (alturas[0] - alturas[1]) * s_perna ** 1.5)
+    for x, y, topo in ((lxf, lyf, z_cruz), (-lxf, lyf, z_cruz),
+                       (lxt, lyt, base_banda + 0.02), (-lxt, lyt, base_banda + 0.02)):
         bpy.ops.mesh.primitive_cone_add(vertices=24, radius1=0.012, radius2=0.017, depth=topo, location=(x, y, topo / 2))
         perna = bpy.context.active_object
         perna.name = f"{nome}_perna{int(x * 100)}_{int(y * 100)}"
         bev = perna.modifiers.new("bisel", "BEVEL"); bev.width = 0.003; bev.segments = 2
         bpy.ops.object.shade_smooth()
         M.aplicar(perna, mats["nogueira_macica"]); partes.append(perna)
-    frente, tras = -prof / 2 + 0.01, lyt + 0.015
-    aro = G.prisma_arredondado(nome + "_aro_assento", largura - 0.08, tras - frente - 0.02, 0.025, 0.03, 0.006)
-    aro.location.y = (tras + frente) / 2
-    aro.location.z += z_aro
-    M.aplicar(aro, mats["nogueira_macica"]); partes.append(aro)
-    fim = lyt - 0.03                                         # the cushion stops in front of the rear legs
-    seat = G.almofada(nome + "_assento", largura - 0.06, fim - frente, 0.075, 0.03, crown=0.012, crown_baixo=0.0,
-                      bulge=0.005, rugas=0.002, res=30, semente=81)
-    seat.location = (0, (fim + frente) / 2, assento - 0.075)
+    # the base: four walnut arms from the legs crossing in the middle (two diagonals), the cushion sits on them and IS
+    # the seat (user 2026-12-04: «the base of the chair is just 4 pieces of wood that cross in the middle and the
+    # pillow sits on top of that»)
+    for (x0, y0), (x1, y1), k in (((-lxf, lyf), (lxt, lyt), 0), ((lxf, lyf), (-lxt, lyt), 1)):
+        comp = math.hypot(x1 - x0, y1 - y0)
+        br = G.prisma_arredondado(f"{nome}_cruz{k}", comp, 0.034, 0.028, 0.008, 0.006)
+        br.location.x, br.location.y = (x0 + x1) / 2, (y0 + y1) / 2
+        br.location.z += z_cruz - 0.028 - 0.004 * k        # the second arm just under the first where they cross
+        br.rotation_euler.z = math.atan2(y1 - y0, x1 - x0)
+        M.aplicar(br, mats["nogueira_macica"]); partes.append(br)
+    frente = -prof / 2 + 0.005
+    fim = lyt - 0.028                                 # the cushion stops in front of the rear legs
+    seat = _almofada_planta(nome + "_assento", largura / 2 - 0.012, (fim - frente) / 2, altura_almofada, 0.03, 0.022)
+    seat.location = (0, (fim + frente) / 2, z_cruz)
     M.aplicar(seat, est); partes.append(seat)
-    perfil = G.perfil_retangulo_arredondado(nome + "_perfil", banda_e, banda_h, 0.027)
-    cy = 0.02
-    r = math.hypot(lxt, lyt - cy)                           # the band runs through both rear legs
-    a0, a1 = math.radians(-30), math.radians(210)
-    pts = [Vector((r * math.cos(a0 + (a1 - a0) * i / 60), cy + r * math.sin(a0 + (a1 - a0) * i / 60), z_banda))
-           for i in range(61)]
-    banda = G.tubo(nome + "_costas", pts, 0.01, perfil=perfil)
+    banda = _banda_costas(nome + "_costas", a, b, cy, altura, alturas, espessuras, th0, expo=2.2)
     M.aplicar(banda, est); partes.append(banda)
     return G.juntar(nome, partes)
 

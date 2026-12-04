@@ -251,3 +251,17 @@ Entry format:
   the seat cushion; taupe plush; the table top in 12 cm staves with per-plank tone and figure streaks (`M.tabuas`).
 - Resulting guideline: [TEC] model a reference piece's structure part by part (what carries what) and check that no
   support passes through a cushion; solid-wood tops are planks, each a little different, never one uniform veneer.
+
+### L27 — 2026-12-04 — the dining chair, second round: plan shape, structure, edges, grain direction — execution error
+- Problem: the back was «too round … not a semi circle … more like the bottom part of the circle and then they narrow on
+  the tips and are rounded in the tips»; the velvet was «way off»; the seat «a rectangle»; then «the base of the chair is
+  just 4 pieces of wood that cross in the middle and the pillow sits on top of that» and the reshaped cushion had «things
+  on the corners». The table still looked «fake»: the photo veneer's grain (running up the image) had been mapped across
+  the planks.
+- Correction: back swept along a superellipse U, tapering in height and thickness to hemispherical tips; seat cushion
+  lofted from a rounded-trapezoid outline (clean corners) on a walnut cross, no frame; plush velvet with sheen and pile;
+  walnut grain drawn along each plank (`M.nogueira_veios`), the veneer kept for pores; a chair-only scene renders top /
+  three-quarter / side / back beside the reference before the room.
+- Resulting guideline: [TEC] judge a piece's outline from above and from the side against the reference before
+  detailing; build what carries what exactly as the reference (here the cushion IS the seat); check a texture's grain
+  direction against the piece's real grain before tuning colour.
