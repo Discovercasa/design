@@ -157,10 +157,15 @@ def livro_de_frente(nome, largura=0.22, altura=0.28, espessura=0.012, capa="capa
 
 # --- art ---------------------------------------------------------------------------------------------------------------
 
+ARTE_EXTRA = {}     # other styles register their art here: tipo → function(nome, largura, altura) (pecas_mq: b&w photos)
+
+
 def _arte(nome, tipo, largura, altura):
     """Our own art for the frames, drawn in the shader on the panel's object coordinates (x across, z up):
     'monotipia' overlapping sand / ochre stains on cream paper; 'aguarela' soft sage and mustard washes on white
     paper; 'arco' an organic arch in ochre with a rust inner band on a lime ground, plaster relief."""
+    if tipo in ARTE_EXTRA:
+        return ARTE_EXTRA[tipo](nome, largura, altura)
     m, bsdf = M._novo(nome)
     if bsdf is None:
         return m

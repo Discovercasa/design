@@ -272,7 +272,7 @@ def _luz(nome, tipo, energia, pos, tamanho=0.02, rot=(0, 0, 0)):
     return lo
 
 
-def candeeiro_pe(nome="CQ_candeeiro_pe", altura=1.60, abajur_d=0.30, mats=None):
+def candeeiro_pe(nome="CQ_candeeiro_pe", altura=1.60, abajur_d=0.30, mats=None, topo=0.78):
     """Reading floor lamp (T3 p_s_candeeiro_pe; PEC-CQ-43, REF-CQ-32): brushed-brass disc base and thin straight stem,
     a tapered linen drum shade that glows warm (2700 K bulb inside). Footprint ≈ the shade (Ø 0,30), origin floor centre."""
     mats = mats or mats_cq()
@@ -283,14 +283,14 @@ def candeeiro_pe(nome="CQ_candeeiro_pe", altura=1.60, abajur_d=0.30, mats=None):
     z_ab = altura - h_ab
     haste = G.tubo(nome + "_haste", [Vector((0, 0, 0.015)), Vector((0, 0, z_ab + 0.06))], 0.008, res=6)
     M.aplicar(haste, mats["latao"]); partes.append(haste)
-    bpy.ops.mesh.primitive_cone_add(vertices=64, radius1=abajur_d / 2, radius2=abajur_d / 2 * 0.78, depth=h_ab,
+    bpy.ops.mesh.primitive_cone_add(vertices=64, radius1=abajur_d / 2, radius2=abajur_d / 2 * topo, depth=h_ab,
                                     end_fill_type="NOTHING", location=(0, 0, z_ab + h_ab / 2))
     ab = bpy.context.active_object
     ab.name = nome + "_abajur"
     sol = ab.modifiers.new("espessura", "SOLIDIFY"); sol.thickness = 0.0025
     bpy.ops.object.shade_smooth()
     M.aplicar(ab, mats["abajur"]); partes.append(ab)
-    for z, r in ((z_ab, abajur_d / 2), (z_ab + h_ab, abajur_d / 2 * 0.78)):   # thin brass rims, as a real shade
+    for z, r in ((z_ab, abajur_d / 2), (z_ab + h_ab, abajur_d / 2 * topo)):   # thin brass rims, as a real shade
         bpy.ops.mesh.primitive_torus_add(major_radius=r + 0.001, minor_radius=0.0022, major_segments=96,
                                          minor_segments=8, location=(0, 0, z))
         aro = bpy.context.active_object
@@ -594,7 +594,8 @@ def aparador_canelado(nome="CQ_aparador_canelado", largura=1.60, prof=0.42, altu
     return G.juntar(nome, partes)
 
 
-def movel_tv_suspenso(nome="CQ_movel_tv", largura=1.60, prof=0.40, altura=0.35, base=0.25, mats=None):
+def movel_tv_suspenso(nome="CQ_movel_tv", largura=1.60, prof=0.40, altura=0.35, base=0.25, mats=None, led=True,
+                      madeira="nogueira_macica"):
     """Wall-hung walnut TV unit (T3 p_s_movel_tv 1,60 × 0,40 × 0,35, bottom at 0,25; PEC-CQ-14, REF-CQ-05): a slim
     handleless box with three push-open fronts (3 mm shadow gaps) and a warm LED line set back underneath that washes
     the wall and floor (2700 K). Origin: floor below its centre; back against the wall at +y."""
@@ -602,18 +603,19 @@ def movel_tv_suspenso(nome="CQ_movel_tv", largura=1.60, prof=0.40, altura=0.35, 
     partes = []
     cx = G.prisma_arredondado(nome + "_caixa", largura, prof - 0.02, altura, 0.004, 0.003)
     cx.location = (0, 0.01, base + altura / 2)       # prism origin: mid-height
-    M.aplicar(cx, mats["nogueira_macica"]); partes.append(cx)
+    M.aplicar(cx, mats[madeira]); partes.append(cx)
     n, folga = 3, 0.003
     fw = (largura - folga * (n + 1)) / n
     for i in range(n):
         f = G.prisma_arredondado(f"{nome}_frente{i}", fw, 0.02, altura - 2 * folga, 0.002, 0.002)
         f.location = (-largura / 2 + folga + fw / 2 + i * (fw + folga), -prof / 2 + 0.01, base + altura / 2)
-        M.aplicar(f, mats["nogueira_macica"]); partes.append(f)
-    led = G.prisma_arredondado(nome + "_led", largura - 0.12, 0.012, 0.006, 0.003, 0.002)
-    led.location = (0, -prof / 2 + 0.09, base - 0.004)
-    M.aplicar(led, mats["led_quente"]); partes.append(led)
-    partes.append(_luz(nome + "_luz_led", "AREA", 30, (0, -prof / 2 + 0.09, base - 0.01), (largura - 0.14, 0.02),
-                       rot=(math.radians(180), 0, 0)))
+        M.aplicar(f, mats[madeira]); partes.append(f)
+    if led:                                          # off where the room already has its one light line (minimal T2)
+        fita = G.prisma_arredondado(nome + "_led", largura - 0.12, 0.012, 0.006, 0.003, 0.002)
+        fita.location = (0, -prof / 2 + 0.09, base - 0.004)
+        M.aplicar(fita, mats["led_quente"]); partes.append(fita)
+        partes.append(_luz(nome + "_luz_led", "AREA", 30, (0, -prof / 2 + 0.09, base - 0.01), (largura - 0.14, 0.02),
+                           rot=(math.radians(180), 0, 0)))
     return G.juntar(nome, partes)
 
 
@@ -634,7 +636,8 @@ def televisor(nome="CQ_tv", polegadas=65, mats=None):
 
 # --- T3 master bedroom (q1) -----------------------------------------------------------------------------------------
 
-def cabeceira_painel(nome="CQ_cabeceira", largura=1.66, altura=1.15, esp=0.06, mats=None):
+def cabeceira_painel(nome="CQ_cabeceira", largura=1.66, altura=1.15, esp=0.06, mats=None, led=True,
+                     tecido="linho_areia"):
     """Upholstered headboard panel as wide as the bed (T3 p_q1_cabeceira 1,66 x 0,06 x 1,15 — user 2026-12-02: «deve ser
     apenas da largura da cama e não da largura da cama+mesinha de cabeceira»; it was 2,20) in sand linen: soft rounded edges, gently filled faces, a warm LED line on its top back edge washing the wall above
     (2700 K). Origin: floor centre; the back (+y) against the wall."""
@@ -642,11 +645,13 @@ def cabeceira_painel(nome="CQ_cabeceira", largura=1.66, altura=1.15, esp=0.06, m
     partes = []
     p = G.almofada(nome + "_painel", largura, esp, altura, 0.025, crown=0.0, bulge=0.010, rugas=0.0015, res=36,
                    semente=90)
-    M.aplicar(p, mats["linho_areia"]); partes.append(p)
-    led = G.prisma_arredondado(nome + "_led", largura - 0.12, 0.008, 0.006, 0.003, 0.002)
-    led.location.y = esp / 2 - 0.008
-    led.location.z += altura - 0.002
-    M.aplicar(led, mats["led_quente"]); partes.append(led)
+    M.aplicar(p, mats[tecido]); partes.append(p)
+    if not led:                                      # T2 minimal: no light line on the headboard
+        return G.juntar(nome, partes)
+    fita = G.prisma_arredondado(nome + "_led", largura - 0.12, 0.008, 0.006, 0.003, 0.002)
+    fita.location.y = esp / 2 - 0.008
+    fita.location.z += altura - 0.002
+    M.aplicar(fita, mats["led_quente"]); partes.append(fita)
     # the wash: a thin area light just above the top back edge, aimed up the wall
     partes.append(_luz(nome + "_luz_led", "AREA", 6, (0, esp / 2 - 0.012, altura + 0.006), (largura - 0.14, 0.012),
                        rot=(math.radians(180), 0, 0)))

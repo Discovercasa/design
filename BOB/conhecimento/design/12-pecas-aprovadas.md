@@ -83,3 +83,39 @@ six chairs 2 + 2 + 1 + 1, kitchen globes at base 1,65 and decor (two herb pots),
 both bathrooms (generic sanitary ware and taps — swap when the brands arrive, task 185), bedrooms 2 and 3, hall and
 corridor pieces (module `divisoes_cq`). Renders: `_trabalho/biblioteca/cq_*.png`; review page (private artifact
 «Revisão interiores T3»). Web/AR versions of all pieces are still to do.
+
+## Built in batch mode on 2026-12-04 — Senhora da Hora T2, minimalista quente (module `pecas_mq`, waiting for review)
+Close-up scenes in `cenas_mq` (`mq_sala`, `mq_hall`, `mq_wc`, `mq_q1`, `mq_q2`, `mq_varanda`); renders
+`_trabalho/biblioteca/mq_*.png`; review page: private artifact «Revisão interiores T2». Palette: pale oiled oak, raw
+linen, warm white, black matt accents, 2700 K.
+
+| Function | Piece — measurements | Room |
+|---|---|---|
+| `Q.sofa_reto()` | Straight 3-seat sofa in raw linen 2,20 × 0,95 × 0,78, seat ≈ 0,43, arms 0,16, black recessed plinth 7 cm; pillows grey-sand and light raw 0,50 | sala |
+| `Q.mesa_centro(altura=0.34)` | Pale-oak coffee table 1,00 × 0,60 × 0,34, staved 3 cm top, legs 4,5 cm | sala |
+| `Q.tapete_liso()` | Flat-weave plain wool rugs: 2,20 × 1,80 (sala), 1,90 × 2,15 (q1), 0,80 × 0,90 (q2), runner 2,00 × 0,50 (hall) | sala, q1, q2, hall |
+| `P.movel_tv_suspenso(madeira="lacado", led=False)` + `P.televisor()` | Lacquered floating TV unit 1,60 × 0,40 × 0,30 (0,25–0,55), TV 65″ at 0,95 | sala |
+| `P.candeeiro_pe(topo=1.0, abajur_d=0.28)` black | Floor lamp Ø 0,28 × 1,60, black stem, linen shade | sala |
+| `Q.quadro_foto()` + `_foto_pb` | B&W photographs drawn in the shader: seascape 1,00 × 0,70 black frame (sala); dunes 0,80 × 0,70 oak frame, 8 cm mount (q1) | sala, q1 |
+| `Q.pendente_opalino()` | Opal-glass globe pendants Ø 0,25 at 1,65 (island), Ø 0,15 at 0,95 (q1 bedside) | cozinha, q1 |
+| `Q.tabua_carvalho()`, `Q.taca_limoes()`, `Q.livro_foto()`, `Q.taca()` | Oak board 0,42 × 0,26; bowl Ø 0,24 with three lemons; white photo book 0,34 × 0,27 × 0,04; white bowl Ø 0,22 | cozinha, sala |
+| `Q.mesa_fina()` | Thin-top oak table 1,60 × 0,80 × 0,75 (desk 1,30 × 0,55 × 0,75 in q2), staved 2,5 cm top, legs 4,5 cm | refeições, q2 |
+| `Q.banco_corrido()` | Oak bench 1,40 × 0,34 × 0,45, slab legs | refeições |
+| `Q.cadeira()` | Oak chair 0,48 × 0,52 × 0,80, seat 0,46, raw-linen pad 5 cm, curved back rail | refeições, q2 |
+| `P.pendente_linear(comprimento=1.00)` black | Linear pendant 1,00 × 0,06 × 0,045 at 1,55 | refeições |
+| `Q.jarra_ramo()` | Tall white vase Ø 0,10 × 0,34 with a dry branch 0,62 | refeições |
+| `Q.banco_suspenso()`, `Q.espelho_alto()`, `Q.taca()` black | Floating oak bench 0,85 × 0,40 × 0,06 (seat 0,46); frameless mirror 0,65 × 1,30 (0,65–1,95); key bowl Ø 0,14 | hall |
+| `Q.tela_relevo()` | Sand plaster relief canvas 0,70 × 0,90 × 0,04 | hall |
+| `Q.plafond_gesso()` | Plaster drum ceiling lights Ø 0,25 × 0,07 | hall |
+| W pieces with `Q.com(q, latao_v="preto", resina="microcimento", calcario="pedra", nogueira_macica="carvalho_h", ceramica_areia="ceramica_mq")` | Shower tray 0,90 × 1,20 + fixed glass 0,90 × 2,00, black shower set, wall-hung WC, oak vanity 0,80 × 0,46 with stone top (top 0,88), backlit mirror 0,70 × 0,80, black towel rail 0,50 × 0,80 | wc |
+| `Q.cama_plataforma()` | Low oak platform bed: mattress 1,60 × 2,00 (q1) / 0,90 × 2,00 (q2), frame +3 cm all round, top 0,50, black plinth set 10 cm in | q1, q2 |
+| `P.cabeceira_painel(led=False, tecido="linho_cru")` | Raw-linen headboard 1,66 × 0,06 × 1,00 | q1 |
+| `Q.cabeceira_madeira()` | Low oak headboard 0,96 × 0,03 × 0,70 (q2: head not against a wall) | q2 |
+| `Q.almofadas()` + `D.edredao()` | White bedding folded at a third, lumbar raw linen 0,60 × 0,30 (q1); grey-sand (q2) | q1, q2 |
+| `Q.gaveta_suspensa()` | Floating oak bedside drawer 0,45 × 0,40 × 0,15, top 0,50 | q1 |
+| `Q.comoda()` | Low oak chest 1,20 × 0,45 × 0,75, three drawers with finger channels | q1 |
+| `P.mesa_cabeceira(madeira="carvalho_h")`, `V.candeeiro_secretaria(articulado=True, cor="preto")` | Oak bedside table 0,40 × 0,40 × 0,45; black articulated desk lamp | q2 |
+| `Q.prateleira()` | Floating oak shelves 0,50 × 0,25 × 0,025 at 1,30 and 1,70 | q2 |
+| `D.estore_rolo(largura=1.50)` | White linen roller blind, lowered a third | q2 |
+| `Q.mesa_bistro()`, `Q.cadeira_corda()` | Black metal bistro table Ø 0,60 × 0,73; black tube and natural rope chairs 0,52 × 0,48 × 0,80 | varanda |
+| `Q.planta()`, `Q.vaso_branco()` | CC0 plant scans with pale-cement pots (1,60 sala, 1,50 q1, succulent 0,18 varanda); white ceramic vases 0,22–0,30 | all |

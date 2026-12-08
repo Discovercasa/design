@@ -1837,3 +1837,16 @@ window; the book title is garbled, a typical sign of an AI-generated image — C
 - User: «tudo aprovado» → every T3 piece on the review page (version 4 + the corridor with doors) is approved: living,
   dining (chair round 3, walnut-grain table), kitchen decor and globes at 1,65, master bedroom, bathrooms 1 and 2
   (generic sanitary ware until the brands), bedrooms 2 and 3, hall, corridor. Filed: `design/12-pecas-aprovadas.md`.
+
+## 2026-12-04 (T2 pieces, minimalist)
+- User: «T2 pieces (minimalist)» → the whole T2 set in the minimalista quente style (estilos.json t2, mobiliario.json t2),
+  batch mode as before («vai fazendo tudo no fim eu digo-te as alterações…», 2026-12-02): module
+  `ferramentas/biblioteca/pecas_mq.py`, close-up scenes `cenas_mq.py` (sala + cozinha decor + refeições, hall, wc, q1,
+  q2, varanda), review page «Revisão interiores T2» (private artifact). Filed: `design/12-pecas-aprovadas.md` (T2 batch
+  table), lessons L28–L30 in `design/11-licoes.md`, placement calls for the apartment session in the shared notes.
+- My choices put on the page for the user's verdict: TV unit 1,60 for a 65″ TV (suggest 1,80 or a 55″); no LED under
+  the TV unit or on the headboard (one light line per room: the kitchen's); vase on the TV unit 0,30 (0,40 touched the
+  TV); grey-sand and light raw pillows to read on the raw-linen sofa; plant pots with a classic rim (a plain cone would be
+  more minimal); bench by the window against the curtain; hall bench 0,85 leaves 5 cm to each door frame (suggest
+  0,75); key bowl on the bench (no console); microcement on the two shower walls only; «edredão dobrado a um terço» read
+  as the fold 0,67 from the head; q2 low oak headboard 0,70 (head not against a wall); balcony railing invented.

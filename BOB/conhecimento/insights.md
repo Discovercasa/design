@@ -831,3 +831,10 @@ he answers (`metodo-construtivo.md`). Condensed 2026-10-28 (history in git).
   0,55 per place (0,60 is the norm): four on the sides and two at the ends, or a 2,00 table. (5) The washed-linen rust
   read salmon-pink under 2700 K light: `linho_ferrugem` darkened to #8A4224 with less sheen (also changes the T3 sofa
   pillows). Status: on the review page for the user's answer.
+- **2026-12-04** — Senhora da Hora T2 (minimalista quente), batch review. (1) A 1,60 TV unit under a 65″ TV leaves 8 cm
+  each side: 1,80, or a 55″ TV. (2) In a minimal room one LED line is enough: the TV-unit and headboard LEDs are off, the
+  kitchen keeps its line. (3) The hall bench 0,85 fills the 0,95 wall between two doors (5 cm to each frame): 0,75 would
+  breathe. (4) The CC0 plant scans come with classic rimmed pots: a plain cone in pale cement fits the style better (can
+  be modelled). (5) Floating pieces (vanity, WC, towel rail, bench, bedside drawers) fix into the existing building's
+  masonry: check for pipes before drilling. (6) The balcony railing is invented: confirm the building's.
+  Status: on the review page for the user's answer.

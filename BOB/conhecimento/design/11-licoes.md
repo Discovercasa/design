@@ -265,3 +265,29 @@ Entry format:
 - Resulting guideline: [TEC] judge a piece's outline from above and from the side against the reference before
   detailing; build what carries what exactly as the reference (here the cushion IS the seat); check a texture's grain
   direction against the piece's real grain before tuning colour.
+
+### L28 — 2026-12-04 — a texture's grain: look at the image, not at a comment — execution error (own preview review)
+- Problem: `pecas_mq._veio_horizontal` assumed the red_oak_veneer photo's grain runs up the image (as the walnut in L27);
+  it runs across. Every oak front meant to read as a horizontal board (vanity drawer, bed rails, chest and bedside
+  drawers, island) came out with vertical grain in the T2 preview.
+- Correction: the mappings swapped — `carvalho_h` (boards, fronts, tops) is the plain box projection, `carvalho` (legs,
+  uprights, tall panels) is turned 90° about y (`_veio_vertical`); the low oak headboard moved to `carvalho_h`.
+- Resulting guideline: [TEC] before writing a grain mapping open the texture image and see which way the grain runs;
+  then check one front and one leg in a close-up preview.
+
+### L29 — 2026-12-04 — chairs face the table — execution error (own preview review)
+- Problem: in the T2 preview every chair (dining, desk, balcony) stood with its back to the table: the rotation was
+  reasoned from mobiliario.json's chair «frente», which is the pull-out side (the clearance behind the chair), as if it
+  were the seat front.
+- Correction: each chair turned 180°; `pecas_mq.cadeira`'s docstring now says the seat front (−y) points AT the table and
+  that mobiliario's «frente» is the opposite side.
+- Resulting guideline: [OBR] a chair at a table or desk has its seat front (front legs) toward the table edge; in every
+  preview with chairs check that the backrest is on the far side from the table.
+
+### L30 — 2026-12-04 — thin glass: reflect on the front face only — execution error (own preview review)
+- Problem: the T2 shower screen (8 mm extra-clear) read near-black at an angle: `vidro_arquitetura` mixed a Fresnel
+  reflection on both faces of the solid pane; on the back face that is total internal reflection, so the ray bounced
+  between the faces until the glossy bounces ran out.
+- Correction: the Fresnel factor is multiplied by (1 − Backfacing) — the back face is pure transparency.
+- Resulting guideline: [TEC] a solid glass pane with a mixed transparent/glossy shader takes its reflection on front
+  faces only; check glass at a grazing view, not only face-on.

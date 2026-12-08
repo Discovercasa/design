@@ -64,7 +64,19 @@ def vidro_arquitetura(nome, cor="#F6F8F7"):
     fr = nt.nodes.new("ShaderNodeFresnel")
     fr.inputs["IOR"].default_value = 1.5
     mx = nt.nodes.new("ShaderNodeMixShader")
-    nt.links.new(fr.outputs["Fac"], mx.inputs["Fac"])
+    # Fresnel only on the faces looking at the camera: on the back face it is total internal reflection, and the ray
+    # bounced between the two faces of the 8 mm pane until the glossy bounces ran out, so the glass turned near-black
+    # seen at an angle (T2 shower, 2026-12-04)
+    geo = nt.nodes.new("ShaderNodeNewGeometry")
+    frente = nt.nodes.new("ShaderNodeMath")
+    frente.operation = "SUBTRACT"
+    frente.inputs[0].default_value = 1.0
+    nt.links.new(geo.outputs["Backfacing"], frente.inputs[1])
+    fac = nt.nodes.new("ShaderNodeMath")
+    fac.operation = "MULTIPLY"
+    nt.links.new(fr.outputs["Fac"], fac.inputs[0])
+    nt.links.new(frente.outputs["Value"], fac.inputs[1])
+    nt.links.new(fac.outputs["Value"], mx.inputs["Fac"])
     nt.links.new(tr.outputs["BSDF"], mx.inputs[1])
     nt.links.new(gl.outputs["BSDF"], mx.inputs[2])
     nt.links.new(mx.outputs["Shader"], out.inputs["Surface"])

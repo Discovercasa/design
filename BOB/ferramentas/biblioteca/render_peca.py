@@ -24,6 +24,7 @@ from biblioteca import pecas_cq  # noqa: E402
 from biblioteca import decoracao_cq as D  # noqa: E402
 from biblioteca import casa_banho_cq as W  # noqa: E402
 from biblioteca import divisoes_cq as V  # noqa: E402
+from biblioteca import cenas_mq  # noqa: E402
 
 REFS = os.path.join(BOB, "_trabalho", "referencias")
 
@@ -750,6 +751,8 @@ def cena_cq_corredor(sc):
 CENAS = {"cq_sala": cena_cq_sala, "cq_jantar": cena_cq_jantar, "cq_quarto": cena_cq_quarto,
          "cq_wc1": cena_cq_wc1, "cq_wc2": cena_cq_wc2, "cq_cadeira": cena_cq_cadeira,
          "cq_q2": cena_cq_q2, "cq_q3": cena_cq_q3, "cq_hall": cena_cq_hall, "cq_corredor": cena_cq_corredor}
+# the T2 (minimalista) rooms live in cenas_mq; they get this module for plano / camara / mundo
+CENAS.update({k: (lambda f: (lambda sc: f(sc, sys.modules[__name__])))(f) for k, f in cenas_mq.CENAS.items()})
 
 
 def main():
@@ -762,7 +765,7 @@ def main():
     # check: every library part has a material and belongs to its piece (a lost part rendered as a white slab at the
     # origin on 2026-11-28 — lesson L7)
     for o in sc.objects:
-        if o.type in ("MESH", "CURVE") and not o.hide_render and o.name.startswith(("CQ_", "BR_", "MN_", "NC_")):
+        if o.type in ("MESH", "CURVE") and not o.hide_render and o.name.startswith(("CQ_", "BR_", "MN_", "NC_", "MQ_")):
             if not o.data.materials or o.parent is None:
                 print(f"AVISO peça solta ou sem material: {o.name} (material={bool(o.data.materials)}, "
                       f"pai={o.parent.name if o.parent else None})")
