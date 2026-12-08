@@ -838,3 +838,9 @@ he answers (`metodo-construtivo.md`). Condensed 2026-10-28 (history in git).
   be modelled). (5) Floating pieces (vanity, WC, towel rail, bench, bedside drawers) fix into the existing building's
   masonry: check for pipes before drilling. (6) The balcony railing is invented: confirm the building's.
   Status: on the review page for the user's answer.
+- **2026-12-08** — Manufacturers' BIM models (Archiproducts, 8 studied with `radiografia_modelo.py`) are geometry-first:
+  they ship one grey material per part and no bitmaps, class (a) pieces are all-quad, evenly dense by part (upholstery
+  7–21 mm faces) with every edge held by loops and seams modelled as geometry. Our pieces should copy their density and
+  held edges (e.g. `G.almofada` res high enough for ≈ 15–20 mm faces; 1–2 mm felt glides under free legs), and a
+  downloaded class-(a) model is a valid placement once retextured with our materials. Status: **aplicado** in the
+  method doc `design/07-realismo-digital.md` §12.10.

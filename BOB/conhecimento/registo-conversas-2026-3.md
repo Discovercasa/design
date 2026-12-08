@@ -1850,3 +1850,26 @@ window; the book title is garbled, a typical sign of an AI-generated image — C
   more minimal); bench by the window against the curtain; hall bench 0,85 leaves 5 cm to each door frame (suggest
   0,75); key bowl on the bench (no console); microcement on the two shower walls only; «edredão dobrado a um terço» read
   as the fold 0,67 from the head; q2 low oak headboard 0,70 (head not against a wall); balcony railing invented.
+
+### 2026-12-08 — Archiproducts manufacturers' models: download, study, texture and build method [Apartamentos Senhora da Hora]
+> 1. Quero que acedas a este website eu faço login e podes fazer download de modelos daí que encaixem nos nossos temas. 2. Quero que percebas bem a utilização de texturas que eles usam, não sei se este repo te ajudará em alguma coisa em termos de replicar o que eles fazem nos modelos 3D mas investiga bem https://github.com/morluto/rea. 3. Quero também que percebas a forma como foram construídos de forma a dar improve ao nosso método de modelação. Estuda bem os polígonos e a estrutura e detalhes com que foram concebidos. 4. Muitos dos modelos podem não ter a textura correta para encaixar nos nossos cenários mas podemos mudar as texturas dentro do blender.
+- Context: side session «T2 pieces (minimalist)» (hub task 187, interiors of the Senhora da Hora apartments). The website is Archiproducts' manufacturers' BIM/3D catalogue (bim.archiproducts.com).
+- Filed in: `conhecimento/design/07-realismo-digital.md` → §12.10 «What manufacturers' BIM models teach» (points 2–3: textures and construction study; point 4: third-party models are placeable only after retexturing in Blender, §12.10 «Use»); `conhecimento/insights.md` → 2026-12-08 entry; tool `ferramentas/biblioteca/radiografia_modelo.py` (point 3); no `ferramentas/biblioteca` README exists, so no tool list to update.
+- Done: 8 models downloaded to `_trabalho/modelos_externos/archiproducts/` (git-ignored, never in Git): Ceccotti chair (Scapula) and table (Gaspard 250), De Padova chair (Edda), Poltrona Frau sofa (Lielow 160), Riva sideboard (Aqua), Marz piece (Terra 15), Catalano basin (Sfera 60×42), one Blisscape item. The REA repo (github.com/morluto/rea) was investigated: judged not useful (it does not replicate manufacturers' texturing); nothing installed. Third-party models: yardstick / reference, placeable only after retexturing.
+
+### 2026-12-08 — Archiproducts: login done [Apartamentos Senhora da Hora]
+> já abri e fiz login no navegador
+- Context: the user logged into the Archiproducts website in the browser so the downloads could proceed (reply to the task above).
+- Filed in: nothing new (procedural; no credentials recorded).
+
+### 2026-12-08 — Archiproducts: generic project for the downloads [Apartamentos Senhora da Hora]
+> Sim, projeto genérico
+- Context: answer to the question whether the downloads may use a generic project and share the account's data with each brand of the batch (Archiproducts asks this per download).
+- Filed in: nothing new beyond this entry (authorisation for the 8 downloads of the batch; no account data recorded in the repo).
+
+### 2026-12-08 — Keep going on all the apartments; changes to come from the review pages [Apartamentos Senhora da Hora]
+> im going to be away from the keyboard but just keep going till you have everything finished up on all the apartments and then from the revisions pages i will tell you what changes to make
+- Context: the user leaves the keyboard; same batch way of working as 2026-12-02 («vai fazendo tudo no fim eu digo-te as alterações…»).
+- Filed in: `Apartamentos Senhora da Hora/docs/estado.md` → «Where we stopped (2026-12-08)» (T2 finished, T1 pieces built, awaiting the user's review from the pages; T1 deviations from the layout boxes).
+- Done: T2 final renders and review page; then all T1 loose pieces, lighting, decor and WC fittings (contemporâneo quente: dark walnut, travertine, linen, terracotta and brass accents, low west sun) in `ferramentas/biblioteca/pecas_t1.py` + `cenas_t1.py`; review page «Revisão interiores T1» (the user reviews from the pages).
+- T1 deviations from the layout boxes (to be matched by the apartment model): WC mirror 1,10–1,80 instead of base 1,00 (vessel basin rim at 1,03; the tap became a tall deck mixer instead of a wall spout); TV unit 3 cm proud of its box (3 cm ribbed panel); hall mirror hung on the wall plane (box is 5 cm off the wall); bedroom headboard panel wall to wall 2,95 × 1,20.

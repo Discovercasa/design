@@ -1,6 +1,23 @@
 # Apartamentos Senhora da Hora — status
 
-## ▶ Where we stopped (2026-12-04)
+## ▶ Where we stopped (2026-12-08)
+**T1 pieces built, awaiting the user's review** (user 2026-12-08: «just keep going till you have everything finished up
+on all the apartments and then from the revisions pages i will tell you what changes to make»). T2 final renders and
+its review page are done («Revisão interiores T2»); the library session then built all T1 loose pieces, lighting, decor
+and WC fittings in the contemporâneo quente style (dark walnut, travertine, linen, terracotta and brass accents, late-
+afternoon west sun): `ferramentas/biblioteca/pecas_t1.py` + `cenas_t1.py`, review page «Revisão interiores T1». The user's
+changes will come from the review pages. **T1 deviations from the layout boxes, to be matched by the apartment model:**
+(1) WC mirror 1,10–1,80 instead of base 1,00 — the vessel basin rim is at 1,03; the tap is a tall deck mixer instead
+of a wall spout; (2) TV unit 3 cm proud of its box (3 cm ribbed panel); (3) hall mirror hung on the wall plane (the box
+is 5 cm off the wall); (4) bedroom headboard panel wall to wall, 2,95 × 1,20 (differs from T3, where the user wanted
+the headboard only the bed's width, 2026-12-02: the T1 style sheet, estilos.json t1, asks for the ribbed panel at
+2,95, and the T1 review page asks the user which to keep); (5) bedroom curtain drawn as two open 0,55 panels on the 1,90
+track (the box is one closed panel), so the late-afternoon sun reaches the bed. Placement calls for the apartment
+session: shared note `pecas-t1-contemporaneo.md`. Also 2026-12-08: manufacturers'
+Archiproducts models studied (`design/07-realismo-digital.md` §12.10); downloaded models are third-party, local only,
+placeable only after retexturing.
+
+## Previously (2026-12-04)
 **All T3 pieces approved** (user «tudo aprovado», 2026-12-04, through the library session's review page v4: living,
 dining with the round-3 chair, kitchen, master bedroom, both bathrooms with generic sanitary ware until the brands,
 bedrooms 2 and 3, hall, corridor; library state 85a337c, `conhecimento/design/12-pecas-aprovadas.md`). Still the

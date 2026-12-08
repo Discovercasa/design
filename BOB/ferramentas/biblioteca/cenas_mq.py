@@ -62,11 +62,12 @@ def caixa_furada(nome, sx, sy, sz, x, y, z0, mat, furo, bisel=0.002):
     return o
 
 
-def parede(R, sc, nome, eixo, fixo, a0, a1, vaos, fora, cal, esp=0.20, teto=TETO):
+def parede(R, sc, nome, eixo, fixo, a0, a1, vaos, fora, cal, esp=0.20, teto=TETO, folha=None, puxador=None):
     """A wall face from a0 to a1 along `eixo` ('x': running along X at Y = fixo; 'y': along Y at X = fixo) with openings
     `vaos` = [(b0, b1, peitoril, verga, tipo)], tipo 'janela' (a frame, the bright outside and its daylight), 'porta'
     (a flush closed leaf in the wall colour, black lever) or 'vao' (open); `fora` = ±1, the side away from the room on
-    the other axis, where the reveals (wall thickness `esp`) go."""
+    the other axis, where the reveals (wall thickness `esp`) go. `folha` / `puxador`: the door leaf and lever materials
+    (default the T2 lacquer and black; the T1 has walnut leaves and brass levers)."""
     rot_face = (R90, 0, 0) if eixo == "x" else (R90, 0, R90)
     rot_ombr = (R90, 0, R90) if eixo == "x" else (R90, 0, 0)
 
@@ -76,8 +77,8 @@ def parede(R, sc, nome, eixo, fixo, a0, a1, vaos, fora, cal, esp=0.20, teto=TETO
     def tam(ao_longo, atraves):
         return (ao_longo, atraves) if eixo == "x" else (atraves, ao_longo)
 
-    lac = Q.mats_mq()["lacado"]
-    preto = Q.mats_mq()["preto"]
+    lac = folha or Q.mats_mq()["lacado"]
+    preto = puxador or Q.mats_mq()["preto"]
     caixilho = M.simples("contexto_caixilho", "#E6E1D8", rug=0.35)
     ini = a0
     for k, (b0, b1, pe, ve, tipo) in enumerate(sorted(vaos)):
@@ -124,7 +125,8 @@ def parede(R, sc, nome, eixo, fixo, a0, a1, vaos, fora, cal, esp=0.20, teto=TETO
         R.plano(f"{nome}_fim", a1 - ini, teto, cal, loc=pos((ini + a1) / 2, fixo, teto / 2), rot=rot_face)
 
 
-def casca(R, sc, x0, x1, y0, y1, vaos=None, forca_ceu=0.25, fill=40, teto=TETO, piso=None, cal=None):
+def casca(R, sc, x0, x1, y0, y1, vaos=None, forca_ceu=0.25, fill=40, teto=TETO, piso=None, cal=None, folha=None,
+          puxador=None, teto_mat=None):
     """Floor, ceiling and four walls (n at y1, s at y0, e at x1, w at x0), each with its openings `vaos[lado]`; a soft
     ceiling fill (the light bouncing in a white room). Returns (floor, wall) materials."""
     p_, c_ = _materiais_casca()
@@ -132,11 +134,12 @@ def casca(R, sc, x0, x1, y0, y1, vaos=None, forca_ceu=0.25, fill=40, teto=TETO, 
     vaos = vaos or {}
     cx, cy, w, d = (x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0
     R.plano("piso", w + 0.5, d + 0.5, piso, loc=(cx, cy, 0))
-    R.plano("teto", w + 0.5, d + 0.5, cal, loc=(cx, cy, teto), rot=(math.pi, 0, 0))
-    parede(R, sc, "parede_n", "x", y1, x0, x1, vaos.get("n", []), 1, cal, teto=teto)
-    parede(R, sc, "parede_s", "x", y0, x0, x1, vaos.get("s", []), -1, cal, teto=teto)
-    parede(R, sc, "parede_e", "y", x1, y0, y1, vaos.get("e", []), 1, cal, teto=teto)
-    parede(R, sc, "parede_w", "y", x0, y0, y1, vaos.get("w", []), -1, cal, teto=teto)
+    R.plano("teto", w + 0.5, d + 0.5, teto_mat or cal, loc=(cx, cy, teto), rot=(math.pi, 0, 0))
+    kw = dict(teto=teto, folha=folha, puxador=puxador)
+    parede(R, sc, "parede_n", "x", y1, x0, x1, vaos.get("n", []), 1, cal, **kw)
+    parede(R, sc, "parede_s", "x", y0, x0, x1, vaos.get("s", []), -1, cal, **kw)
+    parede(R, sc, "parede_e", "y", x1, y0, y1, vaos.get("e", []), 1, cal, **kw)
+    parede(R, sc, "parede_w", "y", x0, y0, y1, vaos.get("w", []), -1, cal, **kw)
     if fill:
         ld = bpy.data.lights.new("teto_difuso", "AREA")
         ld.shape, ld.size, ld.size_y, ld.energy, ld.color = "RECTANGLE", w * 0.7, d * 0.7, fill, (1.0, 0.88, 0.74)

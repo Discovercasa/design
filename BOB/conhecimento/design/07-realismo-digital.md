@@ -88,6 +88,37 @@ construction, scale and materials correctly, and how light interacts with each o
 - [EST] A scanned piece must also fit the style: a striking model that clashes (e.g. a glam curled-steel table in a
   straight-lined Nordic room) is swapped, however real it looks.
 
+### 12.10 What manufacturers' BIM models teach (DC, study 2026-12-08)
+Eight free Wavefront models from bim.archiproducts.com (Ceccotti, Poltrona Frau, De Padova, Riva 1920, Catalano, Marz,
+BLISSCAPE; files only in `_trabalho/modelos_externos/archiproducts/`, never in Git), measured with
+`ferramentas/biblioteca/radiografia_modelo.py` (report + clay/wire renders in `_trabalho/radiografias/`).
+- [TEC] **They ship geometry, not looks:** one default grey material per part, UVs, no bitmaps (the .max files hold
+  none either), units in cm or mm without saying so. The brand's finish is ours to make: we retexture in Blender with
+  our materials (`materiais.py`), which is also how a piece is matched to a style sheet.
+- [TEC] **Three quality classes:** (a) hand-retopologised all-quad meshes subdivided once or twice (Ceccotti, Poltrona
+  Frau, BLISSCAPE: 0 n-gons, no sharp edges at all, 38–150 k triangles per piece); (b) CAD/scan output triangulated
+  and decimated (De Padova, Marz, Catalano: 0 quads, uneven triangles, often no UVs); (c) low-poly CAD boxes with
+  n-gons and sharp edges (Riva sideboard, 55 faces/m²). Only class (a) is worth studying or placing close to the camera.
+- [TEC] **Even density, by part:** upholstery is a near-square grid of 7–21 mm faces (Lielow bed cushions ≈ 21 mm,
+  Scapula seat 12 mm, backrest cushion 7 mm), turned wood 4–5 mm, flat panels as coarse as 35–50 mm. Our
+  `G.almofada(res=36)` on a 1,66 m headboard gives ≈ 46 mm faces: raise `res` so soft pieces near the camera reach
+  ≈ 15–20 mm (it is what lets the seams, creases and sag read).
+- [TEC] **Every edge is held, none is sharp:** wood and lacquer edges are rounded by holding loops (Gaspard table top
+  and legs, Scapula arms), and a joint is one continuous surface (Scapula arm flows into the backrest). Our
+  `prisma_arredondado` and `corpo_unico` do the same; keep using them instead of plain boxes.
+- [TEC] **Seams are geometry:** headboard panel seams are pinched edge loops, piping is a welt strip of dense quads along
+  the seam (Edda, Lielow pillows), pillows carry modelled creases and a flattened contact face.
+- [TEC] **One object per part and material**, named by part (`Seat_Cushion`, `Legs`, `Pads`, `Label`): cushions apart
+  from the frame, felt glides 1 mm thick under each leg (the contact detail), even the fabric label on a bed. We already
+  build per part; add the 1–2 mm felt glide under free-standing legs.
+- [TEC] **Uniform texel density per material family:** all wood parts of one chair share the same UV scale (Scapula 0,76
+  UV/m²), the fabric parts another (2,13), so one texture tiles at one real size across the piece. Our box projection on
+  object coordinates gives this in Cycles, but it does not survive a glTF export: pieces for the page 3D, AR and VR need
+  real UVs at a fixed texel density (cube projection scaled by size, or Smart UV) before export (§13.2).
+- [EST] **Use:** a class (a) model of a piece the style sheet asks for can be placed as is (at native size, §12.9) after
+  retexturing; for our own pieces the models are the yardstick for density, seams and contact details, not a source to
+  copy shapes from.
+
 ## 13. Digital rules for Web, AR and VR
 The same object may need different levels of detail by presentation mode. Optimising never changes the visual identity,
 the dimensions or the reading of the product.
