@@ -13,6 +13,7 @@ from . import materiais as M
 from . import pecas_cq as P
 from . import decoracao_cq as D
 from . import casa_banho_cq as W
+from . import cozinha_cq as K
 from . import divisoes_cq as V
 from . import pecas_mq as Q
 
@@ -197,7 +198,8 @@ def cena_mq_sala(sc, R):
     """T2 living room, kitchen and dining as mobiliario.json t2: the straight raw-linen sofa against the east wall between
     its two windows with the b&w seascape above it, the flat-woven rug, the oak coffee table, the wall-hung lacquered TV
     unit and TV on the hall wall, the black floor lamp, the fig; the kitchen wall and the oak island (context, hub)
-    with the two opal globes, the board and the lemons; the thin oak table, the bench by the south window, three chairs,
+    with the two opal globes, the board and the lemons (the oven pair, hob and mixer from cozinha_cq); the thin oak
+    table with five chairs (two on the window side, where the bench was),
     the black linear pendant; linen curtains to the floor."""
     q = Q.mats_mq()
     casca(R, sc, -1.95, 2.0, -3.3, 3.3, {
@@ -207,15 +209,22 @@ def cena_mq_sala(sc, R):
     }, fill=70)
     anexo(R, "y", -1.95, 1.35, 2.95, -1, prof=1.4)
     # kitchen (context — hub joinery): oak columns, lacquered run with a sand stone top, wall unit with its light line
-    for nome, x in (("frigorifico", -0.85), ("forno", -0.25)):
-        bloco(f"col_{nome}", 0.598, 0.60, 2.40, x, 3.0, 0.0, q["carvalho"], 0.003)
-    for nome, z0, z1 in (("forno_vidro", 0.80, 1.40), ("micro_vidro", 1.48, 1.84)):
-        bloco(nome, 0.54, 0.004, z1 - z0, -0.25, 2.699, z0, M.simples("contexto_vidro_preto", "#0D0D0E", rug=0.08))
+    # the two columns stand on the run's recessed plinth, their oak fronts parted by 3 mm shadow gaps (fridge: freezer
+    # door, fridge door, top door; oven column: drawer, the oven and the compact oven / microwave, top door). The
+    # appliances are real fronts (cozinha_cq), set into the column with the glass ≈ flush with the oak — the first
+    # renders had two flat black slabs (user 2026-12-08: «os fornos ou eletrodomésticos estão super mal»)
+    for nome, x, juntas in (("frigorifico", -0.85, (0.822, 1.877)), ("forno", -0.25, (0.785, 1.873))):
+        bloco(f"col_{nome}", 0.598, 0.60, 2.30, x, 3.0, 0.10, q["carvalho"], 0.003)
+        bloco(f"col_{nome}_plinto", 0.598, 0.52, 0.10, x, 3.04, 0.0, q["preto"], 0.002)
+        for k, z in enumerate(juntas):
+            bloco(f"col_{nome}_junta{k}", 0.596, 0.004, 0.003, x, 2.699, z, q["preto"], 0.0005)
+    _pos(K.forno_encastrar(nome="MQ_forno", mats=q), -0.25, 2.72, 0.80)
+    _pos(K.forno_encastrar(nome="MQ_forno_compacto", altura=0.455, mats=q), -0.25, 2.72, 1.405)
     bloco("bancada_plinto", 1.95, 0.52, 0.10, 1.025, 3.04, 0.0, q["preto"], 0.002)
     for i in range(3):
         bloco(f"bancada_frente{i}", 0.646, 0.58, 0.785, 0.05 + 0.003 + 0.325 + i * 0.649, 3.01, 0.10, q["lacado"], 0.002)
     bloco("bancada_tampo", 1.95, 0.62, 0.012, 1.025, 2.99, 0.888, q["pedra"], 0.002)
-    bloco("placa", 0.75, 0.50, 0.005, 0.975, 3.0, 0.899, M.simples("contexto_vidro_preto", "#0D0D0E", rug=0.08), 0.004)
+    _pos(K.placa_inducao(nome="MQ_placa", largura=0.75, prof=0.50, mats=q), 0.975, 3.0, 0.90)
     bloco("suspenso", 1.95, 0.35, 0.90, 1.025, 3.125, 1.50, q["lacado"], 0.002)
     led = bloco("suspenso_led", 1.85, 0.012, 0.006, 1.025, 2.99, 1.494, q["led_quente"], 0.002)
     P._luz("contexto_luz_cozinha", "AREA", 40, (1.025, 3.0, 1.49), (1.85, 0.05), rot=(math.pi, 0, 0))
@@ -234,9 +243,9 @@ def cena_mq_sala(sc, R):
     ralo = bpy.context.active_object
     ralo.name = "contexto_lava_ralo"
     M.aplicar(ralo, q["preto"])
-    t = G.tubo("contexto_torneira", [Vector((0.10, 1.17, 0.90)), Vector((0.10, 1.17, 1.20)), Vector((0.10, 1.22, 1.24)),
-                                      Vector((0.10, 1.32, 1.22)), Vector((0.10, 1.36, 1.12))], 0.011, res=4)
-    M.aplicar(t, q["preto"])
+    # the matt black mixer on the living-room side of the sink, its spout over the bowl (lever on the cook's right)
+    _pos(K.torneira_cozinha(nome="MQ_torneira_cozinha", alcance=0.23, mat=K.mats_cozinha(q)["coz_preto_mate"], mats=q),
+         0.10, 1.17, 0.90, 180)
     for k, x in enumerate((-0.30, 0.50)):
         _pos(Q.pendente_opalino(f"MQ_pendente_ilha{k}", 0.25, 1.65, mats=q), x, 1.25)
     _pos(Q.tabua_carvalho(mats=q), -0.42, 0.98, 0.90, 3)
@@ -259,10 +268,12 @@ def cena_mq_sala(sc, R):
     _pos(Q.planta("potted_plant_01", "MQ_planta_sala", 1.60), -1.71, -1.63)
     # dining
     _pos(Q.mesa_fina(mats=q), -0.30, -2.40)
-    _pos(Q.banco_corrido(mats=q), -0.30, -2.99)
     # each chair faces the table: its front (−y, the front legs) points at it — the first preview had them all turned
-    # round, backs to the table (2026-12-04)
-    for k, (x, y, rz) in enumerate(((-0.70, -1.74, 0), (0.10, -1.74, 3), (-1.36, -2.40, 92))):
+    # round, backs to the table (2026-12-04). Two chairs on the window side instead of the bench, pushed 16 cm under
+    # the top so their backs clear the curtain (user 2026-12-08: «não quero um banco, quero cadeiras, elas até podem
+    # ficar por baixo da mesa»)
+    for k, (x, y, rz) in enumerate(((-0.70, -1.74, 0), (0.10, -1.74, 3), (-1.36, -2.40, 92), (-0.70, -2.90, 180),
+                                    (0.10, -2.90, 177))):
         _pos(Q.cadeira(f"MQ_cadeira{k}", mats=q), x, y, 0.0, rz)
     _pos(P.pendente_linear(nome="MQ_pendente_linear", comprimento=1.00, altura_base=1.55, teto=TETO,
                            mats=Q.com(q, latao="preto")), -0.30, -2.40)
@@ -303,7 +314,11 @@ def cena_mq_hall(sc, R):
     lo = bpy.data.objects.new("contexto_luz_sala", ld); sc.collection.objects.link(lo)
     lo.location, lo.rotation_euler = (3.4, -0.05, 1.2), (0, R90, 0)
     roupeiro("roupeiro_hall", 2.40, 0.60, -0.75, 0.80, 0.0, 4, q)
-    _pos(Q.tapete_liso("MQ_passadeira", 2.00, 0.50, "la_cinza", mats=q), -0.60, 0.05)
+    # the runner in front of the entrance door (x 0,6–1,5), leading in from it: 0,80 wide (was 0,50), 1,60 long, from
+    # 0,12 inside the door to 0,43 short of the south wall. Laid along the hall its north edge could not come nearer
+    # than 0,65 to the door (the wardrobe), and it still read as the wardrobe's rug (user 2026-12-08: «da place a
+    # passadeira mais em frente a porta e aumenta a largura dela»)
+    _pos(Q.tapete_liso("MQ_passadeira", 0.80, 1.60, "la_cinza", mats=q), 1.05, 0.18)
     _pos(Q.banco_suspenso(mats=q), -0.275, -1.05, 0.0, 180)
     _pos(Q.espelho_alto(mats=q), -0.275, -1.05, 0.0, 180)
     _pos(Q.taca("MQ_taca_chaves", 0.14, 0.05, "ceramica_preta", mats=q), -0.55, -0.88, 0.46)
@@ -314,6 +329,7 @@ def cena_mq_hall(sc, R):
         R.camara(sc, "hall", (1.35, 0.55, 1.60), (-0.60, -0.95, 0.90), 20, (1400, 1100)) + (None,),
         R.camara(sc, "banco_espelho", (0.45, 0.35, 1.30), (-0.30, -1.0, 0.85), 28, (1100, 1300)) + (None,),
         R.camara(sc, "tela", (0.55, 0.25, 1.45), (1.50, -1.05, 1.45), 30, (1100, 1300)) + (None,),
+        R.camara(sc, "passadeira", (1.45, -0.95, 1.55), (0.90, 1.10, 0.60), 20, (1400, 1000)) + (None,),
     ]
 
 

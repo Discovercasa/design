@@ -6,6 +6,8 @@ where each fact was filed. Oldest first. Kept by the agent `guardiao-detalhes`. 
 words (`registo-conversas*.md`). When this file passes about 1 500 lines, continue in `registo-conversas-2026-4.md`
 (or `<year>-<n>`) and link it here.
 
+**Continued in [`registo-conversas-2026-4.md`](registo-conversas-2026-4.md) from 2026-12-08 (second half)** (this file passed ~1 500 lines).
+
 ### 2026-11-09 — AR test on the phone: three bugs [Torres Vedras, Sobral]
 > ok há alguns bugs :
 >

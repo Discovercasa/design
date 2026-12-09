@@ -1,0 +1,46 @@
+# Registo das conversas (continuação, desde 2026-12-08) — what the user said, verbatim
+
+Continues `registo-conversas-2026-3.md`, which passed ~1 500 lines (1 876 on 2026-12-08). Same rules: every message in
+which the user gives information, verbatim (typos included), dated, with what it answered and where each fact was
+filed. Oldest first. Kept by the agent `guardiao-detalhes`. Grep all logs for the user's exact words
+(`registo-conversas*.md`). When this file passes about 1 500 lines, continue in `registo-conversas-2026-5.md`
+(or `<year>-<n>`) and link it here.
+
+### 2026-12-08 — Review pages: black overlay on top, and which models were learnt from the website [Apartamentos Senhora da Hora]
+> why are the review pages with this kinda of black screen on the top of it ?? And what models did you download and leanr from the website i gave you?
+- Context: the user opened the T1/T2/T3 review pages (artifacts) and saw a black layer over them; also asks about the Archiproducts download (entry «Archiproducts manufacturers' models», earlier the same day).
+- Filed in: nothing new about the models (already in `conhecimento/design/07-realismo-digital.md` §12.10 and the 8-model list in `registo-conversas-2026-3.md`); the bug fix is recorded in `Apartamentos Senhora da Hora/docs/estado.md` → «Review round 1 (2026-12-08)».
+- Done: the image-zoom overlay of the review pages was always shown (CSS `display:grid` beat the `hidden` attribute); fixed with `#zoom[hidden]{display:none}` on the T1, T2 and T3 review artifacts; room tabs no longer squash (`flex:0 0 auto`). Answered with the 8 Archiproducts models studied.
+
+### 2026-12-08 — Do not apply the Archiproducts lessons yet; kitchen taps and T2 ovens must be fixed [Apartamentos Senhora da Hora]
+> para já não, já escrevi as minhas mudanças nos artifactos de review. Em ambas as casas as torneiras das bancas da cozinha estão horríveis, dá fix nisso. No T2 os fornos ou eletrodomésticos estão super mal, podes usar referências online ou fazer download do que necessitares para ficarem direitos.
+- Context: answer to «apply the Archiproducts lessons to the T1/T2 pieces now?».
+- Filed in: `Apartamentos Senhora da Hora/docs/estado.md` → «Review round 1 (2026-12-08)» (decision: Archiproducts lessons not applied to the T1/T2 pieces for now; the user's changes are in the review pages; kitchen mixers fixed in both houses, T2 oven/appliances rebuilt from the published size of a real product); `conhecimento/insights.md` → 2026-12-08 entry (iii); `conhecimento/design/05-pecas.md` → §8.3 (kitchen mixer and built-in oven anatomy).
+
+### 2026-12-08 — Work stays on the local PC [Apartamentos Senhora da Hora]
+> Ah vou encerrar o PC de casa usa o PC local
+- Context: the user shuts down the home PC (render station); tells Claude to use the local PC.
+- Filed in: nothing new beyond this entry (re-renders of round 1 done on the local PC; the home render PC was not used; relates to `conhecimento/posto-render.md`).
+
+### 2026-12-08 — Notes written on the review pages (artifact database), round 1 [Apartamentos Senhora da Hora]
+> T2 hall-passadeira (alterar): da place a passadeira mais em  frente a porta e aumenta a largura dela
+>
+> T2 jantar-banco (alterar): não quero um banco, quero cadeiras, elas até podem ficar por baixo da mesa mas quero cadeiras e não um banco
+>
+> T2 jantar-jarra (alterar): o ramo está a entrar pelo meio da jarra e não pela abertura
+>
+> T1 wc-duche (alterar): acho que tem uma parte do vidro que não está bem placed
+>
+> T1 wc-lavatorio (alterar): a torneira é suposto estar neste sítio ou há um placement um pouco mais aesthetic?
+- Context: the user's change notes on the review pages, read from the artifacts' database by the caller (the user said «já escrevi as minhas mudanças nos artifactos de review»). The wc-lavatorio note is also a question, answered by the change below.
+- Filed in: `Apartamentos Senhora da Hora/docs/estado.md` → «Review round 1 (2026-12-08)» (each note with what was done and the deviations from `dados/mobiliario.json`); `conhecimento/insights.md` → 2026-12-08 entries (i) basin mixer, (ii) walk-in shower glass.
+- Done, T2: hall runner now 0,80 × 1,60 in front of the entrance door, leading in from 0,12 inside it (was 2,00 × 0,50 along the hall: laid along the hall it could not come nearer than 0,65 to the door because of the wardrobe); bench replaced by two chairs like the others (five chairs), pushed 16 cm under the top so their backs clear the curtain; the dry branch now leaves through the vase mouth (`pecas_mq.jarra_ramo` shifts it onto the axis at the mouth).
+- Done, T1: shower side glass runs the tray's full depth 1,10 (was 0,80, leaving a 30 cm slot at the corner by the vanity); both glasses stand on the tray edge (they hung 2 cm above the floor just outside it); the stabiliser rail now crosses at the front over the 0,60 entry at 2,03, capping the front glass (it ran at mid-depth beside the rain head and read as the shower arm); basin mixer moved from the worktop to the wall, centred over the vessel bowl (spout axis 1,165, spout 0,20, lever right); round mirror raised from 1,10–1,80 to 1,25–1,95; `casa_banho_cq.resguardo_vidro`: the U profile now ends at the glass end on the wall (it stood 1,6 cm into the wall; also affects T3 renders when next made).
+
+### 2026-12-08 — What was built for the taps and appliances (same round, kitchens) [Apartamentos Senhora da Hora]
+(Not a user message: a work record attached to the entry «torneiras … fornos», so it is not lost.)
+- New shared module `ferramentas/biblioteca/cozinha_cq.py`: `torneira_cozinha` (single-lever gooseneck, foot Ø 0,058, body Ø 0,048 × 0,15 with side lever, Ø 24 mm spout in one 40-step arc, spray head with aerator; 0,058 × ≈0,26 × 0,40, outlet ≈ 0,23 above the top); `forno_encastrar` (black-glass built-in oven front after the Bosch Serie 8 HBG7741B1 published size 595 × 594 × 548, cavity 357 × 480, TFT display + control ring: 95 mm control strip with lit clock digits, touch icons, steel ring; door = coated glass with a grey frame print round a deeper black window; Ø 19 mm steel bar handle 3,8 cm off the glass; compact oven/microwave of the same line 455 high); `placa_inducao` (frameless black glass, printed zone rings, touch slider; 0,75 or 0,60 × 0,50 × 0,006).
+- T2 (`cenas_mq.py`): matt black mixer on the island; oven 0,80–1,395 + compact oven/microwave 1,405–1,86 set in the oak column with the glass ≈ flush; both columns on the recessed plinth (0,10) with 3 mm shadow gaps; 80 cm hob printed.
+- T1 (`cenas_t1.py`): brushed-brass gooseneck mixer; a 60 cm oven under the hob over a walnut drawer (mobiliario `t1_k_bancada_a` lists «placa, forno e máquina de lavar loiça» but the first renders had three plain fronts; fronts now 0,75 door / oven over drawer / 0,65 door); 60 cm hob printed; fridge column on the plinth with gaps.
+- Deviations from `Apartamentos Senhora da Hora/dados/mobiliario.json` for the apartment model: `t2_j_banco` → two chairs (same chair as `t2_j_cadeira`, ≈ x 7,06–7,54 and 7,86–8,34, z 5,94–6,46 in plan, facing the table); `t2_h_passadeira` → 0,80 × 1,60 at plan x 4,65–5,45, z 0,12–1,72; `t1_w_resguardo1` → 1,10 long (plan z 4,05–5,15, x ≈ 6,40); T1 WC mirror 1,25–1,95 and a wall basin mixer (supersedes the 2026-12-08 T1 deviation «WC mirror 1,10–1,80 / tall deck mixer»).
+- Filed in: `Apartamentos Senhora da Hora/docs/estado.md` → «Review round 1 (2026-12-08)»; `conhecimento/design/05-pecas.md` §8.3, §8.8.

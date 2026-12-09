@@ -1,6 +1,31 @@
 # Apartamentos Senhora da Hora — status
 
-## ▶ Where we stopped (2026-12-08)
+## ▶ Review round 1 answers applied (2026-12-08, later the same day)
+The user wrote their round-1 notes on the review pages («já escrevi as minhas mudanças nos artifactos de review»); all
+applied, T1 and T2 re-rendered on the local PC (home PC shut down by the user, not used), review pages updated. Verbatim
+in `conhecimento/registo-conversas-2026-4.md`. Decisions: Archiproducts lessons are **not** applied to the T1/T2 pieces
+«para já» (user). Done:
+- **Review pages**: the black overlay was the image-zoom layer always shown (CSS `display:grid` beat `hidden`); fixed
+  (`#zoom[hidden]{display:none}`) on the T1, T2, T3 pages; room tabs no longer squash.
+- **Kitchen mixers (both houses, «horríveis») and T2 appliances («super mal»)**: new `ferramentas/biblioteca/cozinha_cq.py`
+  (`torneira_cozinha`, `forno_encastrar`, `placa_inducao`). T2: matt black mixer, oven 0,80–1,395 + compact oven/microwave
+  1,405–1,86 in the oak column, glass ≈ flush, columns on the recessed plinth 0,10 with 3 mm gaps, 80 cm hob. T1:
+  brushed-brass mixer, 60 cm oven under the hob over a walnut drawer (fronts 0,75 door / oven over drawer / 0,65 door),
+  60 cm hob, fridge column on the plinth.
+- **T2 notes**: hall runner 0,80 × 1,60 in front of the entrance door (from 0,12 inside it); dining bench → two chairs
+  (five in all, 16 cm under the top, backs clear the curtain); the dry branch leaves through the vase mouth.
+- **T1 notes**: shower side glass 1,10 (full tray depth), both glasses on the tray edge, stabiliser rail at the front at
+  2,03; basin mixer on the wall centred over the bowl (answers «a torneira é suposto estar neste sítio…»), round mirror
+  1,25–1,95; U profile of `casa_banho_cq.resguardo_vidro` ends at the glass end (also for T3 renders when next made).
+- **Deviations from `dados/mobiliario.json` for the apartment model**: `t2_j_banco` → two chairs (same as `t2_j_cadeira`,
+  ≈ x 7,06–7,54 and 7,86–8,34, z 5,94–6,46, facing the table); `t2_h_passadeira` → 0,80 × 1,60 at plan x 4,65–5,45,
+  z 0,12–1,72; `t1_w_resguardo1` → 1,10 long (plan z 4,05–5,15, x ≈ 6,40); T1 WC mirror 1,25–1,95 and wall basin mixer.
+  This **supersedes T1 deviation (1) below** (mirror 1,10–1,80, tall deck mixer; superseded 2026-12-08, see registo).
+- Placement calls for this round: shared note `alteracoes-revisao-2026-12-08.md` (next to `pecas-t1-contemporaneo.md`).
+- Pending: the user's verdict on the re-renders; T1 bedroom headboard 2,95 vs bed-width question (still open); T3 renders
+  not yet re-made with the corrected glass profile.
+
+## Where we stopped (2026-12-08, morning)
 **T1 pieces built, awaiting the user's review** (user 2026-12-08: «just keep going till you have everything finished up
 on all the apartments and then from the revisions pages i will tell you what changes to make»). T2 final renders and
 its review page are done («Revisão interiores T2»); the library session then built all T1 loose pieces, lighting, decor

@@ -553,11 +553,13 @@ def torneira_chao(nome="T1_torneira_chao", altura=0.92, alcance=0.24, mats=None)
 
 
 def movel_lavatorio_pousar(nome="T1_movel_lavatorio", largura=0.90, prof=0.50, base=0.45, topo=0.90, mats=None,
-                           cuba_d=0.40, cuba_h=0.13, cuba_x=0.0):
+                           cuba_d=0.40, cuba_h=0.13, cuba_x=0.0, torneira=True):
     """Wall-hung walnut vanity with a honed travertine top and a round vessel basin (t1_w_movel 0,90 × 0,50, from
     0,45 to 0,90): a carcass with one full-width drawer whose front stops 20 mm under the top (the finger pull, no
-    handle), a 3 cm travertine top, a matt white ceramic bowl Ø 0,40 × 0,13 on it (rim ≈ 1,03) and a tall brushed-brass
-    deck mixer beside it. Origin: floor centre on the wall plane (+y = wall), front −y."""
+    handle), a 3 cm travertine top, a matt white ceramic bowl Ø 0,40 × 0,13 on it (rim ≈ 1,03) and (torneira=True) a
+    tall brushed-brass deck mixer beside it — the T1 scene now uses a wall spout centred over the bowl instead (user
+    2026-12-08: «há um placement um pouco mais aesthetic?»). Origin: floor centre on the wall plane (+y = wall),
+    front −y."""
     m = mats or mats_t1()
     mad = m["nogueira_t1"]
     partes = []
@@ -584,10 +586,11 @@ def movel_lavatorio_pousar(nome="T1_movel_lavatorio", largura=0.90, prof=0.50, b
     partes.append(ralo)
     # a tall deck mixer beside the bowl, its spout over the bowl's centre (a wall spout at ≈ 1,15 would stand in the
     # round mirror, whose bottom is at 1,00–1,10)
-    tn = torneira_bancada_alta(nome + "_torneira", alcance=rc + 0.07, mats=m)
-    tn.location = (cuba_x + rc + 0.07, yc, topo)
-    tn.rotation_euler.z = math.radians(-90)
-    partes.append(tn)
+    if torneira:
+        tn = torneira_bancada_alta(nome + "_torneira", alcance=rc + 0.07, mats=m)
+        tn.location = (cuba_x + rc + 0.07, yc, topo)
+        tn.rotation_euler.z = math.radians(-90)
+        partes.append(tn)
     return G.juntar(nome, partes)
 
 

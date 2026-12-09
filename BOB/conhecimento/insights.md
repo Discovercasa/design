@@ -844,3 +844,14 @@ he answers (`metodo-construtivo.md`). Condensed 2026-10-28 (history in git).
   held edges (e.g. `G.almofada` res high enough for ≈ 15–20 mm faces; 1–2 mm felt glides under free legs), and a
   downloaded class-(a) model is a valid placement once retextured with our materials. Status: **aplicado** in the
   method doc `design/07-realismo-digital.md` §12.10.
+- **2026-12-08** — (i) A vessel basin on a 0,50-deep top leaves no room for a deck mixer centred behind it (Ø 0,40
+  bowl): use a wall spout centred over the bowl and keep the mirror bottom ≥ ~8 cm above the spout rosette (T1 WC: spout
+  axis 1,165, mirror raised to 1,25–1,95). Source: user's question on the T1 basin tap. Status: **aplicado** (T1 render,
+  `Apartamentos Senhora da Hora/docs/estado.md`).
+- **2026-12-08** — (ii) A walk-in shower's side glass should run the tray's full depth, and both panels stand on the tray
+  edge (not on the floor beside it, not hanging); the stabiliser bar crosses at the front over the entry, never at
+  mid-depth beside the rain head (it reads as the shower arm). Source: user's note «uma parte do vidro … não está bem
+  placed». Status: **aplicado** (T1; T3 when next rendered).
+- **2026-12-08** — (iii) Appliances shown as context in renders must be real fronts (control strip, handle, window, frame
+  print): flat black slabs read as holes. Build them from a maker's published size (oven 595 × 594 × 548, compact 455
+  high). Source: user's «fornos ou eletrodomésticos estão super mal». Status: **aplicado** (`cozinha_cq.py`, T1 and T2).

@@ -7,13 +7,13 @@ scene function takes (sc, R) — R is the render_peca module — and returns its
 import math
 
 import bpy
-from mathutils import Vector
 
 from . import geometria as G
 from . import materiais as M
 from . import pecas_cq as P
 from . import decoracao_cq as D
 from . import casa_banho_cq as W
+from . import cozinha_cq as K
 from . import divisoes_cq as V
 from . import pecas_mq as Q
 from . import pecas_t1 as T
@@ -83,13 +83,16 @@ def cena_t1_sala(sc, R):
     # 20 mm travertine top, black glass hob, steel undermount sink with a brass tap, wall units with a light line,
     # the fridge column
     escuro = M.simples("contexto_rodape_escuro", "#2A2420", rug=0.6)
-    vidro_preto = M.simples("contexto_vidro_preto", "#0D0D0E", rug=0.08)
     bloco("bancada_a_plinto", 0.52, 2.60, 0.10, -2.04, -2.0, 0.0, escuro, 0.002)
     bloco("bancada_b_plinto", 1.35, 0.52, 0.10, -1.025, -3.04, 0.0, escuro, 0.002)
     bloco("bancada_a_caixa", 0.58, 2.60, 0.78, -2.01, -2.0, 0.10, nog, 0.002)
     bloco("bancada_b_caixa", 1.35, 0.58, 0.78, -1.025, -3.01, 0.10, nog, 0.002)
-    for i in range(3):                               # bancada_a: three 0,666 fronts facing +X (Y −0,7…−2,7)
-        bloco(f"bancada_a_frente{i}", 0.02, 0.663, 0.76, -1.71, -0.7 - 0.333 - 0.666 * i, 0.10, nog, 0.002)
+    # bancada_a, fronts facing +X (Y −0,7…−2,7): a 0,75 door, the 60 cm oven under the hob (mobiliario t1_k_bancada_a:
+    # «placa, forno e máquina de lavar loiça»; the first renders had only three plain fronts) over a drawer, a 0,65 door
+    for k, (y0, y1) in enumerate(((-0.70, -1.45), (-2.05, -2.70))):
+        bloco(f"bancada_a_frente{k}", 0.02, abs(y1 - y0) - 0.003, 0.76, -1.71, (y0 + y1) / 2, 0.10, nog, 0.002)
+    bloco("bancada_a_gaveta_forno", 0.02, 0.597, 0.15, -1.71, -1.75, 0.10, nog, 0.002)
+    _pos(K.forno_encastrar(nome="T1_forno", mats=m), -1.72, -1.75, 0.265, 90)
     for i in range(2):                               # bancada_b: two 0,675 fronts facing +Y (X −1,7…−0,35)
         bloco(f"bancada_b_frente{i}", 0.672, 0.02, 0.76, -1.7 + 0.3375 + 0.675 * i, -2.71, 0.10, nog, 0.002)
     bloco("tampo_a", 0.62, 2.60, 0.02, -1.99, -2.0, 0.88, m["travertino"], 0.002)
@@ -99,15 +102,17 @@ def cena_t1_sala(sc, R):
     for nome, w, d, x, y in (("e", 0.008, 0.38, -1.546, -3.0), ("d", 0.008, 0.38, -1.054, -3.0),
                              ("f", 0.50, 0.008, -1.30, -3.186), ("t", 0.50, 0.008, -1.30, -2.814)):
         bloco(f"lava_{nome}", w, d, 0.20, x, y, 0.68, inox, 0.002)
-    t = G.tubo("contexto_torneira", [Vector((-1.30, -3.24, 0.90)), Vector((-1.30, -3.24, 1.20)),
-                                      Vector((-1.30, -3.19, 1.24)), Vector((-1.30, -3.09, 1.22)),
-                                      Vector((-1.30, -3.05, 1.12))], 0.011, res=4)
-    M.aplicar(t, lat)
-    bloco("placa", 0.50, 0.60, 0.005, -2.0, -1.75, 0.90, vidro_preto, 0.004)
+    # the brushed-brass gooseneck mixer behind the sink (user 2026-12-08: «as torneiras … estão horríveis») and the
+    # 60 cm frameless hob, controls towards the cook (+X)
+    _pos(K.torneira_cozinha(nome="T1_torneira_cozinha", alcance=0.22, mat=lat, mats=m), -1.30, -3.24, 0.90, 180)
+    _pos(K.placa_inducao(nome="T1_placa", largura=0.60, prof=0.50, mats=m), -2.0, -1.75, 0.90, 90)
     bloco("suspenso", 0.35, 2.30, 0.80, -2.125, -2.15, 1.45, nog, 0.002)
     bloco("suspenso_led", 0.012, 2.20, 0.006, -1.97, -2.15, 1.444, m["led_quente"], 0.002)
     P._luz("contexto_luz_cozinha", "AREA", 45, (-1.99, -2.15, 1.44), (0.05, 2.20), rot=(math.pi, 0, 0))
-    bloco("frigorifico", 0.598, 0.60, 2.40, -0.05, -3.0, 0.0, nog, 0.002)
+    bloco("frigorifico", 0.598, 0.60, 2.30, -0.05, -3.0, 0.10, nog, 0.002)    # on the recessed plinth, 3 mm gaps
+    bloco("frigorifico_plinto", 0.598, 0.52, 0.10, -0.05, -3.04, 0.0, escuro, 0.002)
+    for k, z in enumerate((0.822, 1.877)):
+        bloco(f"frigorifico_junta{k}", 0.596, 0.004, 0.003, -0.05, -2.699, z, escuro, 0.0005)
     _pos(T.prateleira_cozinha(mats=m), -1.15, -3.3, 0.0, 180)
     _pos(T.loica_prateleira(mats=m), -1.15, -3.3, 1.55, 180)
     _pos(D.tabua_cortar(nome="T1_tabua_cortar", mats=m), -2.12, -1.15, 0.90, 90)
@@ -242,7 +247,7 @@ def cena_t1_wc(sc, R):
     pw.location.x, pw.location.y = -1.45 + 0.09, -0.425
     M.aplicar(pw, cal)
     _pos(W.sanita_suspensa(nome="T1_sanita", mats=m), -1.27, -0.425, 0.0, 90)
-    lv = _pos(T.movel_lavatorio_pousar(mats=m), -0.25, 1.25, 0.0, 0)
+    lv = _pos(T.movel_lavatorio_pousar(mats=m, torneira=False), -0.25, 1.25, 0.0, 0)
     for o, (x, y) in ((W.doseador(nome="T1_doseador", mats=m), (-0.33, -0.36)),
                       (W.frasco_ambar(nome="T1_frasco_ambar", mats=m), (-0.38, -0.24)),
                       (W.tabuleiro_travertino(nome="T1_saboneteira", mats=m), (0.31, -0.41))):
@@ -251,14 +256,23 @@ def cena_t1_wc(sc, R):
     sc_, _ = D._importar("potted_plant_04", "T1_suculenta")
     sc_.parent = lv
     sc_.location = (-0.33, -0.09, 0.90)
-    _pos(W.espelho_retroiluminado(nome="T1_espelho_wc", largura=0.70, altura=0.70, raio=0.35, base=1.10, mats=m),
+    # the basin mixer on the wall, centred over the bowl (spout axis 1,165, outlet ≈ 0,11 over the rim, landing 3 cm
+    # behind the bowl's centre), lever on the right; the round mirror raised 15 cm to clear it (user 2026-12-08: «a
+    # torneira é suposto estar neste sítio ou há um placement um pouco mais aesthetic?» — a deck mixer centred behind
+    # the Ø 0,40 bowl does not fit the 0,50 top)
+    _pos(W.torneira_parede(nome="T1_torneira_lavatorio", bica=0.20, mats=m), -0.25, 1.25, 1.165)
+    _pos(W.espelho_retroiluminado(nome="T1_espelho_wc", largura=0.70, altura=0.70, raio=0.35, base=1.25, mats=m),
          -0.25, 1.25, 0.0, 0)
     _pos(W.base_duche(nome="T1_base_duche", largura=1.20, prof=1.10, mats=Q.com(m, resina="microcimento_areia")),
          0.90, 0.70)
-    _pos(W.resguardo_vidro(nome="T1_resguardo1", largura=0.80, altura=2.00, base=0.02, parede="dir", barra=-1.21,
-                           mats=m), 0.29, 0.85, 0.0, 90)
+    # the side glass runs the tray's full depth (1,10, was 0,80 and stopped 30 cm short of the front corner, leaving
+    # a slot by the vanity), both panels stand ON the tray edge (they hung 2 cm over the floor just outside it), and the
+    # stabiliser rail crosses at the front over the 0,60 entry, capping the front glass — it ran at mid-depth beside
+    # the rain head and read as the shower arm (user 2026-12-08: «uma parte do vidro que não está bem placed»)
+    _pos(W.resguardo_vidro(nome="T1_resguardo1", largura=1.10, altura=2.00, base=0.02, parede="dir", barra=-1.195,
+                           barra_pos=0.015, barra_alt=-0.012, mats=m), 0.305, 0.70, 0.0, 90)
     _pos(W.resguardo_vidro(nome="T1_resguardo2", largura=0.60, altura=2.00, base=0.02, parede="dir", barra=0,
-                           mats=m), 1.20, 0.14, 0.0, 0)
+                           mats=m), 1.20, 0.155, 0.0, 0)
     _pos(W.chuveiro_conjunto(nome="T1_chuveiro", mats=m), 1.50, 0.75, 0.0, -90)
     _pos(T.banheira_oval(mats=m), 0.65, -0.875)
     _pos(T.torneira_chao(mats=m), 0.02, -0.40)

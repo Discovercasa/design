@@ -679,12 +679,23 @@ def ramo_seco(nome="MQ_ramo_seco", altura=0.62, semente=2, mats=None):
     return G.juntar(nome, partes)
 
 
-def jarra_ramo(nome="MQ_jarra_ramo", mats=None):
-    """Dining table: the tall narrow white vase with one dry branch."""
+def jarra_ramo(nome="MQ_jarra_ramo", h=0.34, pe=0.24, mats=None):
+    """Dining table: the tall narrow white vase with one dry branch standing in its mouth. The stem leans and bends, so
+    its foot is set `pe` up inside the neck and the branch shifted until the stem crosses the mouth on its axis (the
+    first render had the foot on the axis at 0,20 and the stem 2–3 cm off it at the mouth: it came out through the
+    shoulder — user 2026-12-08: «o ramo está a entrar pelo meio da jarra e não pela abertura»)."""
     mats = mats or mats_mq()
-    j = jarra_alta(nome + "_jarra", mats=mats)
+    j = jarra_alta(nome + "_jarra", h=h, mats=mats)
     r = ramo_seco(nome + "_ramo", mats=mats)
-    r.location.z = 0.20
+    haste = next(o for o in r.children if o.name.endswith("_haste"))
+    pts = [p.co for p in haste.data.splines[0].points]
+    alvo, cx, cy = h - pe, 0.0, 0.0
+    for a, b in zip(pts, pts[1:]):
+        if a.z <= alvo <= b.z:
+            t = (alvo - a.z) / (b.z - a.z)
+            cx, cy = a.x + t * (b.x - a.x), a.y + t * (b.y - a.y)
+            break
+    r.location = (-cx, -cy, pe)
     return G.juntar(nome, [j, r])
 
 

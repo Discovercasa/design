@@ -37,6 +37,14 @@ estilo não encaixar com o outro».
 - [TEC] Respect the grain direction and the logic of the veneer or finish.
 - [TEC] No doors that look like plates with no thickness or no way to open.
 - [TEC] Consistent alignment, continuity and spacing between modules.
+- [TEC] Kitchen mixer anatomy (2026-12-08, `ferramentas/biblioteca/cozinha_cq.py`): single-lever gooseneck, foot
+  Ø 0,058, body Ø 0,048 × 0,15 with side lever, Ø 24 mm spout in one smooth arc, spray head with aerator; about
+  0,058 × 0,26 × 0,40, outlet ≈ 0,23 above the top. A tap that is a stack of cylinders reads «horrível» (user).
+- [TEC] Built-in oven front (after a 595 × 594 × 548 maker size, cavity 357 × 480): 95 mm control strip (display, touch
+  icons, steel ring), coated-glass door with a grey frame print round a deeper black window, Ø 19 mm steel bar handle
+  3,8 cm off the glass; compact oven/microwave of the same line 455 high; set in the column with the glass ≈ flush and
+  3 mm shadow gaps. Induction hob 0,60 or 0,75 × 0,50 × 0,006, frameless black glass with printed zones and slider.
+  A flat black slab reads as a hole.
 
 ## 8.4 Beds and bedding
 - [TEC] Frame, headboard, base, feet and real thicknesses.

@@ -361,10 +361,12 @@ def espelho_retroiluminado(nome="CQ_espelho", largura=0.60, altura=0.80, raio=0.
 
 
 def resguardo_vidro(nome="CQ_resguardo", largura=0.80, altura=2.00, base=0.0, parede="dir", barra=-0.90, esp=0.008,
-                    mats=None):
+                    mats=None, barra_pos=0.10, barra_alt=0.06):
     """Fixed extra-clear glass screen, 8 mm (T3 p_w1_resguardo 0,80 × 2,00 on the tray; wc2 0,70 × 1,45 on the bath),
     a brushed aged-brass wall profile and a Ø 0,016 stabiliser bar from its top to the wall behind (`barra`: signed
-    length along y; 0 = none). parede: the end fixed to the wall, "dir" (+x) or "esq" (−x). Origin: floor centre under
+    length along y; 0 = none), `barra_pos` in from the free end and `barra_alt` under the top (negative: above it, a
+    rail capping a second glass). parede: the end fixed to the wall, "dir" (+x) or "esq" (−x); the U profile's outer
+    face is the glass end, on the wall (it stood 1,6 cm into the wall until 2026-12-08). Origin: floor centre under
     the glass; `base` lifts it (tray 0,02, bath rim 0,55)."""
     m = mats_wc(mats)
     s = 1 if parede == "dir" else -1
@@ -372,12 +374,12 @@ def resguardo_vidro(nome="CQ_resguardo", largura=0.80, altura=2.00, base=0.0, pa
     v.location.z += base
     M.aplicar(v, m["vidro_extra"])
     pf = G.prisma_arredondado(nome + "_perfil", 0.02, 0.026, altura, 0.002, 0.0015)
-    pf.location.x = s * (largura / 2 + 0.006)
+    pf.location.x = s * (largura / 2 - 0.01)
     pf.location.z += base
     M.aplicar(pf, m["latao_v"])
     partes = [v, pf]
     if barra:
-        x, zb = -s * (largura / 2 - 0.10), base + altura - 0.06
+        x, zb = -s * (largura / 2 - barra_pos), base + altura - barra_alt
         sg = 1 if barra > 0 else -1
         bb = G.tubo(nome + "_barra", [Vector((x, 0, zb)), Vector((x, barra, zb))], 0.008, res=6)
         M.aplicar(bb, m["latao_v"]); partes.append(bb)
