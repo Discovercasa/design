@@ -119,3 +119,9 @@ linen, warm white, black matt accents, 2700 K.
 | `D.estore_rolo(largura=1.50)` | White linen roller blind, lowered a third | q2 |
 | `Q.mesa_bistro()`, `Q.cadeira_corda()` | Black metal bistro table Ø 0,60 × 0,73; black tube and natural rope chairs 0,52 × 0,48 × 0,80 | varanda |
 | `Q.planta()`, `Q.vaso_branco()` | CC0 plant scans with pale-cement pots (1,60 sala, 1,50 q1, succulent 0,18 varanda); white ceramic vases 0,22–0,30 | all |
+
+## Changes to approved pieces (2026-12-09, user's notes on the navigation test page; see `11-licoes.md` L31–L38)
+- T2 q2 rug `Q.tapete_liso()` 0,80 × 0,90 → **1,40 × 2,00**, partly under the bed; q2 wardrobe 1,40 × 0,60 × 2,40 moved into the corner against the door wall.
+- T1 bedroom wardrobe 1,60 → **1,10** × 0,60 × 2,40 (2 doors), against the north wall.
+- T3 hall: console + round mirror (approved 2026-12-04) **moved to the kitchen wall** facing the entrance; new hall rug (wool and jute, terracotta stripes, 1,10 × 0,75 × 0,012, thin flat-weave); hall–living door removed in the proposal (open passage).
+- T3 bedroom 3: bed head against the wall, bedside table + ochre lamp moved to the foot of the bed (to confirm).

@@ -291,3 +291,53 @@ Entry format:
 - Correction: the Fresnel factor is multiplied by (1 − Backfacing) — the back face is pure transparency.
 - Resulting guideline: [TEC] a solid glass pane with a mixed transparent/glossy shader takes its reflection on front
   faces only; check glass at a grazing view, not only face-on.
+
+## Navigation test page, round 1 (2026-12-09, Senhora da Hora; user verdicts on seven screenshots, registo 2026-12-09)
+
+### L31 — 2026-12-09 — T1 bedroom wardrobe pinching the bed — execution error (user verdict)
+- Verdict: «o armário tem de ser um pouco mais pequeno de forma a dar espaço para passar para aquele lado da cama.»
+- Cause: wardrobe 1,60 wide ended 7 cm from the foot of the bed; one side of the bed unreachable.
+- Guideline: [OBR] keep ≥ 0,70 clear to reach every usable side of a bed (and its foot); check wardrobe ends against the
+  bed in plan. Fix: wardrobe 1,10, against the wall (0,72 free).
+
+### L32 — 2026-12-09 — T3 door «brecha» — execution error (user verdict)
+- Verdict: «a porta tem uma brecha … se não for uma porta de correr não queria essa brecha.»
+- Cause: hinged leaf 10 mm short of a bare opening, no lining; light visible down both sides.
+- Guideline: [OBR] a hinged door has a lined frame and a stop behind the leaf (overlap), so no visible gap round it;
+  a gap is acceptable only when it is a deliberate sliding-door track.
+
+### L33 — 2026-12-09 — T3 bedroom 3 bedside table behind the bed — client preference
+- Verdict: «tem uma mesinha de cabeceira atrás da cama, coloca esta mesinha no fundo da cama e encosta a cama a parede.»
+- Guideline: [PREF] the bed's head is against the wall; never a bedside table (or anything) behind the head. Applied: table
+  at the foot, against the east wall (reading «fundo da cama» = foot; to confirm). Supersedes the 2026-12-02 «bedside table
+  back against the wall» note only for bedroom 3's layout.
+
+### L34 — 2026-12-09 — T2 doors with relief and set too deep — execution error (user verdict) + modelling lesson
+- Verdict: «o caixilho da porta parece que tem relevo no exterior e as portas no geral que estão demasiado dentro da parede, não está clean.»
+- Cause: each room scene drew reveals 0,20 deep while inner walls are 0,10: reveals stuck 10 cm into the next room.
+- Guidelines: [OBR] in the minimalist style the interior door is flush (leaf face ≈ wall face, 3 mm joints, no trims, no
+  relief). [TEC] when room scenes are joined, a scene's reveals must not be deeper than its half of the wall (0,05 for a
+  0,10 wall); check joined scenes at the thresholds.
+
+### L35 — 2026-12-09 — wardrobes against walls, rugs big and under the bed — client preference (user verdict)
+- Verdict (T2 bedroom 2): «o armário … deve estar encostado a parede ao lado da porta e o tapete ser maior, pode ficar por baixo da cama.»
+- Guideline: [OBR] a wardrobe stands against a wall (corner/next to the door), never floating short of it (0,85 gap);
+  [PREF] a bedroom rug is large enough to read as anchoring the bed and may run under the bed (a 0,80 × 0,90 rug is too small).
+
+### L36 — 2026-12-09 — T2 balcony gap again (floor at the threshold) — execution error (user verdict; second time, see L19)
+- Verdict: «a varanda tem aquele gap que eu já havia mencionado, um espaço vazio entre a varanda e a janela.»
+- Cause: no floor across the balcony door's wall thickness (0,20) — a different cause from L19 (missing parapets).
+- Guideline: [OBR] every opening down to the floor gets a floor/sill across its depth, flush with both floors; check
+  every threshold (balcony, passages) in a low close view. A user-reported defect is checked in ALL views that can show it.
+
+### L37 — 2026-12-09 — T3 hall: console and mirror facing the entrance; open passage — client preference
+- Verdict: «o espelho e aquela peça de madeira que selecionei muda para a parede da cozinha … fica de frente para quando as
+  pessoas entram em casa e a porta de acesso a sala faz espaço aberto, não existir porta ou então umas portas de correr que encaixem no design da casa.»
+- Guideline: [PREF] the console + mirror go on the wall that faces whoever enters; the hall–living opening is an open
+  passage (or sliding doors that fit the design), not a hinged door. Supersedes the placement approved 2026-12-04.
+
+### L38 — 2026-12-09 — every entrance hall gets a rug; finish changes must not read as rugs — client preference
+- Verdicts: «Falta um tapete no hall de entrada do T3»; «No chão da cozinha do T1 é um tapete ou alteraste o pavimento ?»
+- Guideline: [PREF] every entrance hall has a rug (thin, flat-weave when inside the door's swing, ≤ 8 mm); a floor-finish
+  change (kitchen porcelain vs vinyl) that reads as a rug confuses the viewer: use a visible, deliberate threshold or a
+  continuous floor (option offered to the user).

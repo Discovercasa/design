@@ -63,12 +63,21 @@ def caixa_furada(nome, sx, sy, sz, x, y, z0, mat, furo, bisel=0.002):
     return o
 
 
-def parede(R, sc, nome, eixo, fixo, a0, a1, vaos, fora, cal, esp=0.20, teto=TETO, folha=None, puxador=None):
+def parede(R, sc, nome, eixo, fixo, a0, a1, vaos, fora, cal, esp=0.20, teto=TETO, folha=None, puxador=None,
+           piso=None):
     """A wall face from a0 to a1 along `eixo` ('x': running along X at Y = fixo; 'y': along Y at X = fixo) with openings
-    `vaos` = [(b0, b1, peitoril, verga, tipo)], tipo 'janela' (a frame, the bright outside and its daylight), 'porta'
-    (a flush closed leaf in the wall colour, black lever) or 'vao' (open); `fora` = ±1, the side away from the room on
-    the other axis, where the reveals (wall thickness `esp`) go. `folha` / `puxador`: the door leaf and lever materials
-    (default the T2 lacquer and black; the T1 has walnut leaves and brass levers)."""
+    `vaos` = [(b0, b1, peitoril, verga, tipo[, fundo])], tipo 'janela' (a frame, the bright outside and its daylight),
+    'porta' (a flush closed leaf in the wall colour, black lever) or 'vao' (open); `fora` = ±1, the side away from the
+    room on the other axis, where the reveals (wall thickness `esp`) go. `folha` / `puxador`: the door leaf and lever
+    materials (default the T2 lacquer and black; the T1 has walnut leaves and brass levers).
+    `fundo` (default `esp`): how deep this opening's reveals go. An inner wall's door or passage takes HALF the wall
+    (0,05 of a 0,10 wall): the room on the other side closes the other half, so no scene's reveals stick out into its
+    neighbour when the navigation page puts the rooms together (user 2026-12-09: «o caixilho da porta parece que tem
+    relevo no exterior e as portas … estão demasiado dentro da parede»); 0 = the neighbour draws this opening (leaf,
+    reveals, floor) and this face keeps only the wall above it. The leaf stands 2 mm behind the wall face (flush).
+    Openings down to the floor get a floor strip across their depth — the room's floor, or a stone sill under a balcony
+    door (user 2026-12-09: «um espaço vazio entre a varanda e a janela») — 0,5 mm below the floor, so the scene's own
+    floor covers it in the renders."""
     rot_face = (R90, 0, 0) if eixo == "x" else (R90, 0, R90)
     rot_ombr = (R90, 0, R90) if eixo == "x" else (R90, 0, 0)
 
@@ -82,22 +91,32 @@ def parede(R, sc, nome, eixo, fixo, a0, a1, vaos, fora, cal, esp=0.20, teto=TETO
     preto = puxador or Q.mats_mq()["preto"]
     caixilho = M.simples("contexto_caixilho", "#E6E1D8", rug=0.35)
     ini = a0
-    for k, (b0, b1, pe, ve, tipo) in enumerate(sorted(vaos)):
+    for k, v in enumerate(sorted(vaos)):
+        b0, b1, pe, ve, tipo = v[:5]
+        esp_v = v[5] if len(v) > 5 else esp
         if b0 > ini + 1e-4:
             R.plano(f"{nome}_{k}a", b0 - ini, teto, cal, loc=pos((ini + b0) / 2, fixo, teto / 2), rot=rot_face)
         w, c = b1 - b0, (b0 + b1) / 2
         R.plano(f"{nome}_{k}verga", w, teto - ve, cal, loc=pos(c, fixo, (ve + teto) / 2), rot=rot_face)
         if pe > 0:
             R.plano(f"{nome}_{k}peitoril", w, pe, cal, loc=pos(c, fixo, pe / 2), rot=rot_face)
-            sx, sy = tam(w, esp)
-            R.plano(f"{nome}_{k}soleira", sx, sy, cal, loc=pos(c, fixo + fora * esp / 2, pe))
+        if esp_v < 0.01:                     # the room on the other side draws this opening
+            ini = b1
+            continue
+        if pe > 0:
+            sx, sy = tam(w, esp_v)
+            R.plano(f"{nome}_{k}soleira", sx, sy, cal, loc=pos(c, fixo + fora * esp_v / 2, pe))
+        else:
+            m_chao = M.simples("soleira_pedra", "#D6CEC1", rug=0.45) if tipo == "janela" else (piso or cal)
+            sx, sy = tam(w, esp_v)
+            R.plano(f"{nome}_{k}chao_vao", sx, sy, m_chao, loc=pos(c, fixo + fora * esp_v / 2, -0.0005))
         for s, bb in ((-1, b0), (1, b1)):
-            R.plano(f"{nome}_{k}ombreira{s}", esp, ve - pe, cal, loc=pos(bb, fixo + fora * esp / 2, (pe + ve) / 2),
+            R.plano(f"{nome}_{k}ombreira{s}", esp_v, ve - pe, cal, loc=pos(bb, fixo + fora * esp_v / 2, (pe + ve) / 2),
                     rot=rot_ombr)
-        sx, sy = tam(w, esp)
-        R.plano(f"{nome}_{k}teto_vao", sx, sy, cal, loc=pos(c, fixo + fora * esp / 2, ve), rot=(math.pi, 0, 0))
+        sx, sy = tam(w, esp_v)
+        R.plano(f"{nome}_{k}teto_vao", sx, sy, cal, loc=pos(c, fixo + fora * esp_v / 2, ve), rot=(math.pi, 0, 0))
         if tipo == "janela":
-            yj = fixo + fora * esp * 0.6
+            yj = fixo + fora * esp_v * 0.6
             for nb, ao, al, aa, z0 in (("topo", w, 0.05, c, ve - 0.05), ("base", w, 0.05, c, pe),
                                        ("esq", 0.05, ve - pe, b0 + 0.025, pe), ("dir", 0.05, ve - pe, b1 - 0.025, pe)) + \
                     ((("meio", 0.04, ve - pe, c, pe),) if w > 1.1 else ()):
@@ -113,11 +132,13 @@ def parede(R, sc, nome, eixo, fixo, a0, a1, vaos, fora, cal, esp=0.20, teto=TETO
             lo.location = pos(c, fixo + fora * 0.05, (pe + ve) / 2)
             lo.rotation_euler = ((-fora * R90, 0, 0) if eixo == "x" else (0, fora * R90, 0))
         elif tipo == "porta":
-            sx_, sy_ = tam(w - 0.006, 0.04)
-            bloco(f"{nome}_{k}_folha", sx_, sy_, ve - 0.006, *pos(c, fixo + fora * 0.025, 0)[:2], 0.003, lac, 0.002)
+            fl = min(0.04, esp_v - 0.006)    # the leaf, flush: its face 2 mm behind the wall face, 3 mm joints
+            sx_, sy_ = tam(w - 0.006, fl)
+            bloco(f"{nome}_{k}_folha", sx_, sy_, ve - 0.006, *pos(c, fixo + fora * (0.002 + fl / 2), 0)[:2], 0.003, lac,
+                  0.002)
             # a slim black lever on the room side, 1,02 up, near the leading edge
             a_m = b1 - 0.07
-            p0, p1, p2 = (Vector(pos(a_m, fixo + fora * 0.004, 1.02)), Vector(pos(a_m, fixo - fora * 0.05, 1.02)),
+            p0, p1, p2 = (Vector(pos(a_m, fixo + fora * 0.002, 1.02)), Vector(pos(a_m, fixo - fora * 0.05, 1.02)),
                           Vector(pos(a_m - 0.12, fixo - fora * 0.05, 1.02)))
             t = G.tubo(f"contexto_{nome}_{k}_puxador", [p0, p1, p2], 0.008, res=4)
             M.aplicar(t, preto)
@@ -136,7 +157,7 @@ def casca(R, sc, x0, x1, y0, y1, vaos=None, forca_ceu=0.25, fill=40, teto=TETO, 
     cx, cy, w, d = (x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0
     R.plano("piso", w + 0.5, d + 0.5, piso, loc=(cx, cy, 0))
     R.plano("teto", w + 0.5, d + 0.5, teto_mat or cal, loc=(cx, cy, teto), rot=(math.pi, 0, 0))
-    kw = dict(teto=teto, folha=folha, puxador=puxador)
+    kw = dict(teto=teto, folha=folha, puxador=puxador, piso=piso)
     parede(R, sc, "parede_n", "x", y1, x0, x1, vaos.get("n", []), 1, cal, **kw)
     parede(R, sc, "parede_s", "x", y0, x0, x1, vaos.get("s", []), -1, cal, **kw)
     parede(R, sc, "parede_e", "y", x1, y0, y1, vaos.get("e", []), 1, cal, **kw)
@@ -205,7 +226,7 @@ def cena_mq_sala(sc, R):
     casca(R, sc, -1.95, 2.0, -3.3, 3.3, {
         "s": [(-1.3, 0.3, 0.9, 2.2, "janela")],
         "e": [(1.0, 2.4, 1.05, 2.2, "janela"), (-3.0, -1.7, 0.9, 2.2, "janela")],
-        "w": [(1.35, 2.95, 0.0, 2.1, "vao")],
+        "w": [(1.35, 2.95, 0.0, 2.1, "vao", 0.05)],
     }, fill=70)
     anexo(R, "y", -1.95, 1.35, 2.95, -1, prof=1.4)
     # kitchen (context — hub joinery): oak columns, lacquered run with a sand stone top, wall unit with its light line
@@ -304,9 +325,9 @@ def cena_mq_hall(sc, R):
     q = Q.mats_mq()
     casca(R, sc, -1.95, 1.95, -1.05, 1.10, {
         "n": [(0.6, 1.5, 0.0, 2.1, "porta")],
-        "s": [(-1.55, -0.75, 0.0, 2.05, "porta"), (0.2, 1.0, 0.0, 2.05, "porta")],
-        "w": [(-0.75, -0.1, 0.0, 2.05, "porta")],
-        "e": [(-0.85, 0.75, 0.0, 2.1, "vao")],
+        "s": [(-1.55, -0.75, 0.0, 2.05, "porta", 0.05), (0.2, 1.0, 0.0, 2.05, "porta", 0.05)],
+        "w": [(-0.75, -0.1, 0.0, 2.05, "porta", 0.05)],
+        "e": [(-0.85, 0.75, 0.0, 2.1, "vao", 0.05)],
     }, forca_ceu=0.1, fill=25)
     anexo(R, "y", 1.95, -0.85, 0.75, 1, prof=1.8)
     ld = bpy.data.lights.new("contexto_luz_sala", "AREA")
@@ -346,7 +367,7 @@ def cena_mq_wc(sc, R):
                ceramica_areia="ceramica_mq")
     piso = M.ladrilho("MQ_gres_60_cinza_areia", "brushed_concrete", 1.37, 0.6, 0.6, plano="xy", tinta="#C2B8A8",
                       rug_mult=0.5, rug_add=0.35, normal=0.4, cor_junta="#B1A797")
-    casca(R, sc, -1.0, 0.95, -1.05, 1.10, {"e": [(-0.75, -0.1, 0.0, 2.05, "porta")]}, forca_ceu=0.03, fill=45,
+    casca(R, sc, -1.0, 0.95, -1.05, 1.10, {"e": [(-0.75, -0.1, 0.0, 2.05, "porta", 0.05)]}, forca_ceu=0.03, fill=45,
           piso=piso)
     mc = q["microcimento"]
     R.plano("microcimento_w", 1.20, TETO, mc, loc=(-0.998, 0.50, TETO / 2), rot=(R90, 0, R90))
@@ -393,7 +414,7 @@ def cena_mq_q1(sc, R):
     bird-of-paradise plant, the cream wool rug, linen curtains on the balcony door; the flush wardrobe (context)."""
     q = Q.mats_mq()
     casca(R, sc, -1.75, 1.70, -2.2, 2.15, {
-        "n": [(0.7, 1.5, 0.0, 2.05, "porta")],
+        "n": [(0.7, 1.5, 0.0, 2.05, "porta", 0.05)],
         "s": [(-0.75, 0.85, 0.0, 2.2, "janela")],
     }, fill=40)
     roupeiro("roupeiro_q1", 2.40, 0.60, -0.55, 1.85, 0.0, 4, q)
@@ -437,10 +458,12 @@ def cena_mq_q2(sc, R):
     roller blind; the lacquered wardrobe (context)."""
     q = Q.mats_mq()
     casca(R, sc, -1.20, 1.20, -2.2, 2.15, {
-        "n": [(-0.55, 0.25, 0.0, 2.05, "porta")],
+        "n": [(-0.55, 0.25, 0.0, 2.05, "porta", 0.05)],
         "s": [(-0.75, 0.65, 0.9, 2.2, "janela")],
     }, fill=35)
-    roupeiro("roupeiro_q2", 1.40, 0.60, 0.90, 0.60, math.radians(-90), 3, q)
+    # the wardrobe in the corner against the door wall and the east wall (Y 0,75–2,15), not floating 0,85 short of it
+    # (user 2026-12-09: «o armário deste quarto deve estar encostado à parede ao lado da porta»)
+    roupeiro("roupeiro_q2", 1.40, 0.60, 0.90, 1.45, math.radians(-90), 3, q)
     col = (0.90, 2.00)
     cama_xy = (-0.72, 0.22)
     _pos(Q.cama_plataforma("MQ_cama_solteiro", colchao=col, mats=q, lencol="lencol_areia"), *cama_xy)
@@ -463,7 +486,9 @@ def cena_mq_q2(sc, R):
         _pos(V.livro_em_pe(f"MQ_livro_pe{k}", altura=h, prof=0.17, espessura=e, capa=capa, mats=q), x, -2.09, 1.325, 180)
     _pos(D.livro("MQ_livro_deitado", 0.24, 0.17, 0.035, "capa_cinza", q), 1.05, -2.09, 1.325, 2)
     _pos(Q.vaso_branco("ceramic_vase_02", "MQ_vaso_prateleira", 0.22), 1.0, -2.08, 1.725)
-    _pos(Q.tapete_liso("MQ_tapete_q2", 0.80, 0.90, "la_lisa", mats=q), 0.20, -0.60)
+    # a bigger rug, 1,40 × 2,00, partly under the bed (X −0,95…0,45, Y −0,90…1,10) — it was 0,80 × 0,90 (user
+    # 2026-12-09: «o tapete ser maior, pode ficar por baixo da cama o tapete/carpete»)
+    _pos(Q.tapete_liso("MQ_tapete_q2", 1.40, 2.00, "la_lisa", mats=q), -0.25, 0.10)
     _pos(D.estore_rolo("MQ_estore_q2", largura=1.50, altura_janela=1.30, descido=0.33, mats=q), -0.05, -2.165, 2.28,
          180)
     return [

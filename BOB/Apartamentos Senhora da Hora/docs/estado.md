@@ -16,8 +16,52 @@ and the 3 apartments to try a navigation and decide changes (building → apartm
   scene → light GLB: object-mapped/procedural finishes baked to one diffuse atlas ≤ 2048 px, pieces decimated to ≤ 3000
   tris, joined per material, ceilings apart, plan axes); `posicoes_pecas.py` (plan coordinates of each loose piece of a
   close-up scene).
-- Pending: user's feedback on the test navigation; full light bake later (stage 5); outer walls of T2/T1 are derived
-  from the plans, to check against the facade grid.
+- Pending: user's feedback on the test navigation (round 1 below); full light bake later (stage 5); outer walls of T2/T1
+  are derived from the plans, to check against the facade grid.
+
+### User notes, round 1 (2026-12-09; verbatim in the registo, entry 2026-12-09 «round 1»; plan coordinates x along the building, z depth, metres)
+1. **T1 bedroom — wardrobe too big, nobody could pass to the bed's east side.** It was 1,60 × 0,60 × 2,40 at x 7,00–7,60,
+   z 0,15–1,75, its end 7 cm from the foot of the bed (z 1,82). Now 1,10 × 0,60 × 2,40 (2 doors), against the north wall,
+   z 0,00–1,10: 0,72 free to the foot of the bed (`cenas_t1.py`; mobiliario `t1_q_roupeiro`).
+2. **T3 door «brecha»** (the user asked whether it is a sliding door; if not, no gap). It is NOT sliding: the hinged leaf
+   stood 10 mm short of a bare opening with no lining, so light showed down both sides. Every T3 door now has a lined
+   frame (20 mm jambs and head across the wall thickness, 12 mm stop behind the leaf, overlap 12 mm, 3 mm joints, trims
+   on both faces; `apartamento_real.py porta()`).
+3. **T3 bedroom 3**: bed head on the north wall (z 3,315–5,375, x 5,80–6,75; the 15 mm behind it is the door trim's
+   thickness); the bedside table with the ochre lamp moved to the FOOT of the bed, against the east wall, front to the
+   room (x 6,35–6,75, z 5,40–5,85); the two framed watercolours re-centred over the bed (z ≈ 4,12 / 4,52).
+   **To confirm with the user**: «no fundo da cama» read as «at the foot of the bed» (the other reading: beside the head,
+   on the bed's free west side).
+4. **T2 doors — relief frame and leaf too deep in the wall («não está clean»).** Cause: every room scene drew its door
+   reveals 0,20 deep while the inner walls are 0,10, so each room's reveals stuck 10 cm into the neighbouring room. Now each
+   room draws inner-wall openings only to mid-wall (0,05); the leaf is flush (face 2 mm behind the wall face, 3 mm joints,
+   no trims, the minimalist flush door); the open passage hall–living gets the same. Tool: `cenas_mq.py parede()/casca()`
+   (per-opening reveal depth, flush leaf, floor strip across openings). Same fix for the T1's inner doors.
+5. **T2 bedroom 2**: the 3-door wardrobe 1,40 × 0,60 × 2,40 floated 0,85 short of the door wall; now in the corner against
+   the door wall and the east wall (x 5,35–5,95, z 2,25–3,65). Rug 0,80 × 0,90 → 1,40 × 2,00, partly under the single bed
+   (x 3,80–5,20, z 3,30–5,30).
+6. **T2 balcony gap** (the one the user reported 2026-12-01, L19, came back in the real interior): the master bedroom's
+   balcony door had no floor across the wall thickness (z 6,60–6,80). Now a light stone sill (#D6CEC1) fills the opening's
+   depth, meeting the balcony tiles at z 6,80; every opening down to the floor (doors, passages) gets a floor strip across
+   its depth, so no floor gaps between rooms.
+7. **T3 hall**: the walnut wall-hung console (travertine top, 0,75 × 0,35, 0,72–0,86) and the round brass-ringed mirror
+   Ø 0,70 moved to the kitchen wall (I8, hall face z 2,45), x 7,95–8,70, facing whoever enters (olive-twig vase and key bowl
+   with them). The hall–living-room door (wall I9a, z 1,45–2,25) is an **open passage without a door** in the proposal
+   (plantas.json: I9a kept for «Estado atual», mode cur; new I9ap mode pro, k open, head 2,05). The user offered «ou então
+   umas portas de correr»: we chose the open passage (cleaner, lets the living room's light into the hall); a sliding door
+   that fits the house's design stays as the alternative.
+8. **Question: T1 kitchen floor, rug or changed pavement?** It is the floor: style contemporâneo quente
+   (`dados/estilos.json`) has travertine-look porcelain 120 × 60 in the kitchen (60 × 60 in the bathrooms) and oak-look vinyl
+   elsewhere; the change at the kitchen edge reads like a rug in the dollhouse view. Offered: continuous vinyl if preferred.
+9. **T3 hall rug** (missing): new `p_h_tapete`, wool-and-jute with terracotta stripes (the corridor runner's family),
+   1,10 × 0,75 × 0,012, x 7,15–8,25, z 1,20–1,95, clear of the entrance wardrobe. It lies inside the entrance door's swing:
+   must be a thin flat-weave rug (≤ 8 mm).
+- Data edited locally (git-ignored): `dados/plantas.json` (I9a/I9ap), `dados/mobiliario.json` (the boxes above + a `_notas`
+  entry «2026-12-09_navegacao»).
+- **Open**: (a) bedside table «no fundo da cama» (foot vs beside the head); (b) open passage vs sliding door hall–living;
+  (c) T1 kitchen floor, continuous vinyl or keep the porcelain; (d) the hub-upload of the page («link por favor», offered,
+  unanswered); (e) the I9ap opening: check on site / with the engineer whether I9a is structural (see the earlier open
+  item on the kitchen opening I9p, «needs an engineer»).
 
 ## ▶ Review round 1 answers applied (2026-12-08, later the same day)
 The user wrote their round-1 notes on the review pages («já escrevi as minhas mudanças nos artifactos de review»); all

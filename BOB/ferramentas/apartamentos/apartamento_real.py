@@ -501,27 +501,32 @@ def janela(nome, eixo, r, a, b, sill, head, perfil=0.055):
 
 
 def porta(nome, eixo, r, a, b, head, tipo, ext):
-    """A lacquered leaf, closed, in its frame (trims on both faces), with a brass lever; the entrance door in walnut."""
+    """A lacquered leaf, closed, in a lined frame — 20 mm jambs and head across the whole wall thickness, a 12 mm stop
+    behind the leaf, 3 mm joints, trims on both faces — with a brass lever; the entrance door in walnut. Until
+    2026-12-09 the leaf stood 10 mm short of a bare opening with no lining, a slit of light down both sides (user: «a
+    porta tem uma brecha … se não for uma porta de correr não queria essa brecha»)."""
     x0, z0, x1, z1 = r
-    t = 0.04
+    t, ad, j, bt = 0.04, 0.02, 0.003, 0.012
     folha_m = MAT["nogueira"] if tipo == "entry" else MAT["lacado"]
-    if eixo == "x":
-        zc = (z0 + z1) / 2
-        caixas(f"porta_{nome}_{a}", [(a + 0.01, zc - t / 2, b - 0.01, zc + t / 2, 0.008, head - 0.005)], folha_m, COL["vaos"])
-        aros = [(a - 0.07, z0 - 0.012, a, z0, 0, head + 0.07), (b, z0 - 0.012, b + 0.07, z0, 0, head + 0.07),
-                (a - 0.07, z0 - 0.012, b + 0.07, z0, head, head + 0.07),
-                (a - 0.07, z1, a, z1 + 0.012, 0, head + 0.07), (b, z1, b + 0.07, z1 + 0.012, 0, head + 0.07),
-                (a - 0.07, z1, b + 0.07, z1 + 0.012, head, head + 0.07)]
-        pux = [(b - 0.09, zc - t / 2 - 0.06, b - 0.07, zc + t / 2 + 0.06, 1.0, 1.02)]
-    else:
-        xc = (x0 + x1) / 2
-        caixas(f"porta_{nome}_{a}", [(xc - t / 2, a + 0.01, xc + t / 2, b - 0.01, 0.008, head - 0.005)], folha_m, COL["vaos"])
-        aros = [(x0 - 0.012, a - 0.07, x0, a, 0, head + 0.07), (x0 - 0.012, b, x0, b + 0.07, 0, head + 0.07),
-                (x0 - 0.012, a - 0.07, x0, b + 0.07, head, head + 0.07),
-                (x1, a - 0.07, x1 + 0.012, a, 0, head + 0.07), (x1, b, x1 + 0.012, b + 0.07, 0, head + 0.07),
-                (x1, a - 0.07, x1 + 0.012, b + 0.07, head, head + 0.07)]
-        pux = [(xc - t / 2 - 0.06, b - 0.09, xc + t / 2 + 0.06, b - 0.07, 1.0, 1.02)]
-    caixas(f"aros_{nome}_{a}", aros, MAT["lacado"], COL["vaos"])
+    c0, c1 = (z0, z1) if eixo == "x" else (x0, x1)          # the wall's two faces
+    cc = (c0 + c1) / 2
+
+    def bx(a0, a1, k0, k1, y0, y1):                          # along the wall a0…a1, across it k0…k1
+        return (a0, k0, a1, k1, y0, y1) if eixo == "x" else (k0, a0, k1, a1, y0, y1)
+
+    caixas(f"porta_{nome}_{a}", [bx(a + ad + j, b - ad - j, cc - t / 2, cc + t / 2, 0.008, head - ad - j)], folha_m,
+           COL["vaos"])
+    forro = [bx(a, a + ad, c0, c1, 0, head), bx(b - ad, b, c0, c1, 0, head), bx(a, b, c0, c1, head - ad, head),
+             # the stop on the far side of the leaf, overlapping it 12 mm: no light through the joints
+             bx(a + ad, a + ad + 0.015, cc + t / 2, cc + t / 2 + bt, 0, head - ad),
+             bx(b - ad - 0.015, b - ad, cc + t / 2, cc + t / 2 + bt, 0, head - ad),
+             bx(a + ad, b - ad, cc + t / 2, cc + t / 2 + bt, head - ad - 0.015, head - ad)]
+    aros = [bx(a - 0.07, a, c0 - 0.012, c0, 0, head + 0.07), bx(b, b + 0.07, c0 - 0.012, c0, 0, head + 0.07),
+            bx(a - 0.07, b + 0.07, c0 - 0.012, c0, head, head + 0.07),
+            bx(a - 0.07, a, c1, c1 + 0.012, 0, head + 0.07), bx(b, b + 0.07, c1, c1 + 0.012, 0, head + 0.07),
+            bx(a - 0.07, b + 0.07, c1, c1 + 0.012, head, head + 0.07)]
+    pux = [bx(b - ad - 0.09, b - ad - 0.07, cc - t / 2 - 0.06, cc + t / 2 + 0.06, 1.0, 1.02)]
+    caixas(f"aros_{nome}_{a}", aros + forro, MAT["lacado"], COL["vaos"])
     caixas(f"puxador_{nome}_{a}", pux, MAT["latao"], COL["vaos"])
 
 
@@ -905,17 +910,21 @@ def divisoes_t3():
     por(D.estore_rolo("CQ_estore_q2", largura=1.80, altura_janela=1.35, descido=0.38, mats=md), "q2",
         -0.15, -1.65 + 0.035, 2.25, 180)
     # bedroom 3 (child): single bed on the east wall, desk under the window, cube unit and book ledges on the west wall
-    cm = por(V.cama_solteiro(mats=md), "q3", 1.0, 0.17, 0)                     # head +y: at the bedside table (z 3,75)
+    # the bed against the north wall (head at z 3,30, was 3,75 with the bedside table behind it) and the bedside table
+    # at its foot, against the east wall (user 2026-12-09: «tem uma mesinha de cabeceira atrás da cama, coloca esta
+    # mesinha no fundo da cama e encosta a cama a parede»)
+    cm = por(V.cama_solteiro(mats=md), "q3", 1.0, 0.605, 0)    # head +y at z 3,315: the door trim (x 5,80–5,87) behind it
     por(D.edredao("CQ_edredao_q3", colchao=(0.90, 2.00), topo=0.52, cai=0.20, cai_pe=0.20, parede="dir",
-                  mat="linho_salva", dobra=0.45, mats=md), "q3", 1.0, 0.17, 0)
+                  mat="linho_salva", dobra=0.45, mats=md), "q3", 1.0, 0.605, 0)
     al = P.almofada_solta("CQ_almofada_q3", 0.50, md["linho_mostarda"], semente=7, largura=0.50, altura=0.38)
     al.parent = cm
     al.location, al.rotation_euler = (0.0, 1.0 - 0.12, 0.46 + 0.17), (math.radians(72), 0, 0)
-    por(V.peluche_coelho(mats=md), "q3", 0.80, 0.70, 0.46, -60)
-    por(P.mesa_cabeceira("CQ_mesa_cabeceira_q3", altura=0.45, madeira="carvalho_claro", mats=md), "q3", 1.25, 1.45, 0)
+    por(V.peluche_coelho(mats=md), "q3", 0.80, 1.15, 0.46, -60)
+    por(P.mesa_cabeceira("CQ_mesa_cabeceira_q3", altura=0.45, madeira="carvalho_claro", mats=md), "q3", 1.275, -0.675, 0,
+        -90)                                                                  # x 6,35–6,75, z 5,40–5,85, front −x
     por(D.candeeiro_mesa("CQ_candeeiro_q3", altura=0.35, abajur_d=0.22, abajur_h=0.14, base_r=0.06, potencia=8,
-                         ceramica="ceramica_ocre", mats=md), "q3", 1.24, 1.47, 0.45)
-    for k, Y in enumerate((0.38, -0.02)):
+                         ceramica="ceramica_ocre", mats=md), "q3", 1.30, -0.72, 0.45)
+    for k, Y in enumerate((0.83, 0.43)):                                         # over the bed's middle (z 4,33)
         por(V.quadro_moldura(f"CQ_aguarela_q3_{k}", 0.30, 0.40, "aguarela", passe=0.04, mats=md), "q3", 1.475, Y, 1.15, -90)
     por(V.secretaria("CQ_secretaria_q3", largura=1.40, prof=0.60, altura=0.72, madeira="carvalho_claro", mats=md),
         "q3", -0.175, -1.35, 0, 180)
@@ -932,11 +941,16 @@ def divisoes_t3():
     por(V.tapete_padrao("CQ_tapete_redondo_q3", padrao="pintas", d=1.30, mats=md), "q3", -0.375, 0.10, 0)
     por(D.estore_rolo("CQ_estore_q3", largura=1.60, altura_janela=1.35, descido=0.38, mats=md), "q3",
         0.025, -1.65 + 0.035, 2.25, 180)
-    # hall: wall-hung console and round mirror on the entrance wall, olive twigs, key bowl, rice-paper pendant
-    por(V.consola_suspensa(mats=md), "hall", 1.025, 0.675, 0)
-    por(V.espelho_redondo(mats=md), "hall", 1.03, 0.675, 0)
-    por(V.jarra_ramos(mats=md), "hall", 1.21, 0.50, 0.86)
-    por(V.taca_pedra(mats=md), "hall", 0.86, 0.48, 0.86)
+    # hall: wall-hung console and round mirror on the kitchen wall (I8, face z 2,45, x 7,95–8,70), facing whoever comes
+    # in — they were on the entrance wall (user 2026-12-09: «o espelho e aquela peça de madeira … muda para a parede da
+    # cozinha … que assim fica de frente para quando as pessoas entram em casa»); olive twigs, key bowl, the entrance
+    # rug 1,10 × 0,75 inside the door (x 7,15–8,25, z 1,20–1,95, clear of the wardrobe; user: «falta um tapete no hall
+    # de entrada do T3»), rice-paper pendant
+    por(V.consola_suspensa(mats=md), "hall", 0.825, -0.675, 0, 180)
+    por(V.espelho_redondo(mats=md), "hall", 0.825, -0.675, 0, 180)
+    por(V.jarra_ramos(mats=md), "hall", 0.64, -0.50, 0.86)
+    por(V.taca_pedra(mats=md), "hall", 0.99, -0.48, 0.86)
+    por(V.tapete_padrao("CQ_tapete_hall", largura=1.10, prof=0.75, padrao="riscas", mats=md), "hall", 0.20, 0.20, 0)
     por(V.pendente_papel(mats=md), "hall", 0.10, -0.475, 0)
     # corridor: the runner, three plaster ceiling lights, the arched canvas closing the view
     por(V.tapete_padrao("CQ_passadeira", largura=2.85, prof=0.60, padrao="riscas", mats=md), "corr", -0.425, 0, 0)

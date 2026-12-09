@@ -71,7 +71,9 @@ def cena_t1_sala(sc, R):
     nog, lat = m["nogueira_t1"], m["latao_t1"]
     casca(R, sc, -2.3, 2.3, -3.3, 3.3, {
         "n": [(-0.95, 1.65, 0.9, 2.2, "janela")],
-        "e": [(-1.8, -1.15, 0.0, 2.05, "porta"), (2.2, 3.0, 0.0, 2.05, "porta")],
+        # this face is on the 0,10 wall's axis (x 4,60): the bathroom door is drawn here (the bathroom shell has no
+        # door), the bedroom door by the bedroom scene (depth 0)
+        "e": [(-1.8, -1.15, 0.0, 2.05, "porta", 0.05), (2.2, 3.0, 0.0, 2.05, "porta", 0.0)],
         "s": [(0.9, 1.8, 0.0, 2.05, "porta")],
     }, fill=55, piso=piso, cal=cal, folha=nog, puxador=lat, teto_mat=teto)
     _sol(sc, elev=22.0, azimute=-12.0)
@@ -189,10 +191,13 @@ def cena_t1_q1(sc, R):
     piso, cal, teto = _casca_t1()
     casca(R, sc, -1.45, 1.50, -1.95, 2.0, {
         "n": [(-0.85, 0.65, 0.9, 2.2, "janela")],
-        "w": [(0.9, 1.7, 0.0, 2.05, "porta")],
+        "w": [(0.9, 1.7, 0.0, 2.05, "porta", 0.05)],
     }, fill=40, piso=piso, cal=cal, folha=m["nogueira_t1"], puxador=m["latao_t1"], teto_mat=teto)
     _sol(sc, elev=24.0, azimute=-10.0, forca=13.0)
-    roupeiro("roupeiro_q1", 1.60, 0.60, 1.20, 1.05, math.radians(-90), 2, {"lacado": m["nogueira_t1"]})
+    # 1,10 wide (was 1,60) and against the north wall (Y 0,90–2,00), so 0,72 stays free between it and the foot of the
+    # bed to reach the bed's east side (user 2026-12-09: «o armário tem de ser um pouco mais pequeno de forma a dar
+    # espaço para passar para aquele lado da cama»)
+    roupeiro("roupeiro_q1", 1.10, 0.60, 1.20, 1.45, math.radians(-90), 2, {"lacado": m["nogueira_t1"]})
     _pos(T.painel_ripado(nome="T1_cabeceira_ripada", largura=2.95, altura=1.20, fundo=0.04, led="cima", mats=m),
          0.025, -1.95, 0.0, 180)
     _pos(P.tapete_boucle(nome="T1_tapete_q1", largura=2.55, prof=1.60,
