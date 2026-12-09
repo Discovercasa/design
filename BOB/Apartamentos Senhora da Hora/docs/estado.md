@@ -1,5 +1,49 @@
 # Apartamentos Senhora da Hora — status
 
+## ▶ Round 2 and stage 5 «ultrarealismo» started (2026-12-09, hub task 187)
+Verbatim in `conhecimento/registo-conversas-2026-4.md` (entry «round 2 + stage 5»).
+- **Decisions (user)**: (1) T3 bedroom 3: «No aos pés está bem» — the bedside table at the foot of the bed is confirmed
+  (closes open item (a) of round 1). (2) T3 hall → living-room opening: «a abertura para a sala faz com que seja um pouco
+  maior e coloca uma doubledoor de correr», then, after Claude explained a sliding double door does not fit: «não faças
+  porta dupla de correr e faz apenas porta dupla» → a **double hinged door** (closes open item (b); supersedes the open
+  passage of round 1 item 7). (3) T1 kitchen: «muda o chão da cozinha para o mesmo pavimento que o resto da casa»
+  (closes open item (c)). (4) «Após estas mudanças avança com o ultrarealismo em tudo (todos os apartamentos e exterior)».
+- **Why not sliding**: wall I9a has only 1,35 m between the facade corner and the kitchen wall, and on the living side the
+  1,8 m kitchen pass-through over the counter starts right after: open leaves would have no wall to park on. Options
+  offered: shorten the pass-through to 1,35 m; leaves parked over the counter; double hinged door (chosen by the user).
+- **Applied**: T3 proposal wall I9ap (plantas.json, local): glazed double hinged door 1,16 m wide (plan z 1,22–2,38; the drawing's
+  0,80 door at z 1,45–2,25 became an open passage in round 1, item 7), head 2,05, opens into the living room; each leaf a white-lacquer
+  frame (stiles and top rail 0,10, bottom rail 0,20) round a satin-glass pane (daylight reaches the hall, no view through);
+  leaves meet in the middle with a 3 mm joint and an astragal on the far side; brass lever on each leaf by the meeting edge;
+  lined frame and architraves like the other doors. Tool: `ferramentas/apartamentos/apartamento_real.py` `porta(..., folhas=2,
+  envidracada=True)`, from plantas.json opening keys `"folhas": 2, "vidro": true`.
+- **T1 kitchen floor**: same oak-look vinyl (LVT, plank 1,22 × 0,18, matt brushed) as the rest of the T1; the 120 × 60
+  travertine-look porcelain is removed (`estilos.json` t1 and `ferramentas/biblioteca/cenas_t1.py`, no more `piso_cozinha`).
+  The T3 kitchen keeps its porcelain. (Answers the round-1 question «é um tapete ou alteraste o pavimento?».)
+- **Flag for the engineer**: widening this inner-wall opening 0,80 → 1,16 may need a structural check if the wall is
+  load-bearing (same note as the I9p kitchen pass-through, below).
+- **Stage 5 — what is being built**:
+  - Real **360° photos** per room (Cycles, equirectangular) from the same scenes as the review renders:
+    `ferramentas/apartamentos/render_360.py` (inside Blender) + driver `fotos_360.py <projeto> [--previa]` (camera at the
+    page's 360° point per room, eye 1,60, image centre along the page's longest view; previews 1536 × 768 / 24 samples
+    ≈ 20–65 s each on the GTX 1050 Ti; finals 4096 × 2048 plus a 2048 copy for a light page). The page shows the photo on a
+    sphere over the 3D on entering a room (fade-in), the 3D stays behind. T2 6 rooms, T1 5, T3 proposal 9.
+    **Pending**: the T3 «Estado atual» has no real model yet (only grey boxes): what should the current state show?
+  - **Baked light** in the page's 3D: `exportar_web.py --luz` bakes the scene's Cycles light (diffuse direct + indirect:
+    lights, sun, sky, context) into a lightmap on UV 2 (`<nome>_lm.jpg`, `<nome>_luz.json` K + scene exposure); the page draws
+    each baked material as colour × light × K with AgX at 2^exposure. `pagina_navegacao.py` embeds them.
+  - T2 scenes now carry a **morning sun** through the east windows (`cenas_mq.sol_manha`: ~10 h, from the east-south-east,
+    30° up); the balcony's sun was coming from behind the facade and now matches.
+  - **Exterior** at realistic quality, built separately (`sitio_blender.py --realista`: real materials, sun at the page's
+    direction, a fully baked web model `exterior_real.glb`) — results pending.
+- **Also**: T3 hall 360° saw the sky under the entrance door → stone threshold (soleira, quartzite-look, wall thickness +
+  3 cm each side) under every entrance door (`apartamento_real.porta()`). White balance: `render_360.py --temperatura`,
+  `fotos_360.py --extra`/per-variant adjustments added because T3 previews read very amber (2700 K lamps, exposure 3.2);
+  testing 4800 K.
+- **Pending**: T3 current-state content; the white-balance value (4800 K test); T2 sheer curtains scatter the new morning sun (decide: open the curtains or less
+  fill light); exterior result; the previews to approve before the 4096 finals/overnight render; hub-upload of the page
+  (still unanswered since round 1).
+
 ## ▶ Navigation test page (2026-12-09, hub task 187)
 Verbatim in `conhecimento/registo-conversas-2026-4.md` (entry 2026-12-09). The user asked for the page with the building
 and the 3 apartments to try a navigation and decide changes (building → apartment → simulated 360° per room).
@@ -46,7 +90,7 @@ and the 3 apartments to try a navigation and decide changes (building → apartm
    its depth, so no floor gaps between rooms.
 7. **T3 hall**: the walnut wall-hung console (travertine top, 0,75 × 0,35, 0,72–0,86) and the round brass-ringed mirror
    Ø 0,70 moved to the kitchen wall (I8, hall face z 2,45), x 7,95–8,70, facing whoever enters (olive-twig vase and key bowl
-   with them). The hall–living-room door (wall I9a, z 1,45–2,25) is an **open passage without a door** in the proposal
+   with them). The hall–living-room door (wall I9a, z 1,45–2,25) is an **open passage without a door** in the proposal (superseded 2026-12-09: a glazed double hinged door 1,16, see the top section)
    (plantas.json: I9a kept for «Estado atual», mode cur; new I9ap mode pro, k open, head 2,05). The user offered «ou então
    umas portas de correr»: we chose the open passage (cleaner, lets the living room's light into the hall); a sliding door
    that fits the house's design stays as the alternative.

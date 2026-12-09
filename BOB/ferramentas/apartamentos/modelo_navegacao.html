@@ -117,11 +117,16 @@ async function iniciar(L) {
   const ctl = new L.OrbitControls(cam, R.domElement);
   ctl.enableDamping = true;
   const hemi = new THREE.HemisphereLight(0xf2f5f8, 0xb7b09f, 1.6); cena.add(hemi);
-  function luzInterior(on, em360 = false) {      // the real interiors: filmic tone mapping, softer sky, sun through the cut
+  function luzInterior(on, em360 = false, A = null) {   // the real interiors: filmic tone mapping, softer sky, sun through the cut
     R.toneMapping = on ? THREE.AgXToneMapping : THREE.NoToneMapping;
     R.toneMappingExposure = on ? (em360 ? 1.05 : 0.85) : 1;
     hemi.intensity = on ? (em360 ? 0.9 : 1.1) : 1.6;
     sol.intensity = on ? 2.6 : 2.0;
+    const exp = on && A && A.expLuz ? A.expLuz[A.var] : undefined;
+    if (exp !== undefined) {                      // baked light (Cycles, in the scene's units): the scene's own exposure;
+      const f = Math.pow(2, -exp);                // the live lights only touch what is not baked (glass), kept as before
+      R.toneMappingExposure = 1 / f; hemi.intensity *= f; sol.intensity *= f; ambiente.intensity *= f;
+    }
   }
   const sol = new THREE.DirectionalLight(0xfff6e8, 2.0);
   const az = 200 * RAD, el = 48 * RAD;          // afternoon sun from the south-south-west (as the sketch)
@@ -289,6 +294,27 @@ async function iniciar(L) {
       const b = await gunzip(el.textContent);
       const ld = await leitor();
       const gl = await new Promise((ok, erro) => ld.parse(b.buffer, '', ok, erro));
+      const L = V.luz && V.luz[id], elLm = document.getElementById('lm_' + id);
+      if (L && elLm) {                            // the Cycles light baked on UV 2: colour x light x K, as in the photos
+        const bin = Uint8Array.from(atob(elLm.textContent.trim()), (c) => c.charCodeAt(0));
+        const t = new THREE.Texture(await createImageBitmap(new Blob([bin], { type: 'image/jpeg' })));
+        t.flipY = false; t.channel = 1; t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true;
+        (A.expLuz = A.expLuz || {})[A.var] = L.exp;
+        gl.scene.traverse((o) => {
+          if (!o.isMesh || !o.geometry.attributes.uv1) return;
+          const um = (m) => {
+            const brilho = m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) * (m.emissiveIntensity ?? 1) > 0.01;
+            if (m.transmission > 0 || (m.transparent && m.opacity < 0.99) || brilho) {
+              m.envMapIntensity = 0.55 * Math.pow(2, -L.exp); return m;
+            }
+            const n = new THREE.MeshBasicMaterial({ map: m.map, color: m.color.clone(), lightMap: t, lightMapIntensity: Math.PI * L.K,
+              side: m.side, alphaTest: m.alphaTest, transparent: m.transparent, opacity: m.opacity, name: m.name });
+            n.userData.cozida = true;
+            return n;
+          };
+          o.material = Array.isArray(o.material) ? o.material.map(um) : um(o.material);
+        });
+      }
       r.add(gl.scene);
     }
     r.userData.tetos = [];
@@ -297,10 +323,12 @@ async function iniciar(L) {
       o.castShadow = o.receiveShadow = true;
       for (let p = o; p; p = p.parent) if ((p.name || '').startsWith('teto')) { r.userData.tetos.push(o); o.visible = false; break; }
       for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
-        if (m.transmission > 0) Object.assign(m, { transmission: 0, transparent: true, opacity: 0.18, depthWrite: false });
+        if (m.userData.cozida) continue;
+        if (m.transmission > 0) Object.assign(m, { transmission: 0, transparent: true, depthWrite: false,
+          opacity: m.roughness > 0.2 ? 0.78 : 0.18 });   // satin glass (rough) stays milky: light through, no view
         else if (m.map && m.transparent && m.opacity >= 0.99) Object.assign(m, { alphaTest: 0.5, transparent: false });
         else if (m.transparent) m.depthWrite = false;
-        m.envMapIntensity = 0.55;
+        if (!(A.expLuz && A.expLuz[A.var] !== undefined)) m.envMapIntensity = 0.55;
         m.needsUpdate = true;
       }
     });
@@ -325,6 +353,37 @@ async function iniciar(L) {
   function modo360() {
     Object.assign(ctl, { rotateSpeed: -0.35, enableZoom: false, enablePan: false, minDistance: 0.01, maxDistance: 0.01,
       minPolarAngle: 0.18 * Math.PI, maxPolarAngle: 0.82 * Math.PI });
+  }
+
+  // ---- the real 360° photos (Cycles, equirectangular; render_360.py): a sphere drawn over the 3D, centred on the eye ----
+  const geoPano = new THREE.SphereGeometry(30, 96, 48); geoPano.scale(-1, 1, 1);   // seen from inside, not mirrored
+  const matPano = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthTest: false, depthWrite: false,
+    toneMapped: false, fog: false });
+  const esfera = new THREE.Mesh(geoPano, matPano); esfera.renderOrder = 999; esfera.visible = false; cena.add(esfera);
+  const texPano = {};
+  let fadePano = null, panoPedido = 0;
+  async function texturaPano(id) {                 // decoded once; the photo is already AgX and sRGB (no tone mapping)
+    if (texPano[id]) return texPano[id];
+    const el = document.getElementById('pano_' + id);
+    if (!el) return null;
+    const bin = Uint8Array.from(atob(el.textContent.trim()), (c) => c.charCodeAt(0));
+    const bmp = await createImageBitmap(new Blob([bin], { type: 'image/jpeg' }), { imageOrientation: 'flipY' });
+    const t = new THREE.Texture(bmp); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false;
+    t.anisotropy = R.capabilities.getMaxAnisotropy(); t.needsUpdate = true;
+    return (texPano[id] = t);
+  }
+  async function mostrarPano(A, d, olho, dir) {   // the photo's centre looks along the room's direction (rumo)
+    const pedido = ++panoPedido;
+    const t = d.pano ? await texturaPano(A.var + '_' + d.id) : null;
+    if (pedido !== panoPedido || estado !== '360') return;
+    if (!t) { semPano(); return; }
+    matPano.map = t; matPano.needsUpdate = true;
+    esfera.position.copy(olho); esfera.rotation.set(0, Math.atan2(dir.z, -dir.x), 0); esfera.visible = true;
+    fadePano = { de: matPano.opacity, para: 1, ini: performance.now(), ms: 450 };
+  }
+  function semPano() {
+    panoPedido++;
+    if (esfera.visible) fadePano = { de: matPano.opacity, para: 0, ini: performance.now(), ms: 250 };
   }
 
   // ---- states ----
@@ -376,6 +435,7 @@ async function iniciar(L) {
   }
 
   function irPredio() {
+    semPano();
     estado = 'predio'; atual = null; divAtual = null;
     predio.forEach((o) => (o.visible = true)); laje.visible = false;
     Object.values(volumes).forEach((o) => (o.visible = true));
@@ -407,6 +467,7 @@ async function iniciar(L) {
 
   async function irApt(id, manterPose = false) {
     const A = APT[id], vindo360 = estado === '360';
+    semPano();
     await interior(A);
     estado = 'apt'; atual = A; divAtual = null;
     laje.visible = false;                           // the apartment on its own: the site fades, a slab and a soft shadow
@@ -416,7 +477,7 @@ async function iniciar(L) {
     for (const g of Object.values(A.grupos)) g.userData.marcas.forEach((m) => (m.visible = true));
     tetosDe(A).forEach((t) => (t.visible = false));
     cortar(A.U0 + A.H + 0.12, vindo360 ? 10 : 1000);
-    luzSol(mundo(A, A.centro[0], 0, A.centro[1]), A.extensao * 0.75 + 4, 80); ambiente.intensity = 0; cena.environment = envInterior; luzInterior(!!A.reais[A.var]);
+    luzSol(mundo(A, A.centro[0], 0, A.centro[1]), A.extensao * 0.75 + 4, 80); ambiente.intensity = 0; cena.environment = envInterior; luzInterior(!!A.reais[A.var], false, A);
     modoOrbita({ min: 3, max: 90, polar: 0.47 * Math.PI });
     cam.near = 0.05;
     if (!manterPose) { const p = poseApt(A); voar(p.pos, p.alvo, 45, vindo360 ? 900 : 1300); }
@@ -438,15 +499,17 @@ async function iniciar(L) {
     const primeira = estado !== '360';
     estado = '360'; divAtual = d;
     laje.visible = false; isolar(1, 10); sombra.visible = contacto.visible = false;
-    ambiente.intensity = A.reais[A.var] ? 0.35 : 0.9; luzInterior(!!A.reais[A.var], true);
+    ambiente.intensity = A.reais[A.var] ? 0.35 : 0.9; luzInterior(!!A.reais[A.var], true, A);
     tetosDe(A).forEach((t) => (t.visible = true));
     g.userData.marcas.forEach((m) => (m.visible = m.userData.divisao !== d.id));
     const olho = mundo(A, d.p360[0], D.olho, d.p360[1]);
     const dir = new V3(Math.cos(d.rumo), 0, Math.sin(d.rumo)).transformDirection(g.matrixWorld);
     ctl.minDistance = 0; ctl.maxDistance = Infinity;
-    voar(olho.clone().addScaledVector(dir, -0.01), olho, 72, primeira ? 1200 : 700, modo360);
+    if (!primeira) semPano();
+    voar(olho.clone().addScaledVector(dir, -0.01), olho, 72, primeira ? 1200 : 700, () => { modo360(); mostrarPano(A, d, olho, dir); });
     trilho([['Prédio', irPredio], [A.nome, () => irApt(A.id)], [d.nome + ' (360°)']]); info(A);
-    $('#dica').textContent = 'Arraste para olhar à volta · toque num círculo no chão para mudar de divisão · aqui entra a fotografia 360° real';
+    $('#dica').textContent = d.pano ? 'Fotografia 360° · arraste para olhar à volta · escolha outra divisão em baixo'
+      : 'Arraste para olhar à volta · toque num círculo no chão para mudar de divisão';
     $('#botoes').textContent = '';
     botao('← ' + A.nome, () => irApt(A.id), { classe: 'voltar' });
     for (const x of V.divisoes) botao(x.nome, () => ir360(x.id), { on: x.id === d.id });
@@ -498,6 +561,11 @@ async function iniciar(L) {
       cam.fov = anim.f0 + (anim.f1 - anim.f0) * e; cam.updateProjectionMatrix(); cam.lookAt(ctl.target);
       if (k >= 1) { const f = anim.fim; anim = null; ctl.enabled = true; f && f(); ctl.update(); }
     } else ctl.update();
+    if (fadePano) {
+      const k = Math.min(1, (performance.now() - fadePano.ini) / fadePano.ms);
+      matPano.opacity = fadePano.de + (fadePano.para - fadePano.de) * k * k * (3 - 2 * k);
+      if (k >= 1) { if (fadePano.para === 0) esfera.visible = false; fadePano = null; }
+    }
     R.render(cena, cam);
     const w = vista.clientWidth, h = vista.clientHeight;
     for (const p of pinos) {

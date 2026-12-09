@@ -74,3 +74,12 @@ filed. Oldest first. Kept by the agent `guardiao-detalhes`. Grep all logs for th
 > Falta um tapete no hall de entrada do T3
 - Context: the user's feedback on the navigation test page (building → apartment → 360°), one note per screenshot, plus two questions. The earlier «link por favor» is recorded above in this entry's header.
 - Filed in: `Apartamentos Senhora da Hora/docs/estado.md` → «Navigation test page» → «User notes, round 1 (2026-12-09)» (the nine items, numbers, the open passage, two points to confirm); `conhecimento/design/11-licoes.md` L31–L38 (verdicts as lessons) and `conhecimento/design/12-pecas-aprovadas.md` → «Changes to approved pieces (2026-12-09)»; local data (git-ignored) `dados/plantas.json`, `dados/mobiliario.json` and the tools `cenas_t1.py`, `cenas_mq.py`, `apartamento_real.py` edited by the caller.
+
+### 2026-12-09 — navigation test page, round 2 + stage 5 (ultrarealism) started [Apartamentos Senhora da Hora]
+(hub task 187; follows the «round 1» entry above.)
+> No aos pés está bem e a abertura para a sala faz com que seja um pouco maior e coloca uma doubledoor de correr
+> No t1 muda o chão da cozinha para o mesmo pavimento que o resto da casa
+> Após estas mudanças avança com o ultrarealismo em tudo (todos os apartamentos e exterior)
+- Context: answers the round-1 points to confirm. «No aos pés está bem» = T3 bedroom 3 bedside table at the foot of the bed confirmed. Claude then asked about the «doubledoor de correr»: a double SLIDING door does not fit (wall I9a has only 1,35 m between the facade corner and the kitchen wall; on the living side the 1,8 m kitchen pass-through over the counter starts right after, so open leaves would have no wall to park on); options offered: shorten the pass-through to 1,35 m, leaves parked over the counter, or a double hinged door. The user's answer (a second message, same day):
+> não faças porta dupla de correr e faz apenas porta dupla
+- Filed in: `Apartamentos Senhora da Hora/docs/estado.md` → «Round 2 and stage 5 (2026-12-09)» (decisions, tools, pending); `conhecimento/design/11-licoes.md` L39 (supersedes L37 on the hall–living opening), L40–L43; `conhecimento/design/12-pecas-aprovadas.md` → «Changes to approved pieces (2026-12-09, round 2)»; `conhecimento/design/13-pagina-3d-realista.md` §10.

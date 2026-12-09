@@ -121,6 +121,14 @@ _b.inputs["Roughness"].default_value = 0.0
 _b.inputs["Transmission Weight"].default_value = 1.0
 _b.inputs["IOR"].default_value = 1.05          # thin pane: no lens effect
 MAT["vidro"] = vidro
+acet = bpy.data.materials.new("AR_vidro_acetinado")      # satin glass of the glazed door leaves: light through, no view
+acet.use_nodes = True
+_b = acet.node_tree.nodes["Principled BSDF"]
+_b.inputs["Base Color"].default_value = (0.93, 0.94, 0.93, 1)
+_b.inputs["Roughness"].default_value = 0.35
+_b.inputs["Transmission Weight"].default_value = 1.0
+_b.inputs["IOR"].default_value = 1.45
+MAT["vidro_acetinado"] = acet
 
 
 # ------------------------------------------------------------------ geometry helpers
@@ -465,7 +473,8 @@ def vaos():
             if o["k"] == "win":
                 janela(w["id"], eixo, (x0, z0, x1, z1), a, b, o.get("sill", 0.9), o.get("head", 2.2))
             elif o["k"] in ("door", "glass", "entry"):
-                porta(w["id"], eixo, (x0, z0, x1, z1), a, b, o.get("head", 2.05), o["k"], ext)
+                porta(w["id"], eixo, (x0, z0, x1, z1), a, b, o.get("head", 2.05), o["k"], ext, o.get("folhas", 1),
+                      o.get("vidro", False))
             elif o["k"] == "open" and (o.get("sill") or 0) > 0.05:      # pass-through above a counter: a stone sill
                 s = o["sill"]
                 c = (a, z0 - 0.02, b, z1 + 0.02, s - 0.02, s) if eixo == "x" else (x0 - 0.02, a, x1 + 0.02, b, s - 0.02, s)
@@ -500,11 +509,14 @@ def janela(nome, eixo, r, a, b, sill, head, perfil=0.055):
     caixas(f"peitoril_{nome}_{a}", [C(a - 0.03, b + 0.03, fi - s * 0.03, f0, sill - 0.03, sill)], MAT["quartzito"], COL["vaos"])
 
 
-def porta(nome, eixo, r, a, b, head, tipo, ext):
+def porta(nome, eixo, r, a, b, head, tipo, ext, folhas=1, envidracada=False):
     """A lacquered leaf, closed, in a lined frame — 20 mm jambs and head across the whole wall thickness, a 12 mm stop
     behind the leaf, 3 mm joints, trims on both faces — with a brass lever; the entrance door in walnut. Until
     2026-12-09 the leaf stood 10 mm short of a bare opening with no lining, a slit of light down both sides (user: «a
-    porta tem uma brecha … se não for uma porta de correr não queria essa brecha»)."""
+    porta tem uma brecha … se não for uma porta de correr não queria essa brecha»). `folhas` = 2: a double door, two
+    leaves meeting in the middle (3 mm), a lever on each by the meeting edge (the T3 hall–living door, user 2026-12-09:
+    «não faças porta dupla de correr e faz apenas porta dupla»); `envidracada`: each leaf a lacquered frame (stiles and
+    top rail 0,10, bottom rail 0,20) round a satin glass pane, so the living room's daylight reaches the hall."""
     x0, z0, x1, z1 = r
     t, ad, j, bt = 0.04, 0.02, 0.003, 0.012
     folha_m = MAT["nogueira"] if tipo == "entry" else MAT["lacado"]
@@ -514,20 +526,46 @@ def porta(nome, eixo, r, a, b, head, tipo, ext):
     def bx(a0, a1, k0, k1, y0, y1):                          # along the wall a0…a1, across it k0…k1
         return (a0, k0, a1, k1, y0, y1) if eixo == "x" else (k0, a0, k1, a1, y0, y1)
 
-    caixas(f"porta_{nome}_{a}", [bx(a + ad + j, b - ad - j, cc - t / 2, cc + t / 2, 0.008, head - ad - j)], folha_m,
-           COL["vaos"])
+    topo = head - ad - j
+    if folhas == 2:
+        m = (a + b) / 2
+        vaos_f = [(a + ad + j, m - j / 2), (m + j / 2, b - ad - j)]
+    else:
+        vaos_f = [(a + ad + j, b - ad - j)]
+    for i, (f0, f1) in enumerate(vaos_f):
+        if envidracada:
+            e, eb, ev = 0.10, 0.20, 0.012
+            caixas(f"porta_{nome}_{a}_{i}", [bx(f0, f0 + e, cc - t / 2, cc + t / 2, 0.008, topo),
+                                             bx(f1 - e, f1, cc - t / 2, cc + t / 2, 0.008, topo),
+                                             bx(f0 + e, f1 - e, cc - t / 2, cc + t / 2, topo - e, topo),
+                                             bx(f0 + e, f1 - e, cc - t / 2, cc + t / 2, 0.008, 0.008 + eb)], folha_m,
+                   COL["vaos"])
+            caixas(f"vidro_porta_{nome}_{a}_{i}", [bx(f0 + e - 0.01, f1 - e + 0.01, cc - ev / 2, cc + ev / 2, 0.008 + eb - 0.01,
+                                                      topo - e + 0.01)], MAT["vidro_acetinado"], COL["vaos"])
+        else:
+            caixas(f"porta_{nome}_{a}_{i}", [bx(f0, f1, cc - t / 2, cc + t / 2, 0.008, topo)], folha_m, COL["vaos"])
     forro = [bx(a, a + ad, c0, c1, 0, head), bx(b - ad, b, c0, c1, 0, head), bx(a, b, c0, c1, head - ad, head),
              # the stop on the far side of the leaf, overlapping it 12 mm: no light through the joints
              bx(a + ad, a + ad + 0.015, cc + t / 2, cc + t / 2 + bt, 0, head - ad),
              bx(b - ad - 0.015, b - ad, cc + t / 2, cc + t / 2 + bt, 0, head - ad),
              bx(a + ad, b - ad, cc + t / 2, cc + t / 2 + bt, head - ad - 0.015, head - ad)]
+    if folhas == 2:                                          # the astragal over the meeting joint, far side
+        forro.append(bx(m - 0.015, m + 0.015, cc + t / 2, cc + t / 2 + 0.006, 0.008, topo))
     aros = [bx(a - 0.07, a, c0 - 0.012, c0, 0, head + 0.07), bx(b, b + 0.07, c0 - 0.012, c0, 0, head + 0.07),
             bx(a - 0.07, b + 0.07, c0 - 0.012, c0, head, head + 0.07),
             bx(a - 0.07, a, c1, c1 + 0.012, 0, head + 0.07), bx(b, b + 0.07, c1, c1 + 0.012, 0, head + 0.07),
             bx(a - 0.07, b + 0.07, c1, c1 + 0.012, head, head + 0.07)]
-    pux = [bx(b - ad - 0.09, b - ad - 0.07, cc - t / 2 - 0.06, cc + t / 2 + 0.06, 1.0, 1.02)]
+    if folhas == 2:
+        pux = [bx(m - 0.09, m - 0.07, cc - t / 2 - 0.06, cc + t / 2 + 0.06, 1.0, 1.02),
+               bx(m + 0.07, m + 0.09, cc - t / 2 - 0.06, cc + t / 2 + 0.06, 1.0, 1.02)]
+    else:
+        pux = [bx(b - ad - 0.09, b - ad - 0.07, cc - t / 2 - 0.06, cc + t / 2 + 0.06, 1.0, 1.02)]
     caixas(f"aros_{nome}_{a}", aros + forro, MAT["lacado"], COL["vaos"])
     caixas(f"puxador_{nome}_{a}", pux, MAT["latao"], COL["vaos"])
+    if tipo == "entry":         # a stone threshold across the wall: the rooms' floors stop at its inner face, and a 360°
+        # photo saw the sky through the gap under the entrance door (2026-12-09)
+        caixas(f"soleira_{nome}_{a}", [bx(a - 0.02, b + 0.02, min(c0, c1) - 0.03, max(c0, c1) + 0.03, -0.02, 0.006)],
+               MAT["quartzito"], COL["vaos"])
 
 
 # ------------------------------------------------------------------ built-in joinery

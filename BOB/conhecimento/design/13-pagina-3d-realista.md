@@ -87,3 +87,22 @@ Lessons behind it: `11-licoes.md` L1–L3, L10–L16; what was done and the numb
 - The 3D interiors must be the **real ones from the render scenes** (same Blender scenes exported to web 3D: finishes
   baked to an atlas ≤ 2048 px, pieces ≤ 3000 tris), never grey boxes or flat images; light in the browser first, the
   full bake later. Room-scene exports carry only inner wall faces: add the outer walls from the plans.
+
+## 10. Apartments: real 360° photos and baked light (2026-12-09) [TEC]
+- **360° photos**: Cycles equirectangular per room from the same scenes as the review renders
+  (`ferramentas/apartamentos/render_360.py` inside Blender; driver `fotos_360.py <projeto> [--previa]`). Camera at the page's
+  360° point of the room, eye 1,60, image centre along the page's longest view. Previews 1536 × 768 / 24 samples ≈ 20–65 s
+  each on a GTX 1050 Ti; finals 4096 × 2048 plus a 2048 copy for a light page. On entering a room the page fades in the
+  photo on a sphere over the 3D (the 3D stays behind).
+- **Baked light in the 3D**: `exportar_web.py --luz` bakes the Cycles light (diffuse direct + indirect: lights, sun, sky,
+  context) into a lightmap on UV 2 (`<nome>_lm.jpg`, `<nome>_luz.json` with K and scene exposure); the page draws each baked
+  material as colour × light × K with AgX at 2^exposure, so the browser shows the Cycles look. `pagina_navegacao.py` embeds them.
+- **Sun**: the T2 scenes carry a morning sun through the east windows (`cenas_mq.sol_manha`, ~10 h, from the east-south-east,
+  30° up), matching the balcony's sun. Sheer curtains scatter it (see L43).
+- **Exterior**: `sitio_blender.py --realista` (real materials, sun at the page's direction, fully baked `exterior_real.glb`).
+- **White balance**: `render_360.py --temperatura` (Blender view settings) and `fotos_360.py --extra` / per-variant adjustments:
+  the T3 previews read very amber (2700 K lamps at exposure 3.2); being tested at 4800 K (result pending).
+- **Entrance thresholds**: `apartamento_real.porta()` draws a quartzite-look stone soleira under every entrance door, across
+  the wall thickness + 3 cm each side (the 360° photo saw the sky through the floor gap).
+- **Pitfalls** (L40–L42): a bake reads only the face's normal side (single planes hide this in renders); openings drawn by the
+  neighbouring scene leave holes a panorama shows; check openings, annexes and backdrops before the overnight render.

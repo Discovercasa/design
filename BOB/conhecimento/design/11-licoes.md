@@ -335,9 +335,28 @@ Entry format:
   pessoas entram em casa e a porta de acesso a sala faz espaço aberto, não existir porta ou então umas portas de correr que encaixem no design da casa.»
 - Guideline: [PREF] the console + mirror go on the wall that faces whoever enters; the hall–living opening is an open
   passage (or sliding doors that fit the design), not a hinged door. Supersedes the placement approved 2026-12-04.
+  (The opening part superseded 2026-12-09 by L39: a double hinged door; see registo.)
 
 ### L38 — 2026-12-09 — every entrance hall gets a rug; finish changes must not read as rugs — client preference
 - Verdicts: «Falta um tapete no hall de entrada do T3»; «No chão da cozinha do T1 é um tapete ou alteraste o pavimento ?»
 - Guideline: [PREF] every entrance hall has a rug (thin, flat-weave when inside the door's swing, ≤ 8 mm); a floor-finish
   change (kitchen porcelain vs vinyl) that reads as a rug confuses the viewer: use a visible, deliberate threshold or a
   continuous floor (option offered to the user).
+
+### L39 — 2026-12-09 — T3 hall–living opening is a double hinged door; T1 kitchen floor continuous — client preference (round 2; supersedes L37 on the opening, resolves L38's option)
+- Verdicts: «a abertura para a sala faz com que seja um pouco maior e coloca uma doubledoor de correr»; after Claude showed a sliding pair does not fit: «não faças porta dupla de correr e faz apenas porta dupla». «No t1 muda o chão da cozinha para o mesmo pavimento que o resto da casa».
+- Guideline: [PREF] hall–living: glazed double hinged door 1,16 m (satin glass, white lacquer frame), no longer an open passage. [TEC] a double sliding door needs wall to park the leaves (≈ one leaf width each side or a pocket): check that before offering it. [PREF] T1 kitchen floor = the same oak-look vinyl as the rest (no porcelain change inside the flat).
+
+### L40 — 2026-12-09 — a light bake only sees the side a face's normal points to — execution error
+- Cause: Cycles renders a single plane from both sides, hiding wrong normals in renders; the room scenes' wall planes all had the same rotation whatever side the room was on, so half the walls baked black.
+- Guideline: [OBR] every wall face and reveal looks into its room/opening (`cenas_mq.parede`); check normals before any bake.
+
+### L41 — 2026-12-09 — an opening drawn by the neighbouring room's scene leaves a hole — execution error
+- Cause: openings with `fundo` 0 are drawn by the next room's scene; invisible in review stills, but a 360° photo sees the sky through it (T1 living-room door).
+- Guideline: [OBR] room scenes close such doors with a context leaf and reveals (`contexto_anexo_*`, left out of the web 3D).
+
+### L42 — 2026-12-09 — a 360° photo shows everything — checklist
+- Guideline: [OBR] before the overnight render check each room scene's openings, annexes and backdrops (a still hides what a panorama shows). Example: the T3 hall 360° photo saw the sky through the floor gap under the entrance door (rooms' floors stop at the wall's inner face); `apartamento_real.porta()` now draws a stone threshold (soleira, quartzite-look, across the full wall thickness + 3 cm each side) under every entrance door.
+
+### L43 — 2026-12-09 — sheer curtains scatter the morning sun — open
+- Observation: in the T2 the new morning sun barely shows through the sheers. Pending decision: open the curtains or less fill light.

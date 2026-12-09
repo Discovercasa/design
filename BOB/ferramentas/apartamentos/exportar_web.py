@@ -5,11 +5,18 @@ dollhouse view) and moved to the plan's axes.
 
     blender -b <cena.blend> --factory-startup --python ferramentas/apartamentos/exportar_web.py -- <saida.glb>
             [--origem cx,cz] [--nome t2_sala] [--densidade 160] [--tris 3000] [--tris-m2 900] [--sem-gpu] [--sem-draco]
+            [--luz [--amostras-luz 160] [--tam-luz 2048|4096]]
       cena.blend  a piece-library close-up scene (render_peca saves <cena>.blend; its frame X = x - cx, Y = cz - z,
                   give --origem cx,cz) or the real apartment (apartamento_real.py --guardar: plan x -> X, z -> -Y, no
                   --origem); context left out: contexto_anexo*, *_exterior, the 'exterior' collection, lights, cameras
       saida.glb   glTF axes = the plan's (x, height, z): the page places it like the grey model; meshes Draco-compressed
                   (KHR_draco_mesh_compression: ~1/6 of the bytes; the page decodes with three's DRACOLoader)
+
+--luz (stage 5, «ultrarealismo», user 2026-12-09): also bake the scene's Cycles light into a lightmap — diffuse
+direct + indirect, no colour, the scene's own lights, sun, sky and context (backdrops, annexes, the garden) — on a second
+UV map 'lm' (TEXCOORD_1) shared by the interior and its ceiling; saved as <saida>_lm.jpg, sRGB of value / K, with
+<saida>_luz.json {K, tam, exposicao} (exposicao: the scene's view exposure, which the page's AgX exposure follows: 2^x).
+The page draws each baked material as colour × lightmap × K (13-pagina-3d-realista.md §2), exactly Cycles' diffuse.
 
 Materials: a Principled BSDF with a plain base colour exports as it is (glass keeps its transmission, a lamp's emission
 is carried over); one whose base colour comes from an image on its own UVs (the scanned CC0 assets) keeps that image
@@ -33,6 +40,8 @@ DENS = float(opc("--densidade", 160))
 TRIS = int(opc("--tris", 3000))
 TRI_M2 = float(opc("--tris-m2", 900))           # triangle budget per m² of a piece's surface (150 … TRIS)
 FORA = ("contexto_anexo", "_exterior", "contexto_exterior", "chao_rua", "fachada_")
+LUZ = "--luz" in ARGV
+AMOSTRAS_LUZ = int(opc("--amostras-luz", 160))
 CENA = bpy.context.scene
 
 
@@ -86,10 +95,15 @@ def tris(o):
 
 # ---------------------------------------------------------------- 1. the objects, real meshes, light enough
 for o in list(CENA.objects):
-    if o.type in ("LIGHT", "CAMERA", "LIGHT_PROBE"):
+    if o.type in (("CAMERA", "LIGHT_PROBE") if LUZ else ("LIGHT", "CAMERA", "LIGHT_PROBE")):
         bpy.data.objects.remove(o, do_unlink=True)
 objs = escolhidos()
 deitar = [o for o in CENA.objects if o not in objs and o.type != "EMPTY"]
+if LUZ:      # the light bake needs the lights and the context (backdrops, annexes, garden): they stay, not exported
+    deitar = [o for o in deitar if o.type != "LIGHT" and o.hide_render]
+    for o in CENA.objects:
+        if o not in objs and o not in deitar:
+            o["_contexto"] = 1
 for o in deitar:
     bpy.data.objects.remove(o, do_unlink=True)
 for o in objs:                                   # subdivision as the renders but capped: the decimation follows
@@ -113,6 +127,12 @@ bpy.ops.object.convert(target="MESH")            # modifiers applied, curves to 
 objs = [o for o in bpy.context.selected_objects if o.type == "MESH"]
 ativo(objs)
 bpy.ops.object.parent_clear(type="CLEAR_KEEP_TRANSFORM")
+if LUZ:                                          # lights in lamps, context under empties: keep where they are
+    for o in CENA.objects:
+        if o.parent is not None and o.get("_contexto"):
+            mw = o.matrix_world.copy()
+            o.parent = None
+            o.matrix_world = mw
 for o in list(CENA.objects):
     if o.type == "EMPTY":
         bpy.data.objects.remove(o, do_unlink=True)
@@ -267,7 +287,7 @@ if misto:                                        # plain parts of a baked piece 
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.mesh.separate(type="MATERIAL")
     bpy.ops.object.mode_set(mode="OBJECT")
-    objs = [o for o in CENA.objects if o.type == "MESH"]
+    objs = [o for o in CENA.objects if o.type == "MESH" and not o.get("_contexto")]
 
 
 def usados(o):
@@ -377,6 +397,117 @@ for grupo, nome in ((resto, f"int_{NOME}"), (tetos, f"teto_{NOME}")):
     j = bpy.context.view_layer.objects.active
     j.name = nome
     final.append(j)
+
+
+def _sem_ruido(img, n):
+    """OIDN on the baked map (the compositor's Denoise node in a scene of its own); None when it cannot run."""
+    import numpy as np
+    try:
+        sc = bpy.data.scenes.new("_sem_ruido")
+        sc.render.resolution_x = sc.render.resolution_y = n
+        sc.render.resolution_percentage = 100
+        sc.render.engine = "CYCLES"
+        sc.cycles.samples = 1
+        cam = bpy.data.objects.new("_cam", bpy.data.cameras.new("_cam"))
+        sc.collection.objects.link(cam)
+        sc.camera = cam
+        if hasattr(sc, "compositing_node_group"):            # Blender 5
+            nt = bpy.data.node_groups.new("_sem_ruido", "CompositorNodeTree")
+            sc.compositing_node_group = nt
+            nt.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+            out = nt.nodes.new("NodeGroupOutput")
+        else:                                                   # Blender 4
+            sc.use_nodes = True
+            nt = sc.node_tree
+            for nd in list(nt.nodes):
+                nt.nodes.remove(nd)
+            out = nt.nodes.new("CompositorNodeComposite")
+        ni, dn = nt.nodes.new("CompositorNodeImage"), nt.nodes.new("CompositorNodeDenoise")
+        ni.image = img
+        nt.links.new(ni.outputs[0], dn.inputs[0])
+        nt.links.new(dn.outputs[0], out.inputs[0])
+        sc.render.image_settings.file_format = "OPEN_EXR"
+        sc.render.filepath = os.path.splitext(SAIDA)[0] + "_sem_ruido.exr"
+        bpy.ops.render.render(write_still=True, scene=sc.name)
+        res = bpy.data.images.load(sc.render.filepath)
+        px = np.array(res.pixels[:], dtype=np.float32).reshape(n, n, 4)[..., :3].copy()
+        bpy.data.images.remove(res)
+        os.remove(sc.render.filepath)
+        bpy.data.scenes.remove(sc)
+        return np.clip(px, 0, None)
+    except Exception as e:      # noqa: BLE001
+        log("sem OIDN no mapa de luz:", e)
+        return None
+
+
+def cozer_luz(obs):
+    """The Cycles light of the scene (diffuse direct + indirect, no colour) into one lightmap on UV 'lm' (TEXCOORD_1)
+    shared by `obs` (the interior and its ceiling), as casa_blender.gravar_luz does for the client houses."""
+    import json
+    import time
+    import numpy as np
+    area = 0.0
+    for o in obs:
+        uv = o.data.uv_layers
+        if not len(uv):                          # 'lm' must be the second map: TEXCOORD_1
+            uv.new(name="UVMap")
+        uv.active = uv.new(name="lm")
+        area += area_m2(o)
+    N = int(opc("--tam-luz", 0)) or (2048 if area < 140 else 4096)
+    ativo(obs)
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.0, area_weight=0.0, scale_to_bounds=False)
+    bpy.ops.uv.select_all(action="SELECT")
+    bpy.ops.uv.average_islands_scale()
+    bpy.ops.uv.pack_islands(rotate=True, margin=5 / N)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    img = bpy.data.images.new(f"lm_{NOME}", N, N, alpha=False, float_buffer=True)
+    nos = []
+    for m in {s.material for o in obs for s in o.material_slots if s.material}:
+        m.use_nodes = True
+        t = m.node_tree.nodes.new("ShaderNodeTexImage")
+        t.image = img
+        m.node_tree.nodes.active = t
+        nos.append((m, t))
+    gpu()
+    CENA.render.engine = "CYCLES"
+    CENA.cycles.samples = AMOSTRAS_LUZ
+    CENA.cycles.use_denoising = False
+    CENA.cycles.sample_clamp_indirect = 1.0      # light through the glass made bright specks
+    CENA.cycles.max_bounces = 6
+    t0 = time.time()
+    ativo(obs)
+    bpy.ops.object.bake(type="DIFFUSE", pass_filter={"DIRECT", "INDIRECT"}, uv_layer="lm", margin=8,
+                        margin_type="EXTEND", use_clear=True, target="IMAGE_TEXTURES")
+    px = _sem_ruido(img, N)
+    if px is None:
+        px = np.array(img.pixels[:], dtype=np.float32).reshape(N, N, 4)[..., :3]
+        for _ in range(2):
+            px = (px + np.roll(px, 1, 0) + np.roll(px, -1, 0) + np.roll(px, 1, 1) + np.roll(px, -1, 1)) / 5
+    K = float(np.percentile(px, 99.7)) or 1.0
+    x = np.clip(px / K, 0, 1)
+    enc = np.where(x <= 0.0031308, 12.92 * x, 1.055 * np.power(x, 1 / 2.4) - 0.055)
+    out = bpy.data.images.new(f"lm_{NOME}_8", N, N, alpha=False)
+    rgba = np.ones((N, N, 4), dtype=np.float32)
+    rgba[..., :3] = enc
+    out.pixels.foreach_set(rgba.ravel())
+    out.filepath_raw = os.path.splitext(SAIDA)[0] + "_lm.jpg"
+    out.file_format = "JPEG"
+    CENA.render.image_settings.quality = 88
+    out.save()
+    for m, t in nos:
+        m.node_tree.nodes.remove(t)
+    for o in obs:
+        o.data.uv_layers.active = o.data.uv_layers[0]
+        o.data.uv_layers[0].active_render = True
+    info = {"K": round(K, 5), "tam": N, "exposicao": round(CENA.view_settings.exposure, 3)}
+    json.dump(info, open(os.path.splitext(SAIDA)[0] + "_luz.json", "w"))
+    log(f"luz cozida {N}px, {AMOSTRAS_LUZ} amostras, K {K:.4f}, {time.time() - t0:.0f} s ->", out.filepath_raw)
+
+
+if LUZ:
+    cozer_luz(final)
 if ORIGEM:
     for o in final:
         o.location += Vector((ORIGEM[0], -ORIGEM[1], 0.0))

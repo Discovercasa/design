@@ -6,9 +6,12 @@ Where <projeto>/modelos/navegacao/web/ holds the apartment's interior exported b
 meshes and baked finishes: t2_*.glb, t1_*.glb, t3_proposta.glb), that interior replaces the grey boxes, decoded only
 when the apartment is entered.
 
-    python ferramentas/apartamentos/pagina_navegacao.py <projeto> [<saida.html>]
-      reads   <projeto>/dados/sitio.json, plantas.json, mobiliario.json, estilos.json; modelos/esboco/esboco.glb
+    python ferramentas/apartamentos/pagina_navegacao.py <projeto> [<saida.html>] [--leve] [--esboco]
+      reads   <projeto>/dados/sitio.json, plantas.json, mobiliario.json, estilos.json; modelos/esboco/exterior_real.glb
+              (the realistic site, baked light, unlit: sitio_blender.py --realista) or else the sketch esboco.glb
       writes  <projeto>/modelos/navegacao/Navegacao_teste.html (default)
+      360° photos: <projeto>/modelos/navegacao/360/<variante>_<divisão>.jpg (render_360.py), shown in the room's 360° view
+      baked light: web/<nome>_lm.jpg + <nome>_luz.json beside a GLB (exportar_web.py --luz), drawn colour x light
 
 Plan axes (plantas.json _eixos): x along the building (north), z in depth (east). Site (sitio.json): E, N, U.
 E = E0 + K z, N = N0 + K x, U = U0 + y, with E0, N0 putting the slab corner (laje x0, z0) on the corner of the
@@ -182,6 +185,10 @@ def variante(ap, var, mob):
     }
 
 
+ESBOCO = False    # --esboco: the stage 1 sketch even where the realistic exterior exists
+LEVE = False      # --leve: the 2048-wide copies of the 360° photos (a page small enough for a phone or an e-mail)
+
+
 def main(proj, saida=None):
     proj = Path(proj)
     S = json.loads((proj / "dados" / "sitio.json").read_text(encoding="utf-8"))
@@ -221,6 +228,21 @@ def main(proj, saida=None):
                 b64 = base64.b64encode(gzip.compress(f.read_bytes(), 6, mtime=0)).decode("ascii")
                 blocos.append(f'<script id="glb_{f.stem}" type="text/plain">{b64}</script>')
                 print(f"interior {f.stem}: {f.stat().st_size / 2**20:.1f} MiB")
+                lm, luz = f.with_name(f.stem + "_lm.jpg"), f.with_name(f.stem + "_luz.json")
+                if lm.exists() and luz.exists() and lm.stat().st_mtime >= f.stat().st_mtime - 600:
+                    L = json.loads(luz.read_text(encoding="utf-8"))   # exportar_web.py --luz: the baked Cycles light
+                    V.setdefault("luz", {})[f.stem] = {"K": L["K"], "exp": L.get("exposicao", 0.0)}
+                    blocos.append(f'<script id="lm_{f.stem}" type="text/plain">{base64.b64encode(lm.read_bytes()).decode("ascii")}</script>')
+                    print(f"  luz cozida {f.stem}: {lm.stat().st_size / 2**20:.1f} MiB, K {L['K']}")
+            for d in V["divisoes"]:                  # the real 360° photo of the room (render_360.py), when made
+                f = proj / "modelos" / "navegacao" / "360" / f"{v}_{d['id']}.jpg"
+                if LEVE and f.with_name(f"{f.stem}_2048.jpg").exists():
+                    f = f.with_name(f"{f.stem}_2048.jpg")
+                if f.exists():
+                    d["pano"] = True
+                    blocos.append(f'<script id="pano_{v}_{d["id"]}" type="text/plain">'
+                                  f'{base64.b64encode(f.read_bytes()).decode("ascii")}</script>')
+                    print(f"360° {v}_{d['id']}: {f.stat().st_size / 2**20:.1f} MiB")
     if blocos:                                   # Draco decoder (three's examples/jsm/libs/draco/gltf, Apache-2.0)
         dr = gp.THREE / "examples" / "jsm" / "libs" / "draco" / "gltf"
         for nome, fich in (("draco_js", "draco_wasm_wrapper.js"), ("draco_wasm", "draco_decoder.wasm")):
@@ -229,7 +251,10 @@ def main(proj, saida=None):
     dados = {"apartamentos": apts, "contorno": pr["contorno"], "olho": OLHO,
              "geral": {"pos": [-62, 72, 58], "alvo": [10, 6, -14], "fov": 40},
              "data": f"{datetime.date.today():%d/%m/%Y}"}
-    glb = base64.b64encode(gzip.compress((proj / "modelos" / "esboco" / "esboco.glb").read_bytes(), 9, mtime=0)).decode("ascii")
+    ext = next(f for f in (proj / "modelos" / "esboco" / "exterior_real.glb", proj / "modelos" / "esboco" / "esboco.glb")
+               if f.exists() and (f.name == "esboco.glb" or not ESBOCO))
+    print(f"exterior: {ext.name} {ext.stat().st_size / 2**20:.1f} MiB")
+    glb = base64.b64encode(gzip.compress(ext.read_bytes(), 9, mtime=0)).decode("ascii")
     tpl = (AQUI / "modelo_navegacao.html").read_text(encoding="utf-8")
     html = (tpl.replace("__DADOS__", json.dumps(dados, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
                .replace("__MODULOS__", json.dumps(modulos(), separators=(",", ":")))
@@ -246,6 +271,8 @@ def main(proj, saida=None):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) not in (2, 3):
+    LEVE, ESBOCO = "--leve" in sys.argv, "--esboco" in sys.argv
+    argv = [a for a in sys.argv[1:] if a not in ("--leve", "--esboco")]
+    if len(argv) not in (1, 2):
         sys.exit(__doc__)
-    main(*sys.argv[1:])
+    main(*argv)

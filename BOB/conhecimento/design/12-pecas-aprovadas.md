@@ -124,4 +124,8 @@ linen, warm white, black matt accents, 2700 K.
 - T2 q2 rug `Q.tapete_liso()` 0,80 × 0,90 → **1,40 × 2,00**, partly under the bed; q2 wardrobe 1,40 × 0,60 × 2,40 moved into the corner against the door wall.
 - T1 bedroom wardrobe 1,60 → **1,10** × 0,60 × 2,40 (2 doors), against the north wall.
 - T3 hall: console + round mirror (approved 2026-12-04) **moved to the kitchen wall** facing the entrance; new hall rug (wool and jute, terracotta stripes, 1,10 × 0,75 × 0,012, thin flat-weave); hall–living door removed in the proposal (open passage).
-- T3 bedroom 3: bed head against the wall, bedside table + ochre lamp moved to the foot of the bed (to confirm).
+- T3 bedroom 3: bed head against the wall, bedside table + ochre lamp moved to the foot of the bed (confirmed by the user 2026-12-09: «No aos pés está bem»).
+
+## Changes to approved pieces and finishes (2026-12-09, round 2; see `11-licoes.md` L39)
+- T3 hall → living: the open passage of round 1 (line above, «hall–living door removed») is superseded (2026-12-09, see registo): a glazed double hinged door 1,16 m wide, head 2,05, opening into the living room; white-lacquer leaves (stiles/top rail 0,10, bottom rail 0,20) with satin glass, 3 mm joint + astragal, brass lever per leaf; `apartamento_real.py porta(folhas=2, envidracada=True)`.
+- T1 kitchen floor: the 120 × 60 travertine-look porcelain is removed; the whole T1 has the oak-look vinyl (LVT plank 1,22 × 0,18, matt brushed). T3 kitchen keeps the porcelain.

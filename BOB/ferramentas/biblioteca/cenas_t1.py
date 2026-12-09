@@ -78,9 +78,8 @@ def cena_t1_sala(sc, R):
     }, fill=55, piso=piso, cal=cal, folha=nog, puxador=lat, teto_mat=teto)
     _sol(sc, elev=22.0, azimute=-12.0)
     bloco("divisoria_cozinha_hall", 0.10, 1.60, TETO, 0.30, -2.50, 0.0, cal, 0.002)
-    trav = M.ladrilho("T1_gres_travertino_120x60", "acg_Travertine009", 1.37, 1.2, 0.6, plano="xy", tinta="#CDB9A0",
-                      rug_mult=0.5, rug_add=0.35, normal=0.8)
-    R.plano("piso_cozinha", 2.55, 2.60, trav, loc=(-1.025, -2.0, 0.002))
+    # the kitchen floor is the house's oak vinyl (user 2026-12-09: «No t1 muda o chão da cozinha para o mesmo pavimento
+    # que o resto da casa»; it was a 120 × 60 travertine-look porcelain, which read as a rug)
     # kitchen (context — the hub's joinery): walnut handle-less fronts with a 20 mm pull, recessed dark plinth,
     # 20 mm travertine top, black glass hob, steel undermount sink with a brass tap, wall units with a light line,
     # the fridge column

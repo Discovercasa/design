@@ -78,8 +78,14 @@ def parede(R, sc, nome, eixo, fixo, a0, a1, vaos, fora, cal, esp=0.20, teto=TETO
     Openings down to the floor get a floor strip across their depth — the room's floor, or a stone sill under a balcony
     door (user 2026-12-09: «um espaço vazio entre a varanda e a janela») — 0,5 mm below the floor, so the scene's own
     floor covers it in the renders."""
-    rot_face = (R90, 0, 0) if eixo == "x" else (R90, 0, R90)
-    rot_ombr = (R90, 0, R90) if eixo == "x" else (R90, 0, 0)
+    # every face looks into the room (−fora) and each reveal into its opening: Cycles renders a plane from both sides,
+    # but a light bake (exportar_web.py --luz) reads only the side its normal points to — half the walls baked black
+    if eixo == "x":
+        rot_face = (R90, 0, 0) if fora > 0 else (-R90, 0, 0)
+        rot_ombr = {-1: (R90, 0, R90), 1: (R90, 0, -R90)}
+    else:
+        rot_face = (R90, 0, R90) if fora < 0 else (R90, 0, -R90)
+        rot_ombr = {-1: (-R90, 0, 0), 1: (R90, 0, 0)}
 
     def pos(a, b, z):
         return (a, b, z) if eixo == "x" else (b, a, z)
@@ -101,6 +107,18 @@ def parede(R, sc, nome, eixo, fixo, a0, a1, vaos, fora, cal, esp=0.20, teto=TETO
         if pe > 0:
             R.plano(f"{nome}_{k}peitoril", w, pe, cal, loc=pos(c, fixo, pe / 2), rot=rot_face)
         if esp_v < 0.01:                     # the room on the other side draws this opening
+            if tipo == "porta":              # what the renders see through it: the neighbour's closed leaf and reveals
+                # (contexto_anexo*: left out of the web 3D, where the neighbour's scene brings its own; a 360° photo saw
+                # the sky through the hole, 2026-12-09)
+                sx_, sy_ = tam(w, 0.04)
+                bloco(f"contexto_anexo_{nome}_{k}_folha", sx_, sy_, ve, *pos(c, fixo + fora * 0.07, 0)[:2], 0.0, lac, 0.002)
+                for s_, bb in ((-1, b0), (1, b1)):
+                    R.plano(f"contexto_anexo_{nome}_{k}_ombreira{s_}", 0.10, ve, cal,
+                            loc=pos(bb, fixo + fora * 0.05, ve / 2), rot=rot_ombr[s_])
+                sx_, sy_ = tam(w, 0.10)
+                R.plano(f"contexto_anexo_{nome}_{k}_chao", sx_, sy_, piso or cal, loc=pos(c, fixo + fora * 0.05, -0.0005))
+                R.plano(f"contexto_anexo_{nome}_{k}_teto", sx_, sy_, cal, loc=pos(c, fixo + fora * 0.05, ve),
+                        rot=(math.pi, 0, 0))
             ini = b1
             continue
         if pe > 0:
@@ -112,7 +130,7 @@ def parede(R, sc, nome, eixo, fixo, a0, a1, vaos, fora, cal, esp=0.20, teto=TETO
             R.plano(f"{nome}_{k}chao_vao", sx, sy, m_chao, loc=pos(c, fixo + fora * esp_v / 2, -0.0005))
         for s, bb in ((-1, b0), (1, b1)):
             R.plano(f"{nome}_{k}ombreira{s}", esp_v, ve - pe, cal, loc=pos(bb, fixo + fora * esp_v / 2, (pe + ve) / 2),
-                    rot=rot_ombr)
+                    rot=rot_ombr[s])
         sx, sy = tam(w, esp_v)
         R.plano(f"{nome}_{k}teto_vao", sx, sy, cal, loc=pos(c, fixo + fora * esp_v / 2, ve), rot=(math.pi, 0, 0))
         if tipo == "janela":
@@ -147,6 +165,22 @@ def parede(R, sc, nome, eixo, fixo, a0, a1, vaos, fora, cal, esp=0.20, teto=TETO
         R.plano(f"{nome}_fim", a1 - ini, teto, cal, loc=pos((ini + a1) / 2, fixo, teto / 2), rot=rot_face)
 
 
+def sol_manha(sc, forca=12.0, elev=30.0, azimute=-20.0):
+    """The morning sun through the T2's east windows (the plan's east facade is −Y here): travelling towards +Y and
+    (azimute < 0) a little towards +X (north), `elev` degrees up — a sun from the east-south-east at about 10 h, so its
+    patches fall 3–4 m into the rooms. The real light of a photo (stage 5, «ultrarealismo», user 2026-12-09): without
+    it the white rooms read flat. The bright backdrops behind the windows cast no shadow, so the sun gets in; indoors
+    `forca` ≈ 12 against the shell's strong window lights (as the T1's late sun, cenas_t1._sol), outdoors ≈ 3,6."""
+    ld = bpy.data.lights.new("sol_manha", "SUN")
+    ld.energy, ld.angle, ld.color = forca, math.radians(1.0), (1.0, 0.88, 0.74)
+    so = bpy.data.objects.new("sol_manha", ld)
+    sc.collection.objects.link(so)
+    so.rotation_euler = (math.radians(90 - elev), 0.0, math.radians(azimute))
+    for o in sc.objects:
+        if o.name.endswith("_exterior"):
+            o.visible_shadow = False
+
+
 def casca(R, sc, x0, x1, y0, y1, vaos=None, forca_ceu=0.25, fill=40, teto=TETO, piso=None, cal=None, folha=None,
           puxador=None, teto_mat=None):
     """Floor, ceiling and four walls (n at y1, s at y0, e at x1, w at x0), each with its openings `vaos[lado]`; a soft
@@ -168,6 +202,7 @@ def casca(R, sc, x0, x1, y0, y1, vaos=None, forca_ceu=0.25, fill=40, teto=TETO, 
         lo = bpy.data.objects.new("teto_difuso", ld); sc.collection.objects.link(lo)
         lo.location = (cx, cy, teto - 0.02)
     R.mundo(sc, forca_ceu)
+    sol_manha(sc)
     return piso, cal
 
 
@@ -503,28 +538,36 @@ def cena_mq_q2(sc, R):
 
 def cena_mq_varanda(sc, R):
     """T2 balcony off the master bedroom: the round black bistro table, two black metal and rope chairs facing each other,
-    a small succulent on the table; the facade with the bedroom's door, a black railing (context), open sky."""
+    a small succulent on the table; the facade with the bedroom's door; the building's own solid parapet (context), open
+    sky. The parapet: the real balconies of the east facade are rendered like the facade, ~1,05 high (Street View; until
+    2026-12-09 a black bar railing stood here, which the real 360° photo with the site around showed was not the
+    building's)."""
     q = Q.mats_mq()
     piso = M.ladrilho("MQ_ladrilho_exterior", "brushed_concrete", 1.37, 0.6, 0.6, plano="xy", tinta="#BDB4A6",
                       rug_mult=0.7, rug_add=0.3, normal=0.6, cor_junta="#A69C8E")
     fach = M.textura("MQ_reboco_fachada", "painted_plaster_wall", 2.0, tinta="#E9E4DA", rug_add=0.25, normal=0.4)
     R.plano("piso", 2.1, 1.2, piso, loc=(0.0, 0.0, 0.0))
-    bloco("laje", 2.1, 1.2, 0.18, 0.0, 0.0, -0.18, fach)
+    bloco("laje", 2.3, 1.3, 0.18, 0.0, -0.05, -0.18, fach)        # carries the parapet outside the floor
     parede(R, sc, "fachada", "x", 0.55, -1.2, 1.2, [(-0.85, 0.75, 0.0, 2.2, "vao")], 1, fach, esp=0.25, teto=2.90)
     anexo(R, "x", 0.80, -0.85, 0.75, 1, prof=2.0)
-    for k in range(-9, 10):                          # a black bar railing on the balcony edge (context)
-        bloco(f"guarda_barra{k}", 0.014, 0.014, 0.98, k * 0.11, -0.575, 0.0, q["preto"], 0.003)
-    bloco("guarda_corrimao", 2.04, 0.04, 0.03, 0.0, -0.575, 0.98, q["preto"], 0.004)
+    # the bedroom's balcony door, closed: a two-leaf sliding aluminium frame like the windows' with clear glass, and the
+    # bedroom's sheer curtain drawn behind it (context) — a 360° photo from the balcony saw an empty grey box there
+    cx_ = M.simples("contexto_caixilho", "#E6E1D8", rug=0.35)
+    vd = W.vidro_arquitetura("contexto_vidro_porta")
+    for nb, sx_, sz_, x_, z_ in (("topo", 1.60, 0.05, -0.05, 2.15), ("base", 1.60, 0.03, -0.05, 0.0),
+                                 ("esq", 0.05, 2.2, -0.825, 0.0), ("dir", 0.05, 2.2, 0.725, 0.0),
+                                 ("meio", 0.05, 2.2, -0.05, 0.0)):
+        bloco(f"caixilho_porta_{nb}", sx_, 0.07, sz_, x_, 0.70, z_, cx_, 0.003)
+    for k, (x_, y_) in enumerate(((-0.4375, 0.685), (0.3375, 0.715))):
+        bloco(f"vidro_porta{k}", 0.725, 0.006, 2.12, x_, y_, 0.03, vd, 0.001)
+    _pos(D.cortinado_onda(nome="contexto_cortinado_q1", largura=2.00, altura=2.48, mats=Q.com(q, voile="voile_mq")),
+         -0.05, 0.86, 0.0, 0)
+    bloco("parapeito_frente", 2.3, 0.10, 1.05, 0.0, -0.65, 0.0, fach, 0.006)      # inner face on the floor's edge
     for s in (-1, 1):
-        for k in range(1, 7):
-            bloco(f"guarda_lado{s}_{k}", 0.014, 0.014, 0.98, s * 1.0, -0.575 + k * 0.16, 0.0, q["preto"], 0.003)
-        bloco(f"guarda_corrimao{s}", 0.04, 1.12, 0.03, s * 1.0, -0.015, 0.98, q["preto"], 0.004)
-    sol = bpy.data.lights.new("sol", "SUN")
-    sol.energy, sol.angle, sol.color = 3.6, math.radians(1.0), (1.0, 0.86, 0.68)
-    so = bpy.data.objects.new("sol", sol); sc.collection.objects.link(so)
-    so.rotation_euler = (math.radians(52), 0, math.radians(150))
+        bloco(f"parapeito_lado{s}", 0.10, 1.25, 1.05, s * 1.10, -0.075, 0.0, fach, 0.006)
+    sol_manha(sc, forca=3.6)          # the same morning sun as the rooms (it came from behind the facade before)
     R.mundo(sc, 0.9)
-    # the street 6,6 m below (2nd floor), so the view down past the railing is not grey fog
+    # the street 6,6 m below (2nd floor), so the view down past the parapet is not grey fog
     R.plano("chao_rua", 80, 80, M.textura("contexto_relva", "grass_ground", 2.5, rug_add=0.2), loc=(0.0, 0.0, -6.6))
     _pos(Q.mesa_bistro(mats=q), 0.05, -0.25)
     _pos(Q.cadeira_corda("MQ_cadeira_corda0", mats=q), -0.51, -0.25, 0.0, 90)      # both face the table
