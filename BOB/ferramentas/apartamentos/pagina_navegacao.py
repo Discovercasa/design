@@ -1,0 +1,251 @@
+"""Navigation test page (a dry run of stage 6's single page): ONE self-contained HTML file (opens offline, also on a
+phone). The building on its site (the stage 1 sketch); tap an apartment to enter it: the building is cut at that
+floor and the apartment's grey 3D (walls with openings, floors, furniture boxes from plantas.json + mobiliario.json)
+stands in place; then a simulated 360° view per room at eye height (the final page puts the baked 360° photos there).
+Where <projeto>/modelos/navegacao/web/ holds the apartment's interior exported by exportar_web.py (the Cycles scenes'
+meshes and baked finishes: t2_*.glb, t1_*.glb, t3_proposta.glb), that interior replaces the grey boxes, decoded only
+when the apartment is entered.
+
+    python ferramentas/apartamentos/pagina_navegacao.py <projeto> [<saida.html>]
+      reads   <projeto>/dados/sitio.json, plantas.json, mobiliario.json, estilos.json; modelos/esboco/esboco.glb
+      writes  <projeto>/modelos/navegacao/Navegacao_teste.html (default)
+
+Plan axes (plantas.json _eixos): x along the building (north), z in depth (east). Site (sitio.json): E, N, U.
+E = E0 + K z, N = N0 + K x, U = U0 + y, with E0, N0 putting the slab corner (laje x0, z0) on the corner of the
+apartment's box in sitio.json (K: the plan's scale, T3 1,0149) and U0 = 0,4 + 2,9 piso. three.js: (x, y, z) = (E, U, -N),
+so each apartment is a group turned +90° about y, scaled (K, 1, K), at (E0, U0, -N0).
+The page holds the client's building and plans: internal review only — never in Git, never published.
+"""
+import base64
+import datetime
+import gzip
+import json
+import math
+import sys
+from pathlib import Path
+
+AQUI = Path(__file__).resolve().parent
+sys.path.insert(0, str(AQUI.parent / "pagina"))
+import gerar_pagina as gp  # noqa: E402  (its three.js bundler)
+
+gp.ENTRADAS = ["build/three.module.js", "examples/jsm/controls/OrbitControls.js", "examples/jsm/loaders/GLTFLoader.js",
+               "examples/jsm/environments/RoomEnvironment.js", "examples/jsm/loaders/DRACOLoader.js"]
+TINTA = {"sofa": "#cdbfac", "poltrona": "#cdbfac", "cama": "#e2dace", "roupeiro": "#c9bba8", "tapete": "#e9e2d4",
+         "bancada": "#c3c9cb", "ilha": "#c3c9cb", "armario_alto": "#c3c9cb", "armario_suspenso": "#c3c9cb",
+         "frigorifico": "#b8bec0", "sanita": "#f1f3f4", "lavatorio": "#f1f3f4", "base_duche": "#dfe7ea", "banheira": "#eef2f3",
+         "bide": "#f1f3f4", "planta": "#8fa57e", "tv": "#3a3d40", "espelho": "#cfdde3", "cortinado": "#efece4"}
+OLHO = 1.60          # eye height of the simulated 360° views (the final 360° cameras: 1,55-1,65)
+PISO = ["R/C", "1.º andar", "2.º andar", "3.º andar", "4.º andar", "5.º andar", "6.º andar"]
+
+
+def r2(v):
+    return round(v, 3)
+
+
+def paredes(ap, modo):
+    """The walls as boxes [x0, z0, x1, z1, y0, y1] (apartamento_blender.construir, whole height)."""
+    H, caixas = ap.get("pe_direito", 2.5), []
+    for w in ap["paredes"]:
+        if w.get("mode") not in (None, modo):
+            continue
+        (ax, az), (bx, bz), t = w["a"], w["b"], w["t"]
+        horiz = abs(az - bz) < 1e-6
+        x0, z0, x1, z1 = (min(ax, bx), az - t / 2, max(ax, bx), az + t / 2) if horiz else (ax - t / 2, min(az, bz), ax + t / 2, max(az, bz))
+        s, fim = (x0, x1) if horiz else (z0, z1)
+
+        def seg(p, q, y0, y1):
+            if q - p > 1e-4 and y1 - y0 > 1e-4:
+                caixas.append([r2(v) for v in ((p, z0, q, z1) if horiz else (x0, p, x1, q))] + [r2(y0), r2(y1)])
+        for o in sorted(w.get("o", []), key=lambda o: o["r"][0]):
+            a, b = o["r"]
+            seg(s, a, 0, H)
+            if o["k"] == "win":
+                seg(a, b, 0, o.get("sill", 0.9))
+            seg(a, b, o.get("head", 2.1 if o["k"] != "open" else 2.25), H)
+            s = b
+        seg(s, fim, 0, H)
+    return caixas
+
+
+def paredes_exteriores(ap, modo, folga=0.006):
+    """The outer walls (ids E…) for an interior made of room scenes, which carry only the inner faces: boxes as
+    `paredes` with both faces and every opening pulled back by `folga`, so the scenes' own faces, reveals and frames stay
+    in front; the top 6 mm above the ceiling line, level with the caps of the inner walls."""
+    H, caixas = ap.get("pe_direito", 2.5), []
+    topo = H + 0.006
+    for w in ap["paredes"]:
+        if not w["id"].startswith("E") or w.get("mode") not in (None, modo):
+            continue
+        (ax, az), (bx, bz), t = w["a"], w["b"], w["t"] / 2 - folga
+        horiz = abs(az - bz) < 1e-6
+        x0, z0, x1, z1 = (min(ax, bx), az - t, max(ax, bx), az + t) if horiz else (ax - t, min(az, bz), ax + t, max(az, bz))
+        s, fim = (x0, x1) if horiz else (z0, z1)
+
+        def seg(p, q, y0, y1):
+            if q - p > 1e-4 and y1 - y0 > 1e-4:
+                caixas.append([r2(v) if abs(v - round(v, 2)) < 1e-9 else round(v, 4)
+                               for v in ((p, z0, q, z1) if horiz else (x0, p, x1, q))] + [round(y0, 4), round(y1, 4)])
+        for o in sorted(w.get("o", []), key=lambda o: o["r"][0]):
+            a, b = o["r"][0] - folga, o["r"][1] + folga
+            seg(s, a, 0, topo)
+            if o["k"] == "win":
+                seg(a, b, 0, o.get("sill", 0.9) - folga)
+            seg(a, b, o.get("head", 2.1 if o["k"] != "open" else 2.25) + folga, topo)
+            s = b
+        seg(s, fim, 0, topo)
+    return caixas
+
+
+def modulos():
+    """gp._modulos(), with DRACOLoader's default decoder URLs (resolved against import.meta.url, a blob: URL in a
+    one-file page, which throws) pinned to a dummy origin: the page gives the decoder its own blob URLs."""
+    m = gp._modulos()
+    k = "examples/jsm/loaders/DRACOLoader.js"
+    if k in m:
+        src = gzip.decompress(base64.b64decode(m[k])).decode("utf-8")
+        src = src.replace("import.meta.url", "'https://pagina.invalid/examples/jsm/loaders/DRACOLoader.js'")
+        m[k] = base64.b64encode(gzip.compress(src.encode("utf-8"), 9, mtime=0)).decode("ascii")
+    return m
+
+
+def area(poly):
+    return abs(sum(x0 * z1 - x1 * z0 for (x0, z0), (x1, z1) in zip(poly, poly[1:] + poly[:1]))) / 2
+
+
+def dentro(x, z, poly):
+    d = False
+    for (x0, z0), (x1, z1) in zip(poly, poly[1:] + poly[:1]):
+        if (z0 > z) != (z1 > z) and x < x0 + (z - z0) * (x1 - x0) / (z1 - z0):
+            d = not d
+    return d
+
+
+def dist_seg(x, z, a, b):
+    (ax, az), (bx, bz) = a, b
+    dx, dz = bx - ax, bz - az
+    t = max(0.0, min(1.0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz or 1)))
+    return math.hypot(x - ax - t * dx, z - az - t * dz)
+
+
+def ponto_360(poly, pecas):
+    """Where the 360° camera stands: inside the room, as far as it can from the walls and from what stands at body
+    height (rugs and what hangs above 1,8 m do not count), nudged towards the room's middle; it looks towards the
+    farthest corner (the longest view)."""
+    xs, zs = [p[0] for p in poly], [p[1] for p in poly]
+    cx, cz = sum(xs) / len(xs), sum(zs) / len(zs)
+    obst = [p for p in pecas if p["y"][1] > 0.3 and p["y"][0] < 1.8]
+    melhor, P = -1e9, (cx, cz)
+    passo = 0.1
+    x = min(xs) + passo / 2
+    while x < max(xs):
+        z = min(zs) + passo / 2
+        while z < max(zs):
+            if dentro(x, z, poly):
+                d = min(dist_seg(x, z, a, b) for a, b in zip(poly, poly[1:] + poly[:1]))
+                for p in obst:
+                    ex = max(p["x"][0] - x, 0, x - p["x"][1])
+                    ez = max(p["z"][0] - z, 0, z - p["z"][1])
+                    d = min(d, math.hypot(ex, ez))
+                nota = min(d, 0.9) - 0.08 * math.hypot(x - cx, z - cz)
+                if nota > melhor:
+                    melhor, P = nota, (x, z)
+            z += passo
+        x += passo
+    longe = max(poly, key=lambda q: math.hypot(q[0] - P[0], q[1] - P[1]))
+    return [r2(P[0]), r2(P[1])], r2(math.atan2(longe[1] - P[1], longe[0] - P[0]))
+
+
+def variante(ap, var, mob):
+    modo = "cur" if var.endswith("atual") else "pro"
+    pecas = mob[var]
+    divs = []
+    for d in ap["divisoes"]:
+        poly = [[r2(x), r2(z)] for x, z in d["contorno"]]
+        cor = "#d9cdb9" if "Deck" in str(d.get("piso_atual")) and modo == "cur" else (
+            "#e3e1dc" if "Gr" in str(d.get("piso_proposta")) or "Cer" in str(d.get("piso_atual")) else "#e6dccb")
+        P, rumo = ponto_360(poly, pecas)
+        divs.append({"id": d["id"], "nome": d.get("nome", d["id"]), "contorno": poly, "cor": cor, "area": round(area(poly), 1),
+                     "p360": P, "rumo": rumo})
+    varanda = []
+    if ap.get("varanda") and modo == "pro":
+        v, e = ap["varanda"], 0.10
+        h = v.get("parapeito", 1.1)
+        varanda = [[v["x"][0], v["z"][0], v["x"][1], v["z"][1], -0.2, 0.0],
+                   [v["x"][0], v["z"][1] - e, v["x"][1], v["z"][1], 0.0, h],
+                   [v["x"][0], v["z"][0], v["x"][0] + e, v["z"][1] - e, 0.0, h],
+                   [v["x"][1] - e, v["z"][0], v["x"][1], v["z"][1] - e, 0.0, h]]
+    return {
+        "paredes": paredes(ap, modo), "exteriores": paredes_exteriores(ap, modo), "divisoes": divs, "varanda": varanda,
+        "pecas": [{"x": [r2(v) for v in p["x"]], "z": [r2(v) for v in p["z"]], "y": [r2(v) for v in p["y"]],
+                   "cor": TINTA.get(p["peca"], "#d6d0c6"), "r": 1 if p.get("forma") == "redonda" else 0,
+                   "nome": p.get("nome", p["peca"])} for p in pecas],
+    }
+
+
+def main(proj, saida=None):
+    proj = Path(proj)
+    S = json.loads((proj / "dados" / "sitio.json").read_text(encoding="utf-8"))
+    P = json.loads((proj / "dados" / "plantas.json").read_text(encoding="utf-8"))["apartamentos"]
+    MOB = json.loads((proj / "dados" / "mobiliario.json").read_text(encoding="utf-8"))
+    EST = json.loads((proj / "dados" / "estilos.json").read_text(encoding="utf-8"))
+    pr = S["predio"]
+    apts = []
+    for A in S["apartamentos"]:
+        ap = P[A["id"]]
+        K = ap.get("K", 1.0)
+        x0, z0, x1, z1 = ap["laje"]
+        E0, N0 = A["E"][0] - K * z0, A["N"][0] - K * x0
+        erro = max(abs(E0 + K * z1 - A["E"][1]), abs(N0 + K * x1 - A["N"][1]))
+        if erro > 0.05:
+            print(f"aviso: {A['nome']} — a laje da planta não bate com a caixa do sítio ({erro:.2f} m)")
+        U0 = pr["piso_rc"] + A["piso"] * pr["pe_direito"]
+        vars_ = [k for k in MOB if not k.startswith("_") and isinstance(MOB[k], list) and k.split("_")[0] == A["id"]]
+        vars_.sort(key=lambda k: (not k.endswith("atual"), k))
+        estilo = EST.get(A["id"], {}).get("estilo", "").split(" — ")[0]
+        apts.append({
+            "id": A["id"], "nome": A["nome"], "piso": A["piso"], "pisoNome": PISO[A["piso"]], "cor": A["cor"],
+            "E0": r2(E0), "N0": r2(N0), "U0": r2(U0), "K": K, "H": ap.get("pe_direito", 2.5),
+            "fachada": "poente" if A["E"][0] <= 0.01 else "nascente", "estilo": estilo,
+            "centro": [r2((x0 + x1) / 2), r2((z0 + z1) / 2)], "extensao": r2(max(x1 - x0, z1 - z0) * K),
+            "variantes": {v: dict(variante(ap, v, MOB), nome=("Estado atual" if v.endswith("atual") else
+                                                               "Proposta" if v.endswith("proposta") else "Proposta"))
+                          for v in vars_},
+        })
+    web, blocos = proj / "modelos" / "navegacao" / "web", []
+    for a in apts:
+        for v, V in a["variantes"].items():
+            fich = sorted(web.glob(f"{v}.glb")) + sorted(web.glob(f"{v}_*.glb")) if "_" in v else sorted(web.glob(f"{v}_*.glb"))
+            V["glb"] = [f.stem for f in fich]
+            V["glb_paredes"] = any(f.stem == v for f in fich)     # apartamento_real.py: whole walls; room scenes: inner faces
+            for f in fich:
+                b64 = base64.b64encode(gzip.compress(f.read_bytes(), 6, mtime=0)).decode("ascii")
+                blocos.append(f'<script id="glb_{f.stem}" type="text/plain">{b64}</script>')
+                print(f"interior {f.stem}: {f.stat().st_size / 2**20:.1f} MiB")
+    if blocos:                                   # Draco decoder (three's examples/jsm/libs/draco/gltf, Apache-2.0)
+        dr = gp.THREE / "examples" / "jsm" / "libs" / "draco" / "gltf"
+        for nome, fich in (("draco_js", "draco_wasm_wrapper.js"), ("draco_wasm", "draco_decoder.wasm")):
+            b64 = base64.b64encode(gzip.compress((dr / fich).read_bytes(), 9, mtime=0)).decode("ascii")
+            blocos.append(f'<script id="{nome}" type="text/plain">{b64}</script>')
+    dados = {"apartamentos": apts, "contorno": pr["contorno"], "olho": OLHO,
+             "geral": {"pos": [-62, 72, 58], "alvo": [10, 6, -14], "fov": 40},
+             "data": f"{datetime.date.today():%d/%m/%Y}"}
+    glb = base64.b64encode(gzip.compress((proj / "modelos" / "esboco" / "esboco.glb").read_bytes(), 9, mtime=0)).decode("ascii")
+    tpl = (AQUI / "modelo_navegacao.html").read_text(encoding="utf-8")
+    html = (tpl.replace("__DADOS__", json.dumps(dados, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
+               .replace("__MODULOS__", json.dumps(modulos(), separators=(",", ":")))
+               .replace("__GLB__", glb)
+               .replace("<!--__INTERIORES__-->", "\n".join(blocos)))
+    saida = Path(saida) if saida else proj / "modelos" / "navegacao" / "Navegacao_teste.html"
+    saida.parent.mkdir(parents=True, exist_ok=True)
+    saida.write_text(html, encoding="utf-8")
+    for a in apts:
+        for v, V in a["variantes"].items():
+            print(f"{v}: {len(V['paredes'])} troços de parede, {len(V['pecas'])} peças, "
+                  + ", ".join(f"{d['nome']} {d['area']} m²" for d in V["divisoes"]))
+    print(f"{saida}  {saida.stat().st_size / 2**20:.2f} MiB")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) not in (2, 3):
+        sys.exit(__doc__)
+    main(*sys.argv[1:])

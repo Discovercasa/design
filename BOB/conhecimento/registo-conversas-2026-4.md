@@ -44,3 +44,19 @@ filed. Oldest first. Kept by the agent `guardiao-detalhes`. Grep all logs for th
 - T1 (`cenas_t1.py`): brushed-brass gooseneck mixer; a 60 cm oven under the hob over a walnut drawer (mobiliario `t1_k_bancada_a` lists «placa, forno e máquina de lavar loiça» but the first renders had three plain fronts; fronts now 0,75 door / oven over drawer / 0,65 door); 60 cm hob printed; fridge column on the plinth with gaps.
 - Deviations from `Apartamentos Senhora da Hora/dados/mobiliario.json` for the apartment model: `t2_j_banco` → two chairs (same chair as `t2_j_cadeira`, ≈ x 7,06–7,54 and 7,86–8,34, z 5,94–6,46 in plan, facing the table); `t2_h_passadeira` → 0,80 × 1,60 at plan x 4,65–5,45, z 0,12–1,72; `t1_w_resguardo1` → 1,10 long (plan z 4,05–5,15, x ≈ 6,40); T1 WC mirror 1,25–1,95 and a wall basin mixer (supersedes the 2026-12-08 T1 deviation «WC mirror 1,10–1,80 / tall deck mixer»).
 - Filed in: `Apartamentos Senhora da Hora/docs/estado.md` → «Review round 1 (2026-12-08)»; `conhecimento/design/05-pecas.md` §8.3, §8.8.
+
+### 2026-12-09 — navigation test page (building → apartment → 360°) with the real interiors [Apartamentos Senhora da Hora]
+(hub task 187; six messages, in order)
+> ok podes me fornecer a página com o prédio e com os 3 apartamentos já incluídos?
+
+> sim junta já para fazer uma navegação teste e ver se quero fazer alguma alteração
+
+> calma os 3d dos diferentes apartamentos não está como nos prints que fizemos até agora porquê?
+
+> como assim as imagens ? eu quero os 3D dos interiores como nas imagens que andamos a trabalhar durantes este tempo todo
+
+> Sim, avança
+
+> quando clicamos num dos apartamentos deve isolar o exterior e aparecer apenas o apartamento com um background que combine e que dê enfase ao apartamenmto no background. Não te esqueças de fazer as paredes exteriores do apartamento
+- Context: the user asks for the page with the building and the 3 apartments to try a navigation; sees the first version's apartment 3D (grey boxes / images) not matching the renders; message 5 answers the proposal «export the same Blender scenes that made the renders to web 3D: T2 and T1 from the piece-library room scenes, T3 from the assembled apartment `apartamento_real.py t3_proposta`; finishes baked to images, heavy pieces lightened, light done in the browser; the full light bake later»; message 6 adds the isolation behaviour and the exterior walls.
+- Filed in: `Apartamentos Senhora da Hora/docs/estado.md` → «Navigation test page (2026-12-09)» (decisions and tools); `conhecimento/design/13-pagina-3d-realista.md` §9 (apartment isolated on its own background; real interiors from the render scenes).

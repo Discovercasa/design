@@ -80,3 +80,10 @@ Lessons behind it: `11-licoes.md` L1–L3, L10–L16; what was done and the numb
 - Approve in cheap stages before any heavy bake: plan + furniture layout (2D, with clearances and collision checks) →
   grey 3D sketch (massing, cameras) → light and material tests on ONE room → only then bake everything.
 - Re-bakes are the cost to avoid: freeze geometry and furniture before baking; keep moving items out of the bake.
+
+## 9. Apartment inside a building page (user 2026-12-09) [REC]
+- Entering an apartment **isolates it**: hide site and building, show the apartment alone on a slab with a soft shadow,
+  over a gradient background that matches and emphasises it (warm for warm interiors). Give it its **exterior walls**.
+- The 3D interiors must be the **real ones from the render scenes** (same Blender scenes exported to web 3D: finishes
+  baked to an atlas ≤ 2048 px, pieces ≤ 3000 tris), never grey boxes or flat images; light in the browser first, the
+  full bake later. Room-scene exports carry only inner wall faces: add the outer walls from the plans.

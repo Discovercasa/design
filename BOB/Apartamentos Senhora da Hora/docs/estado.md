@@ -1,5 +1,24 @@
 # Apartamentos Senhora da Hora — status
 
+## ▶ Navigation test page (2026-12-09, hub task 187)
+Verbatim in `conhecimento/registo-conversas-2026-4.md` (entry 2026-12-09). The user asked for the page with the building
+and the 3 apartments to try a navigation and decide changes (building → apartment → simulated 360° per room).
+- **Decisions (user)**: (1) the apartment 3D must be the **real interiors exactly as in the renders** («como nas imagens
+  que andamos a trabalhar»), not grey boxes and not images; («Sim, avança») export the same Blender scenes that made the
+  renders: T2 and T1 from the piece-library room scenes, T3 from the assembled apartment `apartamento_real.py
+  t3_proposta`; finishes baked to images, heavy pieces lightened, light done in the browser; the full light bake later.
+  (2) Clicking an apartment **isolates it**: the site/building disappears and the apartment stands alone on a slab with
+  a soft shadow over a warm gradient background that emphasises it. (3) The apartment **must have its exterior walls**:
+  the T2/T1 room scenes carry only inner wall faces, so the outer walls come from the plans' E walls; the T3 assembled
+  model has whole walls.
+- **Tools** (`ferramentas/apartamentos/`): `pagina_navegacao.py` + `modelo_navegacao.html` (the page; output local only,
+  `<projeto>/modelos/navegacao/`, never in Git or published: it holds the client's building); `exportar_web.py` (Blender
+  scene → light GLB: object-mapped/procedural finishes baked to one diffuse atlas ≤ 2048 px, pieces decimated to ≤ 3000
+  tris, joined per material, ceilings apart, plan axes); `posicoes_pecas.py` (plan coordinates of each loose piece of a
+  close-up scene).
+- Pending: user's feedback on the test navigation; full light bake later (stage 5); outer walls of T2/T1 are derived
+  from the plans, to check against the facade grid.
+
 ## ▶ Review round 1 answers applied (2026-12-08, later the same day)
 The user wrote their round-1 notes on the review pages («já escrevi as minhas mudanças nos artifactos de review»); all
 applied, T1 and T2 re-rendered on the local PC (home PC shut down by the user, not used), review pages updated. Verbatim
