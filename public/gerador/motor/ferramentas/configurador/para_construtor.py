@@ -134,12 +134,18 @@ def converter(casa, S):
         raise Erro("o contorno tem de ir no sentido contrário ao dos ponteiros do relógio")
     cob_in = casa.get("cobertura", {})
     avista = cob_in.get("tipo") in ("duas_aguas", "quatro_aguas", "misto")  # exposed: the beams follow each slope, no turning
-    prof = 0.0 if avista else max(f[3] - f[2] for f in faixas(cont))
+    try:
+        prof = 0.0 if avista else max(f[3] - f[2] for f in faixas(cont))
+        erro = None
+    except Erro as e:  # two bodies in one strip this way (a courtyard cut into one side): try it turned
+        prof, erro = float("inf"), e
     casa_r = rodar(casa)
     try:
         prof_r = float("inf") if avista else max(f[3] - f[2] for f in faixas(casa_r["base"]["contorno"]))
     except Erro:  # turned, this shape has two bodies in one strip (a U open to the side): keep it as it is
         prof_r = float("inf")
+    if erro and prof_r == float("inf"):
+        raise erro
     if prof_r < prof - 1e-6:  # the beams across the shorter depth
         casa, cont, prof = casa_r, casa_r["base"]["contorno"], prof_r
         notas.append("casa rodada 90° para as vigas do teto vencerem o vão mais curto")

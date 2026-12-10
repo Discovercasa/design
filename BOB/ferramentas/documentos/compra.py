@@ -130,11 +130,14 @@ def totais_madeira(pecas, mat=None, lig=None):
     [(section, pieces, length m, volume m³, board m³ or None, pieces longer than 5,70 m)]."""
     t = {}
     for _g, sec, L, vol, _tp in pecas:
+        m = re.fullmatch(r"\s*(\d+(?:[.,]\d+)?)\s*x\s*(\d+(?:[.,]\d+)?)\s*", sec.lower())
+        if not m:   # a board among the timber pieces (the hidden gutter's "OSB 22"): it has its own Listagem line
+            continue
         r = t.setdefault(sec, [0, 0.0, 0.0, 0.0, 0])
         r[0] += 1
         r[1] += L
         r[2] += vol
-        a, b = (float(x) for x in sec.lower().split("x"))
+        a, b = (float(x.replace(",", ".")) for x in m.groups())
         tb = tabua_m3((a, b), L)
         r[3] = None if tb is None or r[3] is None else r[3] + tb
         r[4] += L > TABUA_MAX and tb is not None   # glulam comes in 13,5 m: the 5,70 m board limit is the casquinha's

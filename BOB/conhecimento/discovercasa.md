@@ -47,6 +47,26 @@ Why Claude learns the method; "vamos passo a passo" — an overall idea, then an
    (Torres Vedras wing south wall), site plans with house + terrain in one view, big multi-sheet sets are slow (≈ 4 min
    on the PC for Sobral's 22 sheets), windows in hatched walls ±0,2 m, oblique walls not yet built by the chain,
    scanned PDFs, DWG.
+   **Gerador failure on a new house, "Vila Real" (user 2026-12-10; ARQ.8.dwfx dropped in the hub's Gerador de documentos
+   `BOB/gerador/web`):** the user wants (re-stated, "já havíamos falado") several files droppable at once, and says reading
+   the plans correctly is of the utmost importance: "é de extrema importância as plantas serem bem lidas, todos os vãos
+   aberturas e paredes serem propriamente identificadas" → **requirement: every wall and every opening (doors, windows,
+   passages) identified properly.** Diagnosis (2026-12-10): (a) the drop field took one file; (b) the reader picked an
+   elevation sheet (Alçados) as the plan; (c) the real plan (sheet 4, 1:100, house rotated ~40° inside a site plan, walls
+   hatched, all lines plotted as AutoCAD dashes) was not read: dashes too short for the reader, the site's terrain bands
+   closed the patio, the facade's ETICS line made walls too thick, the 50 % hatch rule lost facades with big windows; (d) the
+   Listagem (material list) crashed for every house with the hidden roof ("OSB 22" among the timber sections) and the error
+   message came out empty. User answered «Sim, corrige tudo». **Fixes (2026-12-10):** multi-file drop/choice of DWFx/PDF
+   (the engine looks in all); sheets named Alçado/Corte/Secção/Pormenor/Implantação etc. are never taken as a plan; the
+   title-block scale (e.g. 1:100) is read; dashes joined; site ink far from the walls ignored; hatching says where walls are
+   solid and where the windows are (≥ 25 %); opening type: glazing lines = window, a swing even faint/dotted = door, else
+   passage; a gap with nothing drawn in it is not an opening; big fills (garden/terrain) touching the outside are outside (a
+   small courtyard is not a room); untextured "walls" in a hatched drawing (e.g. a dimension line beside a counter) dropped;
+   the builder cannot yet make a house with a courtyard on one side and a wing on another, so such a courtyard is filled with
+   a clear ATENÇÃO warning (its walls become interior, its windows are listed as lost). **Still open / limits:** interior
+   doors drawn only as sliding-door rectangles or pink dashed boundaries are not yet typed as doors; automatic reading can
+   never be guaranteed for every architect's style → suggestion: a review step (insights.md 2026-12-10). Files for "Vila
+   Real" are local, no project folder yet.
    **Client page (2026-11-11, Ribamar, the first real house):** the page built straight from the automatic reading was
    rejected ("péssimo", walls looked like pillars, the garage ramp buried by the terrain) — the user wants a page "digno de
    apresentar a um cliente" with a maquette view AND an ultra-realistic view. Now: a clean house description (`casa.json`:
@@ -247,7 +267,7 @@ Why Claude learns the method; "vamos passo a passo" — an overall idea, then an
   gastos estão perto do que nós realmente usamos") — Torres Vedras; its company drawings D2503 (roof, modules) received
   2026-10-16; the real materials list: pending.
 - Not defined (not asked): what "o nosso software" is; the website's platform. Items 3–4 mean publishing on the web —
-  the repo is private (client data).
+  the repo is private (client data). Time budget (same day): the reader reads sheets named as plans first (`PLANTA`, `_PL`), and skips the guessed scales when the title block's scale finds no plan in a view: without this the slower reader ran out of its 4 minutes on 20+-sheet sets (Sobral) before reaching the plans. Ribamar and Matosinhos are not read (nor were they before).
 
 ## Design hub and project organisation (user 2026-11-05)
 - **Goal of the hub**: a way of working where someone who knows nothing about a project can open it and see what it

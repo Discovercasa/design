@@ -43,6 +43,7 @@ FECHO, ABERTURA = 2, 2     # px: closing joins hatching up to ~8 cm, opening dro
 FACE_MIN = 0.20            # m: shortest face run
 ANG_TOL = math.radians(1.0)
 ESCALAS = (20, 50, 75, 100, 150, 200, 250, 500)
+PERTO_PAREDE = 0.50        # m: solid ink this close to a wall found still counts as wall when the outside is flooded
 
 
 # ============================================================================ 1. the drawing as primitives
@@ -57,6 +58,28 @@ def _area(pts):
     return abs(a) / 2
 
 
+def _tracejado_unido(subs, folga_mm=0.5):
+    """A line plotted as dashes (AutoCAD linetypes: 0,6 mm dashes 0,3 mm apart, even for lines that look solid) as one
+    polyline: consecutive open pieces in line with each other and less than `folga_mm` apart (and closer than their
+    own length, so floor stipple stays dots) are joined. Without it every piece is shorter than the texture limit and
+    the walls vanish (Vila Real 2026-12-10)."""
+    out = []
+    for sp, cl in subs:
+        if out and not cl and not out[-1][1] and len(sp) >= 2 and len(out[-1][0]) >= 2:
+            a, b = out[-1][0][-2], out[-1][0][-1]
+            c, d = sp[0], sp[1]
+            gap = math.hypot(c[0] - b[0], c[1] - b[1])
+            la, lb = math.hypot(b[0] - a[0], b[1] - a[1]), math.hypot(d[0] - c[0], d[1] - c[1])
+            if gap <= folga_mm and gap < min(la, lb) and la > 1e-9 and lb > 1e-9:
+                cos = ((b[0] - a[0]) * (d[0] - c[0]) + (b[1] - a[1]) * (d[1] - c[1])) / (la * lb)
+                lat = abs((c[0] - b[0]) * (b[1] - a[1]) - (c[1] - b[1]) * (b[0] - a[0])) / la   # off the line
+                if cos > math.cos(math.radians(5)) and lat <= 0.1:
+                    out[-1] = (out[-1][0] + list(sp), False)
+                    continue
+        out.append((list(sp), cl))
+    return out
+
+
 def primitivas(paths, regiao, escala):
     """Strokes and fills of the region in metres, image frame (x right, y down, origin at the region's corner).
     Returns (tracos [(pts, largura_m, cor)], preenchimentos [(pts, cor)])."""
@@ -64,7 +87,7 @@ def primitivas(paths, regiao, escala):
     k = escala / 1000.0
     tracos, cheios = [], []
     for p in paths:
-        for sp, cl in p["subs"]:
+        for sp, cl in (_tracejado_unido(p["subs"]) if p.get("stroke") and not p.get("fill") else p["subs"]):
             if len(sp) < 2 or not any(x0 <= x <= x1 and y0 <= y <= y1 for x, y in sp):
                 continue
             pts = [((x - x0) * k, (y - y0) * k) for x, y in sp]
@@ -121,7 +144,7 @@ def _dilatar_esparso(linhas, n, w):
     return cur
 
 
-def nucleos_de_parede(tinta, fora_px):
+def nucleos_de_parede(tinta, fora_px, solido=None):
     """Empty cores of walls drawn as two lines only: thin (5–45 cm), long (>= 3 x thickness, >= 0,5 m) free regions,
     not stacked between other such bands (stairs, decking, hatching are). Returns {row: bits}."""
     livre = tinta.inverso()
@@ -158,6 +181,15 @@ def nucleos_de_parede(tinta, fora_px):
             n_banda += (r & iguais.get(y, 0)).bit_count()
         if n_anel and n_banda / n_anel > 0.3:
             continue
+        if solido is not None:
+            # the strip between a solid wall and a line drawn alongside it (ETICS, render, eaves, a dimension) is not
+            # a wall drawn as two lines: a real core is bounded by thin lines, not by a wall already solid (Vila Real
+            # 2026-12-10: wall + strip became one band too thick for a wall and the facade was lost)
+            borda = {y: b & ~c["linhas"].get(y, 0) for y, b in _dilatar_esparso(c["linhas"], 2, tinta.w).items()}
+            n_b = sum(b.bit_count() for b in borda.values())
+            n_s = sum((b & solido.r[y]).bit_count() for y, b in borda.items() if 0 <= y < tinta.h)
+            if n_b and n_s / n_b > 0.25:
+                continue
         for y, b in _dilatar_esparso(c["linhas"], 1, tinta.w).items():
             if y < tinta.h:
                 out[y] = out.get(y, 0) | b
@@ -167,7 +199,7 @@ def nucleos_de_parede(tinta, fora_px):
 def mascara_paredes(tinta):
     """The wall mask (see the module docstring)."""
     solido = tinta.fechar(FECHO).abrir(ABERTURA)
-    nuc = nucleos_de_parede(tinta, None)
+    nuc = nucleos_de_parede(tinta, None, solido)
     r = list(solido.r)
     for y, b in nuc.items():
         if y < len(r):
@@ -501,9 +533,10 @@ def _arco_em(pontos, jx, jy, r):
     if anel < 6 or anel < 3 * (max(dentro, fora_) + 1):
         return False
     angs.sort()
-    # the largest empty angular gap; the swing covers the rest
+    # the largest empty angular gap; the swing covers the rest. A straight line passing at distance r (a dimension line, a facade
+    # line beside a window) touches the ring over up to ~36 degrees: a swing must cover more.
     vaz = max([b - a for a, b in zip(angs, angs[1:])] + [angs[0] + 2 * math.pi - angs[-1]])
-    return 2 * math.pi - vaz >= math.radians(40)
+    return 2 * math.pi - vaz >= math.radians(50)
 
 
 def _e_porta(P, pontos, folhas, th, c, esp, a, b):
@@ -548,10 +581,9 @@ def _e_janela(P, linhas, pecas_finas, th, c, esp, a, b):
     return n >= 2
 
 
-def _vaos_por_textura(P, w, segs, pontos, folhas):
-    """Openings inside a wall the mask shows as solid: where a wall drawn WITH texture (hatching, insulation crosses,
-    studs, poché triangles: lines across the wall) has 0,40–3,60 m with only lines along it (frames, glazing).
-    Nothing is said for walls drawn without texture (two faces only)."""
+def _cobertura_textura(P, w, segs):
+    """Where a wall is drawn with texture (lines across it: hatching, insulation crosses, studs, poché triangles):
+    [(s0, s1)] runs along it, [] for a wall drawn with faces only."""
     th, c, esp = w["th"], w["c"], w["esp"]
     u, n = (math.cos(th), math.sin(th)), (-math.sin(th), math.cos(th))
     lim = esp / 2 - 0.02
@@ -595,20 +627,61 @@ def _vaos_por_textura(P, w, segs, pontos, folhas):
             cobertas[-1][1] = b
         else:
             cobertas.append([a, b])
-    tot = sum(min(b, w["s1"]) - max(a, w["s0"]) for a, b in cobertas)
-    if tot < 0.5 * (w["s1"] - w["s0"]):
+    return cobertas
+
+
+def _vaos_por_textura(P, w, segs, pontos, folhas, linhas=()):
+    """Openings inside a wall the mask shows as solid: where a wall drawn WITH texture (hatching, insulation crosses,
+    studs, poché triangles: lines across the wall) has 0,40–3,60 m with only lines along it (frames, glazing).
+    Nothing is said for walls drawn without texture (two faces only)."""
+    cobertas = _cobertura_textura(P, w, segs)
+    if not cobertas:
         return []
+    tot = sum(min(b, w["s1"]) - max(a, w["s0"]) for a, b in cobertas)
+    # a quarter is enough: a facade with big windows is mostly glazing (Vila Real 2026-12-10: a bedroom wall with
+    # 2,5 + 1,0 m windows had 2,0 m of hatching in 5,5 m and lost both windows at 50 %)
+    if tot < 0.25 * (w["s1"] - w["s0"]) or len(cobertas) < 2:
+        return []
+    w["textura"] = [(a, b) for a, b in cobertas if b - a >= 0.15]   # where the wall is surely solid
     out = []
     for (a0, a1), (b0, b1) in zip(cobertas, cobertas[1:]):
         if VAO[0] <= b0 - a1 <= VAO[1] and a1 >= w["s0"] and b0 <= w["s1"]:
-            out.append({"s0": a1, "s1": b0, "tipo": "janela"})   # solid in the mask: frames and glazing
+            out.append({"s0": a1, "s1": b0, "tipo": _tipo_vao_textura(P, w, linhas, pontos, folhas, a1, b0)})
     return out
+
+
+def _tipo_vao_textura(P, w, linhas, pontos, folhas, a, b):
+    """A break in a textured wall: a door when a swing leaves a jamb (even drawn faint and dotted), a window when
+    lines run along it inside the wall's thickness (glazing, the frame), else a passage. The wall's own faces often
+    run on across a window (lintel, ETICS lines), so they do not count."""
+    th, c, esp = w["th"], w["c"], w["esp"]
+    for t2, c2, ivs in linhas:
+        if abs(t2 - th) > ANG_TOL or abs(c2 - c) > esp / 2 - 0.03:
+            continue
+        if sum(max(0.0, min(b, s1) - max(a, s0)) for s0, s1 in ivs) >= 0.6 * (b - a):
+            return "janela"
+    return "porta" if _e_porta(P, pontos, folhas, th, c, esp, a, b) else "vao"
+
+
+def _algo_no_vao(linhas, w, a, b, cobre=0.5):
+    """A line along the gap [a, b] within the wall's band (the room boundary drawn across a passage, a threshold, a
+    lintel, a frame) over at least half of it."""
+    for t2, c2, ivs in linhas:
+        if abs(t2 - w["th"]) <= ANG_TOL and abs(c2 - w["c"]) <= w["esp"] / 2 + 0.02:
+            if sum(max(0.0, min(b, s1) - max(a, s0)) for s0, s1 in ivs) >= cobre * (b - a):
+                return True
+    return False
 
 
 def vaos(P, paredes, linhas, tracos, pecas, cheios=()):
     """Openings between the pieces of each wall, and inside walls drawn with texture (see _vaos_por_textura)."""
     arcos = Pontos(tracos)
     folhas = [s for s in _segmentos(tracos, []) if math.hypot(s[2] - s[0], s[3] - s[1]) >= VAO[0] * 0.6]
+    # and the straight lines made of pieces (a leaf plotted as dashes)
+    for th, c, ivs in linhas:
+        for s0, s1 in ivs:
+            if s1 - s0 >= VAO[0] * 0.6:
+                folhas.append((*P.ponto(th, c, s0), *P.ponto(th, c, s1)))
     for w in paredes:
         tr = []
         for a, b in sorted(w["trocos"]):
@@ -628,6 +701,11 @@ def vaos(P, paredes, linhas, tracos, pecas, cheios=()):
             elif VAO[0] <= g <= VAO[1]:
                 jan = _e_janela(P, linhas, pecas, w["th"], w["c"], w["esp"], a1, b0)
                 porta = not jan and _e_porta(P, arcos, folhas, w["th"], w["c"], w["esp"], a1, b0)
+                if not (jan or porta or _algo_no_vao(linhas, w, a1, b0)):
+                    # nothing drawn in the gap: two walls in line across a room (or across a garden), not an opening
+                    # (Vila Real 2026-12-10: the wardrobes' walls joined across the bathroom and across a courtyard)
+                    juntos.append([b0, b1])
+                    continue
                 w["aberturas"].append({"s0": a1, "s1": b0, "tipo": "janela" if jan else "porta" if porta else "vao"})
                 juntos[-1][1] = b1
             else:
@@ -640,7 +718,12 @@ def vaos(P, paredes, linhas, tracos, pecas, cheios=()):
         for a, b in w["trocos"]:
             ab = [o for o in w["aberturas"] if a - 1e-6 <= o["s0"] and o["s1"] <= b + 1e-6]
             nw = {"th": w["th"], "c": w["c"], "esp": w["esp"], "s0": a, "s1": b, "aberturas": ab}
-            for o in _vaos_por_textura(P, nw, segs, arcos, folhas):
+            tex = _vaos_por_textura(P, nw, segs, arcos, folhas, linhas)
+            # a gap between wall pieces across hatching is not an opening there: the hatching says where the wall is
+            # (Vila Real 2026-12-10: a door, a 0,6 m pier and a 2,45 m window read as one 1,44 m opening)
+            solido = nw.pop("textura", [])
+            ab[:] = [x for x in ab if sum(max(0.0, min(x["s1"], t1) - max(x["s0"], t0)) for t0, t1 in solido) < 0.2]
+            for o in tex:
                 if not any(min(o["s1"], x["s1"]) - max(o["s0"], x["s0"]) > 0 for x in ab):
                     ab.append(o)
             ab.sort(key=lambda o: o["s0"])
@@ -659,11 +742,42 @@ def _poligono_parede(P, w, s0, s1, mais=0.0):
     return pts
 
 
+def _manchas(paths, regiao, escala, S):
+    """Big areas of one fill colour (terrain, lawn, paving, a coloured floor), as masks: the fills merged per colour
+    (DWFx splits a fill into triangles, often open figures, which a fill closes: Vila Real's garden 2026-12-10), parts
+    of at least 2 m² that are not thin bands (walls' poché)."""
+    x0, y0, x1, y1 = regiao
+    k = escala / 1000.0
+    por_cor = {}
+    for p in paths:
+        cor = (p.get("fill") or "").upper()
+        if not cor or cor in ("#FFFFFF", "#FFF"):
+            continue
+        for sp, _cl in p["subs"]:
+            if len(sp) < 3 or max(x for x, _ in sp) < x0 or min(x for x, _ in sp) > x1 \
+                    or max(y for _, y in sp) < y0 or min(y for _, y in sp) > y1:
+                continue
+            pts = [((x - x0) * k, (y - y0) * k) for x, y in sp]
+            if _area(pts + [pts[0]]) < 0.01:
+                continue
+            por_cor.setdefault(cor, Mascara(S.w, S.h)).poligono([(x / RES, y / RES) for x, y in pts])
+    out = []
+    for M in por_cor.values():
+        M = M.abrir(int(0.25 / RES))              # bands thinner than 0,5 m (walls' poché, kerbs) are left out
+        for c in M.componentes(area_min=int(2.0 / RES / RES)):
+            out.append(Mascara(S.w, S.h, [c["linhas"].get(y, 0) for y in range(S.h)]))
+    return out
+
+
 def fora_e_divisoes(P, paredes):
     """Bridge the openings, flood the outside from the border; exterior side of each wall; rooms >= 1 m²."""
-    C = P.S.copia()
+    C = Mascara(P.S.w, P.S.h)
     for w in paredes:
         C.poligono(_poligono_parede(P, w, w["s0"], w["s1"], 0.5 * RES))
+    # the walls, plus the solid ink close to them (a wall piece the faces missed); solid ink farther out — a site
+    # drawn around the house: paths, parking hatch, terrain bands — does not wall the outside off (Vila Real
+    # 2026-12-10: a patio closed by the site's bands became a 70 m² "room" and the facade walls interior ones)
+    C = C.ou(P.S.e(C.dilatar(int(PERTO_PAREDE / RES))))
     livre = C.inverso()
     # the outside is flooded on the walls CLOSED by 1 m: an opening not recognised (an entrance, a glazed wall) does not
     # let it run into the house; the rooms are then taken on the walls as drawn
@@ -673,6 +787,12 @@ def fora_e_divisoes(P, paredes):
     fechado = largo.fechar(R).inverso()
     fora_l = fechado.preencher({0: fechado.r[0]})
     fora = Mascara(C.w, C.h, [(fora_l.get(y + m, 0) >> m) & C.cheia for y in range(C.h)])
+    # a fill mostly outside (the garden, the terrain) is outside all of it: a courtyard cut into the house narrower than
+    # the 1 m closing is not a room (Vila Real 2026-12-10: the bathroom's courtyard became a room)
+    for M in getattr(P, "manchas", ()):
+        # touching the outside directly, not through a wall (a floor's colour stops at the walls)
+        if M.dilatar(5).menos(C).e(fora).contar() >= 100:
+            fora = fora.ou(M.menos(C))
     for w in paredes:
         votos = {1: 0, -1: 0}
         n = 0
@@ -681,8 +801,9 @@ def fora_e_divisoes(P, paredes):
             if not any(o["s0"] - 0.05 <= s <= o["s1"] + 0.05 for o in w["aberturas"]):
                 n += 1
                 for sg in (1, -1):
-                    x, y = P.ponto(w["th"], w["c"] + sg * (w["esp"] / 2 + 4 * RES), s)
-                    votos[sg] += P.em(x, y, fora)
+                    # just past the face, or past the lines drawn against it (render, ETICS, a sill) up to 0,40 m out
+                    votos[sg] += any(P.em(*P.ponto(w["th"], w["c"] + sg * (w["esp"] / 2 + d), s), fora)
+                                     for d in (4 * RES, 10 * RES, 20 * RES))
             s += 0.1
         lado = 0
         if n:
@@ -751,6 +872,7 @@ def analisar(paths, regiao, escala):
     S = mascara_paredes(tinta)
     cx, cy = L / 2, H / 2
     P = Plano(S, cx, cy)
+    P.manchas = _manchas(paths, regiao, escala, S)
     linhas = linhas_retas(_segmentos(tracos, cheios), cx, cy)
     fs = faces(P, linhas)
     pecas = paredes_de_faces(P, fs)
@@ -761,11 +883,92 @@ def analisar(paths, regiao, escala):
     if len(ps) < 3:
         return None
     fora, divisoes = fora_e_divisoes(P, ps)
+    reais = sem_textura_fora(P, ps, _segmentos(tracos, cheios))
+    if 3 <= len(reais) < len(ps):
+        ps = reais
+        fora, divisoes = fora_e_divisoes(P, ps)
     casa = junto_a_divisoes(P, ps)
     if 3 <= len(casa) < len(ps):          # walls of the site (fences, retaining walls, decking) left out
         ps = casa
         fora, divisoes = fora_e_divisoes(P, ps)
+    partidas = partir_por_lado(P, ps, fora)
+    if len(partidas) > len(ps):
+        ps = partidas
+        fora, divisoes = fora_e_divisoes(P, ps)
     return _documento(P, ps, divisoes, regiao, escala, L, H)
+
+
+def sem_textura_fora(P, ps, segs):
+    """In a drawing whose walls are textured (hatched), an interior 'wall' with almost no texture is two lines that
+    happen to be a wall's width apart: a dimension line beside a counter, a furniture edge (Vila Real 2026-12-10: one
+    in the laundry). Left out; untextured drawings are left as they are."""
+    cob = [sum(b - a for a, b in _cobertura_textura(P, w, segs)) for w in ps]
+    total = sum(w["s1"] - w["s0"] for w in ps)
+    if not total or sum(cob) < 0.6 * total:
+        return ps
+    return [w for w, c in zip(ps, cob) if w["exterior"] or c >= 0.25 * (w["s1"] - w["s0"])]
+
+
+def partir_por_lado(P, ps, fora, minimo=0.6):
+    """A wall that is a facade over part of its length and an inside wall over the rest (the wall between a wing and
+    the room beside it) is cut where it changes, so each part gets its own side: one facade over the whole length
+    left the wing out of the house's outline (Vila Real 2026-12-10, the laundry)."""
+    out = []
+    for w in ps:
+        marcas = []
+        s = w["s0"] + 0.05
+        while s <= w["s1"] - 0.05:
+            if any(o["s0"] - 0.05 <= s <= o["s1"] + 0.05 for o in w["aberturas"]):
+                marcas.append((s, None))           # an opening: no say
+            else:
+                lados = [sg for sg in (1, -1) if any(P.em(*P.ponto(w["th"], w["c"] + sg * (w["esp"] / 2 + d), s), fora)
+                                                     for d in (4 * RES, 10 * RES, 20 * RES))]
+                # inside only where there is a room on both sides; anything else (a porch, a closed terrace) has no say
+                salas = all(P.em(*P.ponto(w["th"], w["c"] + sg * (w["esp"] / 2 + 6 * RES), s), P.salas) for sg in (1, -1))
+                marcas.append((s, lados[0] if len(lados) == 1 else (0 if salas and not lados else None)))
+            s += 0.05
+        # runs of the same side (openings take the side around them), short runs merged into their neighbours
+        runs = []
+        for s, v in marcas:
+            if v is None:
+                continue
+            if runs and runs[-1][2] == v:
+                runs[-1][1] = s
+            else:
+                runs.append([s, s, v])
+        changed = True
+        while changed and len(runs) > 1:
+            changed = False
+            for i, r in enumerate(runs):
+                if r[1] - r[0] < minimo:
+                    j = i - 1 if i and (i + 1 >= len(runs) or runs[i - 1][1] - runs[i - 1][0] >= runs[i + 1][1] - runs[i + 1][0]) else i + 1
+                    runs[j][0], runs[j][1] = min(runs[j][0], r[0]), max(runs[j][1], r[1])
+                    del runs[i]
+                    k = 0
+                    while k + 1 < len(runs):
+                        if runs[k][2] == runs[k + 1][2]:
+                            runs[k][1] = runs[k + 1][1]
+                            del runs[k + 1]
+                        else:
+                            k += 1
+                    changed = True
+                    break
+        if len(runs) < 2 or not any(r[2] for r in runs) or all(r[2] for r in runs):
+            out.append(w)
+            continue
+        cortes = [(runs[i][1] + runs[i + 1][0]) / 2 for i in range(len(runs) - 1)]
+        # never cut through an opening
+        cortes = [next((o["s1"] if c - o["s0"] > o["s1"] - c else o["s0"]) for o in w["aberturas"]
+                       if o["s0"] < c < o["s1"]) if any(o["s0"] < c < o["s1"] for o in w["aberturas"]) else c for c in cortes]
+        limites = [w["s0"]] + cortes + [w["s1"]]
+        for a, b in zip(limites, limites[1:]):
+            if b - a < 0.05:
+                continue
+            n = dict(w)
+            n["s0"], n["s1"] = a, b
+            n["aberturas"] = [o for o in w["aberturas"] if o["s0"] >= a - 1e-6 and o["s1"] <= b + 1e-6]
+            out.append(n)
+    return out
 
 
 def estender(P, ps):
@@ -844,8 +1047,11 @@ def _documento(P, ps, divisoes, regiao, escala, L, H):
         d["centro"] = m(d["centro"])
     Lw = max(p[0] for p in pts) - ox
     Dw = oy_baixo - min(p[1] for p in pts)
+    k = escala / 1000.0
+    caixa = [regiao[0] + min(p[0] for p in pts) / k, regiao[1] + min(p[1] for p in pts) / k,
+             regiao[0] + max(p[0] for p in pts) / k, regiao[1] + max(p[1] for p in pts) / k]
     doc = {"escala": escala, "regiao": [round(v, 1) for v in regiao], "paredes": paredes, "divisoes": divisoes,
-           "contorno": [0.0, round(Lw, 3), 0.0, round(Dw, 3)]}
+           "contorno": [0.0, round(Lw, 3), 0.0, round(Dw, 3)], "caixa_folha": [round(v, 1) for v in caixa]}
     doc["nota"] = round(nota(doc), 1)
     eix = em_eixos(doc)
     if eix:
@@ -1082,7 +1288,27 @@ def melhor(paths, regiao, escalas=None, esp_mm=None):
         d["escala_sugerida"] = round(alvo) if alvo else None
         if v > top_v:
             top, top_v = d, v
-    return top
+    return _recortar(paths, regiao, top)
+
+
+def _recortar(paths, regiao, doc, margem_m=1.5):
+    """When the walls found fill only part of the region (a site drawn around the house: terrain, paths, parking,
+    boundary walls), the house is read again on its own box plus a margin, at the same scale, and the better of the
+    two readings is kept (Vila Real 2026-12-10)."""
+    if not doc or not doc.get("caixa_folha"):
+        return doc
+    c, m = doc["caixa_folha"], margem_m * 1000.0 / doc["escala"]
+    r2 = (max(regiao[0], c[0] - m), max(regiao[1], c[1] - m), min(regiao[2], c[2] + m), min(regiao[3], c[3] + m))
+    if (r2[2] - r2[0]) * (r2[3] - r2[1]) > 0.7 * (regiao[2] - regiao[0]) * (regiao[3] - regiao[1]):
+        return doc
+    try:
+        d2 = analisar(paths, r2, doc["escala"])
+    except (ValueError, ZeroDivisionError, IndexError):
+        return doc
+    if d2 and d2["nota"] > doc["nota"] and (d2.get("eixos") or not doc.get("eixos")):
+        d2["escala_sugerida"] = doc.get("escala_sugerida")
+        return d2
+    return doc
 
 
 def plantas(paths):

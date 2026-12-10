@@ -294,6 +294,12 @@ he answers (`metodo-construtivo.md`). Condensed 2026-10-28 (history in git).
   sketch. Status: **aplicado** (stage 1 sketch rebuilt; the user answered «podes prosseguir», see registo).
 
 ## Recorded, not yet told (raise when it fits)
+- **2026-12-10** — Review / correction step in the Gerador before generating documents. Why: the user says reading the plans
+  exactly is of the utmost importance (every wall, door, window, passage), but automatic reading cannot be guaranteed for
+  every architect's style (known gaps: interior doors drawn as sliding rectangles or dashed boundaries; "Vila Real" needed
+  seven fixes) → show the walls and openings read, overlaid on the drawing, to confirm or correct (type, position, delete,
+  add) before the documents are made; also an ATENÇÃO list of what was not understood. Detail: `discovercasa.md`
+  (Gerador failure "Vila Real", 2026-12-10). Status: **proposto**.
 - **2026-12-01** — NEW PROJECT, «the Senhora da Hora apartments project» (not a DiscoverCasa house build; name for the repo
   still to be agreed, no address in the public repo). Source: the attached volumetry page (rev4, 27.11.2026, made outside the
   repo). Building: existing residential block, ground floor + 6 storeys, about 37 × 19 m (superseded 2026-12-01, see registo: real 33,6 × 18,3 m), cream render, machine room on the

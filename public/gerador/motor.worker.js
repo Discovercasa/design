@@ -21,13 +21,21 @@ sys.path.insert(0, "/bob")
 from ferramentas.documentos import de_desenhos as DD
 CANDIDATOS = []
 
-def analisar(caminho):
+def analisar(caminhos_json):
+    """Every plan found in every file dropped (user 2026-12-10: several documents at once), best first."""
     global CANDIDATOS
-    CANDIDATOS = DD.candidatos(caminho)
+    caminhos = json.loads(caminhos_json)
+    CANDIDATOS = []
+    for caminho in caminhos:
+        tempo = max(60.0, 240.0 / len(caminhos))
+        for c in DD.candidatos(caminho, tempo_max=tempo):
+            c["ficheiro"] = Path(caminho).name.split("_", 1)[1] if len(caminhos) > 1 else ""
+            CANDIDATOS.append(c)
+    CANDIDATOS.sort(key=lambda c: (c["leitor"] != "vermelho", -c["nota"]))
     out = []
     for c in CANDIDATOS:
         ps = c["planta"]["paredes"]
-        out.append({"folha": c["folha"], "nome": c["nome"], "escala": c["escala"], "nota": c["nota"],
+        out.append({"ficheiro": c["ficheiro"], "folha": c["folha"], "nome": c["nome"], "escala": c["escala"], "nota": c["nota"],
                     "largura": c["planta"]["contorno"][1], "profundidade": c["planta"]["contorno"][3],
                     "paredes": len(ps), "exteriores": sum(p["exterior"] for p in ps),
                     "vaos": sum(len(p["aberturas"]) for p in ps), "svg": DD.svg_planta(c["planta"], 420)})
@@ -49,10 +57,14 @@ self.onmessage = async ({ data }) => {
   try {
     await pronto;
     if (data.tipo === "analisar") {
-      const nome = "/entrada/" + data.nome.replace(/[^\w.-]+/g, "_");
       try { py.FS.mkdirTree("/entrada"); } catch { /* exists */ }
-      py.FS.writeFile(nome, new Uint8Array(data.bytes));
-      const r = JSON.parse(py.globals.get("analisar")(nome));
+      for (const velho of py.FS.readdir("/entrada")) if (velho !== "." && velho !== "..") py.FS.unlink("/entrada/" + velho);
+      const caminhos = data.ficheiros.map(({ nome, bytes }, k) => {
+        const c = `/entrada/${k}_` + nome.replace(/[^\w.-]+/g, "_");
+        py.FS.writeFile(c, new Uint8Array(bytes));
+        return c;
+      });
+      const r = JSON.parse(py.globals.get("analisar")(JSON.stringify(caminhos)));
       self.postMessage({ tipo: "candidatos", candidatos: r });
     } else if (data.tipo === "gerar") {
       const r = JSON.parse(py.globals.get("gerar")(data.indice, JSON.stringify(data.escolhas)));

@@ -30,6 +30,7 @@
  "ferramentas/documentos/listagem_modulos.py",
  "ferramentas/documentos/modulos_pdf.py",
  "ferramentas/documentos/pdf.py",
+ "ferramentas/documentos/test_de_desenhos.py",
  "ferramentas/configurador/__init__.py",
  "ferramentas/configurador/auditar_cobertura.py",
  "ferramentas/configurador/formas.py",

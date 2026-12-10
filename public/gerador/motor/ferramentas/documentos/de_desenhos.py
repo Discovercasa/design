@@ -17,6 +17,7 @@
 import argparse
 import io
 import json
+import math
 import re
 import runpy
 import subprocess
@@ -25,8 +26,8 @@ from contextlib import redirect_stdout
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from ferramentas.configurador.para_construtor import converter  # noqa: E402
-from ferramentas.dwfx.leitor import Dwfx  # noqa: E402
+from ferramentas.configurador.para_construtor import Erro as ErroForma, converter, faixas  # noqa: E402
+from ferramentas.dwfx.leitor import Dwfx, linhas as linhas_texto  # noqa: E402
 from ferramentas.dwfx.leitor_pdf import Pdf  # noqa: E402
 from ferramentas.modelo.camadas import fundir, teto_sob_anel  # noqa: E402
 from ferramentas.modelo.casa_planta import construir  # noqa: E402
@@ -93,6 +94,36 @@ def _nota(doc):
     return len(ps) * (0.3 + tipicas) + sum(len(p["aberturas"]) for p in ps)
 
 
+NAO_PLANTA = re.compile(r"ALÇAD|ALCAD|CORTE|SECÇ|SECC|PERFI|PORMEN|IMPLANT|LOCALIZ|ORTOFOTO|ÍNDICE|INDICE|CAPA|MURO|"
+                        r"3D|PERSPET|RENDER|MAPA")
+
+
+def escalas_carimbo(d, folha):
+    """The standard scales the sheet writes («1:100», «ESC. 1/50»), most frequent first; [] when it writes none or its
+    texts are drawn as lines."""
+    from ferramentas.planta.analisar import ESCALAS as PADRAO
+    try:
+        if hasattr(d, "textos"):
+            txt = [t[0] for t in d.textos(folha)]
+        else:
+            txt = [l["text"] for l in linhas_texto(d.glyphs(folha))]
+    except (ValueError, KeyError, IndexError, AttributeError):
+        return []
+    conta = {}
+    for t in txt:
+        for m in re.finditer(r"(?<![\d.,])1\s*[:/]\s*(\d{2,3})(?![\d.,])", t):
+            e = int(m.group(1))
+            if e in PADRAO:
+                conta[e] = conta.get(e, 0) + 1
+    return sorted(conta, key=lambda e: -conta[e])
+
+
+def _pode_ser_planta(nome):
+    """False for a sheet named as anything but a floor plan (elevation, section, detail, site, cover, boundary wall)."""
+    n = nome.upper()
+    return "PLANTA" in n or not NAO_PLANTA.search(n)
+
+
 def candidatos(caminho, tempo_max=240.0):
     """The floor plans found in the drawing, best first: [{folha, nome, regiao, escala, nota, planta, leitor}].
 
@@ -106,7 +137,10 @@ def candidatos(caminho, tempo_max=240.0):
     from ferramentas.planta import analisar as AP
     d = Pdf(caminho) if str(caminho).lower().endswith(".pdf") else Dwfx(caminho)
     info = {i["folha"]: i for i in d.info()}
-    out = _candidatos_vermelho(caminho, d, info)
+    # sheets the file names as elevations, sections, details, site or cover are never offered as the plan (an
+    # elevation's facade read as a 16 x 3 m "house", Vila Real 2026-12-10) — unless the name also says PLANTA
+    fora = {f for f in range(1, len(d.pages) + 1) if not _pode_ser_planta(info.get(f, {}).get("nome") or "")}
+    out = [c for c in _candidatos_vermelho(caminho, d, info) if c["folha"] not in fora]
     com_vermelho = {c["folha"] for c in out}
     t0 = time.time()
     # 1. every sheet's views (quick), each with the scale its walls suggest; 2. the views of a house's size at that
@@ -116,28 +150,44 @@ def candidatos(caminho, tempo_max=240.0):
     # sheets named as site, survey, sections, elevations or details last (when the file names its sheets)
     nao_planta = re.compile(r"IMPLANT|LEVANT|LEV[_\-]|GER[_\-]|GERAL|INF[_\-]|INFRA|MOD[_\-]|MODELA|LOCALIZ|SITUA|"
                             r"CORTE|[_\-]CT|_CT$|ALÇAD|ALCAD|[_\-]AL|_AL$|PORMEN|INDICE|ÍNDICE|CAPA")
+    # and sheets named as plans first (…-16-CS1_PL, "Planta Piso 1"): the time runs out on files of 20+ sheets
+    e_planta = re.compile(r"PLANTA|[_\-]PL\b|[_\-]PL$")
+
+    def _nome(f):
+        return (info.get(f, {}).get("nome") or "").upper()
     ordem = sorted(range(1, len(d.pages) + 1),
-                   key=lambda f: (bool(nao_planta.search((info.get(f, {}).get("nome") or "").upper())), f))
+                   key=lambda f: (bool(nao_planta.search(_nome(f))), not e_planta.search(_nome(f)), f))
     for folha in ordem:
-        if folha in com_vermelho or time.time() - t0 > tempo_max / 2:
+        if folha in com_vermelho or folha in fora or time.time() - t0 > tempo_max / 2:
             continue
         try:
             paths = d.paths(folha, curvas=True)
         except (ValueError, KeyError, IndexError):
             continue
+        carimbo = escalas_carimbo(d, folha)
         for r in AP.regioes(paths)[:3]:          # the three most solid views of each sheet
-            alvo = AP.escala_alvo(paths, r[:4], r[4])
+            alvo = carimbo[0] if carimbo else AP.escala_alvo(paths, r[:4], r[4])
             if not alvo:
                 continue
             lado = max(r[2] - r[0], r[3] - r[1]) * alvo / 1000
             if 5.0 <= lado <= 40.0:
-                vistas.append((folha, r, alvo))
+                vistas.append((folha, r, alvo, carimbo))
                 paths_de[folha] = paths
-    for folha, r, alvo in vistas[:16]:
+    for folha, r, alvo, carimbo in vistas[:16]:
         if time.time() - t0 > tempo_max:
             break
         try:
-            doc = AP.melhor(paths_de[folha], r[:4], esp_mm=r[4])
+            # the scale the sheet writes (1:100 in the title block) first; the deduced ones only when it reads nothing
+            # (Vila Real 2026-12-10: a site drawn around the house made the walls suggest 1:53 and the plan was lost)
+            doc = None
+            for e_ in carimbo[:2]:
+                doc = AP.melhor(paths_de[folha], r[:4], escalas=[e_])
+                if doc and doc.get("eixos"):
+                    break
+            # the deduced scales only when the title block reads none, or its scale gave walls but no square plan: a
+            # view that is no plan at the written scale is no plan at a guessed one either (and the time is short)
+            if not carimbo or (doc and not doc.get("eixos")):
+                doc = AP.melhor(paths_de[folha], r[:4], esp_mm=r[4]) or doc
         except (ValueError, ZeroDivisionError, KeyError, IndexError, MemoryError):
             continue
         if not doc:
@@ -148,6 +198,9 @@ def candidatos(caminho, tempo_max=240.0):
         planta = {"origem_desenho": {"dwfx": Path(caminho).name, "folha": folha, "regiao": doc["regiao"],
                                      "escala": doc["escala"], "rotacao_graus": e["rotacao_graus"], "leitor": "forma"},
                   "contorno": e["contorno"], "paredes": e["paredes"]}
+        L, D = e["contorno"][1], e["contorno"][3]
+        if min(L, D) < 4.0 or not any(p["aberturas"] for p in e["paredes"]):
+            continue           # a strip with no door or window is a facade, a wall or a terrain line, not a house
         try:                   # only plans that give a house's closed outline are offered
             contorno_exterior(planta["paredes"])
         except ValueError:
@@ -249,10 +302,60 @@ def contorno_exterior(paredes):
     return res
 
 
+def _suportada(cont):
+    """The builder makes houses whose every strip across X, or across Y, holds one body (para_construtor.faixas)."""
+    for c in (cont, [[-y, x] for x, y in cont]):
+        try:
+            faixas(c)
+            return True
+        except ErroForma:
+            pass
+    return False
+
+
+def _sem_recortes(cont, maximo=3):
+    """A courtyard cut into a side (two inner corners in a row, its mouth on one line) filled in, smallest first,
+    until the builder can make the shape: (outline, [(width, depth)]). The builder cannot yet make a house with a
+    courtyard on one side and a wing on another (Vila Real 2026-12-10: the bathroom's 1,5 m courtyard)."""
+    cheios = []
+    if not _suportada(cont):            # coordinates a few mm apart are one line (faces read to the mm)
+        for k in (0, 1):
+            mapa, base = {}, None
+            for v in sorted({q[k] for q in cont}):
+                if base is None or v - base > 0.02:
+                    base = v
+                mapa[v] = base
+            cont = [[mapa[q[0]], q[1]] if k == 0 else [q[0], mapa[q[1]]] for q in cont]
+    while not _suportada(cont) and len(cheios) < maximo:
+        n = len(cont)
+        cands = []
+        for i in range(n):
+            a, b, c, d = (cont[(i + k) % n] for k in range(4))
+            def vira(p, q, r):
+                return (q[0] - p[0]) * (r[1] - q[1]) - (q[1] - p[1]) * (r[0] - q[0])
+            if vira(a, b, c) < 0 and vira(b, c, d) < 0 and (a[0] == d[0] or a[1] == d[1]):
+                larg, fundo = math.dist(b, c), math.dist(a, b)
+                cands.append((larg * fundo, i, larg, fundo))
+        if not cands:
+            break
+        _, i, larg, fundo = min(cands)
+        tira = {(i + 1) % n, (i + 2) % n}
+        novo = [q for k, q in enumerate(cont) if k not in tira]
+        cont = [q for k, q in enumerate(novo)                     # points left in the middle of a straight side
+                if not (novo[k - 1][0] == q[0] == novo[(k + 1) % len(novo)][0]
+                        or novo[k - 1][1] == q[1] == novo[(k + 1) % len(novo)][1])]
+        cheios.append((round(larg, 2), round(fundo, 2)))
+    return cont, cheios
+
+
 def planta_para_casa(doc, escolhas=None):
     """The walls document -> a configured house ("discovercasa-configurador/1")."""
     E = dict(ESCOLHAS, **(escolhas or {}))
     cont = contorno_exterior(doc["paredes"])
+    cont, cheios = _sem_recortes(cont)
+    avisos_forma = [f"ATENÇÃO: recorte de {l:.2f} × {f:.2f} m (pátio) tratado como casa — o construtor ainda não faz "
+                    f"esta forma; as paredes do recorte entram como interiores e as quantidades têm essa área a mais"
+                    for l, f in cheios]
     ox, oy = min(p[0] for p in cont), min(p[1] for p in cont)
     cont = [[round(x - ox, 3), round(y - oy, 3)] for x, y in cont]
     n = len(cont)
@@ -269,12 +372,18 @@ def planta_para_casa(doc, escolhas=None):
         while comp - s > 1e-6:
             paredes_ext.append({"lado": l["i"], "s0": round(s, 3), "s1": round(min(s + 3.0, comp), 3)})
             s += 3.0
-    vaos, avisos = [], []
+    vaos, avisos = [], avisos_forma
+    dentro = set()                      # outside walls of a filled courtyard: inside walls now
     for w in doc["paredes"]:
         if not w["exterior"] or not w["lado_exterior"]:
             continue
         linha = _face_fora(w) - (oy if w["eixo"] == "x" else ox)
         d0 = ox if w["eixo"] == "x" else oy
+        if cheios and not any(l["eixo"] == w["eixo"] and abs(l["c"] - linha) < 0.05
+                              and min(l["a"], l["b"]) - 0.05 <= (w["s0"] + w["s1"]) / 2 - d0 <= max(l["a"], l["b"]) + 0.05
+                              for l in lados):
+            dentro.add(w["id"])
+            continue
         for o in w["aberturas"]:
             m = (o["s0"] + o["s1"]) / 2 - d0
             lado = next((l for l in lados if l["eixo"] == w["eixo"] and abs(l["c"] - linha) < 0.05
@@ -293,8 +402,11 @@ def planta_para_casa(doc, escolhas=None):
                              "altura": JANELA_ALTURA, "peitoril": JANELA_PEITORIL, "estore": True})
     interiores = []
     for w in doc["paredes"]:
-        if w["exterior"]:
+        if w["exterior"] and w["id"] not in dentro:
             continue
+        if w["id"] in dentro and any(o["tipo"] != "porta" for o in w["aberturas"]):
+            avisos.append(f"parede {w['id']} do recorte: {sum(o['tipo'] != 'porta' for o in w['aberturas'])} janela(s) "
+                          f"perdida(s) ao tratar o pátio como casa")
         if w["eixo"] == "x":
             de, ate = [w["s0"] - ox, w["c"] - oy], [w["s1"] - ox, w["c"] - oy]
         else:
@@ -363,7 +475,8 @@ def gerar(casa, saida, escolhas=None):
     finally:
         subprocess.run = real
     if r.returncode:
-        raise RuntimeError(f"gerar.py falhou: {(r.stdout or '')[-1500:]}")
+        porque = "\n".join(x for x in ((r.stderr or "").strip()[-1200:], (r.stdout or "").strip()[-600:]) if x)
+        raise RuntimeError(f"gerar.py falhou: {porque or f'código {r.returncode}, sem mensagem'}")
     return sorted(str(p) for p in (saida / "documentos").iterdir()), notas, verificacao(cfg, planta, S)
 
 

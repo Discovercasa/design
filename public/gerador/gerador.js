@@ -7,6 +7,7 @@ const motor = new Worker(new URL("./motor.worker.js", import.meta.url), { type: 
 let escolhida = 0;
 let pronto = false;
 let urls = [];
+let avisosFicheiros = [];
 
 function estado(txt, erro = false, ocupado = false) { $("estado").textContent = txt; $("estado").className = erro ? "erro" : "ajuda" + (ocupado ? " ocupado" : ""); }
 
@@ -21,43 +22,49 @@ motor.onmessage = ({ data }) => {
 };
 motor.postMessage({ tipo: "estado" });
 
-function abrir(f) {
-  if (!f) return;
-  const ext = f.name.toLowerCase().split(".").pop();
-  if (ext === "dwg") {
-    estado("DWG ainda não é lido. No AutoCAD exporta a planta em PDF ou DWFx (Publicar) e larga esse ficheiro.", true);
-    return;
-  }
-  if (ext !== "dwfx" && ext !== "pdf") { estado("Escolhe um ficheiro DWFx ou PDF do projeto de arquitetura.", true); return; }
+function abrir(lista) {
+  const todos = [...(lista || [])];
+  if (!todos.length) return;
+  const ext = (f) => f.name.toLowerCase().split(".").pop();
+  const lidos = todos.filter((f) => ext(f) === "dwfx" || ext(f) === "pdf");
+  const dwg = todos.filter((f) => ext(f) === "dwg").map((f) => f.name);
+  const outros = todos.filter((f) => !["dwfx", "pdf", "dwg"].includes(ext(f))).map((f) => f.name);
+  avisosFicheiros = [
+    ...(dwg.length ? [`DWG ainda não é lido (${dwg.join(", ")}): no AutoCAD exporta em PDF ou DWFx (Publicar).`] : []),
+    ...(outros.length ? [`Ignorados (não são DWFx nem PDF): ${outros.join(", ")}.`] : []),
+  ];
+  if (!lidos.length) { estado(avisosFicheiros.join(" ") || "Escolhe ficheiros DWFx ou PDF do projeto de arquitetura.", true); return; }
   if (!pronto) { estado("O motor ainda está a arrancar, tenta daqui a uns segundos.", true); return; }
   ["passo-planta", "passo-escolhas", "passo-ver", "passo-docs"].forEach((id) => { $(id).hidden = true; });
-  estado(`A ler ${f.name}…`, false, true);
-  f.arrayBuffer().then((bytes) => motor.postMessage({ tipo: "analisar", nome: f.name, bytes }, [bytes]));
+  estado(lidos.length === 1 ? `A ler ${lidos[0].name}…` : `A ler ${lidos.length} ficheiros…`, false, true);
+  Promise.all(lidos.map((f) => f.arrayBuffer().then((bytes) => ({ nome: f.name, bytes })))).then((fs) =>
+    motor.postMessage({ tipo: "analisar", ficheiros: fs }, fs.map((f) => f.bytes)));
 }
 
 const zona = $("largar");
 zona.addEventListener("click", () => $("ficheiro").click());
 zona.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("ficheiro").click(); } });
-$("ficheiro").addEventListener("change", (e) => abrir(e.target.files[0]));
+$("ficheiro").addEventListener("change", (e) => { abrir(e.target.files); e.target.value = ""; });
 zona.addEventListener("dragover", (e) => { e.preventDefault(); zona.classList.add("sobre"); });
 zona.addEventListener("dragleave", () => zona.classList.remove("sobre"));
-zona.addEventListener("drop", (e) => { e.preventDefault(); zona.classList.remove("sobre"); abrir(e.dataTransfer.files[0]); });
+zona.addEventListener("drop", (e) => { e.preventDefault(); zona.classList.remove("sobre"); abrir(e.dataTransfer.files); });
 
 const m2 = (v) => v.toFixed(2).replace(".", ",");
 
 function mostrarPlantas(cs) {
+  const extra = avisosFicheiros.length ? " " + avisosFicheiros.join(" ") : "";
   if (!cs.length) {
-    estado("Não encontrei nenhuma planta neste ficheiro. Se for um PDF digitalizado (uma imagem), ainda não o consigo ler: usa o PDF ou o DWFx exportado do programa de desenho. Se for uma planta com paredes oblíquas, ainda não a consigo transformar em casa.", true);
+    estado("Não encontrei nenhuma planta neste ficheiro. Se for um PDF digitalizado (uma imagem), ainda não o consigo ler: usa o PDF ou o DWFx exportado do programa de desenho. Se for uma planta com paredes oblíquas, ainda não a consigo transformar em casa." + extra, true);
     return;
   }
-  estado(`${cs.length === 1 ? "Encontrei 1 planta" : `Encontrei ${cs.length} plantas`}. A primeira é a mais provável.`);
+  estado(`${cs.length === 1 ? "Encontrei 1 planta" : `Encontrei ${cs.length} plantas`}. A primeira é a mais provável.` + extra);
   const box = $("plantas");
   box.innerHTML = "";
   cs.forEach((c, i) => {
     const el = document.createElement("div");
     el.className = "planta" + (i === 0 ? " escolhida" : "");
     el.tabIndex = 0;
-    el.innerHTML = c.svg + `<p><strong>Folha ${c.folha}</strong> · escala 1:${c.escala}</p>` +
+    el.innerHTML = c.svg + `<p><strong>${c.ficheiro ? esc(c.ficheiro) + " · " : ""}Folha ${c.folha}</strong> · escala 1:${c.escala}</p>` +
       `<p class="ajuda">${m2(c.largura)} × ${m2(c.profundidade)} m · ${c.exteriores} paredes exteriores, ` +
       `${c.paredes - c.exteriores} interiores · ${c.vaos} vãos</p>`;
     const escolher = () => { escolhida = i; box.querySelectorAll(".planta").forEach((p, k) => p.classList.toggle("escolhida", k === i)); };

@@ -104,6 +104,28 @@ def casa(estilo="poche", rot=0.0, cor="#000000"):
 REGIAO = (OX - 15, OY - 95, OX + 115, OY + 15)
 
 
+def a_tracejado(paths, traco=0.6, folga=0.3):
+    """Every stroked line plotted as dashes in one path (AutoCAD linetypes, even for lines that look solid):
+    `traco` mm dashes `folga` mm apart, the last one reaching the line's end."""
+    out = []
+    for p in paths:
+        if not p["stroke"] or p["fill"]:
+            out.append(p)
+            continue
+        subs = []
+        for pts, cl in p["subs"]:
+            for a, b in zip(pts, pts[1:]):
+                L = math.hypot(b[0] - a[0], b[1] - a[1])
+                t = 0.0
+                while t < L - 1e-9:
+                    t1 = L if L - (t + traco) < folga + traco / 2 else t + traco
+                    subs.append(([(a[0] + (b[0] - a[0]) * t / L, a[1] + (b[1] - a[1]) * t / L),
+                                  (a[0] + (b[0] - a[0]) * t1 / L, a[1] + (b[1] - a[1]) * t1 / L)], False))
+                    t = t1 + folga
+        out.append(dict(p, subs=subs))
+    return out
+
+
 class TestAnalisar(unittest.TestCase):
     def verifica(self, doc, nome):
         self.assertIsNotNone(doc, nome)
@@ -131,6 +153,10 @@ class TestAnalisar(unittest.TestCase):
         for estilo in ("poche", "tracejado", "duas_linhas"):
             with self.subTest(estilo=estilo):
                 self.verifica(A.analisar(casa(estilo), REGIAO, ESC), estilo)
+
+    def test_linhas_a_tracejado(self):
+        # Vila Real 2026-12-10: every face plotted as 0,6 mm dashes; each piece alone is below the texture limit
+        self.verifica(A.analisar(a_tracejado(casa("poche")), REGIAO, ESC), "a tracejado")
 
     def test_sem_vermelho_cinzento(self):
         self.verifica(A.analisar(casa("poche", cor="#7F7F7F"), REGIAO, ESC), "cinzento")
