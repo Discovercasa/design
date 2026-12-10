@@ -1,6 +1,7 @@
 // Document generator page: drop a drawing -> the plans found -> the choices -> checks + 3D -> Módulos, Cobertura, Listagem.
 import * as THREE from "three";
 import { OrbitControls } from "./vendor/OrbitControls.js";
+import { abrirRevisao, fundoRevisao, ligarRevisao, plantaRevista, porConfirmar } from "./revisao.js";
 
 const $ = (id) => document.getElementById(id);
 const motor = new Worker(new URL("./motor.worker.js", import.meta.url), { type: "module" });
@@ -8,12 +9,14 @@ let escolhida = 0;
 let pronto = false;
 let urls = [];
 let avisosFicheiros = [];
+let candidatos = [];
 
 function estado(txt, erro = false, ocupado = false) { $("estado").textContent = txt; $("estado").className = erro ? "erro" : "ajuda" + (ocupado ? " ocupado" : ""); }
 
 motor.onmessage = ({ data }) => {
   if (data.tipo === "pronto") { pronto = true; estado("Pronto. Larga a planta de arquitetura."); }
   else if (data.tipo === "candidatos") mostrarPlantas(data.candidatos);
+  else if (data.tipo === "fundo") { if (data.indice === escolhida) fundoRevisao(data.fundo); }
   else if (data.tipo === "documentos") { mostrarDocs(data); mostrarVerificacao(data); }
   else if (data.tipo === "erro") {
     $("gerar").disabled = false; $("gerar-estado").textContent = ""; $("gerar-estado").className = "ajuda";
@@ -35,7 +38,7 @@ function abrir(lista) {
   ];
   if (!lidos.length) { estado(avisosFicheiros.join(" ") || "Escolhe ficheiros DWFx ou PDF do projeto de arquitetura.", true); return; }
   if (!pronto) { estado("O motor ainda está a arrancar, tenta daqui a uns segundos.", true); return; }
-  ["passo-planta", "passo-escolhas", "passo-ver", "passo-docs"].forEach((id) => { $(id).hidden = true; });
+  ["passo-planta", "passo-rever", "passo-escolhas", "passo-ver", "passo-docs"].forEach((id) => { $(id).hidden = true; });
   estado(lidos.length === 1 ? `A ler ${lidos[0].name}…` : `A ler ${lidos.length} ficheiros…`, false, true);
   Promise.all(lidos.map((f) => f.arrayBuffer().then((bytes) => ({ nome: f.name, bytes })))).then((fs) =>
     motor.postMessage({ tipo: "analisar", ficheiros: fs }, fs.map((f) => f.bytes)));
@@ -58,6 +61,7 @@ function mostrarPlantas(cs) {
     return;
   }
   estado(`${cs.length === 1 ? "Encontrei 1 planta" : `Encontrei ${cs.length} plantas`}. A primeira é a mais provável.` + extra);
+  candidatos = cs;
   const box = $("plantas");
   box.innerHTML = "";
   cs.forEach((c, i) => {
@@ -67,24 +71,42 @@ function mostrarPlantas(cs) {
     el.innerHTML = c.svg + `<p><strong>${c.ficheiro ? esc(c.ficheiro) + " · " : ""}Folha ${c.folha}</strong> · escala 1:${c.escala}</p>` +
       `<p class="ajuda">${m2(c.largura)} × ${m2(c.profundidade)} m · ${c.exteriores} paredes exteriores, ` +
       `${c.paredes - c.exteriores} interiores · ${c.vaos} vãos</p>`;
-    const escolher = () => { escolhida = i; box.querySelectorAll(".planta").forEach((p, k) => p.classList.toggle("escolhida", k === i)); };
+    const escolher = () => {
+      if (escolhida === i) return;
+      escolhida = i; box.querySelectorAll(".planta").forEach((p, k) => p.classList.toggle("escolhida", k === i));
+      rever(i);
+    };
     el.addEventListener("click", escolher);
     el.addEventListener("keydown", (e) => { if (e.key === "Enter") escolher(); });
     box.appendChild(el);
   });
   escolhida = 0;
   $("passo-planta").hidden = false;
+  rever(0);
   $("passo-escolhas").hidden = false;
 }
+
+// the review step: the chosen plan over its drawing (the drawing comes a moment later from the engine)
+function rever(i) {
+  abrirRevisao(candidatos[i].planta, () => {});
+  $("passo-rever").hidden = false;
+  motor.postMessage({ tipo: "fundo", indice: i });
+}
+ligarRevisao();
 
 $("gerar").addEventListener("click", () => {
   const f = new FormData($("escolhas"));
   const escolhas = Object.fromEntries(f.entries());
   escolhas.pe_direito = parseFloat(escolhas.pe_direito) || 2.5;
+  const falta = porConfirmar();
+  if (falta && !confirm(`Há ${falta} ${falta === 1 ? "ponto" : "pontos"} por confirmar na revisão das paredes e vãos. Gerar mesmo assim?`)) {
+    $("passo-rever").scrollIntoView({ behavior: "smooth" });
+    return;
+  }
   $("gerar").disabled = true;
   $("gerar-estado").textContent = "A construir a casa e a desenhar os documentos…";
   $("gerar-estado").className = "ajuda ocupado";
-  motor.postMessage({ tipo: "gerar", indice: escolhida, escolhas });
+  motor.postMessage({ tipo: "gerar", indice: escolhida, escolhas, paredes: plantaRevista() });
 });
 
 function mostrarDocs({ ficheiros, notas, avisos }) {

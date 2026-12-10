@@ -196,7 +196,8 @@ def candidatos(caminho, tempo_max=240.0):
         if not e:              # oblique walls: the configurator chain builds square plans only (for now)
             continue
         planta = {"origem_desenho": {"dwfx": Path(caminho).name, "folha": folha, "regiao": doc["regiao"],
-                                     "escala": doc["escala"], "rotacao_graus": e["rotacao_graus"], "leitor": "forma"},
+                                     "escala": doc["escala"], "rotacao_graus": e["rotacao_graus"], "leitor": "forma",
+                                     **({"folha_para_planta": e["folha_para_planta"]} if e.get("folha_para_planta") else {})},
                   "contorno": e["contorno"], "paredes": e["paredes"]}
         L, D = e["contorno"][1], e["contorno"][3]
         if min(L, D) < 4.0 or not any(p["aberturas"] for p in e["paredes"]):
@@ -221,6 +222,10 @@ def _candidatos_vermelho(caminho, d, info):
             for esc in ESCALAS:
                 try:
                     doc = ler_planta(paths, regiao, esc, VERMELHO, {"dwfx": Path(caminho).name, "folha": folha})
+                    if doc:     # sheet mm -> plan metres (the red reader: X k, -Y k, less its origin)
+                        ox, oy = doc["origem_desenho"]["origem_m"]
+                        k = esc / 1000.0
+                        doc["origem_desenho"]["folha_para_planta"] = [k, 0.0, -ox, 0.0, -k, -oy]
                 except (ValueError, ZeroDivisionError, KeyError, IndexError):
                     continue
                 n = _nota(doc)
@@ -247,6 +252,48 @@ def svg_planta(doc, largura=520):
             el.append(_ret(ro, s, H, "#2e86de" if o["tipo"] == "janela" else "#27ae60"))
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W:.0f} {H:.0f}" width="{W:.0f}" height="{H:.0f}">'
             + "".join(el) + "</svg>")
+
+
+def fundo_svg(planta, caminho, margem=1.5, maximo=120000):
+    """The sheet's lines around the plan, in the plan's metres (y up), as one SVG path "d" in centimetres with y down
+    (y_svg = contorno height - y): drawn under the walls in the generator's review step so each wall and opening can be
+    checked against the drawing (user 2026-12-10: «todos os vãos aberturas e paredes serem propriamente
+    identificadas»). None when the plan does not say where it comes from."""
+    o = planta.get("origem_desenho") or {}
+    af, folha = o.get("folha_para_planta"), o.get("folha")
+    if not af or not folha:
+        return None
+    a, b, c, d, e, f = af
+    L, D = planta["contorno"][1], planta["contorno"][3]
+    x0, x1, y0, y1 = -margem, L + margem, -margem, D + margem
+    doc = Pdf(caminho) if str(caminho).lower().endswith(".pdf") else Dwfx(caminho)
+    partes, n = [], 0
+    for p in doc.paths(folha, curvas=True):
+        if not (p.get("stroke") or p.get("fill")):
+            continue
+        for sp, fechado in p["subs"]:
+            if len(sp) < 2:
+                continue
+            pts = [(a * X + b * Y + c, d * X + e * Y + f) for X, Y in sp]
+            if fechado and pts[0] != pts[-1]:
+                pts.append(pts[0])
+            seg = []
+            for x, y in pts:
+                if x0 <= x <= x1 and y0 <= y <= y1:
+                    seg.append(f"{x * 100:.0f} {(D - y) * 100:.0f}")
+                    continue
+                if len(seg) > 1:
+                    partes.append("M" + "L".join(seg))
+                    n += len(seg)
+                seg = []
+            if len(seg) > 1:
+                partes.append("M" + "L".join(seg))
+                n += len(seg)
+            if n > maximo:
+                break
+        if n > maximo:
+            break
+    return {"d": "".join(partes), "margem": margem} if partes else None
 
 
 def _ret(r, s, H, cor):
@@ -393,25 +440,31 @@ def planta_para_casa(doc, escolhas=None):
                 continue
             larg = round(o["s1"] - o["s0"], 3)
             centro = round(abs(m - lado["a"]), 3)
-            if o["tipo"] == "porta":
-                tipo = "janela_correr" if larg >= PORTA_LARGA else "porta"
-                vaos.append({"lado": lado["i"], "tipo": tipo, "centro": centro, "largura": larg, "altura": PORTA_ALTURA,
+            # "correr" = a sliding glass door to the floor; a door at least PORTA_LARGA wide is one too; the review
+            # step may give a height and a sill of its own
+            if o["tipo"] in ("porta", "correr"):
+                tipo = "janela_correr" if o["tipo"] == "correr" or larg >= PORTA_LARGA else "porta"
+                vaos.append({"lado": lado["i"], "tipo": tipo, "centro": centro, "largura": larg,
+                             "altura": float(o.get("altura") or PORTA_ALTURA),
                              **({"estore": True} if tipo != "porta" else {})})
             else:
                 vaos.append({"lado": lado["i"], "tipo": "janela", "centro": centro, "largura": larg,
-                             "altura": JANELA_ALTURA, "peitoril": JANELA_PEITORIL, "estore": True})
+                             "altura": float(o.get("altura") or JANELA_ALTURA),
+                             "peitoril": float(o.get("peitoril") if o.get("peitoril") is not None else JANELA_PEITORIL),
+                             "estore": True})
     interiores = []
     for w in doc["paredes"]:
         if w["exterior"] and w["id"] not in dentro:
             continue
-        if w["id"] in dentro and any(o["tipo"] != "porta" for o in w["aberturas"]):
-            avisos.append(f"parede {w['id']} do recorte: {sum(o['tipo'] != 'porta' for o in w['aberturas'])} janela(s) "
+        if w["id"] in dentro and any(o["tipo"] == "janela" for o in w["aberturas"]):
+            avisos.append(f"parede {w['id']} do recorte: {sum(o['tipo'] == 'janela' for o in w['aberturas'])} janela(s) "
                           f"perdida(s) ao tratar o pátio como casa")
         if w["eixo"] == "x":
             de, ate = [w["s0"] - ox, w["c"] - oy], [w["s1"] - ox, w["c"] - oy]
         else:
             de, ate = [w["c"] - ox, w["s0"] - oy], [w["c"] - ox, w["s1"] - oy]
-        portas = [{"centro": round((o["s0"] + o["s1"]) / 2 - w["s0"], 3)} for o in w["aberturas"] if o["tipo"] == "porta"]
+        # interior doors are the standard 0,80 x 2,00 (method §3, "not a second standard size"): only their centre
+        portas = [{"centro": round((o["s0"] + o["s1"]) / 2 - w["s0"], 3)} for o in w["aberturas"] if o["tipo"] in ("porta", "correr")]
         interiores.append({"de": [round(v, 3) for v in de], "ate": [round(v, 3) for v in ate], **({"portas": portas} if portas else {})})
     cob = {"tipo": "escondida"} if E["cobertura"] == "escondida" else {"tipo": E["cobertura"]}
     casa = {"formato": "discovercasa-configurador/1", "nome": E.get("projeto") or "Casa a partir da planta",

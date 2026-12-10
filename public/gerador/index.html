@@ -43,9 +43,10 @@
       <ol>
         <li data-passo="1"><span class="g-marco">1</span><span>Planta de arquitetura</span></li>
         <li data-passo="2"><span class="g-marco">2</span><span>Confirmar a planta</span></li>
-        <li data-passo="3"><span class="g-marco">3</span><span>O que a planta não diz</span></li>
-        <li data-passo="4"><span class="g-marco">4</span><span>Verificação e 3D</span></li>
-        <li data-passo="5"><span class="g-marco">5</span><span>Documentos</span></li>
+        <li data-passo="3"><span class="g-marco">3</span><span>Rever paredes e vãos</span></li>
+        <li data-passo="4"><span class="g-marco">4</span><span>O que a planta não diz</span></li>
+        <li data-passo="5"><span class="g-marco">5</span><span>Verificação e 3D</span></li>
+        <li data-passo="6"><span class="g-marco">6</span><span>Documentos</span></li>
       </ol>
       <p class="g-privado"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Os ficheiros são lidos no teu browser e não saem deste computador.</p>
     </nav>
@@ -69,6 +70,28 @@
         <div class="g-legenda"><span><i style="background:#c0392b"></i>Paredes exteriores</span><span><i style="background:#e67e22"></i>Interiores</span>
           <span><i style="background:#2e86de"></i>Janelas</span><span><i style="background:#27ae60"></i>Portas</span></div>
         <div class="plantas" id="plantas"></div>
+      </section>
+
+      <section class="g-cartao" id="passo-rever" aria-labelledby="t-rv" hidden>
+        <div class="g-cartao-cabeca"><h2 id="t-rv">Rever paredes e vãos</h2>
+          <p class="suave">Confere cada parede e cada vão com o desenho por baixo e corrige o que estiver mal antes de gerar.</p></div>
+        <div class="rv-barra">
+          <span class="selo" id="rv-contagem"></span>
+          <button type="button" class="btn pequeno" id="rv-nova">Nova parede interior</button>
+          <button type="button" class="btn pequeno texto" id="rv-desfazer" title="Ctrl+Z">Desfazer</button>
+          <button type="button" class="btn pequeno texto" id="rv-repor">Repor a leitura</button>
+          <button type="button" class="btn pequeno texto" id="rv-ajustar">Ver tudo</button>
+          <label class="rv-check"><input type="checkbox" id="rv-ver-fundo" checked> Desenho por baixo</label>
+          <span class="ajuda pequeno" id="rv-fundo-estado"></span>
+        </div>
+        <div class="g-legenda"><span><i style="background:#c0392b"></i>Paredes exteriores</span><span><i style="background:#e67e22"></i>Interiores</span>
+          <span><i style="background:#2e86de"></i>Janelas</span><span><i style="background:#27ae60"></i>Portas</span>
+          <span><i style="background:#8e44ad"></i>Portas de correr</span><span><i class="rv-leg-duvida"></i>Por confirmar</span></div>
+        <div class="rv-grelha">
+          <svg id="rv-svg" role="img" aria-label="Planta lida sobre o desenho"></svg>
+          <aside id="rv-painel" class="rv-painel"></aside>
+        </div>
+        <ul class="rv-confirmar" id="rv-confirmar"></ul>
       </section>
 
       <section class="g-cartao" id="passo-escolhas" aria-labelledby="t3" hidden>

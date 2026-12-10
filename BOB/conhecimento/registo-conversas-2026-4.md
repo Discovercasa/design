@@ -118,3 +118,9 @@ filed. Oldest first. Kept by the agent `guardiao-detalhes`. Grep all logs for th
 > quero que corrijas e apliques o que aprendeste agora e quero que o gerador de documentos fique funcional através dos scripts.
 - Context: the screenshot is the published version from before the fixes (they were not pushed yet). Done: fixes published; plus sheets named as plans read first and no guessed scales where the title block scale finds no plan (the slower reader had lost Sobral on files of 20+ sheets). Regression: Torres Vedras unchanged, Sobral found (sheets 20 and 17), Vila Real read (sheet 4, 1:100, 21 walls, 16 openings), Ribamar/Matosinhos not read before nor now.
 - Filed in: `conhecimento/discovercasa.md` → «Gerador failure on a new house, "Vila Real"» (same entry).
+
+### 2026-12-10 (later) — add the review step; no tokens, scripts only [Gerador]
+(answer to «Acrescento ao gerador um passo de revisão das paredes e vãos antes de gerar?»)
+> sim, acrescenta mas isso continuar sem tocar nossos  tokens e corre apenas com scripts certo?
+- Context: confirmed yes — the review step is plain JavaScript plus the Python engine run in the browser (Pyodide); no AI calls.
+- Filed in: `conhecimento/discovercasa.md` → «Gerador review step»; `conhecimento/insights.md` 2026-12-10 → status feito.

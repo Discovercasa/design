@@ -1053,6 +1053,7 @@ def _documento(P, ps, divisoes, regiao, escala, L, H):
     doc = {"escala": escala, "regiao": [round(v, 1) for v in regiao], "paredes": paredes, "divisoes": divisoes,
            "contorno": [0.0, round(Lw, 3), 0.0, round(Dw, 3)], "caixa_folha": [round(v, 1) for v in caixa]}
     doc["nota"] = round(nota(doc), 1)
+    doc["_folha"] = [regiao[0], regiao[1], k, ox, oy_baixo]    # sheet mm -> these metres (for em_eixos' drawing map)
     eix = em_eixos(doc)
     if eix:
         doc["eixos"] = eix
@@ -1128,7 +1129,10 @@ def em_eixos(doc, tol=math.radians(1.5)):
         ab = []
         for o in p["aberturas"]:
             t0, t1 = (s0 + o["t0"] * sentido, s0 + o["t1"] * sentido)
-            ab.append({"s0": min(t0, t1), "s1": max(t0, t1), "tipo": "janela" if o["tipo"] == "janela" else "porta"})
+            # an opening neither window nor door (a passage, or a gap the reader could not type) is built as a door
+            # and flagged for the review step (user 2026-12-10: every opening identified)
+            ab.append({"s0": min(t0, t1), "s1": max(t0, t1), "tipo": "janela" if o["tipo"] == "janela" else "porta",
+                       **({"duvida": True} if o["tipo"] not in ("janela", "porta") else {})})
         paredes.append({"eixo": "x" if horiz else "y", "s0": min(s0, s1), "s1": max(s0, s1), "c": c,
                         "espessura": p["espessura"], "exterior": p["exterior"], "lado_exterior": lado,
                         "aberturas": sorted(ab, key=lambda o: o["s0"])})
@@ -1161,10 +1165,20 @@ def em_eixos(doc, tol=math.radians(1.5)):
         out.append({"id": f"P{i:02d}", "eixo": w["eixo"], "s0": round(w["s0"] - ds, 3), "s1": round(w["s1"] - ds, 3),
                     "c": round(w["c"] - dc, 3), "espessura": round(w["espessura"], 3), "exterior": w["exterior"],
                     "lado_exterior": w["lado_exterior"],
-                    "aberturas": [{"s0": round(o["s0"] - ds, 3), "s1": round(o["s1"] - ds, 3), "tipo": o["tipo"]}
-                                  for o in w["aberturas"]]})
-    return {"rotacao_graus": round(math.degrees(a0), 2), "contorno": [0.0, round(max(xs) - ox, 3), 0.0, round(max(ys) - oy, 3)],
-            "paredes": out}
+                    "aberturas": [{"s0": round(o["s0"] - ds, 3), "s1": round(o["s1"] - ds, 3), "tipo": o["tipo"],
+                                   **({"duvida": True} if o.get("duvida") else {})} for o in w["aberturas"]]})
+    eix = {"rotacao_graus": round(math.degrees(a0), 2), "contorno": [0.0, round(max(xs) - ox, 3), 0.0, round(max(ys) - oy, 3)],
+           "paredes": out}
+    if doc.get("_folha"):
+        # sheet mm (X, Y) -> this plan's metres: x = a X + b Y + c, y = d X + e Y + f (to draw the sheet under the walls
+        # in the generator's review step)
+        X0, Y0, k, dx, dy = doc["_folha"]
+        # doc metres: (X - X0) k - dx, dy - (Y - Y0) k; then turned by -a0 and moved by (-ox, -oy)
+        a, b, c = k, 0.0, -X0 * k - dx
+        d, e, f = 0.0, -k, dy + Y0 * k
+        eix["folha_para_planta"] = [round(v, 6) for v in (ca * a - sa * d, ca * b - sa * e, ca * c - sa * f - ox,
+                                                         sa * a + ca * d, sa * b + ca * e, sa * c + ca * f - oy)]
+    return eix
 
 
 # ============================================================================ 8. where the plans are, and their scale

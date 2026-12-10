@@ -299,7 +299,9 @@ he answers (`metodo-construtivo.md`). Condensed 2026-10-28 (history in git).
   every architect's style (known gaps: interior doors drawn as sliding rectangles or dashed boundaries; "Vila Real" needed
   seven fixes) → show the walls and openings read, overlaid on the drawing, to confirm or correct (type, position, delete,
   add) before the documents are made; also an ATENÇÃO list of what was not understood. Detail: `discovercasa.md`
-  (Gerador failure "Vila Real", 2026-12-10). Status: **proposto**.
+  (Gerador failure "Vila Real", 2026-12-10). Status: **feito** — user 2026-12-10 «sim, acrescenta mas isso continuar sem
+  tocar nossos tokens e corre apenas com scripts certo?» (yes: plain JS + the Python engine in the browser, no AI);
+  step 3 «Rever paredes e vãos» (`BOB/gerador/web/revisao.js`).
 - **2026-12-01** — NEW PROJECT, «the Senhora da Hora apartments project» (not a DiscoverCasa house build; name for the repo
   still to be agreed, no address in the public repo). Source: the attached volumetry page (rev4, 27.11.2026, made outside the
   repo). Building: existing residential block, ground floor + 6 storeys, about 37 × 19 m (superseded 2026-12-01, see registo: real 33,6 × 18,3 m), cream render, machine room on the

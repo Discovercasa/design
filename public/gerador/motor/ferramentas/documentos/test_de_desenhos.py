@@ -27,6 +27,60 @@ class TestFormas(unittest.TestCase):
         self.assertEqual(cheios, [(2.58, 1.5)])
 
 
+def _caixa(aberturas_baixo=(), interiores=()):
+    """An 8 x 6 m box of 20 cm outside walls (the review step's plan format), plus interior walls."""
+    def w(i, eixo, c, s1, lado, ab=()):
+        return {"id": i, "eixo": eixo, "s0": 0.0, "s1": s1, "c": c, "espessura": 0.2, "exterior": True,
+                "lado_exterior": lado, "aberturas": list(ab)}
+    return {"contorno": [0.0, 8.0, 0.0, 6.0],
+            "paredes": [w("P01", "x", 0.1, 8.0, -1, aberturas_baixo), w("P02", "x", 5.9, 8.0, 1),
+                        w("P03", "y", 0.1, 6.0, -1), w("P04", "y", 7.9, 6.0, 1), *interiores]}
+
+
+class TestRevisao(unittest.TestCase):
+    """What the generator's review step can set reaches the house (user 2026-12-10: every opening identified)."""
+
+    def test_alturas_e_correr(self):
+        planta = _caixa([{"s0": 1.0, "s1": 2.0, "tipo": "janela", "altura": 1.4, "peitoril": 0.9},
+                         {"s0": 3.0, "s1": 4.2, "tipo": "correr"},
+                         {"s0": 5.0, "s1": 6.0, "tipo": "porta", "altura": 2.1, "duvida": True}])
+        casa, _ = DD.planta_para_casa(planta)
+        v = sorted(casa["vaos"], key=lambda v: v["centro"])
+        self.assertEqual([x["tipo"] for x in v], ["janela", "janela_correr", "porta"])
+        self.assertEqual((v[0]["altura"], v[0]["peitoril"]), (1.4, 0.9))
+        self.assertEqual(v[1]["altura"], DD.PORTA_ALTURA)
+        self.assertEqual(v[2]["altura"], 2.1)
+
+    def test_porta_interior_padrao(self):
+        # interior doors are the standard 0,80 x 2,00 (method §3): only their centre goes to the builder
+        int_ = {"id": "N01", "eixo": "y", "s0": 0.2, "s1": 5.8, "c": 4.0, "espessura": 0.1, "exterior": False,
+                "lado_exterior": 0, "aberturas": [{"s0": 1.0, "s1": 2.0, "tipo": "porta"}]}
+        casa, _ = DD.planta_para_casa(_caixa(interiores=[int_]))
+        self.assertEqual(casa["paredes_interiores"][0]["portas"], [{"centro": 1.3}])
+
+    def test_folha_para_planta(self):
+        # a plan drawn turned 30 degrees on the sheet: the map from sheet mm to the plan's metres lands every outside
+        # wall's ends where the axis format puts them (so the drawing sits right under the walls in the review)
+        import math
+        from ferramentas.planta import analisar as AP
+        a = math.radians(30)
+        u, n = (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a))
+        cantos = [(0, 0), (8, 0), (8, 6), (0, 6)]
+        P = [(5 + x * u[0] + y * n[0], 2 + x * u[1] + y * n[1]) for x, y in cantos]     # doc metres, y up
+        ps = [{"p0": list(P[i]), "p1": list(P[(i + 1) % 4]), "espessura": 0.2, "exterior": True, "lado_exterior": -1,
+               "aberturas": []} for i in range(4)]
+        X0, Y0, k, dx, dy = 100.0, 50.0, 0.1, 3.0, 20.0
+        doc = {"paredes": ps, "_folha": [X0, Y0, k, dx, dy]}
+        e = AP.em_eixos(doc)
+        A = e["folha_para_planta"]
+        fim = {(round(s, 2), round(w["c"], 2)) if w["eixo"] == "x" else (round(w["c"], 2), round(s, 2))
+               for w in e["paredes"] for s in (w["s0"], w["s1"])}
+        for x, y in P:
+            X, Y = (x + dx) / k + X0, (dy - y) / k + Y0          # the doc point on the sheet
+            px, py = A[0] * X + A[1] * Y + A[2], A[3] * X + A[4] * Y + A[5]
+            self.assertTrue(any(abs(px - q[0]) < 0.01 and abs(py - q[1]) < 0.01 for q in fim), (px, py, fim))
+
+
 class TestCompra(unittest.TestCase):
     def test_osb_entre_as_madeiras(self):
         # the hidden roof's gutter board ("OSB 22") travels with the timber pieces: no crash, not a timber section
