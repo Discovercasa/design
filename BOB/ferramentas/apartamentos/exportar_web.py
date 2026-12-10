@@ -443,7 +443,8 @@ def _sem_ruido(img, n):
 def _tampas(obs, px, n):
     """Tops that touch the ceiling (wardrobes, tall units) bake black — they face the slab a few cm away — but the page
     hides the ceilings and looks down on them, so they read as holes (2026-12-09): give them the median light of the
-    floor (the up-facing faces at the floor), drawn into their islands on 'lm' with a 2 px apron over the bake margin.
+    lit floor (the up-facing faces at the floor, leaving out what furniture covers), drawn into their islands on 'lm'
+    with a 2 px apron over the bake margin.
     Returns how many faces were filled."""
     import bmesh
     import numpy as np
@@ -465,6 +466,7 @@ def _tampas(obs, px, n):
         bm = bmesh.new()
         bm.from_mesh(o.data)
         bm.transform(o.matrix_world)
+        bm.normal_update()                       # transform() moves the vertices only: a joined object can be rotated
         uv = bm.loops.layers.uv.get("lm")
         for f in bm.faces:
             if f.normal.z < 0.9 or uv is None:
@@ -501,7 +503,9 @@ def _tampas(obs, px, n):
     amostra = [px[r] for r in (pixels(t, 0.0) for t in chao) if r is not None and len(r[0])]
     if not amostra:
         return 0
-    ref = np.median(np.concatenate(amostra), axis=0)
+    amostra = np.concatenate(amostra)
+    lum = amostra.mean(axis=1)                   # the floor under the bed, the rug and the wardrobes is black (more
+    ref = np.median(amostra[lum > 0.25 * np.percentile(lum, 90)], axis=0)   # than half of a small bedroom): lit floor only
     for t in cima:
         r = pixels(t, 2.0)
         if r is not None:
