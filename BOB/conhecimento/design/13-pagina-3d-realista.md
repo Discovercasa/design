@@ -109,7 +109,9 @@ Lessons behind it: `11-licoes.md` L1–L3, L10–L16; what was done and the numb
 - **Bake lessons (2026-12-09)**: (a) every wall plane must face INTO the room: Cycles renders a plane from both sides but a
   light bake reads only the normal side, so out-facing walls bake black (fixed in `cenas_mq.parede()` and
   `render_peca.wc_cq()`); (b) tops touching the ceiling (wardrobes, tall units) bake black and show as holes when the page
-  hides ceilings: the exporter fills them with the median floor light (`exportar_web.py`, `_tampas`); (c) metals and mirrors
+  hides ceilings: the exporter fills them with the median floor light (`exportar_web.py`, `_tampas`); **the reference must come from the lit floor only**
+  (furniture covers most of a small bedroom floor, so the all-floor median was 0; fixed 2026-12-10) **and the fill must call
+  `bm.normal_update()` after `bm.transform()`**; (c) metals and mirrors
   have no diffuse light, so colour × light reads black: keep their real reflective material; (d) the realistic exterior is
   baked through AgX already: the page must not tone-map it again (`toneMapped` false), and its GLB is Draco-compressed (the
   site loader needs the Draco decoder).

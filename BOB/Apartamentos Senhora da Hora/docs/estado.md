@@ -1,5 +1,18 @@
 # Apartamentos Senhora da Hora — status
 
+## ▶ Page uploaded to the hub (2026-12-10, hub task 187)
+Verbatim in `conhecimento/registo-conversas-2026-4.md` (entry «Full navigation page sent and uploaded to the hub Páginas»).
+- **Now true**: the full navigation page (building → apartment → 360°) is in the hub's Páginas: obra «Apartamentos Senhora
+  da Hora» (`documentos_seccoes` id 11), page document 123. **Internal use only** (it shows the client's building). The 360°
+  photos in it are **previews** (1536 × 768), not finals. The user asked for the full page, not the `--leve` one (identical
+  anyway while the finals are postponed). Uploaded through the temporary one-time-key function, switched off afterwards.
+- **Fixes before sending** (commit a83d1b7, `exportar_web.py`): the black wardrobe/tall-unit tops in the T1 bedroom, T2
+  bedroom 1 and T3 (top fill now uses only the lit floor; `normal_update()` after `bm.transform()`).
+- **Still open**: (1) final 360° renders (4096 × 2048) postponed by the user: when rendered, regenerate the page and upload
+  a new version to the same obra; (2) T3 «Estado atual» content; (3) the 1,16 m double door (active leaf, swing next to the
+  counter, engineer check of the widening with the pass-through); (4) bathroom downlights and end chairs; (5) optional
+  white window frames for the exterior.
+
 ## ▶ Stage 5 progress (2026-12-09 evening, hub task 187)
 Verbatim in `conhecimento/registo-conversas-2026-4.md` (entry «360° previews approved, finals postponed»).
 - **Decisions (user)**: (1) «Sim, avança» = the 360° previews (framing, light, T2 balcony) are **approved**. (2) «as fotos
