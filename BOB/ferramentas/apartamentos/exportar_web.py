@@ -440,6 +440,75 @@ def _sem_ruido(img, n):
         return None
 
 
+def _tampas(obs, px, n):
+    """Tops that touch the ceiling (wardrobes, tall units) bake black — they face the slab a few cm away — but the page
+    hides the ceilings and looks down on them, so they read as holes (2026-12-09): give them the median light of the
+    floor (the up-facing faces at the floor), drawn into their islands on 'lm' with a 2 px apron over the bake margin.
+    Returns how many faces were filled."""
+    import bmesh
+    import numpy as np
+    from mathutils.bvhtree import BVHTree
+    tetos = []
+    for o in obs:                                # the ceilings in world space
+        if o.name.startswith("teto"):
+            bm = bmesh.new()
+            bm.from_mesh(o.data)
+            bm.transform(o.matrix_world)
+            tetos.append(BVHTree.FromBMesh(bm))
+            bm.free()
+    if not tetos:
+        return 0
+    cima, chao = [], []
+    for o in obs:
+        if o.name.startswith("teto"):
+            continue
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        bm.transform(o.matrix_world)
+        uv = bm.loops.layers.uv.get("lm")
+        for f in bm.faces:
+            if f.normal.z < 0.9 or uv is None:
+                continue
+            c = f.calc_center_median()
+            tri = [[lp[uv].uv.copy() for lp in (f.loops[0], f.loops[i], f.loops[i + 1])] for i in range(1, len(f.loops) - 1)]
+            if c.z < 0.05:
+                chao += tri
+            elif any(t.ray_cast(c + Vector((0, 0, 0.001)), Vector((0, 0, 1)), 0.15)[0] is not None for t in tetos):
+                cima += tri
+        bm.free()
+    if not cima or not chao:
+        return 0
+
+    def pixels(tri, apron):
+        a, b, c = (np.array([p.x * n - 0.5, p.y * n - 0.5]) for p in tri)
+        x0, y0 = np.floor(np.minimum(np.minimum(a, b), c) - apron).astype(int)
+        x1, y1 = np.ceil(np.maximum(np.maximum(a, b), c) + apron).astype(int)
+        x0, y0, x1, y1 = max(x0, 0), max(y0, 0), min(x1, n - 1), min(y1, n - 1)
+        if x1 < x0 or y1 < y0:
+            return None
+        X, Y = np.meshgrid(np.arange(x0, x1 + 1), np.arange(y0, y1 + 1))
+        area = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+        if abs(area) < 1e-9:
+            return None
+        s = 1.0 if area > 0 else -1.0
+        dentro = np.ones_like(X, dtype=bool)
+        for p, q in ((a, b), (b, c), (c, a)):
+            e = q - p
+            d = s * (e[0] * (Y - p[1]) - e[1] * (X - p[0])) / max(np.hypot(*e), 1e-9)
+            dentro &= d >= -apron
+        return Y[dentro], X[dentro]
+
+    amostra = [px[r] for r in (pixels(t, 0.0) for t in chao) if r is not None and len(r[0])]
+    if not amostra:
+        return 0
+    ref = np.median(np.concatenate(amostra), axis=0)
+    for t in cima:
+        r = pixels(t, 2.0)
+        if r is not None:
+            px[r] = ref
+    return len(cima)
+
+
 def cozer_luz(obs):
     """The Cycles light of the scene (diffuse direct + indirect, no colour) into one lightmap on UV 'lm' (TEXCOORD_1)
     shared by `obs` (the interior and its ceiling), as casa_blender.gravar_luz does for the client houses."""
@@ -485,6 +554,7 @@ def cozer_luz(obs):
         px = np.array(img.pixels[:], dtype=np.float32).reshape(N, N, 4)[..., :3]
         for _ in range(2):
             px = (px + np.roll(px, 1, 0) + np.roll(px, -1, 0) + np.roll(px, 1, 1) + np.roll(px, -1, 1)) / 5
+    log("tampas junto ao teto preenchidas:", _tampas(obs, px, N), "triângulos")
     K = float(np.percentile(px, 99.7)) or 1.0
     x = np.clip(px / K, 0, 1)
     enc = np.where(x <= 0.0031308, 12.92 * x, 1.055 * np.power(x, 1 / 2.4) - 0.055)

@@ -144,10 +144,23 @@ async function iniciar(L) {
   const pmrem = new THREE.PMREMGenerator(R);
   const envInterior = pmrem.fromScene(new L.RoomEnvironment(), 0.04).texture;   // soft reflections inside
 
-  // ---- the site (stage 1 sketch) ----
+  // the interiors' meshes (and the realistic exterior's) are Draco-compressed: the decoder travels inside the page
+  let draco = null;
+  async function leitor() {
+    if (!draco && document.getElementById('draco_js')) {
+      const url = async (id, tipo) => URL.createObjectURL(new Blob([await gunzip(document.getElementById(id).textContent)], { type: tipo }));
+      draco = new L.DRACOLoader().setDecoderPath({ js: await url('draco_js', 'text/javascript'), wasm: await url('draco_wasm', 'application/wasm') });
+    }
+    const g = new L.GLTFLoader();
+    if (draco) g.setDRACOLoader(draco);
+    return g;
+  }
+
+  // ---- the site (the realistic exterior, sitio_blender.py --realista, or the stage 1 sketch) ----
   const corte = new THREE.Plane(new V3(0, -1, 0), 1000);        // keeps y <= constant
   const buf = await gunzip($('#glb').textContent);
-  const gltf = await new Promise((ok, erro) => new L.GLTFLoader().parse(buf.buffer, '', ok, erro));
+  const ldSitio = await leitor();
+  const gltf = await new Promise((ok, erro) => ldSitio.parse(buf.buffer, '', ok, erro));
   const predio = [], volumes = {}, arvores = [];
   gltf.scene.traverse((o) => {
     if (!o.isMesh) return;
@@ -166,7 +179,10 @@ async function iniciar(L) {
   cena.add(gltf.scene);
   const sitio = gltf.scene, matsSitio = new Set();
   sitio.traverse((o) => { if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => matsSitio.add(m)); });
-  for (const m of matsSitio) m.userData.base = { op: m.opacity, tr: m.transparent, dw: m.depthWrite };
+  for (const m of matsSitio) {
+    m.userData.base = { op: m.opacity, tr: m.transparent, dw: m.depthWrite };
+    if (m.isMeshBasicMaterial) m.toneMapped = false;   // the realistic exterior's bake already went through AgX
+  }
   let animIso = null, iso = 0;                    // 0 = the site, 1 = the apartment alone
   function isolar(para, ms = 700) {
     if (para === iso && !animIso) return;
@@ -272,16 +288,6 @@ async function iniciar(L) {
   }
 
   // ---- the real interiors (exportar_web.py: the Cycles scenes' meshes, finishes baked), decoded on first entry ----
-  let draco = null;                               // the interiors' meshes are Draco-compressed: the decoder travels inside
-  async function leitor() {
-    if (!draco && document.getElementById('draco_js')) {
-      const url = async (id, tipo) => URL.createObjectURL(new Blob([await gunzip(document.getElementById(id).textContent)], { type: tipo }));
-      draco = new L.DRACOLoader().setDecoderPath({ js: await url('draco_js', 'text/javascript'), wasm: await url('draco_wasm', 'application/wasm') });
-    }
-    const g = new L.GLTFLoader();
-    if (draco) g.setDRACOLoader(draco);
-    return g;
-  }
   async function interior(A) {
     const V = A.variantes[A.var];
     if (!V.glb || !V.glb.length || A.reais[A.var]) return;
@@ -304,7 +310,9 @@ async function iniciar(L) {
           if (!o.isMesh || !o.geometry.attributes.uv1) return;
           const um = (m) => {
             const brilho = m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) * (m.emissiveIntensity ?? 1) > 0.01;
-            if (m.transmission > 0 || (m.transparent && m.opacity < 0.99) || brilho) {
+            // glass, emitters and metals (mirrors, brass, chrome) keep their real material: a metal has no diffuse
+            // light, so colour x baked light reads black (the bathroom mirrors and taps, 2026-12-09)
+            if (m.transmission > 0 || (m.transparent && m.opacity < 0.99) || brilho || (m.metalness ?? 0) > 0.5) {
               m.envMapIntensity = 0.55 * Math.pow(2, -L.exp); return m;
             }
             const n = new THREE.MeshBasicMaterial({ map: m.map, color: m.color.clone(), lightMap: t, lightMapIntensity: Math.PI * L.K,
@@ -430,7 +438,9 @@ async function iniciar(L) {
     const real = V.glb && V.glb.length;
     $('#info').innerHTML = `<strong>${A.nome} · ${A.pisoNome} · fachada ${A.fachada}</strong><br>${A.estilo}` +
       ` · ≈ ${area.toFixed(0).replace('.', ',')} m² em ${V.divisoes.length} divisões (pelas plantas)<br>` +
-      (real ? 'Teste de navegação: os interiores dos renders (peças e acabamentos), com luz simplificada; na versão final a luz é calculada como nas imagens.'
+      (real && V.luz && Object.keys(V.luz).length
+        ? 'Os interiores dos renders (peças e acabamentos) com a luz calculada como nas imagens 360°.'
+        : real ? 'Teste de navegação: os interiores dos renders (peças e acabamentos), com luz simplificada; na versão final a luz é calculada como nas imagens.'
         : 'Teste de navegação: modelo cinzento, móveis em caixas (esta variante ainda não tem o interior exportado).');
   }
 

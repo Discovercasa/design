@@ -243,7 +243,7 @@ def main(proj, saida=None):
                     blocos.append(f'<script id="pano_{v}_{d["id"]}" type="text/plain">'
                                   f'{base64.b64encode(f.read_bytes()).decode("ascii")}</script>')
                     print(f"360° {v}_{d['id']}: {f.stat().st_size / 2**20:.1f} MiB")
-    if blocos:                                   # Draco decoder (three's examples/jsm/libs/draco/gltf, Apache-2.0)
+    if True:                                     # always (interiors and the realistic exterior): Draco decoder (three's examples/jsm/libs/draco/gltf, Apache-2.0)
         dr = gp.THREE / "examples" / "jsm" / "libs" / "draco" / "gltf"
         for nome, fich in (("draco_js", "draco_wasm_wrapper.js"), ("draco_wasm", "draco_decoder.wasm")):
             b64 = base64.b64encode(gzip.compress((dr / fich).read_bytes(), 9, mtime=0)).decode("ascii")

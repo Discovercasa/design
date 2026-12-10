@@ -367,18 +367,21 @@ def wc_cq(sc, x0, x1, y0, y1, teto=2.50, azulejo=(), luzes=((0.0, 0.0),)):
     cx, cy, w, d = (x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0
     plano("piso", w, d, piso, loc=(cx, cy, 0))
     plano("teto", w, d, teto_m, loc=(cx, cy, teto), rot=(math.pi, 0, 0))
-    plano("parede_n", w, teto, cal, loc=(cx, y1, teto / 2), rot=(r90, 0, 0))
-    plano("parede_s", w, teto, cal, loc=(cx, y0, teto / 2), rot=(r90, 0, 0))
-    plano("parede_e", d, teto, cal, loc=(x1, cy, teto / 2), rot=(r90, 0, r90))
-    plano("parede_w", d, teto, cal, loc=(x0, cy, teto / 2), rot=(r90, 0, r90))
+    # every wall face looks into the room, upright: Cycles renders a plane from both sides, but a light bake
+    # (exportar_web.py --luz) reads only the side its normal points to — the T1 bathroom's s and e walls baked black
+    rot = {"n": (r90, 0, 0), "s": (r90, 0, math.pi), "e": (r90, 0, -r90), "w": (r90, 0, r90)}
+    plano("parede_n", w, teto, cal, loc=(cx, y1, teto / 2), rot=rot["n"])
+    plano("parede_s", w, teto, cal, loc=(cx, y0, teto / 2), rot=rot["s"])
+    plano("parede_e", d, teto, cal, loc=(x1, cy, teto / 2), rot=rot["e"])
+    plano("parede_w", d, teto, cal, loc=(x0, cy, teto / 2), rot=rot["w"])
     for k, (lado, a, b) in enumerate(azulejo):
         m_, c_ = (b - a), (a + b) / 2
         if lado in "ns":
             y = (y1 - 0.002) if lado == "n" else (y0 + 0.002)
-            plano(f"azulejo{k}", m_, teto, gres, loc=(c_, y, teto / 2), rot=(r90, 0, 0))
+            plano(f"azulejo{k}", m_, teto, gres, loc=(c_, y, teto / 2), rot=rot[lado])
         else:
             x = (x1 - 0.002) if lado == "e" else (x0 + 0.002)
-            plano(f"azulejo{k}", m_, teto, gres, loc=(x, c_, teto / 2), rot=(r90, 0, r90))
+            plano(f"azulejo{k}", m_, teto, gres, loc=(x, c_, teto / 2), rot=rot[lado])
     aro = M.simples("contexto_aro_foco", "#F3EFE8", rug=0.4)
     for k, (x, y) in enumerate(luzes):
         bpy.ops.mesh.primitive_cylinder_add(vertices=32, radius=0.04, depth=0.004, location=(x, y, teto - 0.002))

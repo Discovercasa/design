@@ -1,5 +1,32 @@
 # Apartamentos Senhora da Hora — status
 
+## ▶ Stage 5 progress (2026-12-09 evening, hub task 187)
+Verbatim in `conhecimento/registo-conversas-2026-4.md` (entry «360° previews approved, finals postponed»).
+- **Decisions (user)**: (1) «Sim, avança» = the 360° previews (framing, light, T2 balcony) are **approved**. (2) «as fotos
+  finais podes dar skip para já»: the final 360° renders (4096 × 2048, 64 samples) are **postponed**; light bakes and the page
+  go on; `fotos_360.py` and the previews stay ready to launch the finals later.
+- **Real building (Street View)**: the east-facade balconies have **solid rendered parapets ≈ 1,05 m high**. The T2 balcony scene
+  had a black metal railing (wrong): replaced by the parapet (front 2,30 × 0,10 × 1,05; sides 0,10 × 1,25 × 1,05). The bedroom
+  door behind it is now shown closed (glazed door, frame, sheer curtain; the 360° had seen an empty grey room).
+- **T2 balcony 360°** shows the site (street, trees, neighbours), with cut boxes so the site model's own copy of our building
+  does not cover our balcony and door (`render_360.py --sitio`, settings in `fotos_360.py`).
+- **T3 360° look**: white balance **5000 K at exposure 2,8** (4800 K was too weak, everything read peach; supersedes the
+  «4800 K test»); T3 bathrooms exposure −0,25 (washed at 2,8). T2 unchanged, fill light kept (removing it made no visible
+  difference; closes the «less fill light» question). T3 entrance door: stone threshold across the wall (sky seen under it).
+  T3 glazed double door (hall ↔ living) uses satin glass: milky in the page too, as in the renders.
+- **Baked light done** for all 10 interiors (T2 sala, hall, WC, quarto 1, quarto 2, varanda; T1 sala, quarto, WC; T3 proposta):
+  the page draws colour × light × K. T1 bathroom walls rebaked with the wall fix, mirrors reflect, and the page note says the
+  interiors carry the light calculated as in the 360° images. T3 «Estado atual»: no real scene, so no baked light and no 360°.
+- **Realistic exterior** (`sitio_blender.py --realista` → `modelos/esboco/exterior_real.glb`, local only; final run 2026-12-09
+  21:57, structural checks passed; supersedes «results pending»): window pockets 0,16 m deep with aluminium frames, roller
+  shutters, stone sills; granite kerbs; CC0 scans on the measured colours; 295 scanned trees; baked light; ground fill fixed
+  (it bridged separate loops, wedges across yards; realistic mode only) and ground mostly grass as on the satellite.
+  **Known gaps**: trees sparser and more olive than the real dense broadleaf canopy; east facade in shade at the chosen sun
+  while references show it sunlit; Street View shows many white window frames (ours dark grey).
+- **Pending**: finals 360° (postponed by the user); **T3 «Estado atual» content (question to the user)**; the 1,16 m double
+  door: which leaf is active, its swing against the counter, engineer check of widening the opening (with the pass-through);
+  whether the page goes to the hub's Páginas (unanswered since round 1); bathroom downlights and the two end chairs (earlier).
+
 ## ▶ Round 2 and stage 5 «ultrarealismo» started (2026-12-09, hub task 187)
 Verbatim in `conhecimento/registo-conversas-2026-4.md` (entry «round 2 + stage 5»).
 - **Decisions (user)**: (1) T3 bedroom 3: «No aos pés está bem» — the bedside table at the foot of the bed is confirmed

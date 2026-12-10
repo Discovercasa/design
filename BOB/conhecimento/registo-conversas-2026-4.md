@@ -83,3 +83,15 @@ filed. Oldest first. Kept by the agent `guardiao-detalhes`. Grep all logs for th
 - Context: answers the round-1 points to confirm. «No aos pés está bem» = T3 bedroom 3 bedside table at the foot of the bed confirmed. Claude then asked about the «doubledoor de correr»: a double SLIDING door does not fit (wall I9a has only 1,35 m between the facade corner and the kitchen wall; on the living side the 1,8 m kitchen pass-through over the counter starts right after, so open leaves would have no wall to park on); options offered: shorten the pass-through to 1,35 m, leaves parked over the counter, or a double hinged door. The user's answer (a second message, same day):
 > não faças porta dupla de correr e faz apenas porta dupla
 - Filed in: `Apartamentos Senhora da Hora/docs/estado.md` → «Round 2 and stage 5 (2026-12-09)» (decisions, tools, pending); `conhecimento/design/11-licoes.md` L39 (supersedes L37 on the hall–living opening), L40–L43; `conhecimento/design/12-pecas-aprovadas.md` → «Changes to approved pieces (2026-12-09, round 2)»; `conhecimento/design/13-pagina-3d-realista.md` §10.
+
+### 2026-12-09 (evening) — 360° previews approved, finals postponed [Apartamentos Senhora da Hora]
+(hub task 187; four messages, in order; the first message came after a usage limit.)
+> continue where you left off
+
+> Sim, avança
+
+> status update?
+
+> as fotos finais podes dar skip para já
+- Context: message 2 answers «Do the 360° previews (framing, light, T2 balcony) look right to you?», asked after the contact sheets of the T3 previews (new white balance) and the T2/T1 previews (new balcony) = previews approved. Message 4: the final 360° renders (4096 × 2048, 64 samples) are postponed; the light bakes and the page go on; tools and previews stay ready to launch the finals later. Messages 1 and 3 carry no new fact.
+- Filed in: `Apartamentos Senhora da Hora/docs/estado.md` → «Stage 5 progress (2026-12-09 evening)» (decisions, facts, pending; supersedes the «4800 K test» and «exterior pending» lines of «Round 2 and stage 5»); `conhecimento/design/13-pagina-3d-realista.md` §10 (lessons a–d, balcony, white balance); `conhecimento/insights.md` → nothing new.

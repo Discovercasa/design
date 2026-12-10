@@ -101,7 +101,20 @@ Lessons behind it: `11-licoes.md` L1–L3, L10–L16; what was done and the numb
   30° up), matching the balcony's sun. Sheer curtains scatter it (see L43).
 - **Exterior**: `sitio_blender.py --realista` (real materials, sun at the page's direction, fully baked `exterior_real.glb`).
 - **White balance**: `render_360.py --temperatura` (Blender view settings) and `fotos_360.py --extra` / per-variant adjustments:
-  the T3 previews read very amber (2700 K lamps at exposure 3.2); being tested at 4800 K (result pending).
+  the T3 previews read very amber (2700 K lamps at exposure 3.2). **Result 2026-12-09: 5000 K at exposure 2,8** (4800 K was
+  too weak, everything read peach); T3 bathrooms −0,25 exposure (washed at 2,8).
+- **Balcony 360°**: show the site around it (`render_360.py --sitio`, `fotos_360.py`), with cut boxes so the site model's own
+  copy of our building does not cover the balcony and door. Draw the real parapet (solid, ≈ 1,05 m, from Street View), not
+  a guessed railing; a door seen from outside must be closed and glazed with a curtain (an open one shows an empty room).
+- **Bake lessons (2026-12-09)**: (a) every wall plane must face INTO the room: Cycles renders a plane from both sides but a
+  light bake reads only the normal side, so out-facing walls bake black (fixed in `cenas_mq.parede()` and
+  `render_peca.wc_cq()`); (b) tops touching the ceiling (wardrobes, tall units) bake black and show as holes when the page
+  hides ceilings: the exporter fills them with the median floor light (`exportar_web.py`, `_tampas`); (c) metals and mirrors
+  have no diffuse light, so colour × light reads black: keep their real reflective material; (d) the realistic exterior is
+  baked through AgX already: the page must not tone-map it again (`toneMapped` false), and its GLB is Draco-compressed (the
+  site loader needs the Draco decoder).
+- **Realistic exterior**: result 2026-12-09, see estado.md «Stage 5 progress» (gaps: sparse olive trees, shaded east facade,
+  white frames in reality).
 - **Entrance thresholds**: `apartamento_real.porta()` draws a quartzite-look stone soleira under every entrance door, across
   the wall thickness + 3 cm each side (the 360° photo saw the sky through the floor gap).
 - **Pitfalls** (L40–L42): a bake reads only the face's normal side (single planes hide this in renders); openings drawn by the
