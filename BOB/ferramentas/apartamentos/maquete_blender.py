@@ -268,9 +268,20 @@ def paredes_do_plano():
     branco = material("maquete_parede", (0.80, 0.79, 0.77), 0.9)          # tops and outer faces (the web 3D: lit live)
     dentro_cor = material("parede_plano", (0.80, 0.79, 0.77), 0.9)        # faces toward the rooms and openings (baked)
     bm = bmesh.new()
+    finas_x = [b for b in C["paredes"] if b[2] - b[0] <= b[3] - b[1]]
+    finas_z = [b for b in C["paredes"] if b[2] - b[0] > b[3] - b[1]]
+    # the outer envelope: the side walls' outer faces. A front wall drawn 25 cm against 20 cm sides stuck out 5 cm past the
+    # corner, and the two tops overlapping there read as a darker square on every outer corner (T1 maquette, 2026-12-11)
+    ex0 = min((b[0] for b in finas_x), default=-1e9); ex1 = max((b[2] for b in finas_x), default=1e9)
+    ez0 = min((b[1] for b in finas_z), default=-1e9); ez1 = max((b[3] for b in finas_z), default=1e9)
     for b in C["paredes"]:
         x0, z0, x1, z1, y0, y1 = b
+        x0, x1, z0, z1 = max(x0, ex0), min(x1, ex1), max(z0, ez0), min(z1, ez1)
+        if x1 - x0 < 0.01 or z1 - z0 < 0.01:
+            continue
         em_x = x1 - x0 <= z1 - z0                # thin along x: the long faces are x0 and x1
+        if em_x and y1 >= C["H"] - 0.01:
+            y1 += 0.001                          # where two walls cross, their tops are never coplanar
         t = (x1 - x0) if em_x else (z1 - z0)
         a0, a1 = (z0, z1) if em_x else (x0, x1)
         n = max(1, int((a1 - a0) / 0.25))
