@@ -146,11 +146,16 @@ Source: user's test, 6 bugs + «não está perto de estar com qualidade para pod
 Source: two reels the user sent (verbatim in `registo-conversas-2026-4.md`, 2026-12-11; the videos stay on the PC).
 - **UI target**: the user likes the flow and loves the UI of a dark, glassy house-tour page (reel «Claude killed boring house
   tours»); its house is static AI images, ours is a real 3D model, «but apart from that ours should be very similar».
-  Elements to match: house name + place top-left; segmented views (Residence / Rooftop / Arrival); top-down cut-away aerial
-  with numbered room circles, floor switch and compass; hover card (number, room name, one line, «click to open · 360° view»);
-  click zooms (blur) into a 360° modal with compass dial and live angle, level + room name, a call-to-action button
-  («Book a viewing») and «← Room list»; eye-level exterior with numbered hotspots and thumbnails. Status: preference, not
-  yet built or designed.
+  **Decision (user 2026-12-11, refines the above)**: in our houses the client keeps navigating the **real 3D model** with
+  the mouse or by touch on mobile (orbit, zoom); from the reel we take **only the UI (look)** and **the way of navigating
+  into and through the 360° renders** (the top-down cut-away aerial and the static-image flow are NOT the target).
+  Elements to take from the reel:
+  - Look: dark glassy UI; house name + place top-left; segmented views; floor switch; compass; thin uppercase labels.
+  - On the interactive 3D: numbered room markers; hover (desktop) / tap (mobile) card with number, room name, one line and
+    «abrir 360°».
+  - Into the 360°: zoom + blur transition; compass dial with live angle; level + room name; room list; call-to-action
+    button; exterior hotspots with thumbnails.
+  Status: preference, not yet built or designed.
 - **Surroundings ambience**: «how the ambience around it makes the house look better instantly and even more real».
   Wanted for **single houses**, like Ribamar but at better quality; **not needed for the apartments project** (user).
   Pay close attention to texture detail, colour, ambience and light so that everything matches (one grade, one time of day).

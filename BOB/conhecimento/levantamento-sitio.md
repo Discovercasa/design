@@ -76,3 +76,13 @@ that gives heights and positions directly:
 - **OpenStreetMap**: footprints, roads, lamp posts and trees where mapped (ODbL, attribution required).
 - **Google Photorealistic 3D Tiles** (also what the paid «Concept Studio OSM» plugin imports): reference only. Google's
   Map Tiles API policies forbid exporting, caching or deriving content, so not for published client pages.
+- **Pilot site (user 2026-12-11)**: Senhora da Hora, **after the page review** with the user («para já vamos ver a página e
+  depois avançamos com melhorar Senhora da Hora»).
+- **Tool to evaluate: segment-geospatial («SamGeo»)** (user 2026-12-11 asked whether it can help). MIT licence, Python, uses
+  Meta's Segment Anything models (SAM / SAM 2 / SAM 3 / HQ-SAM), text prompts («building», «tree», «road», «swimming
+  pool»), outputs vector polygons (GeoJSON / GeoPackage); also a QGIS plugin. Assessment: useful for the **2-D half** of the
+  surroundings (footprints, tree crowns, roads, pools, lawns) from an open orthophoto (DGT), with heights from the DGT
+  LiDAR; it cannot see lamp posts from above and gives no heights. Costs: heavy install (PyTorch + CUDA, model weights
+  ~0.2 to several GB) → **needs the user's OK before installing** (no new dependencies without asking); best in its own
+  environment or on the render station (RTX 2060); its built-in map-tile downloader typically pulls Google satellite tiles,
+  which we must not use: feed it DGT orthophotos. Status: **proposed, not installed, not tested**.

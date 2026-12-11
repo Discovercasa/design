@@ -3,6 +3,10 @@
 > 2026-12-11 (user, verbatim in `registo-conversas-2026-4.md`): the surroundings ambience seen in a reel is **not needed for this
 > apartments project** (wanted for single houses); the reel's UI is the target for our 3D visits (`design/13-pagina-3d-realista.md` §12).
 
+> **Order (user 2026-12-11, verbatim in the registo)**: «para já vamos ver a página e depois avançamos com melhorar Senhora
+> da Hora» → first review the page with the user, then improve the Senhora da Hora surroundings (the open-data pilot of
+> `levantamento-sitio.md` §5 is done here, after the page review).
+
 ## ▶ Page test by the user and new approach (2026-12-10, later, hub task 187)
 Verbatim in `conhecimento/registo-conversas-2026-4.md` (3 entries «2026-12-10 (later)»). Supersedes «Page uploaded to the hub»
 as the current state: the uploaded page (doc 123) is **not client-grade** (user: «não está perto de estar com qualidade para

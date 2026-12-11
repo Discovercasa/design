@@ -874,3 +874,10 @@ he answers (`metodo-construtivo.md`). Condensed 2026-10-28 (history in git).
   everything; warm interior and exterior lights against the cool blue outside; planting appropriate to the region (not
   generic trees); context fading into darkness at the edges so the model does not have to be perfect far away. Target UI in
   `design/13-pagina-3d-realista.md` §12. Status: **proposed**, for single houses (not the apartments).
+- **2026-12-11** — SamGeo (segment-geospatial, MIT, Meta's Segment Anything) for the 2-D surroundings. Why: text prompts
+  («building», «tree», «road», «swimming pool») on an orthophoto give vector polygons (footprints, crowns, roads, pools,
+  lawns); heights must still come from the DGT LiDAR (MDS − MDT), and lamp posts are invisible from above (OSM or manual).
+  Risks: heavy install (PyTorch + CUDA, weights 0.2 to several GB) needs the user's OK; its tile downloader usually pulls
+  Google satellite tiles, which we must not use: feed DGT orthophotos. Better: pilot on Senhora da Hora after the page
+  review, in its own environment or on the render station (RTX 2060). Detail in `levantamento-sitio.md` §5. Source: user's
+  question about the repo, 2026-12-11. Status: **proposed**, not installed, not tested.
