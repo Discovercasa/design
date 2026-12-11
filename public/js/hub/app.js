@@ -1023,7 +1023,7 @@ document.addEventListener('submit', async (e) => {
         }
         const ficheiros = [...f.elements.ficheiros.files];
         if (!ficheiros.length) return;
-        const grandes = ficheiros.filter((x) => x.size > 50 * 1024 * 1024);
+        const grandes = ficheiros.filter((x) => x.size > LIMITE_DOCUMENTOS);
         if (grandes.length) { $('.erro-msg', f).textContent = `Demasiado grande (máximo 50 MB): ${grandes.map((x) => x.name).join(', ')}`; return; }
         if (botao) botao.textContent = 'A carregar…';
         ok = await tentar(async () => {
@@ -1123,6 +1123,7 @@ document.addEventListener('drop', (e) => {
 // O utilizador (2026-11-11): criar uma secção nos documentos informativos ou adicionais, pôr lá os ficheiros que quiser
 // e também pastas inteiras (com as subpastas). Quem edita: botões da secção, o diálogo «Documento», ou arrastar.
 const IGNORAR = /^(\.|~\$)|^(thumbs\.db|desktop\.ini)$/i;   // hidden and system files of a folder
+const LIMITE_DOCUMENTOS = Infinity;   // no size limit on documents (migration 0028, user 2026-12-10)
 let alvoCarga = null;   // the section a «Ficheiros» / «Pasta» button is loading into
 function pastaDe(relativo) {   // "Obra/Desenhos/planta.pdf" -> "Obra/Desenhos"
   return String(relativo || '').split('/').slice(0, -1).filter((x) => x && x !== '.' && x !== '..').join('/').slice(0, 500);
@@ -1133,8 +1134,8 @@ function novoLote() {
 // many files (a folder) into a section: three at a time, progress in a notice, one Log line for the batch
 async function carregarVarios(projeto, tipo, seccao, itens, { titulo = '', descricao = '' } = {}) {
   itens = itens.filter((x) => !IGNORAR.test(x.ficheiro.name));
-  const grandes = itens.filter((x) => x.ficheiro.size > 50 * 1024 * 1024);
-  const bons = itens.filter((x) => x.ficheiro.size <= 50 * 1024 * 1024);
+  const grandes = itens.filter((x) => x.ficheiro.size > LIMITE_DOCUMENTOS);
+  const bons = itens.filter((x) => x.ficheiro.size <= LIMITE_DOCUMENTOS);
   if (!bons.length) {
     if (grandes.length) aviso(`Demasiado grande (máximo 50 MB): ${grandes.map((x) => esc(x.ficheiro.name)).join(', ')}`, { icone: 'atencao' });
     return;
