@@ -1,5 +1,37 @@
 # Apartamentos Senhora da Hora — status
 
+## ▶ Page test by the user and new approach (2026-12-10, later, hub task 187)
+Verbatim in `conhecimento/registo-conversas-2026-4.md` (3 entries «2026-12-10 (later)»). Supersedes «Page uploaded to the hub»
+as the current state: the uploaded page (doc 123) is **not client-grade** (user: «não está perto de estar com qualidade para
+podermos enviar a um cliente final»); keep it internal.
+- **User's 6 fixes** (8 screenshots + video): (1) other apartments visible inside the 3D being viewed (T1 shows T2);
+  (2) the blue entry balls in every 3D are half eaten / inside objects: may be smaller but must be intact; (3) textures with black
+  marks, metallic ones pixelated, in every room and 3D; (4) T2: black lines on edges, walls and «chanelas» flicker (textures go
+  black and back to white), stutter in both 360 and 3D; (5) T3 worst: textures all wrong, quarto 3 chair without backrest;
+  (6) T2 quarto 1: a vase inside the wall. Also: quality far below the interior-development images.
+- **Causes (diagnosis given)**: the «360°» views showed no photo because the finals were never rendered (only previews in
+  `360_previa/`, which the page builder does not embed), so it fell back to the live WebGL 3D; that 3D was simplified for the web:
+  textures capped at 512 px, one lightmap per room (whole T3 in one 4096 map) at 160 samples without denoise, thin edges with
+  almost no lightmap pixels (black lines), metals with only a simple environment reflection, plan walls/caps drawn over the scene
+  walls (z-fighting: black/white flicker, vase seen inside the wall), `contexto*` stand-ins of neighbouring rooms exported
+  (the «other apartment» in T1). In the Cycles scenes the quarto 3 chair has its backrest and the vase stands in its corner
+  (export artefacts, not model errors).
+- **Decisions (user)**: (1) apartment view = **Cycles renders of the cut-open model («maquete») from 24 angles**, drag turns in 15°
+  steps with a smooth transition, tap a room to open its 360° photo (no live WebGL 3D). (2) **Start the final 360° photos now
+  (4096 × 2048, 19 photos) on the HOME PC**, not the office one (overrides the 2026-12-08 «home PC not used» and the 2026-12-09
+  postponement).
+- **Approach**: tools `ferramentas/apartamentos/maquete.py` + `maquete_blender.py`; room circles and names as HTML overlays always
+  whole, placed on floor the camera sees, faded when that floor is mostly hidden; 360° view = the final Cycles photos
+  (`fotos_360.py` / `render_360.py`) with a circle + name over each neighbouring room the photo really sees through a door
+  (`fotos_360.py --vistas` → `vistas_360.py` → `modelos/navegacao/360/vistas.json`); photos embedded as the original JPEGs (q92). The WebP route
+  (`para_webp.py`, `pagina_navegacao.py --webp`, ~40 % smaller) is no longer needed (superseded 2026-12-10, see registo): the user lifted the
+  50 MB limit (bucket `documentos` has no per-file limit, migration 0028; hub upload no longer refuses > 50 MB; the Supabase
+  project's global upload limit still applies; anexos/chat/social keep 50 MB).
+- **Process**: the new page is shown to the user for approval before any hub upload. Finals on the station: ~2,5–5 min per photo at
+  128 samples (see `conhecimento/posto-render.md`).
+- **Open**: finals running on the home station; maquette renders and new page to approve; replace/retire doc 123 in the hub after
+  approval; the earlier open items (T3 «Estado atual», 1,16 m door, downlights, end chairs, white frames) stay.
+
 ## ▶ Page uploaded to the hub (2026-12-10, hub task 187)
 Verbatim in `conhecimento/registo-conversas-2026-4.md` (entry «Full navigation page sent and uploaded to the hub Páginas»).
 - **Now true**: the full navigation page (building → apartment → 360°) is in the hub's Páginas: obra «Apartamentos Senhora
@@ -17,7 +49,8 @@ Verbatim in `conhecimento/registo-conversas-2026-4.md` (entry «Full navigation 
 Verbatim in `conhecimento/registo-conversas-2026-4.md` (entry «360° previews approved, finals postponed»).
 - **Decisions (user)**: (1) «Sim, avança» = the 360° previews (framing, light, T2 balcony) are **approved**. (2) «as fotos
   finais podes dar skip para já»: the final 360° renders (4096 × 2048, 64 samples) are **postponed**; light bakes and the page
-  go on; `fotos_360.py` and the previews stay ready to launch the finals later.
+  go on; `fotos_360.py` and the previews stay ready to launch the finals later. (**Superseded 2026-12-10, see registo:** the user
+  said to start them; they now run at 128 samples on the home station, not 64, not the office PC.)
 - **Real building (Street View)**: the east-facade balconies have **solid rendered parapets ≈ 1,05 m high**. The T2 balcony scene
   had a black metal railing (wrong): replaced by the parapet (front 2,30 × 0,10 × 1,05; sides 0,10 × 1,25 × 1,05). The bedroom
   door behind it is now shown closed (glazed door, frame, sheer curtain; the 360° had seen an empty grey room).
@@ -149,7 +182,7 @@ and the 3 apartments to try a navigation and decide changes (building → apartm
 
 ## ▶ Review round 1 answers applied (2026-12-08, later the same day)
 The user wrote their round-1 notes on the review pages («já escrevi as minhas mudanças nos artifactos de review»); all
-applied, T1 and T2 re-rendered on the local PC (home PC shut down by the user, not used), review pages updated. Verbatim
+applied, T1 and T2 re-rendered on the local PC (home PC shut down by the user, not used; superseded 2026-12-10: the user now asks for the home PC for the 360° finals), review pages updated. Verbatim
 in `conhecimento/registo-conversas-2026-4.md`. Decisions: Archiproducts lessons are **not** applied to the T1/T2 pieces
 «para já» (user). Done:
 - **Review pages**: the black overlay was the image-zoom layer always shown (CSS `display:grid` beat `hidden`); fixed

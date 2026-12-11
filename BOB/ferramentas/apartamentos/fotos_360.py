@@ -9,6 +9,8 @@ view). The room is rendered in the scene that holds it (CENAS below: the library
 apartment for T3), one Blender run per scene. --previa: 1536 x 768, 24 samples, into modelos/navegacao/360_previa/
 (check the camera and the light first: user 2026-11-21, «mostra-me um preview ... dos renders 360 para aprovar»);
 otherwise into modelos/navegacao/360/, which pagina_navegacao.py embeds. --mostrar: only print the commands.
+--vistas: no photos; in each scene, which other rooms each photo sees and where their markers go (vistas_360.py), into
+modelos/navegacao/360/vistas.json (the page puts a circle and the room's name there, over the photo — 2026-12-10).
 """
 import argparse
 import json
@@ -64,6 +66,64 @@ def lugar(proj, var):
     return A["E"][0] - K * z0, A["N"][0] - K * x0, U0, K   # apartamento_real.py's whole T3 fills the 4 GB card: cap its textures
 
 
+def dentro(P, x, z):
+    ins = False
+    for i in range(len(P)):
+        (a, b), (c, e) = P[i], P[(i + 1) % len(P)]
+        if (b > z) != (e > z) and x < a + (z - b) * (c - a) / (e - b):
+            ins = not ins
+    return ins
+
+
+def amostras(contorno, passo=0.25):
+    """Points over a room's floor (plan x, z), inside its outline."""
+    xs, zs = [p[0] for p in contorno], [p[1] for p in contorno]
+    r, z = [], min(zs) + passo / 2
+    while z < max(zs):
+        x = min(xs) + passo / 2
+        while x < max(xs):
+            if dentro(contorno, x, z):
+                r.append((x, z))
+            x += passo
+        z += passo
+    return r
+
+
+def vistas(proj, por_cena, origens, Vs):
+    """fotos_360.py --vistas: vistas_360.py in each scene; plan coordinates into modelos/navegacao/360/vistas.json."""
+    pasta = proj / "modelos" / "navegacao" / "360"
+    pasta.mkdir(parents=True, exist_ok=True)
+    fj = pasta / "vistas.json"
+    tudo = json.loads(fj.read_text(encoding="utf-8")) if fj.exists() else {}
+    for (blend, var, com_sitio), pontos in por_cena.items():
+        (cx, cz), cfg = origens[(blend, var, com_sitio)]
+        V = Vs[var]
+        ped = {"olho": 1.6, "esconder": cfg.get("esconder", []), "pontos": []}
+        for p in pontos:
+            did = p[0][len(var) + 1:]
+            ped["pontos"].append({"nome": p[0], "X": float(p[1]), "Y": float(p[2]), "outras": [
+                {"id": o["id"], "alvo": [o["p360"][0] - cx, cz - o["p360"][1]],
+                 "amostras": [[round(x - cx, 3), round(cz - z, 3)] for x, z in amostras(o["contorno"])]}
+                for o in V["divisoes"] if o["id"] != did]})
+        fp, fr = pasta / "_vistas_pedido.json", pasta / "_vistas_resposta.json"
+        fp.write_text(json.dumps(ped), encoding="utf-8")
+        t0 = time.time()
+        r = subprocess.run([blender(), "-b", blend, "--factory-startup", "-P", str(AQUI / "vistas_360.py"), "--",
+                            str(fp), str(fr)], capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if r.returncode or not fr.exists():
+            print(r.stdout[-2000:], r.stderr[-2000:], flush=True)
+            sys.exit(f"{Path(blend).name}: vistas falharam")
+        res = json.loads(fr.read_text(encoding="utf-8"))
+        for nome, ve in res.items():
+            tudo.setdefault(var, {})[nome[len(var) + 1:]] = {k: [round(X + cx, 3), round(cz - Y, 3)]
+                                                              for k, (X, Y) in ve.items()}
+        print(f"{Path(blend).name}: " + "; ".join(f"{n[len(var) + 1:]} -> {', '.join(v) or '-'}" for n, v in res.items())
+              + f"  ({time.time() - t0:.0f} s)", flush=True)
+        fp.unlink(); fr.unlink()
+    fj.write_text(json.dumps(tudo, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(fj)
+
+
 def blender():
     exe = os.environ.get("BLENDER_EXE")
     if exe:
@@ -83,6 +143,7 @@ def main():
     ap.add_argument("--res", default="4096x2048")
     ap.add_argument("--amostras", type=int, default=128)
     ap.add_argument("--mostrar", action="store_true")
+    ap.add_argument("--vistas", action="store_true", help="no photos: the markers of the rooms each photo sees")
     ap.add_argument("--extra", default="", help="more render_360.py options for every photo, e.g. \"--temperatura 4800\"")
     a = ap.parse_args()
     proj = Path(a.projeto).resolve()
@@ -90,9 +151,9 @@ def main():
     MOB = json.loads((proj / "dados" / "mobiliario.json").read_text(encoding="utf-8"))
     so = set(a.so.split(",")) if a.so else None
     saida = proj / "modelos" / "navegacao" / ("360_previa" if a.previa else "360")
-    por_cena, origens = {}, {}
+    por_cena, origens, Vs = {}, {}, {}
     for var, salas in CENAS.items():
-        V = pn.variante(P[var.split("_")[0]], var, MOB)
+        V = Vs[var] = pn.variante(P[var.split("_")[0]], var, MOB)
         for d in V["divisoes"]:
             nome = f"{var}_{d['id']}"
             if d["id"] not in salas or (so and nome not in so):
@@ -109,6 +170,8 @@ def main():
             origens[chave] = (origem or (0.0, 0.0), SITIO.get((var, d["id"]), {}))
     if not por_cena:
         sys.exit("nenhuma divisão escolhida")
+    if a.vistas:
+        return vistas(proj, por_cena, origens, Vs)
     for (blend, var, com_sitio), pontos in por_cena.items():
         cmd = [blender(), "-b", blend, "--factory-startup", "-P", str(AQUI / "render_360.py"), "--",
                "--saida", str(saida), "--res", a.res, "--amostras", str(a.amostras)]

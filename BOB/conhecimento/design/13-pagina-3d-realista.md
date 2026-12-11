@@ -61,7 +61,7 @@ Lessons behind it: `11-licoes.md` L1–L3, L10–L16; what was done and the numb
   can reset a value you set by hand (a mode change re-applies them).
 
 ## 6. Budgets and builds [TEC]
-- Desktop page < 30 MiB (the Remote Control upload limit); a phone version with lighter maps.
+- Desktop page < 30 MiB (the Remote Control upload limit; the hub's 50 MB per-file limit on `documentos` was lifted 2026-12-10); a phone version with lighter maps.
 - Re-encode lossy textures **from the original scan** every time, never from the previous output (L12).
 - Outside textures 512–1024, small and scanned objects 512 for non-colour maps, floors and walls 2048 colour; decimate
   big scans (plants, trees).
@@ -121,3 +121,23 @@ Lessons behind it: `11-licoes.md` L1–L3, L10–L16; what was done and the numb
   the wall thickness + 3 cm each side (the 360° photo saw the sky through the floor gap).
 - **Pitfalls** (L40–L42): a bake reads only the face's normal side (single planes hide this in renders); openings drawn by the
   neighbouring scene leave holes a panorama shows; check openings, annexes and backdrops before the overnight render.
+
+## 11. Lessons from the user's test of the apartments page (2026-12-10) [REC]
+Source: user's test, 6 bugs + «não está perto de estar com qualidade para podermos enviar a um cliente final» (registo 2026-12-10).
+- **A «360°» view without a final photo silently falls back to the live 3D**: the builder embeds only final photos, not
+  `360_previa/`. Never ship a page whose 360° are not the final photos; fail the build instead of falling back.
+- **The web-simplified live 3D is not at the quality of the Cycles renders** and the user judges the page against the renders he
+  saw while the interiors were developed: textures at 512 px, one lightmap per room (T3 whole in one 4096 map) at 160 samples
+  without denoise, thin edges with almost no lightmap pixels (black lines), metals with only a simple environment reflection.
+  Either keep the web 3D at that quality bar or show Cycles renders (decision for this project: maquette renders + 360° photos).
+- **Do not draw plan walls/caps over scene walls** (z-fighting: black/white flicker; a vase appears inside the wall).
+- **Do not export the `contexto*` stand-ins of neighbouring rooms/apartments** into a room's 3D (T1 showed T2).
+- **Entry hotspots** must be whole (not clipped by or inside objects); smaller is fine. Overlays are better as HTML drawn whole
+  and placed on floor the camera sees.
+- **Export artefacts in a scene (chair backrest missing, vase in a corner) are not model errors**: check the Cycles scene first.
+- **Checklist addition (§7)**: before showing the user, put the page's views next to the interior-development renders and compare;
+  test every apartment and every room, move the camera (flicker only shows in motion), not just stills.
+- **Apartment view = Cycles maquette** (`ferramentas/apartamentos/maquete.py`, `maquete_blender.py`): cut-open model from 24
+  angles, 15° steps with a smooth transition; neighbouring rooms in a 360° photo get a circle + name from
+  `fotos_360.py --vistas` → `vistas_360.py` → `vistas.json`; photos embedded as the original JPEGs (q92): the hub's `documentos` bucket
+  has no per-file limit since 2026-12-10 (WebP via `para_webp.py` / `--webp` only as an option).

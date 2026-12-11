@@ -41,10 +41,25 @@ button i { display: inline-block; width: 10px; height: 10px; border-radius: 50%;
   border: 1px solid var(--linha); border-radius: 999px; padding: 8px 16px; font-size: 14px; box-shadow: 0 2px 10px #0002; }
 .pino.div { font-weight: 500; font-size: 12px; padding: 3px 9px; color: var(--texto); background: var(--vidro);
   border: 1px solid var(--linha); --c: #ffffffee; }
+/* the maquette: Cycles renders of the cut-open apartment, turned by dragging (maquete.py) */
+#maquete { position: fixed; inset: 0; display: none; opacity: 0; transition: opacity 0.4s; touch-action: none; cursor: grab;
+  overflow: hidden; }
+#maquete.on { display: block; }
+#maquete:active { cursor: grabbing; }
+#maquete .palco { position: absolute; inset: 0; transform-origin: 0 0; }
+#maquete img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none;
+  user-select: none; -webkit-user-drag: none; }
+.alvo { position: absolute; left: 0; top: 0; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%;
+  pointer-events: auto; cursor: pointer; border: 3px solid var(--c); background: color-mix(in srgb, var(--c) 40%, transparent);
+  box-shadow: 0 1px 5px #0005; transition: opacity 0.2s; }
+.alvo::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: #fff; opacity: 0.9; }
+.alvo.oculto, .pino.oculto { opacity: 0.5; }
+button.passo { padding: 7px 12px; font-weight: 600; }
 </style>
 </head>
 <body>
 <div id="vista"><div id="carregar">A carregar o modelo…</div></div>
+<div id="maquete"><div class="palco"><img alt=""><img alt=""></div></div>
 <div id="pinos"></div>
 <div id="topo">
   <div class="cartao" id="titulo"><h1>Apartamentos Senhora da Hora</h1><div id="trilho"></div></div>
@@ -229,8 +244,8 @@ async function iniciar(L) {
   const mat = (cor, extra) => (MAT[cor + (extra ? 'd' : '')] ||= new THREE.MeshStandardMaterial({ color: cor, roughness: 0.85, ...(extra || {}) }));
   const cubo = new THREE.BoxGeometry(1, 1, 1);
   const cil = new THREE.CylinderGeometry(0.5, 0.5, 1, 32);
-  const disco = new THREE.CircleGeometry(0.24, 40).rotateX(-Math.PI / 2);
-  const aro = new THREE.RingGeometry(0.27, 0.33, 40).rotateX(-Math.PI / 2);
+  const disco = new THREE.CircleGeometry(0.16, 40).rotateX(-Math.PI / 2);
+  const aro = new THREE.RingGeometry(0.18, 0.23, 40).rotateX(-Math.PI / 2);
   function caixa(g, [x0, z0, x1, z1, y0, y1], m, geo = cubo) {
     const o = new THREE.Mesh(geo, m);
     o.scale.set(x1 - x0, y1 - y0, z1 - z0); o.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
@@ -274,8 +289,9 @@ async function iniciar(L) {
         const t = poligono(d.contorno, A.H - 0.01, mat('#f4f2ee', { side: THREE.DoubleSide }));   // into the walls: no seam
         t.castShadow = true; t.visible = false; t.userData.cinza = true; g.add(t); g.userData.tetos.push(t);
         const mk = new THREE.Group();
-        mk.add(new THREE.Mesh(disco, new THREE.MeshBasicMaterial({ color: A.cor, transparent: true, opacity: 0.55 })));
-        mk.add(new THREE.Mesh(aro, new THREE.MeshBasicMaterial({ color: A.cor })));
+        mk.add(new THREE.Mesh(disco, new THREE.MeshBasicMaterial({ color: A.cor, transparent: true, opacity: 0.55, depthTest: false })));
+        mk.add(new THREE.Mesh(aro, new THREE.MeshBasicMaterial({ color: A.cor, transparent: true, depthTest: false })));
+        mk.children.forEach((c) => (c.renderOrder = 20));
         mk.position.set(d.p360[0], 0.015, d.p360[1]); mk.userData.divisao = d.id;
         mk.children.forEach((c) => (c.userData.divisao = d.id));
         g.add(mk); g.userData.marcas.push(mk);
@@ -370,19 +386,19 @@ async function iniciar(L) {
   const esfera = new THREE.Mesh(geoPano, matPano); esfera.renderOrder = 999; esfera.visible = false; cena.add(esfera);
   const texPano = {};
   let fadePano = null, panoPedido = 0;
-  async function texturaPano(id) {                 // decoded once; the photo is already AgX and sRGB (no tone mapping)
+  async function texturaPano(id, tipo) {           // decoded once; the photo is already AgX and sRGB (no tone mapping)
     if (texPano[id]) return texPano[id];
     const el = document.getElementById('pano_' + id);
     if (!el) return null;
     const bin = Uint8Array.from(atob(el.textContent.trim()), (c) => c.charCodeAt(0));
-    const bmp = await createImageBitmap(new Blob([bin], { type: 'image/jpeg' }), { imageOrientation: 'flipY' });
+    const bmp = await createImageBitmap(new Blob([bin], { type: typeof tipo === 'string' ? tipo : 'image/jpeg' }), { imageOrientation: 'flipY' });
     const t = new THREE.Texture(bmp); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false;
     t.anisotropy = R.capabilities.getMaxAnisotropy(); t.needsUpdate = true;
     return (texPano[id] = t);
   }
   async function mostrarPano(A, d, olho, dir) {   // the photo's centre looks along the room's direction (rumo)
     const pedido = ++panoPedido;
-    const t = d.pano ? await texturaPano(A.var + '_' + d.id) : null;
+    const t = d.pano ? await texturaPano(A.var + '_' + d.id, d.pano) : null;
     if (pedido !== panoPedido || estado !== '360') return;
     if (!t) { semPano(); return; }
     matPano.map = t; matPano.needsUpdate = true;
@@ -393,6 +409,98 @@ async function iniciar(L) {
     panoPedido++;
     if (esfera.visible) fadePano = { de: matPano.opacity, para: 0, ini: performance.now(), ms: 250 };
   }
+
+  // ---- the maquette (maquete.py): the cut-open apartment rendered in Cycles from N angles; dragging steps through
+  // them, the rooms' circles and names are laid over the image (always whole), a tap opens the room's 360° photo ----
+  const elMq = $('#maquete'), palco = elMq.querySelector('.palco'), imgMq = palco.querySelector('img');
+  palco.querySelectorAll('img')[1].remove();
+  const urlsMq = {};
+  let mq = null;                                  // { A, M, urls, k, z, ox, oy }
+  const temMq = (A) => !!(A && A.variantes[A.var].maquete);
+  function urlsDe(A) {
+    const M = A.variantes[A.var].maquete;
+    return (urlsMq[A.var] ||= Array.from({ length: M.frames }, (_, i) => {
+      const el = document.getElementById(`mq_${A.var}_${i}`);
+      return el ? URL.createObjectURL(new Blob([b64bytes(el.textContent)], { type: 'image/webp' })) : null;
+    }));
+  }
+  async function abrirMaquete(A) {
+    const M = A.variantes[A.var].maquete, urls = urlsDe(A);
+    const k0 = mq && mq.A === A && mq.M === M ? mq.k : 0;
+    if (!mq || mq.M !== M) {                      // every angle decoded first: turning does not stutter
+      $('#aviso').textContent = 'A preparar a maquete…'; $('#aviso').hidden = false;
+      await Promise.all(urls.filter(Boolean).map((u) => { const i = new Image(); i.src = u; return i.decode().catch(() => {}); }));
+      $('#aviso').hidden = true; $('#aviso').textContent = 'A carregar o interior…';
+    }
+    if (estado !== 'apt' || atual !== A) return;
+    mq = { A, M, urls, k: k0, z: 1, ox: 0, oy: 0 };
+    imgMq.src = urls[k0]; zoomMq();
+    elMq.classList.add('on'); requestAnimationFrame(() => (elMq.style.opacity = 1));
+    pinosMaquete();
+  }
+  function fecharMaquete() {
+    elMq.style.opacity = 0;
+    setTimeout(() => { if (elMq.style.opacity === '0') elMq.classList.remove('on'); }, 420);
+  }
+  function quadroMq(k) {
+    const N = mq.M.frames;
+    mq.k = ((k % N) + N) % N;
+    imgMq.src = mq.urls[mq.k];
+  }
+  function zoomMq() { palco.style.transform = `translate(${mq.ox}px, ${mq.oy}px) scale(${mq.z})`; }
+  function rectMq() {                             // the image as drawn (object-fit: contain, inside the zoom)
+    const b = imgMq.getBoundingClientRect(), ar = mq.M.res[0] / mq.M.res[1];
+    let w = b.width, h = b.height;
+    if (w / h > ar) w = h * ar; else h = w / ar;
+    return { x: b.left + (b.width - w) / 2, y: b.top + (b.height - h) / 2, w, h };
+  }
+  function pinosMaquete() {
+    limparPinos();
+    const A = mq.A;
+    for (const d of A.variantes[A.var].divisoes) {
+      const el = document.createElement('div');
+      el.className = 'alvo'; el.style.setProperty('--c', A.cor); el.title = d.nome;
+      el.addEventListener('click', () => ir360(d.id)); $('#pinos').appendChild(el);
+      pinos.push({ el, mq: d.id, tipo: 'alvo' });
+      pino(d.nome, null, null, 'div', () => ir360(d.id));
+      Object.assign(pinos[pinos.length - 1], { mq: d.id, tipo: 'rotulo' });
+    }
+  }
+  function zoomEm(px, py, z1) {
+    z1 = Math.max(1, Math.min(2.4, z1));
+    mq.ox = px - (px - mq.ox) * (z1 / mq.z); mq.oy = py - (py - mq.oy) * (z1 / mq.z); mq.z = z1;
+    if (mq.z === 1) mq.ox = mq.oy = 0;
+    zoomMq();
+  }
+  const dedos = new Map();
+  let arrasto = null;
+  elMq.addEventListener('pointerdown', (e) => {
+    if (!mq) return;
+    elMq.setPointerCapture(e.pointerId); dedos.set(e.pointerId, [e.clientX, e.clientY]);
+    if (dedos.size === 1) arrasto = { x: e.clientX, y: e.clientY, k: mq.k, ox: mq.ox, oy: mq.oy };
+    else { const [a, b] = [...dedos.values()]; arrasto = { pinca: Math.hypot(a[0] - b[0], a[1] - b[1]), z: mq.z }; }
+  });
+  elMq.addEventListener('pointermove', (e) => {
+    if (!mq || !dedos.has(e.pointerId)) return;
+    dedos.set(e.pointerId, [e.clientX, e.clientY]);
+    if (dedos.size >= 2 && arrasto && arrasto.pinca) {
+      const [a, b] = [...dedos.values()];
+      zoomEm((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, arrasto.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / arrasto.pinca);
+    } else if (arrasto && arrasto.k !== undefined) {
+      const passo = Math.max(16, Math.min(34, innerWidth / 48));
+      const k = arrasto.k - Math.round((e.clientX - arrasto.x) / passo);
+      if (k !== mq.k) quadroMq(k);
+      if (mq.z > 1) { mq.oy = arrasto.oy + (e.clientY - arrasto.y); zoomMq(); }   // zoomed in: up/down moves the view
+    }
+  });
+  const largar = (e) => { dedos.delete(e.pointerId); if (!dedos.size) arrasto = null; };
+  elMq.addEventListener('pointerup', largar); elMq.addEventListener('pointercancel', largar);
+  elMq.addEventListener('wheel', (e) => { if (mq) zoomEm(e.clientX, e.clientY, mq.z * Math.pow(1.0015, -e.deltaY)); }, { passive: true });
+  elMq.addEventListener('dblclick', () => { if (mq) { mq.z = 1; mq.ox = mq.oy = 0; zoomMq(); } });
+  addEventListener('keydown', (e) => {
+    if (estado !== 'apt' || !mq || !elMq.classList.contains('on')) return;
+    if (e.key === 'ArrowLeft') quadroMq(mq.k + 1); else if (e.key === 'ArrowRight') quadroMq(mq.k - 1);
+  });
 
   // ---- states ----
   let estado = 'predio', atual = null, divAtual = null, arvoresOn = true;
@@ -438,14 +546,15 @@ async function iniciar(L) {
     const real = V.glb && V.glb.length;
     $('#info').innerHTML = `<strong>${A.nome} · ${A.pisoNome} · fachada ${A.fachada}</strong><br>${A.estilo}` +
       ` · ≈ ${area.toFixed(0).replace('.', ',')} m² em ${V.divisoes.length} divisões (pelas plantas)<br>` +
-      (real && V.luz && Object.keys(V.luz).length
+      (V.maquete ? 'Maquete e fotografias 360° renderizadas, com as peças e os acabamentos propostos.'
+        : real && V.luz && Object.keys(V.luz).length
         ? 'Os interiores dos renders (peças e acabamentos) com a luz calculada como nas imagens 360°.'
         : real ? 'Teste de navegação: os interiores dos renders (peças e acabamentos), com luz simplificada; na versão final a luz é calculada como nas imagens.'
         : 'Teste de navegação: modelo cinzento, móveis em caixas (esta variante ainda não tem o interior exportado).');
   }
 
   function irPredio() {
-    semPano();
+    semPano(); fecharMaquete();
     estado = 'predio'; atual = null; divAtual = null;
     predio.forEach((o) => (o.visible = true)); laje.visible = false;
     Object.values(volumes).forEach((o) => (o.visible = true));
@@ -476,38 +585,43 @@ async function iniciar(L) {
   }
 
   async function irApt(id, manterPose = false) {
-    const A = APT[id], vindo360 = estado === '360';
+    const A = APT[id], vindo360 = estado === '360', M = temMq(A);
     semPano();
-    await interior(A);
+    if (!M) { fecharMaquete(); await interior(A); }
     estado = 'apt'; atual = A; divAtual = null;
     laje.visible = false;                           // the apartment on its own: the site fades, a slab and a soft shadow
     Object.values(volumes).forEach((o) => (o.visible = false));
-    mostrarApt(A); mostrarArvores(false); isolar(1, vindo360 ? 10 : 900);
-    chao(A); sombra.visible = contacto.visible = true;
+    mostrarApt(M ? null : A); mostrarArvores(false); isolar(1, vindo360 ? 10 : 900);
+    chao(A); sombra.visible = contacto.visible = !M;
     for (const g of Object.values(A.grupos)) g.userData.marcas.forEach((m) => (m.visible = true));
     tetosDe(A).forEach((t) => (t.visible = false));
     cortar(A.U0 + A.H + 0.12, vindo360 ? 10 : 1000);
     luzSol(mundo(A, A.centro[0], 0, A.centro[1]), A.extensao * 0.75 + 4, 80); ambiente.intensity = 0; cena.environment = envInterior; luzInterior(!!A.reais[A.var], false, A);
     modoOrbita({ min: 3, max: 90, polar: 0.47 * Math.PI });
     cam.near = 0.05;
-    if (!manterPose) { const p = poseApt(A); voar(p.pos, p.alvo, 45, vindo360 ? 900 : 1300); }
+    if (M && (manterPose || vindo360)) abrirMaquete(A);
+    if (!manterPose) { const p = poseApt(A); voar(p.pos, p.alvo, 45, vindo360 ? 10 : 1300, M && !vindo360 ? () => abrirMaquete(A) : null); }
     trilho([['Prédio', irPredio], [A.nome]]); info(A);
-    $('#dica').textContent = 'Toque numa divisão (ou num círculo no chão) para a vista 360° · arraste para rodar';
+    $('#dica').textContent = M ? 'Arraste para rodar a maquete · toque num círculo ou num nome para a fotografia 360°'
+      : 'Toque numa divisão (ou num círculo no chão) para a vista 360° · arraste para rodar';
     $('#botoes').textContent = '';
     botao('← Prédio', irPredio, { classe: 'voltar' });
+    if (M) { botao('◀', () => mq && quadroMq(mq.k + 1), { classe: 'passo' }); botao('▶', () => mq && quadroMq(mq.k - 1), { classe: 'passo' }); }
     if (Object.keys(A.variantes).length > 1) {
       for (const [k, V] of Object.entries(A.variantes)) botao(V.nome, () => { tetosDe(A).forEach((t) => (t.visible = false)); A.var = k; irApt(A.id, true); }, { on: k === A.var });
     }
     for (const d of A.variantes[A.var].divisoes) botao(d.nome, () => ir360(d.id));
     limparPinos();
+    if (M) { if (mq && mq.A === A && elMq.classList.contains('on')) pinosMaquete(); return; }
     for (const d of A.variantes[A.var].divisoes) pino(d.nome, mundo(A, d.p360[0], 0.9, d.p360[1]), null, 'div', () => ir360(d.id));
   }
 
   function ir360(idDiv) {
     const A = atual, V = A.variantes[A.var], g = A.grupos[A.var];
     const d = V.divisoes.find((x) => x.id === idDiv);
-    const primeira = estado !== '360';
+    const primeira = estado !== '360', M = V.maquete;
     estado = '360'; divAtual = d;
+    if (M) { fecharMaquete(); mostrarApt(null); }
     laje.visible = false; isolar(1, 10); sombra.visible = contacto.visible = false;
     ambiente.intensity = A.reais[A.var] ? 0.35 : 0.9; luzInterior(!!A.reais[A.var], true, A);
     tetosDe(A).forEach((t) => (t.visible = true));
@@ -516,14 +630,23 @@ async function iniciar(L) {
     const dir = new V3(Math.cos(d.rumo), 0, Math.sin(d.rumo)).transformDirection(g.matrixWorld);
     ctl.minDistance = 0; ctl.maxDistance = Infinity;
     if (!primeira) semPano();
-    voar(olho.clone().addScaledVector(dir, -0.01), olho, 72, primeira ? 1200 : 700, () => { modo360(); mostrarPano(A, d, olho, dir); });
+    voar(olho.clone().addScaledVector(dir, -0.01), olho, 72, M ? 10 : primeira ? 1200 : 700, () => { modo360(); mostrarPano(A, d, olho, dir); });
     trilho([['Prédio', irPredio], [A.nome, () => irApt(A.id)], [d.nome + ' (360°)']]); info(A);
-    $('#dica').textContent = d.pano ? 'Fotografia 360° · arraste para olhar à volta · escolha outra divisão em baixo'
+    $('#dica').textContent = d.pano ? 'Fotografia 360° · arraste para olhar à volta · toque num nome ou escolha outra divisão em baixo'
       : 'Arraste para olhar à volta · toque num círculo no chão para mudar de divisão';
     $('#botoes').textContent = '';
     botao('← ' + A.nome, () => irApt(A.id), { classe: 'voltar' });
     for (const x of V.divisoes) botao(x.nome, () => ir360(x.id), { on: x.id === d.id });
     limparPinos();
+    if (d.pano) for (const [id, [px, pz]] of Object.entries(d.vistas || {})) {   // the rooms this photo sees (vistas_360.py)
+      const x = V.divisoes.find((y) => y.id === id);
+      if (!x) continue;
+      const el = document.createElement('div');                  // the same whole circle as on the maquette
+      el.className = 'alvo'; el.style.setProperty('--c', A.cor); el.title = x.nome;
+      el.addEventListener('click', () => ir360(x.id)); $('#pinos').appendChild(el);
+      pinos.push({ el, pos: mundo(A, px, 0.05, pz) });
+      pino(x.nome, mundo(A, px, 0.42, pz), null, 'div', () => ir360(x.id));
+    }
   }
 
   // ---- taps: an apartment's volume, a 360° mark ----
@@ -578,14 +701,41 @@ async function iniciar(L) {
     }
     R.render(cena, cam);
     const w = vista.clientWidth, h = vista.clientHeight;
+    const rq = mq && estado === 'apt' && elMq.classList.contains('on') ? rectMq() : null;
+    const rotulos = [];
     for (const p of pinos) {
+      if (p.mq) {                                 // on the maquette: where the room's circle falls in this frame
+        const q = rq && mq.M.quadros[mq.k].pontos[p.mq];
+        p.el.style.display = q ? '' : 'none';
+        if (!q) continue;
+        const x = rq.x + q.u * rq.w, y = rq.y + q.v * rq.h;
+        if (p.tipo === 'alvo') { p.el.style.left = `${x}px`; p.el.style.top = `${y}px`; }
+        else rotulos.push({ p, x, y: y - 12 });   // the name right above its own circle
+        p.el.classList.toggle('oculto', !!q.oculto);
+        continue;
+      }
       v.copy(p.pos).project(cam);
       const fora = v.z > 1 || Math.abs(v.x) > 1.1 || Math.abs(v.y) > 1.1;
       p.el.style.display = fora ? 'none' : '';
       if (!fora) p.el.style.left = `${((v.x + 1) / 2) * w}px`, p.el.style.top = `${((1 - v.y) / 2) * h}px`;
     }
+    if (rotulos.length) {                         // names never on top of each other: from the bottom up, a name that
+      rotulos.sort((a, b) => b.y - a.y);          // would cover a lower one goes just above it (the order is kept)
+      const postos = [];
+      for (const r of rotulos) {
+        const lw = (r.p.lw ||= r.p.el.offsetWidth || 70), lh = (r.p.lh ||= r.p.el.offsetHeight || 22);
+        let y = r.y;
+        for (let i = 0; i < 6; i++) {
+          const c = postos.find((o) => Math.abs(o.x - r.x) < (o.w + lw) / 2 + 4 && Math.abs(o.y - y) < lh + 9);
+          if (!c) break;
+          y = c.y - lh - 10;
+        }
+        postos.push({ x: r.x, y, w: lw });
+        r.p.el.style.left = `${r.x}px`; r.p.el.style.top = `${y}px`;
+      }
+    }
   });
-  window.__nav = { irPredio, irApt, ir360, D, cam, ctl, APT };
+  window.__nav = { irPredio, irApt, ir360, D, cam, ctl, APT, mq: () => mq, pinos: () => pinos };
   window.__pronto = true;
 }
 try { await iniciar(await modulos()); } catch (e) { console.error(e); $('#carregar').textContent = 'Este browser não consegue abrir o modelo 3D.'; }

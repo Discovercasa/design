@@ -87,7 +87,7 @@ wants this work on that PC (2026-11-13), which implies it may hold client files 
 - **Client-page renders (user 2026-11-18):** first «usa o PC do escritório onde esta sessão corre», then the same day
   «podes correr os renders no PC de casa na RTX2060» → full pages render on this station, driven over SSH from the
   office session (tools from `git pull`, the house's casa*.json copied by scp into `D:\BOB-posto\<obra>\`, results
-  copied back; the client data stays local, never in Git). The office GTX 1050 Ti is for quick previews.
+  copied back; the client data stays local, never in Git). The office GTX 1050 Ti is for quick previews. (Senhora da Hora 360° finals on this station: see «Long batches outside the SSH session», 2026-12-10, below.)
 - **Matosinhos renders on the office PC (user 2026-11-20):** «faças os renders deste novo projeto no pc da empresa»
   (correcting a first reading that took them for Ribamar's; Ribamar's stay on hold). Office card GTX 1050 Ti, CUDA.
   Measured there: an 800×500 preview at 32 samples ≈ 40–55 s per view; a 2048×1024 panorama at 32 samples ≈ 4 min.
@@ -102,6 +102,11 @@ wants this work on that PC (2026-11-13), which implies it may hold client files 
 - **Shutting it down when done (user 2026-11-19):** «consegues encerrar o meu PC de casa quando tiver feito?» → copy the
   results to the office and check them (MD5) first, then `shutdown /s /t 60 /c "<message>"` over SSH (`shutdown /a`
   cancels). No Wake-on-LAN: the user switches it on for the next job.
+- **Long batches outside the SSH session (2026-12-10, Senhora da Hora 360° finals):** jobs started over SSH die or hang when
+  the connection drops (stdout pipe). Run long batches as a one-off scheduled task (`schtasks /RU pc /IT`, deleted right after)
+  that runs a .cmd chaining the batches (`_trabalho/posto_envio/lote.cmd`); the runner logs only to its log file. First 360°
+  finals there (user 2026-12-10: «Sim, começa já mas usa o PC de casa não este»): ~2,5–5 min per 4096×2048 photo at 128
+  samples (the office 1050 Ti is about 6× slower).
 - **Following from elsewhere (optional, ask first):** Remote Control in the Claude app (phone, office); later SSH
   (OpenSSH + a VPN such as Tailscale) so an office session can start jobs there.
 - **Memory:** a session there does not see the office conversations; the shared memory is the repo (`BOB/CLAUDE.md`,

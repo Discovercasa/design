@@ -23,6 +23,7 @@ import base64
 import datetime
 import gzip
 import json
+import os
 import math
 import sys
 from pathlib import Path
@@ -186,6 +187,8 @@ def variante(ap, var, mob):
 
 
 ESBOCO = False    # --esboco: the stage 1 sketch even where the realistic exterior exists
+VISTAS = {}       # modelos/navegacao/360/vistas.json (fotos_360.py --vistas)
+WEBP = False      # --webp: the WebP copies of the 360° photos (para_webp.py) instead of the JPEGs
 LEVE = False      # --leve: the 2048-wide copies of the 360° photos (a page small enough for a phone or an e-mail)
 
 
@@ -218,10 +221,27 @@ def main(proj, saida=None):
                                                                "Proposta" if v.endswith("proposta") else "Proposta"))
                           for v in vars_},
         })
+    fv = proj / "modelos" / "navegacao" / "360" / "vistas.json"
+    VISTAS.update(json.loads(fv.read_text(encoding="utf-8")) if fv.exists() else {})
     web, blocos = proj / "modelos" / "navegacao" / "web", []
+    pmq = Path(os.environ.get("MAQUETE_DIR") or proj / "modelos" / "navegacao" / "maquete")   # env: a test set
     for a in apts:
         for v, V in a["variantes"].items():
-            fich = sorted(web.glob(f"{v}.glb")) + sorted(web.glob(f"{v}_*.glb")) if "_" in v else sorted(web.glob(f"{v}_*.glb"))
+            fj = pmq / f"{v}_maquete.json"
+            M = json.loads(fj.read_text(encoding="utf-8")) if fj.exists() else None
+            if M and all((pmq / f"{v}_f{k:02d}.webp").exists() for k in range(M["frames"])):
+                # maquete.py: the cut-open apartment rendered from N angles replaces the live interior (user 2026-12-10)
+                V["maquete"] = {"frames": M["frames"], "res": M["res"], "vistas": M["vistas"],
+                                "quadros": [{"pontos": q["pontos"]} for q in M["quadros"]]}
+                tam = 0
+                for k in range(M["frames"]):
+                    f = pmq / f"{v}_f{k:02d}.webp"
+                    tam += f.stat().st_size
+                    blocos.append(f'<script id="mq_{v}_{k}" type="text/plain">{base64.b64encode(f.read_bytes()).decode("ascii")}</script>')
+                print(f"maquete {v}: {M['frames']} ângulos {M['res'][0]}x{M['res'][1]}, {tam / 2**20:.1f} MiB")
+                fich = []
+            else:
+                fich = sorted(web.glob(f"{v}.glb")) + sorted(web.glob(f"{v}_*.glb")) if "_" in v else sorted(web.glob(f"{v}_*.glb"))
             V["glb"] = [f.stem for f in fich]
             V["glb_paredes"] = any(f.stem == v for f in fich)     # apartamento_real.py: whole walls; room scenes: inner faces
             for f in fich:
@@ -238,11 +258,18 @@ def main(proj, saida=None):
                 f = proj / "modelos" / "navegacao" / "360" / f"{v}_{d['id']}.jpg"
                 if LEVE and f.with_name(f"{f.stem}_2048.jpg").exists():
                     f = f.with_name(f"{f.stem}_2048.jpg")
+                elif WEBP and f.with_suffix(".webp").exists():   # --webp (para_webp.py): about 40 % fewer bytes; by
+                    f = f.with_suffix(".webp")                     # default the JPEG q92 (user 2026-12-10: size is no limit)
                 if f.exists():
-                    d["pano"] = True
+                    d["pano"] = "image/webp" if f.suffix == ".webp" else "image/jpeg"
+                    d["vistas"] = VISTAS.get(v, {}).get(d["id"], {})   # fotos_360.py --vistas: markers over the photo
                     blocos.append(f'<script id="pano_{v}_{d["id"]}" type="text/plain">'
                                   f'{base64.b64encode(f.read_bytes()).decode("ascii")}</script>')
                     print(f"360° {v}_{d['id']}: {f.stat().st_size / 2**20:.1f} MiB")
+            faltam = [d["id"] for d in V["divisoes"] if not d.get("pano")]
+            if faltam and (V.get("maquete") or len(faltam) < len(V["divisoes"])):
+                # never silent: a room without its final photo opens the simplified live 3D (2026-12-10 lesson)
+                print(f"AVISO {v}: sem fotografia 360° final em {', '.join(faltam)} (fotos_360.py)")
     if True:                                     # always (interiors and the realistic exterior): Draco decoder (three's examples/jsm/libs/draco/gltf, Apache-2.0)
         dr = gp.THREE / "examples" / "jsm" / "libs" / "draco" / "gltf"
         for nome, fich in (("draco_js", "draco_wasm_wrapper.js"), ("draco_wasm", "draco_decoder.wasm")):
@@ -271,8 +298,8 @@ def main(proj, saida=None):
 
 
 if __name__ == "__main__":
-    LEVE, ESBOCO = "--leve" in sys.argv, "--esboco" in sys.argv
-    argv = [a for a in sys.argv[1:] if a not in ("--leve", "--esboco")]
+    LEVE, ESBOCO, WEBP = "--leve" in sys.argv, "--esboco" in sys.argv, "--webp" in sys.argv
+    argv = [a for a in sys.argv[1:] if a not in ("--leve", "--esboco", "--webp")]
     if len(argv) not in (1, 2):
         sys.exit(__doc__)
     main(*argv)

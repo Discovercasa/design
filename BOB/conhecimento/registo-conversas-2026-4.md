@@ -124,3 +124,30 @@ filed. Oldest first. Kept by the agent `guardiao-detalhes`. Grep all logs for th
 > sim, acrescenta mas isso continuar sem tocar nossos  tokens e corre apenas com scripts certo?
 - Context: confirmed yes — the review step is plain JavaScript plus the Python engine run in the browser (Pyodide); no AI calls.
 - Filed in: `conhecimento/discovercasa.md` → «Gerador review step»; `conhecimento/insights.md` 2026-12-10 → status feito.
+
+### 2026-12-10 (later) — The user tests the uploaded page: many bugs, quality not close to the interior previews; list of 6 fixes [Apartamentos Senhora da Hora]
+(hub task 187; message 1 of 3; sent with 8 screenshots and a screen video of the stutter, T1 and T2 and T3 prints; the three messages are in order.)
+> Ok imensos mas muitos bugs mesmo, primeiro a qualidade não está perto daquelas que apresentaste nas imagens quando estávamos a desenvolver os interiores, porquê ? Lista de coisas a dar fix : 1. Nas vistas dos 3D aparecem os outros apartamentos no 3D em que estamos como podes ver no primeiro print estamos no T1 e conseguimos ver o T2. 2. As bolas azuis para entrar nas vistas 3D em todos os 3D estão meias comidas ou dentro de objetos etc, podes faze-las mais pequenas mas têm de estar intactas. 3. No segundo print tens um exemplo de falhas que não consigo perceber, as texturas com marcas pretas e as que são mais metálicas todas pixelizadas. Estas falhas tem por todas as divisões e por todos os 3D. Parece que sacrificaste qualidade para alguma coisa porque os prints enquanto estavas a desenvolver os interiores tinham uma qualidade muito melhor!! 4. No T2 no terceiro print também apenas selecionei algumas das zonas porque os sintomas são os mesmos linhas pretas principalmente nas extremidades e no T2 tem muitas zonas de paredes e chanelas a bugar e a ter interferência nas textura enquanto mexemos as texturas ficam preta e voltam para o branco, completamente em stutter. No quarto print também podes ver algumas das falhas mais de perto... vou anexar um vídeo para veres o stutter que há tanto nos 360 como no 3D. 5. O t3 é o que está pior de todos, nem sei o que aconteceu as texturas estão todas erradas, tudo super estranho. Até no quarto 3 a cadeira está sem encosto. 6. Esqueci-me que no T2 no Quarto 1 tem um vaso que está dentro da parede da fix nisso também.
+- Context: the user's test of the page uploaded earlier on 2026-12-10 (doc 123). Diagnosis given to the user: see the Filed-in line.
+- Filed in: `Apartamentos Senhora da Hora/docs/estado.md` → «Page test by the user and new approach (2026-12-10)» (the 6 bugs, causes, decision); `conhecimento/design/13-pagina-3d-realista.md` §11 (lessons: web 3D simplifications, z-fighting, contexto exports, Cycles maquette); `conhecimento/insights.md` → nothing new.
+
+### 2026-12-10 (later) — Not fit for a final client [Apartamentos Senhora da Hora]
+(message 2 of 3.)
+> No fundo isto não está perto de estar com qualidade para podermos enviar a um cliente final
+- Context: verdict on the uploaded page, same test. Matches the project aim «qualidade máxima e super-realista» (2026-12-01).
+- Filed in: `Apartamentos Senhora da Hora/docs/estado.md` → «Page test by the user…» (the uploaded doc 123 is NOT client-grade; stays internal); `conhecimento/design/13-pagina-3d-realista.md` §11 (checklist: compare the page against the interior previews before showing).
+
+### 2026-12-10 (later) — Answers: apartment view as Cycles renders; start the final 360° photos on the home PC [Apartamentos Senhora da Hora]
+(message 3 of 3: two answers to AskUserQuestion; the options' wording is the caller's.)
+> «Renders (Recomendado)» — option text: Cycles renders of the cut-open apartment model («maquete») from 24 angles; drag to turn in 15° steps with a smooth transition; tap a room to open its 360° photo (instead of the live WebGL 3D).
+> «Sim, começa já mas usa o PC de casa não este» — to «start the final 360° photos (4096×2048, 19 photos) now?»
+- Context: answers to (1) how to show each apartment, (2) whether to start the finals now. The second overrides the earlier note that the home PC is not used for this project's renders (2026-12-08, estado.md «home PC shut down by the user, not used») and reverses the 2026-12-09 postponement of the finals («as fotos finais podes dar skip para já»).
+- Filed in: `Apartamentos Senhora da Hora/docs/estado.md` → «Page test by the user and new approach (2026-12-10)» (decisions, finals started on the home station via `ssh posto-casa`); `conhecimento/posto-render.md` → «Working on it» (360° finals on the station; jobs outside SSH; timings); `conhecimento/design/13-pagina-3d-realista.md` §11.
+
+### 2026-12-10 (later) — The 50 MB limit: go above it, then remove it [Apartamentos Senhora da Hora · Páginas]
+(two messages, a minute apart; the first replies to the caller saying the page had to stay under the hub storage's 50 MB per-file limit, so WebP copies of the 360° photos were being made.)
+> dont worry about the 50MB limit you can go above it no worries
+
+> aliás remove esse limite
+- Context: done by the caller: private bucket `documentos` of the Supabase Design project has no per-file limit (was 52428800), recorded in `supabase/migrations/0028_documentos_sem_limite.sql` (repo root); hub Documents upload no longer refuses > 50 MB (`public/js/hub/app.js`, `LIMITE_DOCUMENTOS = Infinity`). Buckets anexos, chat, social keep 50 MB. The Supabase project's global upload limit still applies (not visible from SQL). The page embeds the original 360° JPEGs (q92); `para_webp.py` / `pagina_navegacao.py --webp` stay as an option only.
+- Filed in: `Apartamentos Senhora da Hora/docs/estado.md` → «Page test by the user and new approach» (WebP line superseded); `conhecimento/design/13-pagina-3d-realista.md` §6 and §11 (budget note); `Construção Matosinhos/docs/estado.md` (50 MiB note marked lifted); `conhecimento/insights.md` → nothing new.

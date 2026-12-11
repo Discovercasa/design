@@ -22,7 +22,7 @@ The user's words: `conhecimento/registo-conversas-2026-3.md` (entries 2026-11-20
   images rua, entradas, aérea, sala A (24/11) and cozinha A (23/11, nothing that changed shows in it). Doc 120 renamed
   «… (versão de 21/11, 2.ª)». Hub Log entry 118.
 - The page embeds the GLB gzipped (base64, decompressed in the browser with DecompressionStream): 38,2 MB, under the
-  bucket's 50 MiB file limit (it was 58,7 MB uncompressed).
+  bucket's 50 MiB file limit (it was 58,7 MB uncompressed) (limit lifted 2026-12-10, see registo).
 - Render speed: the office PC (GTX 1050 Ti, 4 GB) ran out of video memory with the furnished, planted model (other apps
   and the preview tabs hold VRAM): sala A took 4 h (was 8–30 min), panoramas 11 min–2,7 h. Close WebGL previews before a
   batch; heavy batches belong on the home render station (RTX 2060, `conhecimento/posto-render.md`).
