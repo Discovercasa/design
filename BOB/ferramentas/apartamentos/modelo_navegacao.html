@@ -429,7 +429,8 @@ async function iniciar(L) {
     const k0 = mq && mq.A === A && mq.M === M ? mq.k : 0;
     if (!mq || mq.M !== M) {                      // every angle decoded first: turning does not stutter
       $('#aviso').textContent = 'A preparar a maquete…'; $('#aviso').hidden = false;
-      await Promise.all(urls.filter(Boolean).map((u) => { const i = new Image(); i.src = u; return i.decode().catch(() => {}); }));
+      await Promise.race([Promise.all(urls.filter(Boolean).map((u) => { const i = new Image(); i.src = u; return i.decode().catch(() => {}); })),
+        new Promise((r) => setTimeout(r, 4000))]);   // a background tab defers decoding: never wait for ever
       $('#aviso').hidden = true; $('#aviso').textContent = 'A carregar o interior…';
     }
     if (estado !== 'apt' || atual !== A) return;
