@@ -888,3 +888,9 @@ he answers (`metodo-construtivo.md`). Condensed 2026-10-28 (history in git).
   `design/13-pagina-3d-realista.md` (piece-by-piece comparison, bring back the interactive 3D at render quality); (4) at the end of
   the project define with the user a path and an order of steps for these pages. Source: user 2026-12-11 (registo). Status:
   **proposed**, step (4) pending.
+- **2026-12-11** — Automatic gates in the tools, not only eyes: `maquete_blender.py --montar` logs pieces buried in a wall box
+  (`ENTERRADOS`) and plants moved off a wall; `exportar_web.py --luz` logs diffuse materials whose baked light is black
+  (`LUZ PRETA`: faces turned down, buried, sub-pixel islands). Why: each of the T1/T2 errors of 2026-12-11 (hidden mirror, plant
+  through a wall, black shower base) was invisible in the room photos and found only by walking the whole 3D. Better: a render
+  or upload does not go ahead while a gate is not 0, and the web camera is put at each approved photo's camera for a side-by-side
+  check. Status: **in use** (Senhora da Hora).

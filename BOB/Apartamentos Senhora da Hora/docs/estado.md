@@ -7,6 +7,21 @@
 > da Hora» → first review the page with the user, then improve the Senhora da Hora surroundings (the open-data pilot of
 > `levantamento-sitio.md` §5 is done here, after the page review).
 
+## ▶ Fixes after the verdict (2026-12-11, evening, hub task 187)
+- **One scene per apartment for T1/T2** (`maquete.py --montar` → `modelos/real/<var>/cena.blend`, like T3's): the room scenes with
+  their built-ins (renamed `embutido_*`), the neighbours' stand-ins (incl. `contexto_luz_*`) dropped, the plan's wall boxes as the
+  shell (faces behind the rooms' own walls; ends clipped to the side walls; gate `ENTERRADOS` = 0 for T1 and T2), plants kept
+  inside their room. The maquette and the web 3D both read it.
+- **Web 3D back** (`exportar_web.py --luz`, final: atlas 4096, textures 2048, light map 8192 px, 256 samples, denoised): the page
+  has «Maquete» / «3D · entrar»; in the 3D, tap the floor to walk (eye 1,6 m, ceilings on), WASD/arrows, circles open the 360°.
+  Lamp shades glow; branches/plants lit by the room's 360°; AgX «Medium High Contrast» as in the photos.
+- **T3 «Estado atual» hidden** (`pagina_navegacao.py`, `--com-atual` shows it again).
+- **Check method**: the web camera placed at each approved photo's camera (room camera + the room's `origem`) and compared.
+- **Office PC**: its D: disk (external, the repo) disconnected 6 times between 16:43 and 17:10 with read errors; reconnected by
+  the user. Commit and push often while this lasts; check the cable/port or the disk.
+- **Open**: copy back the home PC's T1/T2 maquettes and the three 3D exports, compare every room with the approved photos, send
+  the page for approval, then the hub upload (replaces doc 123).
+
 ## ▶ User's verdict on the maquette page (2026-12-11, hub task 187)
 Verbatim in `conhecimento/registo-conversas-2026-4.md` (entry «2026-12-11 — Maquette page: T3 best, T1/T2 bugs…»). Two screenshots (T1, T2).
 - **Verdict**: T3 now looks best of all; T1 and T2 are again full of bugs (furniture missing, eaten corners, missing objects,

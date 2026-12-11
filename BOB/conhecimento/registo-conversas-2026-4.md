@@ -175,3 +175,21 @@ filed. Oldest first. Kept by the agent `guardiao-detalhes`. Grep all logs for th
 > Quero que aprendas com os erros que estas a cometer agora e no fim quando este projeto estiver finalizado vamos definir um caminho e uma ordem para as coisas de forma a evitar estes erros que estão a acontecer.
 - Context: reply to the rebuilt apartments page (apartment view = Cycles renders of a cut-open maquette from 24 angles, 360° photos per room) and the question «Escondo o "Estado atual" do T3 na página do cliente?» (the T3 current-state variant is still a grey test model with furniture boxes). Diagnosis confirmed by listing the scene objects: (1) `contexto_` named both neighbour stand-ins and the room's own built-ins (kitchen, window frames, door leaves/handles) in the `mq_*`/`t1_*` scenes (`cenas_mq.py`); `maquete_blender.py` deleted all `contexto*`; T3 is one whole scene (`apartamento_real.py`) so unaffected; (2) single-plane walls thickened one by one → open outer corners, plan wall boxes not used; (3) process errors: no piece-by-piece comparison with the approved renders (§11 checklist), and fixed renders were recommended on 2026-12-10 against the client-page standard.
 - Filed in: `Apartamentos Senhora da Hora/docs/estado.md` → new section «User's verdict on the maquette page (2026-12-11)» (verdict, diagnosis, decisions, open items; 2026-12-10 «no live WebGL 3D» marked superseded); `conhecimento/design/13-pagina-3d-realista.md` → §11 (decision line marked superseded; new sub-section of lessons); `conhecimento/insights.md` → 2026-12-11 process entry (proposed). Pending: define a path and order of steps at the end of the project (estado.md, insights).
+
+### 2026-12-11 — Walk-mode test: lamp and walls «não estão clean»; T3?; the D: disk; corners stick out [Apartamentos Senhora da Hora · hub task 187]
+(screenshot attached: the T1 walk view from the living room toward the hall — the rice-paper pendant striped black, blotchy walls)
+> o candeeiro e as paredes não estão clean
+
+> e o T3 ?
+
+(after being told the office PC's D: disk had dropped out and asked to reconnect it)
+> Já está ligado
+
+(screenshot attached: the new T1 maquette, two views — the front wall's ends stand out past the left and right walls at each outer corner)
+> os cantos na parede da esquerda estão salientes
+- Context: the T1 whole-apartment 3D, a local test export (light map 2048 px, 32 samples), walked in the browser; then the new
+  T1/T2 maquettes from the home PC. Answers given: the lamp shades are now drawn glowing (lit from inside, as in the photos); the
+  wall blotches come from the 32-sample office test, the final bake is 8192 px, 256 samples, denoised; T3 keeps the maquette the
+  user liked and gets the same new 3D. The corners: the plan's front wall is 25 cm against 20 cm side walls and stuck out 5 cm.
+- Filed in: `Apartamentos Senhora da Hora/docs/estado.md` → «Fixes after the verdict (2026-12-11, evening)»;
+  `conhecimento/design/13-pagina-3d-realista.md` → §11 lessons (more); `conhecimento/insights.md` → automatic gates.

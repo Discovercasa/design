@@ -162,6 +162,23 @@ Source: user's two screenshots (T1, T2) and verdict (registo 2026-12-11); diagno
   user wants to enter the house and move freely, not only from a top view or the 360° photos. The 3D must come back at render
   quality (see the quality bar above); the maquette stays as a view.
 - **Process**: at the end of this project, define with the user a path and an order of steps for these pages (open item).
+- **More, from building the whole-apartment scenes (2026-12-11, evening)** — each one was found by putting the 3D camera
+  where an approved photo was taken (the room scene's camera, moved by the room's `origem`) and comparing:
+  - *The plan and the room scenes disagree by centimetres*: a plan wall box stood 5 cm in front of the T1 hall wall and buried
+    the round mirror. The box's faces now stand behind each room's own wall plane (ray test), and a gate logs every piece left
+    inside a wall box (`ENTERRADOS`).
+  - *A room photo hides what crosses its walls*: the T2 bedroom plant's leaves went 37 cm into the next room; in the room's own
+    photo the wall hid them. Plants are kept inside their room on assembly.
+  - *A stand-in lamp is never a built-in*: the hall scene's `contexto_luz_sala` stood in the real living room and lit it twice.
+  - *Curves bake black*: a curve's fill faces down after conversion (the T1 shower base); normals are recalculated before the bake,
+    and a gate logs every diffuse material whose baked light came out black (`LUZ PRETA`).
+  - *Thin pieces* (branches, leaves) get too few light-map texels: lit live by the room's 360° photo instead; lamp shades glow.
+  - *Freshly appended objects* have no world matrices for their children until the scene is updated: measure after an update.
+  - *Plan walls of different thickness meet badly*: a 25 cm front wall stuck out 5 cm past 20 cm side walls at every outer corner
+    (user: «os cantos na parede da esquerda estão salientes»); wall ends are clipped to the side walls' outer faces and crossing
+    tops are kept 1 mm apart.
+  - *An approved photo can be older than the scene* (the T1 hall render 12-08, the scene changed 12-10, a different vase): compare
+    with the latest photos (the 360°) when the dates differ.
 
 ## 12. Target UI of the 3D visit and surroundings for single houses (user 2026-12-11) [REC]
 Source: two reels the user sent (verbatim in `registo-conversas-2026-4.md`, 2026-12-11; the videos stay on the PC).
