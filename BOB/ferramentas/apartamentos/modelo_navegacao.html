@@ -357,6 +357,12 @@ async function iniciar(L) {
                 alphaTest: m.alphaTest || (m.map && m.transparent ? 0.5 : 0), name: m.name });
               f.userData.cozida = true; metais.push(f); f.userData.fino = true; return f;
             }
+            if (/voile|cortina/i.test(m.name || '') && m.transparent) {   // sheer curtains glow with the daylight behind them in
+              // the photos; lit live they read grey (T2 bedroom, 2026-12-11): drawn as lit cloth, not shaded
+              const c = new THREE.MeshBasicMaterial({ map: m.map, color: m.color.clone().multiplyScalar(1.12), transparent: true,
+                opacity: Math.max(m.opacity, 0.8), depthWrite: false, side: THREE.DoubleSide, toneMapped: false, name: m.name });
+              c.userData.cozida = true; return c;
+            }
             if (/vidro|glass/i.test(m.name || '') && !/fosco|acetinad|satin|jato|opal/i.test(m.name || '') && !(m.transmission > 0)
                 && m.transparent) {     // clear glass that reached the page as a sheer curtain (a Glass + Transparent node
               // tree, exportar_web.py's fallback): the T1 shower screen read as a white panel (2026-12-11)
@@ -416,7 +422,9 @@ async function iniciar(L) {
               const k = m.uuid + '_' + d.id;
               if (!copias[k]) {
                 const n = m.clone(); n.envMap = env;
-                n.envMapIntensity = (m.userData.fino ? 1.6 : 0.85) * Math.pow(2, -L.exp); copias[k] = n;
+                const espelho = (m.metalness ?? 0) > 0.5 && (m.roughness ?? 1) < 0.1;   // the photo is already tone-mapped:
+                // a mirror at 0.85 read grey-blue (T2 hall, 2026-12-11)
+                n.envMapIntensity = (m.userData.fino ? 1.6 : espelho ? 1.35 : 0.85) * Math.pow(2, -L.exp); copias[k] = n;
               }
               return copias[k];
             };
