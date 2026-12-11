@@ -186,7 +186,10 @@ def juntar_salas():
         for o in novos:
             nome = o.name.split(".")[0]
             vao = nome.startswith("parede") and any(f in nome for f in FACES_DO_VAO)
-            if (o.type == "CAMERA" or (o.name.startswith(FORA) and not o.name.startswith(EMBUTIDO)) or vao
+            vizinho = "contexto_anexo" in o.name or "contexto_luz" in o.name   # a neighbour's stand-in under any prefix:
+            # embutido_contexto_anexo_parede_e_1_folha, a second door leaf 2 mm behind the real one, was left out of the web
+            # 3D but kept in the bake and turned the real leaf black (T1 bedroom door, 2026-12-11)
+            if (o.type == "CAMERA" or (o.name.startswith(FORA) and not o.name.startswith(EMBUTIDO)) or vao or vizinho
                     or (k and o.type == "LIGHT" and o.data.type == "SUN")):
                 if o.type != "CAMERA":
                     tirados.append(nome)

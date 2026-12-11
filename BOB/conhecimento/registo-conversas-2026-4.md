@@ -193,3 +193,17 @@ filed. Oldest first. Kept by the agent `guardiao-detalhes`. Grep all logs for th
   user liked and gets the same new 3D. The corners: the plan's front wall is 25 cm against 20 cm side walls and stuck out 5 cm.
 - Filed in: `Apartamentos Senhora da Hora/docs/estado.md` → «Fixes after the verdict (2026-12-11, evening)»;
   `conhecimento/design/13-pagina-3d-realista.md` → §11 lessons (more); `conhecimento/insights.md` → automatic gates.
+
+### 2026-12-11 — Corner preview: «parece estar bem» [Apartamentos Senhora da Hora · hub task 187]
+> parece estar bem
+- Context: reply to the quick T1 maquette preview (640×360) sent after clipping the plan walls' ends to the side walls. Taken as
+  the corners fix looking right; the final maquettes are still being rendered on the home PC.
+- Filed in: `Apartamentos Senhora da Hora/docs/estado.md` (the corners fix is already listed under «Fixes after the verdict»).
+
+### 2026-12-11 — Each apartment its own 3D, then the 360° of each room [Apartamentos Senhora da Hora · hub task 187]
+> o que queres dizer o 3D que se entra nos 3 apartamentos ? cada apartamento quando se entra neles deve ter o 3D disponivel para o cliente navegar com o rato ou com o toque em mobile e depois as vistas 360 de cada respetiva divisão de cada apartamento
+- Context: reply to my status line «o 3D em que se entra nos três apartamentos». Answered: yes, that is what is being built — on
+  entering T1, T2 or T3 the client gets that apartment's own 3D (orbit/zoom with the mouse or touch; tap the floor to walk in at
+  eye height) and the circles of each room open that room's 360° photo; the maquette is one extra view.
+- Filed in: confirms the client-page standard already recorded (`conhecimento/design/13-pagina-3d-realista.md` §12 decision; memory
+  «Página de cliente: padrão»); `Apartamentos Senhora da Hora/docs/estado.md` → «Fixes after the verdict» (page structure line).

@@ -177,6 +177,13 @@ Source: user's two screenshots (T1, T2) and verdict (registo 2026-12-11); diagno
   - *Plan walls of different thickness meet badly*: a 25 cm front wall stuck out 5 cm past 20 cm side walls at every outer corner
     (user: «os cantos na parede da esquerda estão salientes»); wall ends are clipped to the side walls' outer faces and crossing
     tops are kept 1 mm apart.
+  - *A stand-in under a new prefix is still a stand-in*: a neighbour's door leaf renamed `embutido_contexto_anexo_*` stayed in
+    the bake, 2 mm behind the real leaf, while the web export dropped it → the real leaf baked black. Drop stand-ins by what the
+    name contains, not by how it starts, and have the bake use exactly the objects the web shows.
+  - *Glass must reach the page as glass*: a Glass + Transparent node tree was exported like a sheer curtain (55 % white) → the
+    shower screen was a white panel. The page now draws any `vidro` not marked satin as clear glass.
+  - *Each reflection shows its own room*: one 360° photo for every mirror put the living room's TV in the bathroom mirror; each
+    reflecting piece now takes the 360° of the room it stands in.
   - *An approved photo can be older than the scene* (the T1 hall render 12-08, the scene changed 12-10, a different vase): compare
     with the latest photos (the 360°) when the dates differ.
 

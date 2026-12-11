@@ -581,32 +581,37 @@ def cozer_luz(obs):
     log("tampas junto ao teto preenchidas:", _tampas(obs, px, N), "triângulos")
     K = float(np.percentile(px, 99.7)) or 1.0
     pretos = {}                                  # the gate: a diffuse material whose light came out black (faces turned
-    lum = px.mean(axis=2) / K                    # down, buried in a wall, a sub-pixel island) is named in the log
-    for o in obs:
+    lum = px.mean(axis=2) / K                    # down, buried in a wall, a sub-pixel island), by AREA, sampled at each
+    for o in obs:                                # face's UV centre (its corners sit on the island's edge)
         uv = o.data.uv_layers.get("lm")
-        if uv is None:
+        if uv is None or not o.data.polygons:
             continue
         co = np.empty(len(uv.data) * 2, dtype=np.float32)
         uv.data.foreach_get("uv", co)
         co = co.reshape(-1, 2)
-        ix = np.clip((co[:, 0] * N).astype(int), 0, N - 1)
-        iy = np.clip((co[:, 1] * N).astype(int), 0, N - 1)
-        escuro = lum[iy, ix] < 0.01
-        mi = np.empty(len(o.data.polygons), dtype=np.int32)
-        o.data.polygons.foreach_get("material_index", mi)
-        ls = np.empty(len(o.data.polygons), dtype=np.int32)
-        o.data.polygons.foreach_get("loop_total", ls)
-        por_laco = np.repeat(mi, ls)
-        for k, s in enumerate(o.material_slots):
-            m = s.material
+        n = len(o.data.polygons)
+        ini = np.empty(n, dtype=np.int64); o.data.polygons.foreach_get("loop_start", ini)
+        tot = np.empty(n, dtype=np.int64); o.data.polygons.foreach_get("loop_total", tot)
+        mi = np.empty(n, dtype=np.int32); o.data.polygons.foreach_get("material_index", mi)
+        ar = np.empty(n, dtype=np.float32); o.data.polygons.foreach_get("area", ar)
+        ordem = np.argsort(ini)                  # loops run polygon after polygon: each loop's polygon, then the centres
+        pid = np.repeat(ordem, tot[ordem])[:len(co)]
+        cen = np.stack([np.bincount(pid, co[:, 0], n), np.bincount(pid, co[:, 1], n)], axis=1) / np.maximum(tot, 1)[:, None]
+        ix = np.clip((cen[:, 0] * N).astype(int), 0, N - 1)
+        iy = np.clip((cen[:, 1] * N).astype(int), 0, N - 1)
+        escuro = lum[iy, ix] < 0.002
+        for k, sl in enumerate(o.material_slots):
+            m = sl.material
             b = principled(m) if m else None
-            if b is None or valor(b, "Metallic", 0) > 0.5 or valor(b, "Transmission Weight", 0) > 0.1:
+            if (b is None or m.name.startswith(("parede_plano", "maquete_")) or valor(b, "Metallic", 0) > 0.5
+                    or valor(b, "Transmission Weight", 0) > 0.1 or valor(b, "Emission Strength", 0) > 0.01):
                 continue
-            sel = por_laco == k
-            if sel.sum() >= 12:
-                t = pretos.setdefault(m.name, [0, 0])
-                t[0] += int(escuro[sel].sum()); t[1] += int(sel.sum())
-    maus = sorted(((a / b, n) for n, (a, b) in pretos.items() if a / b > 0.4), reverse=True)
+            sel = mi == k
+            if sel.any():
+                t = pretos.setdefault(m.name, [0.0, 0.0])
+                t[0] += float(ar[sel & escuro].sum()); t[1] += float(ar[sel].sum())
+    # whole pieces only (> 90 % of the area): floors under rugs, beds and wardrobes are rightly dark in part
+    maus = sorted(((a / b, n) for n, (a, b) in pretos.items() if b > 1e-4 and a / b > 0.9), reverse=True)
     log("LUZ PRETA em", len(maus), "materiais:", ", ".join(f"{n} {f:.0%}" for f, n in maus[:25]))
     x = np.clip(px / K, 0, 1)
     enc = np.where(x <= 0.0031308, 12.92 * x, 1.055 * np.power(x, 1 / 2.4) - 0.055)

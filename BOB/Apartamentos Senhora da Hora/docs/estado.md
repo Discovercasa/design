@@ -19,6 +19,14 @@
 - **Check method**: the web camera placed at each approved photo's camera (room camera + the room's `origem`) and compared.
 - **Office PC**: its D: disk (external, the repo) disconnected 6 times between 16:43 and 17:10 with read errors; reconnected by
   the user. Commit and push often while this lasts; check the cable/port or the disk.
+- **Page structure (user 2026-12-11, confirmed)**: each apartment, once entered, has its own 3D (mouse or touch; tap the floor to
+  walk in) and the 360° photo of each room; the maquette is an extra view.
+- **Found by putting the web camera at each approved T1 photo** (evening): the bedroom door was black from the bedroom (a
+  neighbour's stand-in leaf, `contexto_anexo_*_folha` renamed `embutido_contexto_anexo_*`, 2 mm behind the real leaf: not in the
+  web, but in the bake) → the assembly now drops `contexto_anexo`/`contexto_luz` under any prefix (T1 re-assembled, 914 objects;
+  T2 had none); the shower glass was a white panel (Glass + Transparent node tree exported as a 55 % sheer curtain) → clear
+  glass in the page; the bathroom mirror reflected the living room's TV (one 360° photo for every reflection) → each reflecting
+  piece takes its own room's 360°. Kitchen, hall mirror and console, doors, bedroom and bathroom pieces all present.
 - **Open**: copy back the home PC's T1/T2 maquettes and the three 3D exports, compare every room with the approved photos, send
   the page for approval, then the hub upload (replaces doc 123).
 
