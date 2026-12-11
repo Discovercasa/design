@@ -357,6 +357,13 @@ async function iniciar(L) {
                 alphaTest: m.alphaTest || (m.map && m.transparent ? 0.5 : 0), name: m.name });
               f.userData.cozida = true; metais.push(f); f.userData.fino = true; return f;
             }
+            if (/vidro|glass/i.test(m.name || '') && !/fosco|acetinad|satin|jato|opal/i.test(m.name || '') && !(m.transmission > 0)
+                && m.transparent) {     // clear glass that reached the page as a sheer curtain (a Glass + Transparent node
+              // tree, exportar_web.py's fallback): the T1 shower screen read as a white panel (2026-12-11)
+              const v = new THREE.MeshStandardMaterial({ color: m.color.clone(), roughness: 0.05, metalness: 0, transparent: true,
+                opacity: 0.16, depthWrite: false, side: THREE.DoubleSide, name: m.name });
+              v.userData.cozida = true; metais.push(v); return v;
+            }
             const brilho = m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) * (m.emissiveIntensity ?? 1) > 0.01;
             // glass, emitters and metals (mirrors, brass, chrome) keep their real material: a metal has no diffuse
             // light, so colour x baked light reads black (the bathroom mirrors and taps, 2026-12-09)
@@ -372,12 +379,49 @@ async function iniciar(L) {
           };
           o.material = Array.isArray(o.material) ? o.material.map(um) : um(o.material);
         });
-        const sala = V.divisoes.find((d) => d.pano && /sala/.test(d.id)) || V.divisoes.find((d) => d.pano);
-        const foto = metais.length && sala ? await texturaPano(A.var + '_' + sala.id, sala.pano) : null;
-        if (foto) {                               // taps, mirrors, brass: the real room in them, not a generic studio
-          const eq = foto.clone(); eq.mapping = THREE.EquirectangularReflectionMapping; eq.needsUpdate = true;
-          const env = pmrem.fromEquirectangular(eq).texture;
-          for (const m of metais) { m.envMap = env; m.envMapIntensity = (m.userData.fino ? 1.6 : 0.85) * Math.pow(2, -L.exp); m.needsUpdate = true; }
+        if (metais.length) {                      // taps, mirrors, brass, glass, plants: each reflects the 360° photo of
+          // its OWN room (one photo for all put the living room's TV in the bathroom mirror, 2026-12-11)
+          const vivos = new Set(metais), divs = V.divisoes.filter((d) => d.pano);
+          const dentro = (d, x, z) => {
+            let s = false; const c = d.contorno || [];
+            for (let i = 0, j = c.length - 1; i < c.length; j = i++) {
+              const [xi, zi] = c[i], [xj, zj] = c[j];
+              if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) s = !s;
+            }
+            return s;
+          };
+          const divDe = (p) => divs.find((d) => dentro(d, p.x, p.z)) || divs.reduce((a, d) => {
+            const q = Math.hypot(d.p360[0] - p.x, d.p360[1] - p.z); return !a || q < a[0] ? [q, d] : a; }, null)?.[1];
+          const envs = {}, copias = {};
+          const envDe = async (d) => {            // the photo at 1024 px: enough for a reflection, light on phones
+            if (d.id in envs) return envs[d.id];
+            const foto = await texturaPano(A.var + '_' + d.id, d.pano);
+            if (!foto) return (envs[d.id] = null);
+            const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 512;
+            cv.getContext('2d').drawImage(foto.image, 0, 0, 1024, 512);
+            const eq = new THREE.CanvasTexture(cv); eq.colorSpace = THREE.SRGBColorSpace; eq.flipY = false;
+            eq.mapping = THREE.EquirectangularReflectionMapping;
+            const env = pmrem.fromEquirectangular(eq).texture; eq.dispose();
+            return (envs[d.id] = env);
+          };
+          gl.scene.updateMatrixWorld(true);
+          const caixa = new THREE.Box3(), c = new THREE.Vector3(), malhas = [];
+          gl.scene.traverse((o) => { if (o.isMesh && [].concat(o.material).some((m) => vivos.has(m))) malhas.push(o); });
+          for (const o of malhas) {
+            caixa.setFromObject(o).getCenter(c);
+            const d = divDe(c), env = d ? await envDe(d) : null;
+            if (!env) continue;
+            const troca = (m) => {
+              if (!vivos.has(m)) return m;
+              const k = m.uuid + '_' + d.id;
+              if (!copias[k]) {
+                const n = m.clone(); n.envMap = env;
+                n.envMapIntensity = (m.userData.fino ? 1.6 : 0.85) * Math.pow(2, -L.exp); copias[k] = n;
+              }
+              return copias[k];
+            };
+            o.material = Array.isArray(o.material) ? o.material.map(troca) : troca(o.material);
+          }
         }
       }
       r.add(gl.scene);
