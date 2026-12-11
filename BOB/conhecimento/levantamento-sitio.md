@@ -67,3 +67,12 @@ corner of the building. Google imagery is reference only — never textures, nev
   inside a building.
 - Deliver a self-contained page (3D + the comparisons with a slider) and one comparison sheet; ask the open questions
   (what the references cannot settle) before modelling interiors.
+
+## 5. Next: open data (proposed 2026-12-11, not tested)
+Because hand-traced Google captures are not accurate enough (user 2026-12-11: «our accuracy is not perfect»), try open data
+that gives heights and positions directly:
+- **Portugal's DGT national LiDAR**: surface model (MDS) and terrain model (MDT) at 50 cm, CC-BY 4.0, about 10 cm vertical
+  accuracy, 1 km² tiles, downloaded from the DGT data centre. MDS minus MDT gives the height of every building and tree.
+- **OpenStreetMap**: footprints, roads, lamp posts and trees where mapped (ODbL, attribution required).
+- **Google Photorealistic 3D Tiles** (also what the paid «Concept Studio OSM» plugin imports): reference only. Google's
+  Map Tiles API policies forbid exporting, caching or deriving content, so not for published client pages.

@@ -863,3 +863,14 @@ he answers (`metodo-construtivo.md`). Condensed 2026-10-28 (history in git).
 - **2026-12-08** — (iii) Appliances shown as context in renders must be real fronts (control strip, handle, window, frame
   print): flat black slabs read as holes. Build them from a maker's published size (oven 595 × 594 × 548, compact 455
   high). Source: user's «fornos ou eletrodomésticos estão super mal». Status: **aplicado** (`cozinha_cq.py`, T1 and T2).
+- **2026-12-11** — Surroundings from open data, not hand-traced Google captures. Why: our site accuracy is imperfect; the
+  reel's plugin gets its look from Google photogrammetry tiles, which Google's policies forbid exporting, caching or
+  deriving content from (a legal risk on published pages). Better: DGT national LiDAR (MDS and MDT, 50 cm, CC-BY 4.0,
+  ~10 cm vertical accuracy, 1 km² tiles) for terrain and the height of every building and tree, plus OpenStreetMap
+  (footprints, roads, lamp posts, trees where mapped; ODbL, attribution); Google 3D tiles stay reference only. Detail in
+  `levantamento-sitio.md` §5. Source: user's two reels, 2026-12-11. Status: **proposed**, not tested.
+- **2026-12-11** — Art direction of the surroundings and tour (from the «boring house tours» reel). Why: the ambience makes the
+  house look better and more real instantly. Rules: one time of day (blue hour: deep blue sky), one colour grade for
+  everything; warm interior and exterior lights against the cool blue outside; planting appropriate to the region (not
+  generic trees); context fading into darkness at the edges so the model does not have to be perfect far away. Target UI in
+  `design/13-pagina-3d-realista.md` §12. Status: **proposed**, for single houses (not the apartments).

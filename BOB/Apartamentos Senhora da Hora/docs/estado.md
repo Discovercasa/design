@@ -1,5 +1,8 @@
 # Apartamentos Senhora da Hora — status
 
+> 2026-12-11 (user, verbatim in `registo-conversas-2026-4.md`): the surroundings ambience seen in a reel is **not needed for this
+> apartments project** (wanted for single houses); the reel's UI is the target for our 3D visits (`design/13-pagina-3d-realista.md` §12).
+
 ## ▶ Page test by the user and new approach (2026-12-10, later, hub task 187)
 Verbatim in `conhecimento/registo-conversas-2026-4.md` (3 entries «2026-12-10 (later)»). Supersedes «Page uploaded to the hub»
 as the current state: the uploaded page (doc 123) is **not client-grade** (user: «não está perto de estar com qualidade para
