@@ -5,7 +5,10 @@ dollhouse view) and moved to the plan's axes.
 
     blender -b <cena.blend> --factory-startup --python ferramentas/apartamentos/exportar_web.py -- <saida.glb>
             [--origem cx,cz] [--nome t2_sala] [--densidade 160] [--tris 3000] [--tris-m2 900] [--sem-gpu] [--sem-draco]
-            [--luz [--amostras-luz 160] [--tam-luz 2048|4096]]
+            [--luz [--amostras-luz 160] [--tam-luz 2048|4096|8192]] [--tex-max 512] [--atlas-max 2048] [--qualidade 80]
+      --tex-max / --atlas-max / --qualidade: the scans' maps, the baked colour atlas and the glTF's JPEG quality; the
+                  defaults keep the old light page; the client page at render quality (user 2026-12-11) uses
+                  --densidade 400 --tex-max 2048 --atlas-max 4096 --qualidade 90 --luz --tam-luz 8192 --amostras-luz 256
       cena.blend  a piece-library close-up scene (render_peca saves <cena>.blend; its frame X = x - cx, Y = cz - z,
                   give --origem cx,cz) or the real apartment (apartamento_real.py --guardar: plan x -> X, z -> -Y, no
                   --origem); context left out: contexto_anexo*, *_exterior, the 'exterior' collection, lights, cameras
@@ -42,6 +45,9 @@ TRI_M2 = float(opc("--tris-m2", 900))           # triangle budget per m² of a p
 FORA = ("contexto_anexo", "_exterior", "contexto_exterior", "chao_rua", "fachada_")
 LUZ = "--luz" in ARGV
 AMOSTRAS_LUZ = int(opc("--amostras-luz", 160))
+TEX_MAX = int(opc("--tex-max", 512))
+ATLAS_MAX = int(opc("--atlas-max", 2048))
+QUALIDADE = int(opc("--qualidade", 80))
 CENA = bpy.context.scene
 
 
@@ -123,8 +129,22 @@ if ORIGEM:                                       # the library's shells: floor a
                     v.co.x = c.x + (v.co.x - c.x) * (dx - 0.5) / dx
                     v.co.y = c.y + (v.co.y - c.y) * (dy - 0.5) / dy
 ativo(objs)
+curvas = {o.name for o in objs if o.type != "MESH"}
 bpy.ops.object.convert(target="MESH")            # modifiers applied, curves to meshes, single users
 objs = [o for o in bpy.context.selected_objects if o.type == "MESH"]
+virados = 0
+for o in objs:                                   # a curve's fill comes out facing down: the light bake reads its underside
+    if o.name not in curvas or not o.data.polygons:   # (black: the T1 shower base, 2026-12-11) and the web culls its top
+        continue
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if o.dimensions.z < 0.002 and sum(f.normal.z * f.calc_area() for f in bm.faces) < 0:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces)   # a flat fill: up
+    bm.to_mesh(o.data)
+    bm.free()
+    virados += 1
+log("curvas com as normais acertadas:", virados)
 ativo(objs)
 bpy.ops.object.parent_clear(type="CLEAR_KEEP_TRANSFORM")
 if LUZ:                                          # lights in lamps, context under empties: keep where they are
@@ -272,8 +292,8 @@ for m, k in CL.items():
                 m.blend_method = "BLEND"
             except (TypeError, AttributeError):
                 pass
-    if max(img.size) > 512:                        # the scans' 2-4K maps: 512 px is plenty at this size on screen
-        k = 512 / max(img.size)
+    if max(img.size) > TEX_MAX:                    # the scans' 2-4K maps (512 px: the old light page)
+        k = TEX_MAX / max(img.size)
         img.scale(max(1, int(img.size[0] * k)), max(1, int(img.size[1] * k)))
     novo_principled(m, b0, ligar)
 
@@ -305,7 +325,7 @@ if alvo:
         area += sum(f.calc_area() for f in bm.faces if f.material_index in idx)
         bm.free()
     N = 1024
-    while N < 2048 and N < math.sqrt(area) * DENS * 1.25:
+    while N < ATLAS_MAX and N < math.sqrt(area) * DENS * 1.25:
         N *= 2
     log(f"atlas {N}px para {len(alvo)} objetos, {area:.1f} m²")
     for o in alvo:
@@ -357,7 +377,7 @@ if alvo:
     caminho = os.path.splitext(SAIDA)[0] + "_atlas.jpg"
     atlas.filepath_raw = caminho
     atlas.file_format = "JPEG"
-    CENA.render.image_settings.quality = 88
+    CENA.render.image_settings.quality = max(88, QUALIDADE)
     atlas.save()
     log("atlas cozido:", caminho)
     for m in cozer:
@@ -560,6 +580,34 @@ def cozer_luz(obs):
             px = (px + np.roll(px, 1, 0) + np.roll(px, -1, 0) + np.roll(px, 1, 1) + np.roll(px, -1, 1)) / 5
     log("tampas junto ao teto preenchidas:", _tampas(obs, px, N), "triângulos")
     K = float(np.percentile(px, 99.7)) or 1.0
+    pretos = {}                                  # the gate: a diffuse material whose light came out black (faces turned
+    lum = px.mean(axis=2) / K                    # down, buried in a wall, a sub-pixel island) is named in the log
+    for o in obs:
+        uv = o.data.uv_layers.get("lm")
+        if uv is None:
+            continue
+        co = np.empty(len(uv.data) * 2, dtype=np.float32)
+        uv.data.foreach_get("uv", co)
+        co = co.reshape(-1, 2)
+        ix = np.clip((co[:, 0] * N).astype(int), 0, N - 1)
+        iy = np.clip((co[:, 1] * N).astype(int), 0, N - 1)
+        escuro = lum[iy, ix] < 0.01
+        mi = np.empty(len(o.data.polygons), dtype=np.int32)
+        o.data.polygons.foreach_get("material_index", mi)
+        ls = np.empty(len(o.data.polygons), dtype=np.int32)
+        o.data.polygons.foreach_get("loop_total", ls)
+        por_laco = np.repeat(mi, ls)
+        for k, s in enumerate(o.material_slots):
+            m = s.material
+            b = principled(m) if m else None
+            if b is None or valor(b, "Metallic", 0) > 0.5 or valor(b, "Transmission Weight", 0) > 0.1:
+                continue
+            sel = por_laco == k
+            if sel.sum() >= 12:
+                t = pretos.setdefault(m.name, [0, 0])
+                t[0] += int(escuro[sel].sum()); t[1] += int(sel.sum())
+    maus = sorted(((a / b, n) for n, (a, b) in pretos.items() if a / b > 0.4), reverse=True)
+    log("LUZ PRETA em", len(maus), "materiais:", ", ".join(f"{n} {f:.0%}" for f, n in maus[:25]))
     x = np.clip(px / K, 0, 1)
     enc = np.where(x <= 0.0031308, 12.92 * x, 1.055 * np.power(x, 1 / 2.4) - 0.055)
     out = bpy.data.images.new(f"lm_{NOME}_8", N, N, alpha=False)
@@ -568,14 +616,15 @@ def cozer_luz(obs):
     out.pixels.foreach_set(rgba.ravel())
     out.filepath_raw = os.path.splitext(SAIDA)[0] + "_lm.jpg"
     out.file_format = "JPEG"
-    CENA.render.image_settings.quality = 88
+    CENA.render.image_settings.quality = max(88, QUALIDADE)
     out.save()
     for m, t in nos:
         m.node_tree.nodes.remove(t)
     for o in obs:
         o.data.uv_layers.active = o.data.uv_layers[0]
         o.data.uv_layers[0].active_render = True
-    info = {"K": round(K, 5), "tam": N, "exposicao": round(CENA.view_settings.exposure, 3)}
+    info = {"K": round(K, 5), "tam": N, "exposicao": round(CENA.view_settings.exposure, 3),
+            "look": CENA.view_settings.look}       # the page follows the AgX look's contrast too (2026-12-11)
     json.dump(info, open(os.path.splitext(SAIDA)[0] + "_luz.json", "w"))
     log(f"luz cozida {N}px, {AMOSTRAS_LUZ} amostras, K {K:.4f}, {time.time() - t0:.0f} s ->", out.filepath_raw)
 
@@ -588,7 +637,7 @@ if ORIGEM:
 ativo(final)
 bpy.ops.export_scene.gltf(filepath=SAIDA, export_format="GLB", use_selection=True, export_apply=True, export_yup=True,
                           export_lights=False, export_cameras=False, export_image_format="AUTO",
-                          export_image_quality=80, export_tangents=False, export_extras=False,
+                          export_image_quality=QUALIDADE, export_tangents=False, export_extras=False,
                           export_draco_mesh_compression_enable="--sem-draco" not in ARGV,
                           export_draco_mesh_compression_level=6, export_draco_position_quantization=14,
                           export_draco_normal_quantization=10, export_draco_texcoord_quantization=12)

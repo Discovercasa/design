@@ -17,6 +17,7 @@ seen from its 360° eye, for the markers over the photo).
 import json
 import math
 import os
+import re
 import sys
 import time
 
@@ -86,7 +87,15 @@ def descendentes(o):
     return r
 
 
-FORA = ("contexto", "teto", "cam", "Camera")
+FORA = ("contexto",) if C.get("montar") else ("contexto", "teto")   # cameras go by type ("cam…" matched the beds' "cama…")
+# The room scenes (ferramentas/biblioteca/cenas_mq.py) give «contexto_» to two different things: the stand-ins of the next
+# rooms (contexto_anexo_*: a box and a light, outside the room's floor) AND the room's own built-ins (the kitchen, the
+# window frames, the door leaves and handles). Removing every contexto_ object lost T1/T2's kitchens, doors and frames
+# (user 2026-12-11). juntar_salas keeps the built-ins (renamed embutido_*) and drops only what lies outside the room.
+EMBUTIDO = "embutido_"
+PLANTA = re.compile(r"planta|oliveira|ficus|monstera|palmeira|arvore|strelitzia", re.I)   # decor plants (juntar_salas)
+# the openings' faces the plan's wall boxes draw themselves: the scene's planes there would coincide with them
+FACES_DO_VAO = ("ombreira", "soleira", "teto_vao")
 
 
 def limpar():
@@ -95,7 +104,7 @@ def limpar():
     for o in list(sc.objects):
         if o.name not in sc.objects:
             continue
-        if o.type == "CAMERA" or o.name.startswith(FORA):
+        if o.type == "CAMERA" or (o.name.startswith(FORA) and not o.name.startswith(EMBUTIDO)):
             bpy.data.objects.remove(o, do_unlink=True)
     for col in C.get("excluir_col", []):
         c = bpy.data.collections.get(col)
@@ -119,7 +128,7 @@ def limpar():
     for o in sois[1:]:
         bpy.data.objects.remove(o, do_unlink=True)
     for o in sc.objects:
-        if o.type == "LIGHT":
+        if o.type == "LIGHT" and not C.get("montar"):
             o.visible_camera = False
             if o.data.type == "SUN":              # a soft sun: the model's shadow on the ground reads as a shade
                 o.data.angle = math.radians(C.get("sol_angulo", 9))
@@ -157,23 +166,186 @@ def juntar_salas():
             dst.objects = [n for n in src.objects]
             if k == 0:
                 dst.worlds = list(src.worlds)
+                dst.scenes = list(src.scenes)[:1]
         novos = [o for o in dst.objects if o is not None]
+        pisos = [o for o in novos if o.type == "MESH" and o.name.split(".")[0] == "piso"]
+        if pisos:                                # the room's own floor (its frame): what lies outside is a neighbour's
+            lo_p, hi_p = caixa_mundo(pisos[:1])
+        tirados, guardados = [], 0
+        for o in novos:                          # the built-ins: a contexto_ hierarchy whose centre is on the room's floor
+            if (o.parent is None and o.name.startswith("contexto_") and not o.name.startswith(("contexto_anexo", "contexto_luz"))
+                    and pisos):                  # contexto_luz_*: the next room's stand-in lamp, never a built-in (the hall's
+                # contexto_luz_sala stood in the real living room and lit it twice, 2026-12-11)
+                lo, hi = caixa_mundo(descendentes(o))
+                w = (lo + hi) / 2
+                if lo_p.x - 0.05 <= w.x <= hi_p.x + 0.05 and lo_p.y - 0.05 <= w.y <= hi_p.y + 0.05:
+                    for x in descendentes(o):
+                        if x.name.startswith("contexto_"):
+                            x.name = EMBUTIDO + x.name[len("contexto_"):]
+                    guardados += 1
         for o in novos:
-            if o.type == "CAMERA" or o.name.startswith(FORA) or (k and o.type == "LIGHT" and o.data.type == "SUN"):
+            nome = o.name.split(".")[0]
+            vao = nome.startswith("parede") and any(f in nome for f in FACES_DO_VAO)
+            if (o.type == "CAMERA" or (o.name.startswith(FORA) and not o.name.startswith(EMBUTIDO)) or vao
+                    or (k and o.type == "LIGHT" and o.data.type == "SUN")):
+                if o.type != "CAMERA":
+                    tirados.append(nome)
                 bpy.data.objects.remove(o, do_unlink=True)
                 continue
             sc.collection.objects.link(o)
+        log("  embutidos guardados:", guardados, "· tirados:", len(tirados), sorted(set(t.rsplit("_", 1)[0] for t in tirados))[:14])
+        vivos = []
+        for o in novos:
+            try:
+                o.name
+                vivos.append(o)
+            except ReferenceError:
+                pass
+        paredes = [o for o in vivos if o.type == "MESH" and o.name.startswith("parede") and "chao_vao" not in o.name
+                   and "exterior" not in o.name]   # the facade plane outside (parede_s_0_exterior) spans 14 m
+        if paredes:                              # a plant's leaves never cross the room's walls: in the room's own photos
+            sc.view_layers[0].update()           # (just appended: the children's world matrices are not computed yet)
+            lo_s, hi_s = caixa_mundo(paredes)    # the wall hid them, in the whole apartment they stood in the next room
+            for o in vivos:                      # (T2 bedroom plant, 37 cm through, 2026-12-11)
+                if o.parent is not None or not PLANTA.search(o.name):
+                    continue
+                lo, hi = caixa_mundo(descendentes(o))
+                dx = min(0.0, hi_s.x - 0.02 - hi.x) + max(0.0, lo_s.x + 0.02 - lo.x)
+                dy = min(0.0, hi_s.y - 0.02 - hi.y) + max(0.0, lo_s.y + 0.02 - lo.y)
+                if abs(dx) > 0.005 or abs(dy) > 0.005:
+                    o.location += Vector((dx, dy, 0.0))
+                    log(f"  {o.name} afastado da parede {dx:+.2f} {dy:+.2f} m")
         for o in novos:
             try:
                 if o.parent is None:
                     o.location += Vector((cx, -cz, 0.0))
+                    nome = o.name.split(".")[0]
+                    if o.type == "MESH" and nome in ("piso", "teto"):   # the rooms' floors and ceilings overlap in the
+                        o.location.z += (0.0007 if nome == "teto" else -0.0007) * k   # doorways: never coplanar
             except ReferenceError:
                 pass
         if k == 0 and dst.worlds:
             mundo = next((w for w in dst.worlds if w and w.use_nodes), dst.worlds[0])
+        if k == 0 and getattr(dst, "scenes", None) and dst.scenes[0]:
+            s0 = dst.scenes[0]                   # the rooms' camera look (AgX look, exposure): the web 3D follows it
+            for a in ("view_transform", "look", "exposure", "gamma"):
+                try:
+                    setattr(sc.view_settings, a, getattr(s0.view_settings, a))
+                except (TypeError, AttributeError):
+                    pass
+            log("vista da sala:", s0.view_settings.look, s0.view_settings.exposure)
+            bpy.data.scenes.remove(s0, do_unlink=True)
         log("sala", os.path.basename(s["blend"]), "origem", cx, cz)
     if mundo:
         sc.world = mundo
+
+
+def paredes_do_plano():
+    """The shell from the plan's wall boxes (C['paredes']: x0, z0, x1, z1, y0, y1, openings already cut), so the outer
+    corners close (thickening each room's plane on its own left them open: «cantos comidos», user 2026-12-11). Each box is
+    3 mm thinner on both faces than the plan, so the room scenes' finished planes stay in front (no coinciding faces);
+    its ends stay whole: the openings' jambs, sills and heads are the boxes' faces (the scenes' own were left out).
+    A long face stands back behind its room's own wall plane wherever the plan and the room scene disagree: 5 cm in front of
+    the T1 hall wall it buried the round mirror (2026-12-11); anything hung on a wall would vanish the same way."""
+    sc.view_layers[0].update()
+    dg = bpy.context.evaluated_depsgraph_get()
+    vs, fs = [], []
+    for o in sc.objects:                         # the rooms' finished wall planes (not the doorway floors)
+        if o.type != "MESH" or not o.name.startswith("parede") or "chao_vao" in o.name:
+            continue
+        me = o.evaluated_get(dg).to_mesh()
+        k = len(vs)
+        vs += [o.matrix_world @ v.co for v in me.vertices]
+        fs += [[k + i for i in pl.vertices] for pl in me.polygons]
+        o.evaluated_get(dg).to_mesh_clear()
+    arvore = BVHTree.FromPolygons(vs, fs) if fs else None
+    def recuo(ponto, direcao, maximo):           # how far behind the face the room's wall plane is (None: no wall)
+        if arvore is None:
+            return None
+        loc, _, _, d = arvore.ray_cast(ponto, direcao, 0.25 + maximo)
+        return None if loc is None else d - 0.25
+    recuados = 0
+    branco = material("maquete_parede", (0.80, 0.79, 0.77), 0.9)          # tops and outer faces (the web 3D: lit live)
+    dentro_cor = material("parede_plano", (0.80, 0.79, 0.77), 0.9)        # faces toward the rooms and openings (baked)
+    bm = bmesh.new()
+    for b in C["paredes"]:
+        x0, z0, x1, z1, y0, y1 = b
+        em_x = x1 - x0 <= z1 - z0                # thin along x: the long faces are x0 and x1
+        t = (x1 - x0) if em_x else (z1 - z0)
+        a0, a1 = (z0, z1) if em_x else (x0, x1)
+        n = max(1, int((a1 - a0) / 0.25))
+        ao_longo = [a0 + (a1 - a0) * (i + 0.5) / n for i in range(n)]
+        alturas = [y0 + (y1 - y0) * f for f in (0.15, 0.5, 0.85)]
+        rec = []
+        for lado in (-1, 1):                     # -1: the x0 / z0 face, +1: the x1 / z1 face
+            face = (x1 if lado > 0 else x0) if em_x else (z1 if lado > 0 else z0)
+            fundo = []
+            for a in ao_longo:
+                for h in alturas:
+                    if em_x:
+                        r = recuo(Vector((face + lado * 0.25, -a, h)), Vector((-lado, 0, 0)), min(t / 2, 0.08))
+                    else:
+                        r = recuo(Vector((a, -(face + lado * 0.25), h)), Vector((0, lado, 0)), min(t / 2, 0.08))
+                    if r is not None:
+                        fundo.append(r)
+            d = max([0.003] + [r + 0.004 for r in fundo])
+            rec.append(min(d, max(0.003, t / 2 - 0.01)))
+        recuados += sum(r > 0.0035 for r in rec)
+        if em_x:
+            x0, x1 = x0 + rec[0], x1 - rec[1]
+        else:
+            z0, z1 = z0 + rec[0], z1 - rec[1]
+        for v in bmesh.ops.create_cube(bm, size=1.0)["verts"]:
+            v.co.x = x0 if v.co.x < 0 else x1
+            v.co.y = -z1 if v.co.y < 0 else -z0
+            v.co.z = y0 if v.co.z < 0 else y1
+    caixas = [b[:4] for b in C["paredes"]]
+    def na_planta(x, y):                         # a room or a wall (plan z = -y)
+        return dentro(x, y, 0.0) or any(x0 - 1e-3 <= x <= x1 + 1e-3 and z0 - 1e-3 <= -y <= z1 + 1e-3 for x0, z0, x1, z1 in caixas)
+    fora = 0
+    bm.normal_update()
+    for f in bm.faces:                           # a top, or a face that looks out of the apartment: material 0 (white)
+        n, c = f.normal, f.calc_center_median()
+        exterior = n.z > 0.5 or (abs(n.z) < 0.5 and not na_planta(c.x + n.x * 0.3, c.y + n.y * 0.3))
+        f.material_index = 0 if exterior else 1
+        fora += exterior
+    me = bpy.data.meshes.new("maquete_paredes")
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new("maquete_paredes", me)
+    o.data.materials.append(branco)
+    o.data.materials.append(dentro_cor)
+    log("  faces de fora / topo:", fora)
+    sc.collection.objects.link(o)
+    log("paredes do plano:", len(C["paredes"]), "caixas;", recuados, "faces recuadas para tras da parede da sala")
+
+
+def enterrados():
+    """The gate after the shell: every piece whose body sits inside a plan wall box is named in the log (a hidden mirror,
+    picture or cabinet). Points: each mesh's bbox centre and its corners pulled 20 % in; inside = behind the nearest face."""
+    sc.view_layers[0].update()
+    dg = bpy.context.evaluated_depsgraph_get()
+    w = bpy.data.objects.get("maquete_paredes")
+    if w is None:
+        return
+    arv = BVHTree.FromObject(w, dg)
+    def dentro_da_parede(p):
+        loc, nor, _, _ = arv.find_nearest(p)
+        return loc is not None and (p - loc).dot(nor) < -0.002
+    maus = []
+    for o in sc.objects:
+        if o.parent is not None or o.name.startswith(("parede", "piso", "teto", "maquete", "chao")):
+            continue
+        pts = []
+        for c in [o] + list(o.children_recursive):
+            if c.type != "MESH":
+                continue
+            bb = [c.matrix_world @ Vector(v) for v in c.bound_box]
+            ctr = sum(bb, Vector()) / 8
+            pts += [ctr] + [ctr + (v - ctr) * 0.8 for v in bb]
+        if pts and sum(map(dentro_da_parede, pts)) / len(pts) > 0.3:
+            maus.append(o.name)
+    log("ENTERRADOS nas paredes do plano:", len(maus), ", ".join(maus[:20]))
 
 
 def paredes_com_espessura():
@@ -298,12 +470,23 @@ def gpu():
 
 def main():
     t0 = time.time()
+    if C.get("montar"):
+        # the whole apartment as ONE scene, like T3's (apartamento_real.py): the room scenes with their built-ins, the
+        # plan's walls, the ceilings kept (the 3D's walk view) — the source of the maquette and of the web 3D
+        juntar_salas()
+        limpar()
+        paredes_do_plano()
+        enterrados()
+        os.makedirs(os.path.dirname(C["montar"]), exist_ok=True)
+        bpy.ops.wm.save_as_mainfile(filepath=C["montar"], compress=True)
+        log("MONTADO", C["montar"], len(sc.objects), "objetos", f"{time.time() - t0:.0f} s")
+        return
     if C.get("cenas"):
         juntar_salas()
     limpar()
     tetos_fora()
     if C.get("cenas"):
-        paredes_com_espessura()
+        paredes_do_plano()
     base_e_sombra()
     if C.get("guardar"):
         bpy.ops.wm.save_as_mainfile(filepath=C["guardar"], compress=True)

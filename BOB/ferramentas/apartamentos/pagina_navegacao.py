@@ -6,7 +6,7 @@ Where <projeto>/modelos/navegacao/web/ holds the apartment's interior exported b
 meshes and baked finishes: t2_*.glb, t1_*.glb, t3_proposta.glb), that interior replaces the grey boxes, decoded only
 when the apartment is entered.
 
-    python ferramentas/apartamentos/pagina_navegacao.py <projeto> [<saida.html>] [--leve] [--esboco]
+    python ferramentas/apartamentos/pagina_navegacao.py <projeto> [<saida.html>] [--leve] [--esboco] [--com-atual]
       reads   <projeto>/dados/sitio.json, plantas.json, mobiliario.json, estilos.json; modelos/esboco/exterior_real.glb
               (the realistic site, baked light, unlit: sitio_blender.py --realista) or else the sketch esboco.glb
       writes  <projeto>/modelos/navegacao/Navegacao_teste.html (default)
@@ -189,6 +189,7 @@ def variante(ap, var, mob):
 ESBOCO = False    # --esboco: the stage 1 sketch even where the realistic exterior exists
 VISTAS = {}       # modelos/navegacao/360/vistas.json (fotos_360.py --vistas)
 WEBP = False      # --webp: the WebP copies of the 360° photos (para_webp.py) instead of the JPEGs
+COM_ATUAL = "--com-atual" in sys.argv     # show the T3 «Estado atual» (grey test model) again
 LEVE = False      # --leve: the 2048-wide copies of the 360° photos (a page small enough for a phone or an e-mail)
 
 
@@ -209,7 +210,8 @@ def main(proj, saida=None):
         if erro > 0.05:
             print(f"aviso: {A['nome']} — a laje da planta não bate com a caixa do sítio ({erro:.2f} m)")
         U0 = pr["piso_rc"] + A["piso"] * pr["pe_direito"]
-        vars_ = [k for k in MOB if not k.startswith("_") and isinstance(MOB[k], list) and k.split("_")[0] == A["id"]]
+        vars_ = [k for k in MOB if not k.startswith("_") and isinstance(MOB[k], list) and k.split("_")[0] == A["id"]
+                 and (COM_ATUAL or not k.endswith("atual"))]   # the current state is a grey test model: hidden (user 2026-12-11)
         vars_.sort(key=lambda k: (not k.endswith("atual"), k))
         estilo = EST.get(A["id"], {}).get("estilo", "").split(" — ")[0]
         apts.append({
@@ -239,7 +241,11 @@ def main(proj, saida=None):
                     tam += f.stat().st_size
                     blocos.append(f'<script id="mq_{v}_{k}" type="text/plain">{base64.b64encode(f.read_bytes()).decode("ascii")}</script>')
                 print(f"maquete {v}: {M['frames']} ângulos {M['res'][0]}x{M['res'][1]}, {tam / 2**20:.1f} MiB")
-                fich = []
+                # beside the maquette, the 3D you can enter and walk through (user 2026-12-11): the WHOLE apartment's
+                # export (one scene, exportar_web.py on modelos/real/<var>/cena.blend), never the room-by-room ones
+                fich = [f for f in [web / f"{v}.glb"] if f.exists()]
+                if not fich:
+                    print(f"AVISO {v}: sem o 3D do apartamento inteiro (web/{v}.glb): só a maquete")
             else:
                 fich = sorted(web.glob(f"{v}.glb")) + sorted(web.glob(f"{v}_*.glb")) if "_" in v else sorted(web.glob(f"{v}_*.glb"))
             V["glb"] = [f.stem for f in fich]
@@ -251,7 +257,7 @@ def main(proj, saida=None):
                 lm, luz = f.with_name(f.stem + "_lm.jpg"), f.with_name(f.stem + "_luz.json")
                 if lm.exists() and luz.exists() and lm.stat().st_mtime >= f.stat().st_mtime - 600:
                     L = json.loads(luz.read_text(encoding="utf-8"))   # exportar_web.py --luz: the baked Cycles light
-                    V.setdefault("luz", {})[f.stem] = {"K": L["K"], "exp": L.get("exposicao", 0.0)}
+                    V.setdefault("luz", {})[f.stem] = {"K": L["K"], "exp": L.get("exposicao", 0.0), "look": L.get("look", "None")}
                     blocos.append(f'<script id="lm_{f.stem}" type="text/plain">{base64.b64encode(lm.read_bytes()).decode("ascii")}</script>')
                     print(f"  luz cozida {f.stem}: {lm.stat().st_size / 2**20:.1f} MiB, K {L['K']}")
             for d in V["divisoes"]:                  # the real 360° photo of the room (render_360.py), when made

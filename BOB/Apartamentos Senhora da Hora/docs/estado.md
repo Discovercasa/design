@@ -7,6 +7,23 @@
 > da Hora» → first review the page with the user, then improve the Senhora da Hora surroundings (the open-data pilot of
 > `levantamento-sitio.md` §5 is done here, after the page review).
 
+## ▶ User's verdict on the maquette page (2026-12-11, hub task 187)
+Verbatim in `conhecimento/registo-conversas-2026-4.md` (entry «2026-12-11 — Maquette page: T3 best, T1/T2 bugs…»). Two screenshots (T1, T2).
+- **Verdict**: T3 now looks best of all; T1 and T2 are again full of bugs (furniture missing, eaten corners, missing objects,
+  missing windows and doors). The user cannot enter and move in the 3D «como antes»: it is stuck in a top view.
+- **Diagnosis (confirmed by listing the scene objects)**: (1) `contexto_` named both neighbour stand-ins and the room's own built-ins
+  (kitchen, window frames, door leaves/handles); the maquette assembly deleted all `contexto*` → kitchens, doors, windows missing in
+  T1/T2; T3 is one whole scene so unaffected. (2) Single-plane room walls thickened outwards one by one → open outer corners; the
+  plan's wall boxes were not used. (3) Process: maquettes were checked for circles/labels/lights but not piece by piece against the
+  approved renders (§11 checklist); and on 2026-12-10 fixed renders were proposed in place of the interactive 3D.
+- **Decisions**: T3 «Estado atual» hidden from the client page (still a grey test model; answers the open question; until it has a real
+  rendered model). The user wants to enter the house in 3D and move freely, not only via the 360° photos: the interactive 3D
+  comes back at render quality (the user rejected the earlier live 3D on 2026-12-10); keep T3's maquette look; the maquette stays
+  as a view. **Supersedes** the 2026-12-10 decision «no live WebGL 3D» (superseded 2026-12-11, see registo).
+- **Open**: fix T1/T2 (separate built-ins from stand-ins, wall boxes with corners, doors, windows, kitchens) and compare each piece
+  with the approved renders; bring back the interactive 3D at render quality; **at the end of the project define with the user a
+  path and an order of steps for these pages, so these errors stop** (process item, pending).
+
 ## ▶ Page test by the user and new approach (2026-12-10, later, hub task 187)
 Verbatim in `conhecimento/registo-conversas-2026-4.md` (3 entries «2026-12-10 (later)»). Supersedes «Page uploaded to the hub»
 as the current state: the uploaded page (doc 123) is **not client-grade** (user: «não está perto de estar com qualidade para
@@ -24,7 +41,7 @@ podermos enviar a um cliente final»); keep it internal.
   (the «other apartment» in T1). In the Cycles scenes the quarto 3 chair has its backrest and the vase stands in its corner
   (export artefacts, not model errors).
 - **Decisions (user)**: (1) apartment view = **Cycles renders of the cut-open model («maquete») from 24 angles**, drag turns in 15°
-  steps with a smooth transition, tap a room to open its 360° photo (no live WebGL 3D). (2) **Start the final 360° photos now
+  steps with a smooth transition, tap a room to open its 360° photo (no live WebGL 3D; **superseded 2026-12-11**: the interactive 3D comes back, see above). (2) **Start the final 360° photos now
   (4096 × 2048, 19 photos) on the HOME PC**, not the office one (overrides the 2026-12-08 «home PC not used» and the 2026-12-09
   postponement).
 - **Approach**: tools `ferramentas/apartamentos/maquete.py` + `maquete_blender.py`; room circles and names as HTML overlays always

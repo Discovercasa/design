@@ -1,7 +1,12 @@
 """The cut-open model of each apartment rendered from N angles (maquete_blender.py), for the navigation page.
 
     python ferramentas/apartamentos/maquete.py <projeto> [--so t1,t2,t3_proposta] [--frames 24] [--res 1920x1080]
-           [--amostras 128] [--previa] [--quadros 0,6] [--posto D:\\BOB-posto\\senhora\\BOB] [--mostrar]
+           [--amostras 128] [--previa] [--quadros 0,6] [--posto D:\\BOB-posto\\senhora\\BOB] [--mostrar] [--montar]
+
+--montar: for the variants made of room scenes (T1, T2), join them into ONE whole-apartment scene,
+modelos/real/<var>/cena.blend (built-ins kept, the plan's walls, ceilings kept), like T3's: from then on the maquette and
+the web 3D (exportar_web.py) both read that file, so they show the same apartment (user 2026-12-11: T1/T2 lost kitchens,
+doors, window frames and corners when the rooms were joined inside the maquette run).
 
 Writes modelos/navegacao/maquete/<var>_fNN.png and <var>_maquete.json (or maquete_previa/ with --previa: 640 x 360,
 32 samples, quick checks of the framing and the light). The scenes are the 360° photos' (fotos_360.CENAS). --posto: the
@@ -39,6 +44,8 @@ def main():
     ap.add_argument("--posto", default=None)
     ap.add_argument("--exposicao", type=float, default=None)
     ap.add_argument("--mostrar", action="store_true")
+    ap.add_argument("--montar", action="store_true")
+    ap.add_argument("--montada", action="store_true", help="use modelos/real/<var>/cena.blend even if it is only at the station")
     a = ap.parse_args()
     proj = Path(a.projeto).resolve()
     P = json.loads((proj / "dados" / "plantas.json").read_text(encoding="utf-8"))["apartamentos"]
@@ -60,6 +67,9 @@ def main():
             if (b, o) not in blends:
                 blends.append((b, o))
         inteira = all(o is None for _, o in blends)
+        montada = proj / "modelos" / "real" / var / "cena.blend"
+        if not inteira and not a.montar and (montada.exists() or a.montada):
+            blends, inteira = [(str(montada), None)], True     # the joined apartment (--montar)
         rx, ry = (640, 360) if a.previa else map(int, a.res.lower().split("x"))
         cfg = {"var": var, "H": P[apid].get("pe_direito", 2.5), "lado": -1 if A["E"][0] <= 0.01 else 1,
                "divisoes": [{k: d[k] for k in ("id", "nome", "p360", "contorno")} for d in V["divisoes"]],
@@ -69,11 +79,15 @@ def main():
                "so": [int(q) for q in a.quadros.split(",")] if a.quadros else None,
                "cenas": None if inteira else [{"blend": trocar(b), "origem": list(o)} for b, o in blends]}
         cfg.update(AJUSTE.get(var, {}))
+        if a.montar:
+            if inteira:
+                continue
+            cfg["montar"] = trocar(str(montada))
         if a.previa and "textura" in cfg:
             cfg["textura"] = 1024                 # the office card (4 GB)
         if a.exposicao is not None:
             cfg["exposicao"] = a.exposicao
-        fc = pasta / f"{var}_config.json"
+        fc = pasta / f"{var}_{'montar' if a.montar else 'config'}.json"
         fc.write_text(json.dumps(cfg, ensure_ascii=False, indent=1), encoding="utf-8")
         exe = r"D:\Blender\blender.exe" if a.posto else f3.blender()
         cmd = [exe, "-b"] + ([trocar(blends[0][0])] if inteira else []) + [
@@ -82,7 +96,7 @@ def main():
             cmd[4:4] = ["-P", a.posto + r"\_trabalho\posto_envio\remap.py"]
         cmds.append(cmd)
     if a.posto or a.mostrar:
-        out = pasta / "comandos_maquete.json"
+        out = pasta / ("comandos_montar.json" if a.montar else "comandos_maquete.json")
         out.write_text(json.dumps(cmds, ensure_ascii=False, indent=0), encoding="utf-8")
         print(len(cmds), "comandos ->", out)
         for c in cmds:

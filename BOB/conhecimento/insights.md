@@ -881,3 +881,10 @@ he answers (`metodo-construtivo.md`). Condensed 2026-10-28 (history in git).
   Google satellite tiles, which we must not use: feed DGT orthophotos. Better: pilot on Senhora da Hora after the page
   review, in its own environment or on the render station (RTX 2060). Detail in `levantamento-sitio.md` §5. Source: user's
   question about the repo, 2026-12-11. Status: **proposed**, not installed, not tested.
+- **2026-12-11** — Process: compare every new view piece by piece with the approved renders, and do not replace the interactive 3D
+  with fixed renders. Why: the T1/T2 maquettes lost kitchens, doors and window frames (`contexto_` prefix deleted real built-ins) and
+  had open outer corners; T3, built whole, was fine; the user wants to enter the house in 3D. Better: (1) never encode «neighbour
+  stand-in» and «built-in» in one prefix; (2) build the maquette from the plan's wall boxes; (3) checklist §11 of
+  `design/13-pagina-3d-realista.md` (piece-by-piece comparison, bring back the interactive 3D at render quality); (4) at the end of
+  the project define with the user a path and an order of steps for these pages. Source: user 2026-12-11 (registo). Status:
+  **proposed**, step (4) pending.

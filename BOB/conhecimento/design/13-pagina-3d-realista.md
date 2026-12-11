@@ -129,7 +129,9 @@ Source: user's test, 6 bugs + «não está perto de estar com qualidade para pod
 - **The web-simplified live 3D is not at the quality of the Cycles renders** and the user judges the page against the renders he
   saw while the interiors were developed: textures at 512 px, one lightmap per room (T3 whole in one 4096 map) at 160 samples
   without denoise, thin edges with almost no lightmap pixels (black lines), metals with only a simple environment reflection.
-  Either keep the web 3D at that quality bar or show Cycles renders (decision for this project: maquette renders + 360° photos).
+  Either keep the web 3D at that quality bar or show Cycles renders (decision of 2026-12-10 for this project: maquette renders +
+  360° photos; **superseded 2026-12-11, see registo and the lessons below: the interactive 3D comes back at render quality, the
+  maquette stays as one view**).
 - **Do not draw plan walls/caps over scene walls** (z-fighting: black/white flicker; a vase appears inside the wall).
 - **Do not export the `contexto*` stand-ins of neighbouring rooms/apartments** into a room's 3D (T1 showed T2).
 - **Entry hotspots** must be whole (not clipped by or inside objects); smaller is fine. Overlays are better as HTML drawn whole
@@ -141,6 +143,25 @@ Source: user's test, 6 bugs + «não está perto de estar com qualidade para pod
   angles, 15° steps with a smooth transition; neighbouring rooms in a 360° photo get a circle + name from
   `fotos_360.py --vistas` → `vistas_360.py` → `vistas.json`; photos embedded as the original JPEGs (q92): the hub's `documentos` bucket
   has no per-file limit since 2026-12-10 (WebP via `para_webp.py` / `--webp` only as an option).
+
+### Lessons from the user's test of the maquette page (2026-12-11) [REC]
+Source: user's two screenshots (T1, T2) and verdict (registo 2026-12-11); diagnosis confirmed by listing the scene objects.
+- **Never let one name prefix mean two things**: in the room scenes (`cenas_mq.py`) `contexto_` named both the neighbouring-room
+  stand-ins (`contexto_anexo_*`, light boxes) and real built-ins (kitchen `contexto_bancada_*`, `_col_forno`, `_col_frigorifico`,
+  `_ilha*`, `_lava_*`, `_suspenso*`; window frames `contexto_parede_*_caixilho_*`; door leaves/handles `_folha`, `_puxador`).
+  The maquette assembly (`maquete_blender.py`) deleted every `contexto*` → kitchens, doors and window frames missing in T1/T2.
+  Separate the names (e.g. `vizinho_*` vs built-ins) and make the assembly count what it removes.
+- **Outer corners**: the room scenes' walls are single planes; thickening each outwards on its own leaves the corners open.
+  Use the plan's wall boxes (with corners) for the maquette shell.
+- **T3 was fine because it is one whole-apartment scene** (`apartamento_real.py`): assembling per-room scenes loses things; its
+  look is the reference to keep.
+- **Check piece by piece**: checking circles, labels and floating lights is not enough; put each view next to the approved interior
+  renders and tick off walls, corners, doors, windows, kitchen, furniture (this is what §7 / the checklist addition above already
+  asked for). Check the object count per room before and after assembly.
+- **Do not replace the interactive 3D with fixed renders** (client-page standard: one interactive 3D with the 360° inside it): the
+  user wants to enter the house and move freely, not only from a top view or the 360° photos. The 3D must come back at render
+  quality (see the quality bar above); the maquette stays as a view.
+- **Process**: at the end of this project, define with the user a path and an order of steps for these pages (open item).
 
 ## 12. Target UI of the 3D visit and surroundings for single houses (user 2026-12-11) [REC]
 Source: two reels the user sent (verbatim in `registo-conversas-2026-4.md`, 2026-12-11; the videos stay on the PC).

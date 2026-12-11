@@ -132,8 +132,17 @@ async function iniciar(L) {
   const ctl = new L.OrbitControls(cam, R.domElement);
   ctl.enableDamping = true;
   const hemi = new THREE.HemisphereLight(0xf2f5f8, 0xb7b09f, 1.6); cena.add(hemi);
+  // Blender's «AgX - Medium High Contrast» look (the T1/T2 scenes, their photos and maquettes): AgX with the log-encoded
+  // value pushed 1,2× away from mid grey before the curve; three has AgX only without looks (2026-12-11)
+  THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace(
+    'vec3 CustomToneMapping( vec3 color ) { return color; }',
+    THREE.ShaderChunk.tonemapping_pars_fragment.match(/vec3 AgXToneMapping\( vec3 color \) \{[\s\S]*?\n\}/)[0]
+      .replace('AgXToneMapping', 'CustomToneMapping')
+      .replace('color = clamp( color, 0.0, 1.0 );\n\tcolor = agxDefaultContrastApprox',
+        'color = clamp( ( color - 0.60606 ) * 1.2 + 0.60606, 0.0, 1.0 );\n\tcolor = agxDefaultContrastApprox'));
   function luzInterior(on, em360 = false, A = null) {   // the real interiors: filmic tone mapping, softer sky, sun through the cut
-    R.toneMapping = on ? THREE.AgXToneMapping : THREE.NoToneMapping;
+    const look = on && A && A.lookLuz ? A.lookLuz[A.var] : '';
+    R.toneMapping = !on ? THREE.NoToneMapping : /Medium High Contrast/.test(look || '') ? THREE.CustomToneMapping : THREE.AgXToneMapping;
     R.toneMappingExposure = on ? (em360 ? 1.05 : 0.85) : 1;
     hemi.intensity = on ? (em360 ? 0.9 : 1.1) : 1.6;
     sol.intensity = on ? 2.6 : 2.0;
@@ -319,17 +328,42 @@ async function iniciar(L) {
       const L = V.luz && V.luz[id], elLm = document.getElementById('lm_' + id);
       if (L && elLm) {                            // the Cycles light baked on UV 2: colour x light x K, as in the photos
         const bin = Uint8Array.from(atob(elLm.textContent.trim()), (c) => c.charCodeAt(0));
-        const t = new THREE.Texture(await createImageBitmap(new Blob([bin], { type: 'image/jpeg' })));
+        // the whole apartment's light is one 8192 map (2026-12-11): phones and small cards get it at 4096
+        const pequeno = R.capabilities.maxTextureSize < 8192 || (navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) < 900);
+        const t = new THREE.Texture(await createImageBitmap(new Blob([bin], { type: 'image/jpeg' }),
+          pequeno ? { resizeWidth: 4096, resizeHeight: 4096, resizeQuality: 'high' } : {}));
         t.flipY = false; t.channel = 1; t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true;
         (A.expLuz = A.expLuz || {})[A.var] = L.exp;
+        (A.lookLuz = A.lookLuz || {})[A.var] = L.look || '';
+        const metais = [];
         gl.scene.traverse((o) => {
           if (!o.isMesh || !o.geometry.attributes.uv1) return;
           const um = (m) => {
+            if ((m.name || '').startsWith('maquete_')) {   // the plan's wall boxes (maquete_blender.py --montar): their tops
+              // and outer faces see only the ceilings and a black sky in the bake — drawn white and lit live, as the maquette
+              const w = new THREE.MeshStandardMaterial({ color: 0xe4dfd7, roughness: 0.92, name: m.name, envMapIntensity: 0.55 * Math.pow(2, -L.exp) });
+              w.userData.paredeViva = true; return w;
+            }
+            if (/papel_arroz|abajur|difusor|opalin|cupula|lanterna/i.test(m.name || '')) {   // lamp shades: lit from inside, they
+              // glow in the photos; baked as opaque they came out striped black (user 2026-12-11: «o candeeiro … não está clean»)
+              const g = new THREE.MeshBasicMaterial({ map: m.map, color: new THREE.Color(1.0, 0.86, 0.68).multiplyScalar(1.6 * Math.pow(2, -L.exp)),
+                side: THREE.DoubleSide, name: m.name });
+              g.userData.cozida = true; return g;
+            }
+            if (/ramo|folha_oliveira|erva|alecrim|leaves|plant_0|filamento|junco|pampa|eucalipto/i.test(m.name || '')) {
+              // branches, leaves, plants: too thin for the light map (their few texels bake black, the hall vase 2026-12-11):
+              // lit live by the room's own 360° photo instead
+              const f = new THREE.MeshStandardMaterial({ map: m.map, color: m.color.clone(), roughness: 0.85, side: THREE.DoubleSide,
+                alphaTest: m.alphaTest || (m.map && m.transparent ? 0.5 : 0), name: m.name });
+              f.userData.cozida = true; metais.push(f); f.userData.fino = true; return f;
+            }
             const brilho = m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) * (m.emissiveIntensity ?? 1) > 0.01;
             // glass, emitters and metals (mirrors, brass, chrome) keep their real material: a metal has no diffuse
             // light, so colour x baked light reads black (the bathroom mirrors and taps, 2026-12-09)
             if (m.transmission > 0 || (m.transparent && m.opacity < 0.99) || brilho || (m.metalness ?? 0) > 0.5) {
-              m.envMapIntensity = 0.55 * Math.pow(2, -L.exp); return m;
+              m.envMapIntensity = 0.55 * Math.pow(2, -L.exp);
+              if ((m.metalness ?? 0) > 0.5) metais.push(m);   // reflect the apartment's own room (its 360° photo)
+              return m;
             }
             const n = new THREE.MeshBasicMaterial({ map: m.map, color: m.color.clone(), lightMap: t, lightMapIntensity: Math.PI * L.K,
               side: m.side, alphaTest: m.alphaTest, transparent: m.transparent, opacity: m.opacity, name: m.name });
@@ -338,6 +372,13 @@ async function iniciar(L) {
           };
           o.material = Array.isArray(o.material) ? o.material.map(um) : um(o.material);
         });
+        const sala = V.divisoes.find((d) => d.pano && /sala/.test(d.id)) || V.divisoes.find((d) => d.pano);
+        const foto = metais.length && sala ? await texturaPano(A.var + '_' + sala.id, sala.pano) : null;
+        if (foto) {                               // taps, mirrors, brass: the real room in them, not a generic studio
+          const eq = foto.clone(); eq.mapping = THREE.EquirectangularReflectionMapping; eq.needsUpdate = true;
+          const env = pmrem.fromEquirectangular(eq).texture;
+          for (const m of metais) { m.envMap = env; m.envMapIntensity = (m.userData.fino ? 1.6 : 0.85) * Math.pow(2, -L.exp); m.needsUpdate = true; }
+        }
       }
       r.add(gl.scene);
     }
@@ -416,7 +457,8 @@ async function iniciar(L) {
   palco.querySelectorAll('img')[1].remove();
   const urlsMq = {};
   let mq = null;                                  // { A, M, urls, k, z, ox, oy }
-  const temMq = (A) => !!(A && A.variantes[A.var].maquete);
+  const temMq = (A) => !!(A && A.variantes[A.var].maquete && A.vista !== '3d');
+  const tem3d = (A) => { const V = A && A.variantes[A.var]; return !!(V && V.glb && V.glb.length); };
   function urlsDe(A) {
     const M = A.variantes[A.var].maquete;
     return (urlsMq[A.var] ||= Array.from({ length: M.frames }, (_, i) => {
@@ -547,9 +589,9 @@ async function iniciar(L) {
     const real = V.glb && V.glb.length;
     $('#info').innerHTML = `<strong>${A.nome} · ${A.pisoNome} · fachada ${A.fachada}</strong><br>${A.estilo}` +
       ` · ≈ ${area.toFixed(0).replace('.', ',')} m² em ${V.divisoes.length} divisões (pelas plantas)<br>` +
-      (V.maquete ? 'Maquete e fotografias 360° renderizadas, com as peças e os acabamentos propostos.'
+      (temMq(A) ? 'Maquete e fotografias 360° renderizadas, com as peças e os acabamentos propostos.'
         : real && V.luz && Object.keys(V.luz).length
-        ? 'Os interiores dos renders (peças e acabamentos) com a luz calculada como nas imagens 360°.'
+        ? 'O apartamento em 3D, com as peças, os acabamentos e a luz calculada como nas fotografias 360°: entre e ande à vontade.'
         : real ? 'Teste de navegação: os interiores dos renders (peças e acabamentos), com luz simplificada; na versão final a luz é calculada como nas imagens.'
         : 'Teste de navegação: modelo cinzento, móveis em caixas (esta variante ainda não tem o interior exportado).');
   }
@@ -595,6 +637,7 @@ async function iniciar(L) {
     mostrarApt(M ? null : A); mostrarArvores(false); isolar(1, vindo360 ? 10 : 900);
     chao(A); sombra.visible = contacto.visible = !M;
     for (const g of Object.values(A.grupos)) g.userData.marcas.forEach((m) => (m.visible = true));
+    marcasPorCima(true); anel.visible = false;
     tetosDe(A).forEach((t) => (t.visible = false));
     cortar(A.U0 + A.H + 0.12, vindo360 ? 10 : 1000);
     luzSol(mundo(A, A.centro[0], 0, A.centro[1]), A.extensao * 0.75 + 4, 80); ambiente.intensity = 0; cena.environment = envInterior; luzInterior(!!A.reais[A.var], false, A);
@@ -604,9 +647,14 @@ async function iniciar(L) {
     if (!manterPose) { const p = poseApt(A); voar(p.pos, p.alvo, 45, vindo360 ? 10 : 1300, M && !vindo360 ? () => abrirMaquete(A) : null); }
     trilho([['Prédio', irPredio], [A.nome]]); info(A);
     $('#dica').textContent = M ? 'Arraste para rodar a maquete · toque num círculo ou num nome para a fotografia 360°'
+      : A.reais[A.var] ? 'Toque no chão para entrar e andar · arraste para rodar · toque num círculo para a fotografia 360°'
       : 'Toque numa divisão (ou num círculo no chão) para a vista 360° · arraste para rodar';
     $('#botoes').textContent = '';
     botao('← Prédio', irPredio, { classe: 'voltar' });
+    if (A.variantes[A.var].maquete && tem3d(A)) {   // the rendered maquette and the 3D you can walk through (2026-12-11)
+      botao('Maquete', () => { if (A.vista === '3d') { A.vista = 'maquete'; irApt(A.id); } }, { on: M, classe: 'modo' });
+      botao('3D · entrar', () => { if (A.vista !== '3d') { A.vista = '3d'; irApt(A.id); } }, { on: !M, classe: 'modo' });
+    }
     if (M) { botao('◀', () => mq && quadroMq(mq.k + 1), { classe: 'passo' }); botao('▶', () => mq && quadroMq(mq.k - 1), { classe: 'passo' }); }
     if (Object.keys(A.variantes).length > 1) {
       for (const [k, V] of Object.entries(A.variantes)) botao(V.nome, () => { tetosDe(A).forEach((t) => (t.visible = false)); A.var = k; irApt(A.id, true); }, { on: k === A.var });
@@ -620,7 +668,7 @@ async function iniciar(L) {
   function ir360(idDiv) {
     const A = atual, V = A.variantes[A.var], g = A.grupos[A.var];
     const d = V.divisoes.find((x) => x.id === idDiv);
-    const primeira = estado !== '360', M = V.maquete;
+    const primeira = estado !== '360' && estado !== 'andar', M = temMq(A);
     estado = '360'; divAtual = d;
     if (M) { fecharMaquete(); mostrarApt(null); }
     laje.visible = false; isolar(1, 10); sombra.visible = contacto.visible = false;
@@ -632,6 +680,7 @@ async function iniciar(L) {
     ctl.minDistance = 0; ctl.maxDistance = Infinity;
     if (!primeira) semPano();
     voar(olho.clone().addScaledVector(dir, -0.01), olho, 72, M ? 10 : primeira ? 1200 : 700, () => { modo360(); mostrarPano(A, d, olho, dir); });
+    marcasPorCima(true);
     trilho([['Prédio', irPredio], [A.nome, () => irApt(A.id)], [d.nome + ' (360°)']]); info(A);
     $('#dica').textContent = d.pano ? 'Fotografia 360° · arraste para olhar à volta · toque num nome ou escolha outra divisão em baixo'
       : 'Arraste para olhar à volta · toque num círculo no chão para mudar de divisão';
@@ -650,6 +699,90 @@ async function iniciar(L) {
     }
   }
 
+  // ---- walking through the 3D (user 2026-12-11: «entrar na casa e mexer sem ser pelas vistas 360º») ----
+  function marcasPorCima(on) {                    // the floor circles: over everything from above, hidden by walls inside
+    if (!atual) return;
+    atual.grupos[atual.var].userData.marcas.forEach((mk) => mk.traverse((o) => { if (o.material) { o.material.depthTest = !on; o.material.needsUpdate = true; } }));
+  }
+  function chaoEm(e) {                            // the floor point under the pointer (the real interior), or null
+    const A = atual, r = A && A.reais[A.var];
+    if (!r || !r.visible) return null;
+    const b = R.domElement.getBoundingClientRect();
+    rato.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1);
+    ray.setFromCamera(rato, cam);
+    const h = ray.intersectObject(r, true).find((x) => x.object.visible && !esfera.visible);
+    if (!h || !h.face) return null;
+    const n = h.face.normal.clone().transformDirection(h.object.matrixWorld);
+    return n.y > 0.8 && h.point.y < A.U0 + 0.25 ? h.point : null;
+  }
+  function olharHorizontal() {
+    const d = new V3(); cam.getWorldDirection(d); d.y = 0;
+    return d.lengthSq() < 1e-6 ? new V3(1, 0, 0) : d.normalize();
+  }
+  function andar(p, ms) {
+    const A = atual, d = olharHorizontal(), primeira = estado !== 'andar';
+    const olho = new V3(p.x, A.U0 + D.olho, p.z);
+    semPano(); fecharMaquete();
+    estado = 'andar'; divAtual = null;
+    laje.visible = false; isolar(1, 10); sombra.visible = contacto.visible = false;
+    ambiente.intensity = 0.35; luzInterior(true, true, A);
+    tetosDe(A).forEach((t) => (t.visible = true));
+    A.grupos[A.var].userData.marcas.forEach((m) => (m.visible = true)); marcasPorCima(false);
+    ctl.minDistance = 0; ctl.maxDistance = Infinity;
+    const dist = cam.position.distanceTo(olho);
+    voar(olho.clone().addScaledVector(d, -0.01), olho, primeira ? 70 : cam.fov, ms ?? (primeira ? 1300 : Math.min(900, 250 + dist * 220)), () => modo360());
+    if (!primeira) return;
+    trilho([['Prédio', irPredio], [A.nome, () => irApt(A.id)], ['Dentro do 3D']]); info(A);
+    $('#dica').textContent = 'Toque no chão para andar · arraste para olhar à volta · setas ou W A S D · toque num círculo para a fotografia 360°';
+    $('#botoes').textContent = '';
+    botao('← Vista de cima', () => irApt(A.id), { classe: 'voltar' });
+    if (A.variantes[A.var].maquete) botao('Maquete', () => { A.vista = 'maquete'; irApt(A.id); }, { classe: 'modo' });
+    for (const x of A.variantes[A.var].divisoes) botao(x.nome + ' 360°', () => ir360(x.id));
+    limparPinos();
+  }
+  function passo(frente, lado = 0) {              // keys: a step, stopped 35 cm before a wall or a piece
+    if (estado !== 'andar' || anim) return;
+    const A = atual, r = A.reais[A.var], f = olharHorizontal(), d = f.clone().multiplyScalar(frente);
+    d.add(new V3(-f.z, 0, f.x).multiplyScalar(lado));
+    const L = d.length(); if (!L) return;
+    d.normalize();
+    const olho = ctl.target.clone();
+    let livre = L;
+    for (const h of [0.35, 1.0]) {
+      ray.set(new V3(olho.x, A.U0 + h, olho.z), d); ray.far = L + 0.35;
+      const x = ray.intersectObject(r, true).find((y) => y.object.visible);
+      if (x) livre = Math.min(livre, x.distance - 0.35);
+    }
+    ray.far = Infinity;
+    if (livre < 0.05) return;
+    andar(olho.addScaledVector(d, livre), 260);
+  }
+  addEventListener('keydown', (e) => {
+    if (estado !== 'andar') return;
+    const k = e.key.toLowerCase();
+    if (k === 'w' || k === 'arrowup') passo(0.6);
+    else if (k === 's' || k === 'arrowdown') passo(-0.6);
+    else if (k === 'a') passo(0, -0.5);
+    else if (k === 'd') passo(0, 0.5);
+    else if (k === 'arrowleft' || k === 'arrowright') {           // turn 20°
+      const a = (k === 'arrowleft' ? 1 : -1) * 20 * RAD, o = ctl.target, c = cam.position.clone().sub(o);
+      c.applyAxisAngle(new V3(0, 1, 0), a); cam.position.copy(o).add(c); ctl.update();
+    } else return;
+    e.preventDefault();
+  });
+  const anel = new THREE.Mesh(new THREE.RingGeometry(0.17, 0.22, 48).rotateX(-Math.PI / 2),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false, toneMapped: false }));
+  anel.visible = false; anel.renderOrder = 5; cena.add(anel);
+  let ultMov = 0;
+  R.domElement.addEventListener('pointermove', (e) => {    // where a tap would take you (mouse only)
+    if (e.pointerType !== 'mouse' || performance.now() - ultMov < 50) return;
+    ultMov = performance.now();
+    const ok = (estado === 'andar' || (estado === 'apt' && atual && !temMq(atual))) && !anim && !e.buttons;
+    const p = ok ? chaoEm(e) : null;
+    anel.visible = !!p;
+    if (p) anel.position.set(p.x, p.y + 0.012, p.z);
+  });
+
   // ---- taps: an apartment's volume, a 360° mark ----
   const ray = new THREE.Raycaster(), rato = new THREE.Vector2();
   let baixo = null;
@@ -665,11 +798,15 @@ async function iniciar(L) {
     } else {
       const g = atual.grupos[atual.var];
       const h = ray.intersectObjects(g.userData.marcas.filter((m) => m.visible), true)[0];
-      if (h) ir360(h.object.userData.divisao);
+      if (h) { anel.visible = false; ir360(h.object.userData.divisao); return; }
+      if (estado === 'andar' || (estado === 'apt' && !temMq(atual))) {
+        const p = chaoEm(e);
+        if (p) { anel.visible = false; andar(p); }
+      }
     }
   });
   R.domElement.addEventListener('wheel', (e) => {     // the 360° view: the wheel zooms by the lens
-    if (estado !== '360') return;
+    if (estado !== '360' && estado !== 'andar') return;
     cam.fov = Math.max(35, Math.min(90, cam.fov + Math.sign(e.deltaY) * 4)); cam.updateProjectionMatrix();
   }, { passive: true });
 
@@ -736,7 +873,7 @@ async function iniciar(L) {
       }
     }
   });
-  window.__nav = { irPredio, irApt, ir360, D, cam, ctl, APT, mq: () => mq, pinos: () => pinos };
+  window.__nav = { irPredio, irApt, ir360, andar, passo, D, cam, ctl, APT, mq: () => mq, pinos: () => pinos, estado: () => estado };
   window.__pronto = true;
 }
 try { await iniciar(await modulos()); } catch (e) { console.error(e); $('#carregar').textContent = 'Este browser não consegue abrir o modelo 3D.'; }
