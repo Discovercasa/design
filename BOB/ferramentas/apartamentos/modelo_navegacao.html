@@ -346,7 +346,8 @@ async function iniciar(L) {
             }
             if (/papel_arroz|abajur|difusor|opalin|cupula|lanterna/i.test(m.name || '')) {   // lamp shades: lit from inside, they
               // glow in the photos; baked as opaque they came out striped black (user 2026-12-11: «o candeeiro … não está clean»)
-              const g = new THREE.MeshBasicMaterial({ map: m.map, color: new THREE.Color(1.0, 0.86, 0.68).multiplyScalar(1.6 * Math.pow(2, -L.exp)),
+              // the rice paper's map carries its wire ribs: drawn glowing they read as black scratches (T1 hall, 2026-12-11)
+              const g = new THREE.MeshBasicMaterial({ map: /papel_arroz|lanterna/i.test(m.name || '') ? null : m.map, color: new THREE.Color(1.0, 0.86, 0.68).multiplyScalar(1.6 * Math.pow(2, -L.exp)),
                 side: THREE.DoubleSide, name: m.name });
               g.userData.cozida = true; return g;
             }
