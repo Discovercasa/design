@@ -44,6 +44,7 @@ TRIS = int(opc("--tris", 3000))
 TRI_M2 = float(opc("--tris-m2", 900))           # triangle budget per m² of a piece's surface (150 … TRIS)
 FORA = ("contexto_anexo", "_exterior", "contexto_exterior", "chao_rua", "fachada_")
 LUZ = "--luz" in ARGV
+CLAMP_CENA = bpy.context.scene.cycles.sample_clamp_indirect     # as the scene was saved, before anything here
 AMOSTRAS_LUZ = int(opc("--amostras-luz", 160))
 TEX_MAX = int(opc("--tex-max", 512))
 ATLAS_MAX = int(opc("--atlas-max", 2048))
@@ -112,6 +113,27 @@ if LUZ:      # the light bake needs the lights and the context (backdrops, annex
             o["_contexto"] = 1
 for o in deitar:
     bpy.data.objects.remove(o, do_unlink=True)
+virar = 0             # ceilings face down and floors up: the bake gathers light on the side the normal points to, the
+for o in objs:        # render shades either side. The T3 ceilings (one face each, normal up) baked the sky above them and
+    nome = o.name.lower()    # came out blown white (2026-12-11)
+    sinal = -1 if nome.startswith(("teto", "tecto")) else 1 if nome.startswith(("chao", "pavimento", "piso")) else 0
+    if not sinal or o.type != "MESH" or o.dimensions.z > 0.02:      # a plane only: a slab's top faces up rightly
+        continue
+    rot = o.matrix_world.to_3x3()
+    maus = [f.index for f in o.data.polygons if (rot @ f.normal).z * sinal < -0.5]
+    if not maus:
+        continue
+    if o.data.users > 1:
+        o.data = o.data.copy()
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    bm.faces.ensure_lookup_table()
+    bmesh.ops.reverse_faces(bm, faces=[bm.faces[i] for i in maus], flip_multires=True)
+    bm.to_mesh(o.data)
+    bm.free()
+    virar += len(maus)
+if virar:
+    log("tetos / pavimentos virados para dentro da casa:", virar, "faces")
 for o in objs:                                   # subdivision as the renders but capped: the decimation follows
     for m in o.modifiers:
         if m.type == "SUBSURF":
@@ -567,7 +589,9 @@ def cozer_luz(obs):
     CENA.render.engine = "CYCLES"
     CENA.cycles.samples = AMOSTRAS_LUZ
     CENA.cycles.use_denoising = False
-    CENA.cycles.sample_clamp_indirect = 1.0      # light through the glass made bright specks
+    # the scene's own clamp, as its 360° photos: 1.0 cut the light a lamp throws off the inside of its shade (T3 lit by
+    # lamps at dusk came out black, 2026-12-11); OIDN takes the specks the glass makes. 0 (no clamp) -> 10
+    CENA.cycles.sample_clamp_indirect = float(opc("--clamp-luz", 0)) or CLAMP_CENA or 10.0
     CENA.cycles.max_bounces = 6
     t0 = time.time()
     ativo(obs)
@@ -645,5 +669,8 @@ bpy.ops.export_scene.gltf(filepath=SAIDA, export_format="GLB", use_selection=Tru
                           export_image_quality=QUALIDADE, export_tangents=False, export_extras=False,
                           export_draco_mesh_compression_enable="--sem-draco" not in ARGV,
                           export_draco_mesh_compression_level=6, export_draco_position_quantization=14,
-                          export_draco_normal_quantization=10, export_draco_texcoord_quantization=12)
+                          # UVs at 16 bits: 12 snapped every UV to a 2-texel grid on the 8192 light map, so every thin piece
+                          # (bevels, desk and chair edges, frames) slid off its island onto the black gaps — black lines all
+                          # over (user 2026-12-14: «na secretária continua com linhas pretas»)
+                          export_draco_normal_quantization=10, export_draco_texcoord_quantization=16)
 log("GLB", SAIDA, f"{os.path.getsize(SAIDA) / 2**20:.1f} MiB", f"{sum(tris(o) for o in final)} triângulos")

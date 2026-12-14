@@ -894,3 +894,7 @@ he answers (`metodo-construtivo.md`). Condensed 2026-10-28 (history in git).
   through a wall, black shower base) was invisible in the room photos and found only by walking the whole 3D. Better: a render
   or upload does not go ahead while a gate is not 0, and the web camera is put at each approved photo's camera for a side-by-side
   check. Status: **in use** (Senhora da Hora).
+- **2026-12-11** — Check every apartment's 3D against its own 360° photos from the same point (the page's `ir360(id)`, then walk
+  from there: same eye, same direction), not only against older stills. Why: it found the T3 bake's two faults (indirect light
+  clamped at 1.0, ceilings facing up) and the T1/T2 3Ds 13–37 levels darker than their photos, and works for any apartment whatever its scene history. Better: make it a
+  gate before every send — one pair of screenshots per room. Status: **in use** (Senhora da Hora).

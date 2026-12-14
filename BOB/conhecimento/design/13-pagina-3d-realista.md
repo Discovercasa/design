@@ -184,6 +184,25 @@ Source: user's two screenshots (T1, T2) and verdict (registo 2026-12-11); diagno
     shower screen was a white panel. The page now draws any `vidro` not marked satin as clear glass.
   - *Each reflection shows its own room*: one 360° photo for every mirror put the living room's TV in the bathroom mirror; each
     reflecting piece now takes the 360° of the room it stands in.
+  - *Bake with the scene's own clamp*: the light bake clamped indirect samples at 1.0, the 360° photos at 10. A room lit by
+    lamps at dusk (T3) gets most of its light bounced off the inside of the shades — strong single samples — so the clamp
+    cut it: furniture and floors black (median 0 of 255 in the lightmap). The exporter now uses the scene's clamp. It also
+    darkened the daylight rooms (T1/T2 3D 13–37 levels below their 360°s). A first guess (lamps shut inside their fittings,
+    let light through them) made T3 too bright and was dropped: the downlights sit 7 mm below their lens, the shades are open.
+  - *A ceiling's face must point into the room*: the bake gathers light on the side the normal points to; the render shades
+    either side, so a wrong normal never shows in the photos. The T3 ceilings (one face each, normal up) baked the sky above
+    them: blown white. The exporter turns flat ceilings down and flat floors up before the bake.
+  - *Compression must keep the light map's precision*: Draco quantised the UVs to 12 bits — a 2-texel grid on the 8192 light
+    map — so every thin piece (bevels, desk and chair edges, frames, legs) slid off its island onto the black gaps between
+    islands: black lines everywhere, zebra patches on sofas and chairs (user 2026-12-14). UVs now at 16 bits (1/8 texel).
+    Test: sample the light map at each triangle's UV centre in the page — a large share of zeros on lit pieces means the UVs
+    moved, not the light.
+  - *The plan's wall boxes stand behind each room's own wall*, so their sides bake black too: seen from above, a black line
+    along every wall top. The page draws them (`parede_plano`) white and lit live, like their tops.
+  - Check: compare each room's 3D with its own 360° from the same point (`ir360`, then walk) — mean brightness and the
+    ceiling — before sending.
+  - *Paper lanterns*: their map carries the wire ribs; drawn glowing they read as black scratches → glow without the map.
+  - *Sheer curtains*: lit live they read grey; in the photos they glow with the daylight → drawn as backlit cloth.
   - *An approved photo can be older than the scene* (the T1 hall render 12-08, the scene changed 12-10, a different vase): compare
     with the latest photos (the 360°) when the dates differ.
 

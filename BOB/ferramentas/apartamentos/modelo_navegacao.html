@@ -339,8 +339,10 @@ async function iniciar(L) {
         gl.scene.traverse((o) => {
           if (!o.isMesh || !o.geometry.attributes.uv1) return;
           const um = (m) => {
-            if ((m.name || '').startsWith('maquete_')) {   // the plan's wall boxes (maquete_blender.py --montar): their tops
-              // and outer faces see only the ceilings and a black sky in the bake — drawn white and lit live, as the maquette
+            if ((m.name || '').startsWith('maquete_') || m.name === 'parede_plano') {   // the plan's wall boxes (maquete_blender.py
+              // --montar): their tops and outer faces see only the ceilings and a black sky in the bake, and their sides stand
+              // behind each room's own wall, so they bake black too and showed as a black line along every wall top seen from
+              // above (user 2026-12-14: «ainda estão com linhas pretas») — drawn white and lit live, as the maquette
               const w = new THREE.MeshStandardMaterial({ color: 0xe4dfd7, roughness: 0.92, name: m.name, envMapIntensity: 0.55 * Math.pow(2, -L.exp) });
               w.userData.paredeViva = true; return w;
             }

@@ -207,3 +207,37 @@ filed. Oldest first. Kept by the agent `guardiao-detalhes`. Grep all logs for th
   eye height) and the circles of each room open that room's 360° photo; the maquette is one extra view.
 - Filed in: confirms the client-page standard already recorded (`conhecimento/design/13-pagina-3d-realista.md` §12 decision; memory
   «Página de cliente: padrão»); `Apartamentos Senhora da Hora/docs/estado.md` → «Fixes after the verdict» (page structure line).
+
+### 2026-12-14 — «podes usar o PC de casa, qual é o status?» / «status?» [Apartamentos Senhora da Hora · hub task 187]
+> podes usar o PC de casa, qual é o status?
+
+> status?
+- Context: the T3 web 3D was being fixed. Taken as leave to run the final exports on the home PC (render station). Answered with
+  the status: T1/T2 fixed but darker than their 360°s, T3 furniture black from the bake's clamp, home PC free.
+- Filed in: no new fact (the station use was already agreed, `conhecimento/posto-render.md`).
+
+### 2026-12-14 — «o T3 está com péssimo aspeto ainda» [Apartamentos Senhora da Hora · hub task 187]
+> o T3 está com péssimo aspeto ainda
+- Context: the page then held a quick low-sample T3 test (grain, smears, white ceiling). Two causes found: the light bake clamped
+  indirect samples at 1.0 (the scene's 360°s use 10) and the T3 ceilings face up, so the bake took the sky above them. Both fixed
+  in `exportar_web.py`; the three 3Ds re-exported on the home PC; nothing is sent before each room matches its 360°.
+- Filed in: `conhecimento/design/13-pagina-3d-realista.md` §11 (two lessons and the check), `conhecimento/insights.md`.
+
+### 2026-12-14 — «já corrigiste no T2 o vaso que estava dentro das paredes num quarto ?» [Apartamentos Senhora da Hora · hub task 187]
+> já corrigiste no T2 o vaso que estava dentro das paredes num quarto ?
+- Context: the T2 bedroom plant whose leaves went 37 cm through the wall into the next bedroom (fixed in assembly, 2026-12-11:
+  `maquete_blender.py` keeps plants inside their room). Checked in the T2 web 3D now on the page: every vertex of every plant and
+  vase lies inside its own room (q1 plant: q1 only; none in a wall or another room); top-view picture sent. The T2 re-export now
+  running uses the same assembled scene, so the fix stays.
+- Filed in: no new fact (lesson already in `conhecimento/design/13-pagina-3d-realista.md` §11).
+
+### 2026-12-14 — «as imagens que mandaste ainda estão com linhas pretas» / «e não só nessa zona que deste zoom, por exemplo na secretária continua com linhas pretas» [Apartamentos Senhora da Hora · hub task 187]
+> as imagens que mandaste ainda estão com linhas pretas
+
+> e não só nessa zona que deste zoom, por exemplo na secretária continua com linhas pretas
+- Context: the T2 top-view picture (bedroom plant). Two causes found: (1) the plan wall boxes' sides (`parede_plano`) stand behind
+  each room's wall and bake black — a black line along every wall top seen from above; the page now draws them white and lit live;
+  (2) the general one: Draco quantised the UVs to 12 bits, a 2-texel grid on the 8192 light map, so thin pieces (desk and chair
+  edges, bevels, legs, frames) sampled the black gaps between islands — the black lines and the zebra patches on the T3 sofa and
+  chairs. UVs now at 16 bits; the three 3Ds re-exported on the home PC.
+- Filed in: `conhecimento/design/13-pagina-3d-realista.md` §11 (two lessons); `exportar_web.py`, `modelo_navegacao.html`.
