@@ -294,6 +294,15 @@ Measured with the page's own pixels (`__nav.R`, mean sRGB of matching regions, p
   smooth reddish walnut. Fix: before the join each piece's own coordinates go with its vertices (`dc_obj`, `dc_gen`
   attributes) and the materials read them back (`coords_proprias`). Check for every new scene: a Cycles render of one
   procedural piece next to the page's atlas from the same eye.
+- **T2/T1 photos come from other scenes than their 3D.** `fotos_360.py` renders the T2 and T1 360°s in the library's room
+  scenes (`mq_q1.blend`, `t1_sala.blend`…), each lit on its own; `exportar_web.py` bakes the whole apartment's scene. The T3
+  (photos and bake from one scene) matched room by room; the T2 bedroom 1 read −20 levels on walls, ceiling and bed
+  alike (its room scene had twice the light) and the hall −10. Fix on the page: a 3D-only exposure step per room
+  (`pagina_navegacao.py` `AJUSTE_3D`, measured: bedroom 1 +1 EV → 230/227/235 vs 229/227/233; hall +0,3). The balcony is not
+  an exposure matter: its photo has the site around it (neighbours' shade, the site model's own facade), the bake does
+  not. Better for a new project: render the 360°s and bake the 3D from the same scene.
+- **Daylight voile is drawn in the photos' white** (#f6f3ee, opacity 0,9): since the procedural voile is baked into the
+  colour atlas, the old «map × 1,12» drew the T2 curtains as grey sheets (185–193 vs the photos' 243–253).
 
 ## 12. Target UI of the 3D visit and surroundings for single houses (user 2026-12-11) [REC]
 Source: two reels the user sent (verbatim in `registo-conversas-2026-4.md`, 2026-12-11; the videos stay on the PC).

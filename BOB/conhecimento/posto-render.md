@@ -32,6 +32,10 @@ cache and projects on D:). Repo at `D:\AI Super\projects\Discovercasa VR-AR`. OD
 by Open Design Alliance) installed 2026-11-18 at the user's request («instala mas na pasta onde estamos a trabalhar e
 usamos o DISCO D») in `<repo>\ferramentas-externas\ODAFileConverter\` (git-ignored). Rule on this PC: tools, Unreal
 projects and caches go on D:.
+**Blender's temp files go on D: too** (2026-12-15): Cycles writes the tiles of a big bake to `%TEMP%` (several GB for an
+8192 light map); with C: at 7 GB free the T3 final failed «Failed OpenEXR write» and baked a NaN light map (K nan, the
+log otherwise looked fine). The batch files now `set TEMP=D:\BOB-posto\tmp` and `TMP` before starting the runner
+(Blender takes its temp folder from them). After a run, check the log for `ERROR` and `K nan`, not only `FEITO`.
 
 **Disk budget.** Client pages: tools ~2 GB; per house the drawings, the open data (OSM ~25 MB, terrain ~10 MB), the
 Blender scene and the renders/panoramas/page ~1–2 GB → 200 GB is plenty. Unreal 5: engine ~60 GB, each project

@@ -423,9 +423,11 @@ async function iniciar(L) {
               c.userData.cozida = true; return c;
             }
             if (cortina) {   // sheer curtains glow with the daylight behind them in
-              // the photos; lit live they read grey (T2 bedroom, 2026-12-11): drawn as lit cloth, not shaded
-              const c = new THREE.MeshBasicMaterial({ map: m.map, color: m.color.clone().multiplyScalar(1.12), transparent: true,
-                opacity: Math.max(m.opacity, 0.8), depthWrite: false, side: THREE.DoubleSide, toneMapped: false, name: m.name });
+              // the photos; lit live they read grey (T2 bedroom, 2026-12-11): drawn as lit cloth, not shaded — in the
+              // photos' own white (T2: 243–253): their map is now the baked colour atlas (the voile is procedural), which
+              // drew them as grey sheets, 185–193 (T2 final, 2026-12-15)
+              const c = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xf6f3ee), transparent: true,
+                opacity: Math.max(m.opacity, 0.9), depthWrite: false, side: THREE.DoubleSide, toneMapped: false, name: m.name });
               c.userData.cozida = true; return c;
             }
             if (/vidro|glass/i.test(m.name || '') && !/fosco|acetinad|satin|jato|opal/i.test(m.name || '') && !(m.transmission > 0)
@@ -597,7 +599,8 @@ async function iniciar(L) {
     // and the room's own exposure, as its photo (fotos_360.py EXPO_DIV: the T3 bathrooms, lamps only, −0,25 where the
     // daylight rooms have 2,8: at 2,8 they read washed white next to their photos, 2026-12-14)
     const base = A && A.expLuz ? A.expLuz[A.var] : undefined;
-    expAlvo = base === undefined ? undefined : d && d.exp !== undefined ? d.exp : base;
+    expAlvo = base === undefined ? undefined : (d && d.exp !== undefined ? d.exp : base) + ((d && d.exp3d) || 0);
+    // (exp3d: pagina_navegacao.py AJUSTE_3D, a room whose photo came from another scene than the 3D's bake)
     if (!d || janelaDe === A.var + '_' + d.id) return;
     janelaDe = A.var + '_' + d.id;
     brilhoEm(A, d, g);

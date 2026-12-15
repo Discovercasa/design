@@ -191,6 +191,12 @@ VISTAS = {}       # modelos/navegacao/360/vistas.json (fotos_360.py --vistas)
 WEBP = False      # --webp: the WebP copies of the 360° photos (para_webp.py) instead of the JPEGs
 COM_ATUAL = "--com-atual" in sys.argv     # show the T3 «Estado atual» (grey test model) again
 LEVE = False      # --leve: the 2048-wide copies of the 360° photos (a page small enough for a phone or an e-mail)
+# the 3D's own exposure step per room (EV, the 3D only; the photo's exposure stays as rendered): the T2 and T1 photos come
+# from the library's room scenes (fotos_360.py CENAS), each lit on its own, while the 3D bakes the whole apartment's scene,
+# so a room can read darker or lighter as a whole than its photo. Measured on the page, 3D vs photo from the same point
+# (T2 final 2026-12-15: bedroom 1 −20 levels on walls, ceiling and bed alike, hall −10). Bedroom 1 at +1 EV: walls 230 vs
+# 229, ceiling 227 vs 227, bed 235 vs 233 — its room scene simply had twice the light; hall at +0,3: walls 218 vs 218
+AJUSTE_3D = {("t2", "q1"): 1.0, ("t2", "hall"): 0.3}
 
 
 def main(proj, saida=None):
@@ -282,6 +288,8 @@ def main(proj, saida=None):
             for d in V["divisoes"]:
                 if (v, d["id"]) in f360.EXPO_DIV:
                     d["exp"] = f360.EXPO_DIV[(v, d["id"])]
+                if (v, d["id"]) in AJUSTE_3D:
+                    d["exp3d"] = AJUSTE_3D[(v, d["id"])]
             for d in V["divisoes"]:                  # the real 360° photo of the room (render_360.py), when made
                 f = proj / "modelos" / "navegacao" / "360" / f"{v}_{d['id']}.jpg"
                 if LEVE and f.with_name(f"{f.stem}_2048.jpg").exists():

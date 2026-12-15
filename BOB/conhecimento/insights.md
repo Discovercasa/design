@@ -1008,3 +1008,9 @@ he answers (`metodo-construtivo.md`). Condensed 2026-10-28 (history in git).
   this, not the texture resolution, is much of why the textures read «miseráveis» next to the 360°s. Better: whenever a
   tool joins, applies transforms or re-parents before a bake, check one object-mapped piece against Cycles first. Status:
   **in use** (T3/T2/T1 final exports relaunched 2026-12-15 18:48).
+- **2026-12-15** — **Bake the 3D in the scene the 360° photos were rendered in.** The T2/T1 photos come from per-room
+  library scenes, the 3D from the whole apartment's scene: the T2 bedroom 1 read a uniform 1 EV darker than its photo,
+  the hall 0,3 EV, the balcony lighter (its photo has the neighbours' shade). The T3, photos and bake from one scene,
+  matched room by room. Now corrected per room on the page (measured exposure steps). Better for every new project: one
+  scene for both, or re-render the photos from the bake scene. Status: **in use** (T2 steps; T1 to measure on its final).
+
