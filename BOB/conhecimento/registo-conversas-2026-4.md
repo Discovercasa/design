@@ -311,3 +311,36 @@ filed. Oldest first. Kept by the agent `guardiao-detalhes`. Grep all logs for th
 > d) peças 11x7,5 com orientação diferente de "face 7,5 em alçado".
 - Context: a Gerador de documentos run on the Vila Real ARQ.8 drawing (same house as the 2026-12-10 failure); the user circled missing / wrong areas in the plan read and interior modules longer than their walls, and dictated the five module corrections plus the pre-sheet check lists (a–d). (The message also carried a linked-sessions status block, dropped here.)
 - Filed in: `sistema-construtivo.md` → «Module size — length» (new sub-block «Gerador rules from 2026-12-14»: max 2,55, yellow site-built module, OSB grid, plates, studs, 11x7,5 orientation, checks; the old 3 m rule marked superseded for the Gerador); `discovercasa.md` → Gerador failure «Vila Real» (second round + plan-reading fixes); `insights.md` → 2026-12-14 entry. Open questions to the user: bottom plate across doors; 11x7,5 orientation in 7,5-thick interior walls.
+### 2026-12-14 — «porque é que isto está a acontecer com os renders? Porque é que na casa de ribamar tudo correu super bem…» [Apartamentos Senhora da Hora · hub task 187]
+> porque é que isto está a acontecer com os renders? Porque é que na casa de ribamar tudo correu super bem e agora estamos cheios de bugs e renders falhados?
+- Context: with a screenshot of the T3 kitchen web 3D (the 12-bit-UV export: black patches on the cabinets). Answered: the
+  360° renders are right; every fault is in turning the scenes into a walkable web 3D, with a new tool (`exportar_web.py`) on
+  much harder content than Ribamar (room scenes assembled afterwards, far more small pieces in one 8192 light map with
+  12-bit compression, a dusk scene lit by lamps on settings tuned for daylight, ceilings modelled facing up), and my own
+  process errors (no room-by-room check against the 360° before showing, one symptom at a time, a guess before measuring).
+- Filed in: `conhecimento/insights.md` 2026-12-14 (why Ribamar went well; the checks that become gates).
+
+### 2026-12-14 — «o importante é aprenderes com essas falhas e usares as estratégias mais adequadas para cada obra» [all projects]
+> ok o importante é aprenderes com essas falhas e usares as estratégias mais dequadas para cada obra
+- Context: reply to the explanation of why Ribamar went well and the apartments failed. A standing instruction: at the start
+  of each project choose the pipeline, settings and checks that fit that kind of scene, prove new tools on one room at final
+  settings, and run the gates before showing.
+- Filed in: `conhecimento/insights.md` 2026-12-14 (Ribamar vs apartments entry, status line); assistant memory.
+
+### 2026-12-14 — «estas texturas e aspeto estão miseráveis» [Senhora da Hora, T3 3D]
+> estas texturas e easpeto estão miseráveis, basta fazeres uma comparação visual entre as duas imagens
+- Context: two of my screenshots side by side — the T3 living room in the web 3D (quick test 2: light per vertex for whole
+  pieces, low-quality settings) and its 360° photo from the same point. Differences found when put side by side: walls
+  brown without the floor lamp's light (whole walls moved to per-vertex light), chairs deformed and the sheer curtain broken
+  into strips (the exporter cut every piece to 3000 triangles), streaks on the oval table (per-vertex light on a fan of thin
+  triangles), dark floor, noisy pendant, test-quality textures.
+- Lesson: compare each room's 3D with its 360° side by side, as pictures, before anything else — numbers alone (brightness)
+  hid all of this. Never cut furniture geometry now that there is no size limit.
+- Filed in: `conhecimento/design/13-pagina-3d-realista.md` §11 and `conhecimento/insights.md` (with the final fix).
+
+### 2026-12-15 — «continue where you left off» [Senhora da Hora, T3 3D]
+> continue where you left off
+- Context: the session resumed after the side-by-side check of the T3 rooms. Work done on it: the 3D now uses its photos'
+  white balance and exposures, window panes and frames fixed, two colour atlases, light map at 1024 samples, thin strips
+  to corner light (details in `conhecimento/design/13-pagina-3d-realista.md` §11, 2026-12-15).
+- Filed in: `conhecimento/insights.md` 2026-12-15.

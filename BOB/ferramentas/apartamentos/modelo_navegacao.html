@@ -140,9 +140,36 @@ async function iniciar(L) {
       .replace('AgXToneMapping', 'CustomToneMapping')
       .replace('color = clamp( color, 0.0, 1.0 );\n\tcolor = agxDefaultContrastApprox',
         'color = clamp( ( color - 0.60606 ) * 1.2 + 0.60606, 0.0, 1.0 );\n\tcolor = agxDefaultContrastApprox'));
+  // the photos' white balance (render_360.py --temperatura; exportar_web.py puts Blender's own matrix in _luz.json «wb»):
+  // a 3 x 3 on the linear scene colour before AgX, exactly what the photos got (5000 K is not a per-channel gain: it
+  // takes 12 % of green out of red). Three has one custom slot (the look above): a variant with white balance borrows
+  // Reinhard / Cineon / ACES, which this page never uses (2026-12-14: the T3 3D read peach next to its photos)
+  {
+    const AGX = THREE.ShaderChunk.tonemapping_pars_fragment.match(/vec3 AgXToneMapping\( vec3 color \) \{[\s\S]*?\n\}/)[0];
+    const vagas = [['Reinhard', THREE.ReinhardToneMapping], ['Cineon', THREE.CineonToneMapping], ['ACESFilmic', THREE.ACESFilmicToneMapping]];
+    const feitos = {};
+    for (const A of D.apartamentos) for (const V of Object.values(A.variantes)) for (const L of Object.values(V.luz || {})) {
+      if (!L.wb) continue;
+      const mhc = /Medium High Contrast/.test(L.look || ''), chave = (mhc ? 'c' : 'n') + L.wb.flat().join(',');
+      if (!(chave in feitos)) {
+        const v = vagas[Object.keys(feitos).length];
+        if (!v) continue;
+        const W = L.wb, col = [0, 1, 2].map((j) => [0, 1, 2].map((i) => W[i][j].toFixed(5)).join(', ')).join(', ');
+        let f = AGX.replace('AgXToneMapping', v[0] + 'ToneMapping')
+          .replace('color *= toneMappingExposure;', 'color *= toneMappingExposure;\n\tcolor = mat3( ' + col + ' ) * color;');
+        if (mhc) f = f.replace('color = clamp( color, 0.0, 1.0 );\n\tcolor = agxDefaultContrastApprox',
+          'color = clamp( ( color - 0.60606 ) * 1.2 + 0.60606, 0.0, 1.0 );\n\tcolor = agxDefaultContrastApprox');
+        THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace(   // at the end:
+          new RegExp('vec3 ' + v[0] + 'ToneMapping\\( vec3 color \\) \\{[\\s\\S]*?\\n\\}'), '') + '\n' + f;   // AgX's helpers come later
+        feitos[chave] = v[1];
+      }
+      L.tom = feitos[chave];
+    }
+  }
   function luzInterior(on, em360 = false, A = null) {   // the real interiors: filmic tone mapping, softer sky, sun through the cut
-    const look = on && A && A.lookLuz ? A.lookLuz[A.var] : '';
-    R.toneMapping = !on ? THREE.NoToneMapping : /Medium High Contrast/.test(look || '') ? THREE.CustomToneMapping : THREE.AgXToneMapping;
+    const look = on && A && A.lookLuz ? A.lookLuz[A.var] : '', tom = on && A && A.tomLuz ? A.tomLuz[A.var] : undefined;
+    R.toneMapping = !on ? THREE.NoToneMapping : tom !== undefined ? tom
+      : /Medium High Contrast/.test(look || '') ? THREE.CustomToneMapping : THREE.AgXToneMapping;
     R.toneMappingExposure = on ? (em360 ? 1.05 : 0.85) : 1;
     hemi.intensity = on ? (em360 ? 0.9 : 1.1) : 1.6;
     sol.intensity = on ? 2.6 : 2.0;
@@ -150,6 +177,7 @@ async function iniciar(L) {
     if (exp !== undefined) {                      // baked light (Cycles, in the scene's units): the scene's own exposure;
       const f = Math.pow(2, -exp);                // the live lights only touch what is not baked (glass), kept as before
       R.toneMappingExposure = 1 / f; hemi.intensity *= f; sol.intensity *= f; ambiente.intensity *= f;
+      expAgora = exp;
     }
   }
   const sol = new THREE.DirectionalLight(0xfff6e8, 2.0);
@@ -266,6 +294,9 @@ async function iniciar(L) {
     o.position.y = y; o.receiveShadow = true; return o;
   }
   const APT = {};
+  // the window panes: walking inside, the room's photo stands behind them (janela) and already holds the glass as the
+  // photo saw it; lit live on top of it they read as a white sheet (T3 living room at dusk, 2026-12-14): faded then
+  const vidrosJanela = [], VIDRO_JANELA = /^AR_vidro(\.\d+)?$|^contexto_vidro/i;
   for (const A of D.apartamentos) {
     A.var = Object.keys(A.variantes).find((k) => k.endsWith('proposta')) || Object.keys(A.variantes)[0];
     A.grupos = {};
@@ -335,9 +366,15 @@ async function iniciar(L) {
         t.flipY = false; t.channel = 1; t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true;
         (A.expLuz = A.expLuz || {})[A.var] = L.exp;
         (A.lookLuz = A.lookLuz || {})[A.var] = L.look || '';
+        if (L.tom !== undefined) (A.tomLuz = A.tomLuz || {})[A.var] = L.tom;
         const metais = [];
         gl.scene.traverse((o) => {
-          if (!o.isMesh || !o.geometry.attributes.uv1) return;
+          // the light map on UV 2 (the shell, big flat pieces) or, for the dense and small pieces, the same Cycles light per
+          // face corner (COLOR_0 = light / K): one 8192 map cut into ~38 000 islands left the chairs and sofas in black and
+          // white patches (T3, 2026-12-14)
+          if (!o.isMesh) return;
+          const porVertice = !o.geometry.attributes.uv1 && !!o.geometry.attributes.color;
+          if (!(o.geometry.attributes.uv1 || porVertice)) return;
           const um = (m) => {
             if ((m.name || '').startsWith('maquete_') || m.name === 'parede_plano') {   // the plan's wall boxes (maquete_blender.py
               // --montar): their tops and outer faces see only the ceilings and a black sky in the bake, and their sides stand
@@ -360,7 +397,17 @@ async function iniciar(L) {
                 alphaTest: m.alphaTest || (m.map && m.transparent ? 0.5 : 0), name: m.name });
               f.userData.cozida = true; metais.push(f); f.userData.fino = true; return f;
             }
-            if (/voile|cortina/i.test(m.name || '') && m.transparent) {   // sheer curtains glow with the daylight behind them in
+            const cortina = /voile|cortina/i.test(m.name || '') && m.transparent;
+            if (cortina && L.exp > 1) {   // a dusk scene (high exposure, lamps inside: T3) has no daylight behind its
+              // curtains: lit from the room, as the bake has them (the daylight glow below made the T3 voile a white sheet,
+              // lit live it read as a grey veil over striped walls, 2026-12-14)
+              const c = porVertice
+                ? new THREE.MeshBasicMaterial({ map: m.map, color: m.color.clone().multiplyScalar(L.K), vertexColors: true, name: m.name })
+                : new THREE.MeshBasicMaterial({ map: m.map, color: m.color.clone(), lightMap: t, lightMapIntensity: Math.PI * L.K, name: m.name });
+              Object.assign(c, { transparent: true, opacity: Math.max(m.opacity, 0.85), depthWrite: false, side: THREE.DoubleSide });
+              c.userData.cozida = true; return c;
+            }
+            if (cortina) {   // sheer curtains glow with the daylight behind them in
               // the photos; lit live they read grey (T2 bedroom, 2026-12-11): drawn as lit cloth, not shaded
               const c = new THREE.MeshBasicMaterial({ map: m.map, color: m.color.clone().multiplyScalar(1.12), transparent: true,
                 opacity: Math.max(m.opacity, 0.8), depthWrite: false, side: THREE.DoubleSide, toneMapped: false, name: m.name });
@@ -371,18 +418,27 @@ async function iniciar(L) {
               // tree, exportar_web.py's fallback): the T1 shower screen read as a white panel (2026-12-11)
               const v = new THREE.MeshStandardMaterial({ color: m.color.clone(), roughness: 0.05, metalness: 0, transparent: true,
                 opacity: 0.16, depthWrite: false, side: THREE.DoubleSide, name: m.name });
-              v.userData.cozida = true; metais.push(v); return v;
+              v.userData.cozida = true; metais.push(v);
+              if (VIDRO_JANELA.test(m.name || '')) { v.userData.op0 = v.opacity; vidrosJanela.push(v); }   // (see above)
+              return v;
             }
             const brilho = m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) * (m.emissiveIntensity ?? 1) > 0.01;
             // glass, emitters and metals (mirrors, brass, chrome) keep their real material: a metal has no diffuse
             // light, so colour x baked light reads black (the bathroom mirrors and taps, 2026-12-09)
-            if (m.transmission > 0 || (m.transparent && m.opacity < 0.99) || brilho || (m.metalness ?? 0) > 0.5) {
+            // a half metal (the window frames' aluminium, 0,6) is drawn as its baked light: lit live, reflecting the room's
+            // photo, the T3 frames read grey where the photos show them white (2026-12-15)
+            if (m.transmission > 0 || (m.transparent && m.opacity < 0.99) || brilho || (m.metalness ?? 0) > 0.75) {
               m.envMapIntensity = 0.55 * Math.pow(2, -L.exp);
-              if ((m.metalness ?? 0) > 0.5) metais.push(m);   // reflect the apartment's own room (its 360° photo)
+              if ((m.metalness ?? 0) > 0.75) metais.push(m);   // reflect the apartment's own room (its 360° photo)
+              if (porVertice) { m.vertexColors = false; m.needsUpdate = true; }   // COLOR_0 is the light, not a tint: a
+              // metal's diffuse light is 0, so the brass of the T3 pendant read black (2026-12-14)
               return m;
             }
-            const n = new THREE.MeshBasicMaterial({ map: m.map, color: m.color.clone(), lightMap: t, lightMapIntensity: Math.PI * L.K,
-              side: m.side, alphaTest: m.alphaTest, transparent: m.transparent, opacity: m.opacity, name: m.name });
+            const n = porVertice
+              ? new THREE.MeshBasicMaterial({ map: m.map, color: m.color.clone().multiplyScalar(L.K), vertexColors: true,
+                side: m.side, alphaTest: m.alphaTest, transparent: m.transparent, opacity: m.opacity, name: m.name })
+              : new THREE.MeshBasicMaterial({ map: m.map, color: m.color.clone(), lightMap: t, lightMapIntensity: Math.PI * L.K,
+                side: m.side, alphaTest: m.alphaTest, transparent: m.transparent, opacity: m.opacity, name: m.name });
             n.userData.cozida = true;
             return n;
           };
@@ -427,7 +483,8 @@ async function iniciar(L) {
                 const n = m.clone(); n.envMap = env;
                 const espelho = (m.metalness ?? 0) > 0.5 && (m.roughness ?? 1) < 0.1;   // the photo is already tone-mapped:
                 // a mirror at 0.85 read grey-blue (T2 hall, 2026-12-11)
-                n.envMapIntensity = (m.userData.fino ? 1.6 : espelho ? 1.35 : 0.85) * Math.pow(2, -L.exp); copias[k] = n;
+                n.envMapIntensity = (m.userData.fino ? 1.6 : espelho ? 1.35 : 0.85) * Math.pow(2, -(d.exp ?? L.exp)); copias[k] = n;
+                // (the room's own exposure: the T3 bathroom mirrors went dark at −0,25, 2026-12-14)
               }
               return copias[k];
             };
@@ -449,6 +506,7 @@ async function iniciar(L) {
         else if (m.map && m.transparent && m.opacity >= 0.99) Object.assign(m, { alphaTest: 0.5, transparent: false });
         else if (m.transparent) m.depthWrite = false;
         if (!(A.expLuz && A.expLuz[A.var] !== undefined)) m.envMapIntensity = 0.55;
+        if (VIDRO_JANELA.test(m.name || '') && m.transparent && !vidrosJanela.includes(m)) { m.userData.op0 = m.opacity; vidrosJanela.push(m); }
         m.needsUpdate = true;
       }
     });
@@ -480,6 +538,41 @@ async function iniciar(L) {
   const matPano = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthTest: false, depthWrite: false,
     toneMapped: false, fog: false });
   const esfera = new THREE.Mesh(geoPano, matPano); esfera.renderOrder = 999; esfera.visible = false; cena.add(esfera);
+  // walking inside, the windows show the room's own 360° photo behind everything: the scenes' context (street, trees, the
+  // dusk sky) is not in the 3D, and the plain backdrop made every window a white panel (T3 living room, 2026-12-14)
+  const matJanela = new THREE.MeshBasicMaterial({ depthTest: false, depthWrite: false, toneMapped: false, fog: false });
+  const janela = new THREE.Mesh(geoPano, matJanela); janela.renderOrder = -10; janela.visible = false; cena.add(janela);
+  let janelaDe = null, expAgora = 0, expAlvo, quadro = 0;
+  function divisaoEm(p) {                         // the room the eye stands in (or the one with the nearest photo point)
+    const A = atual, V = A && A.variantes[A.var], g = A && A.grupos[A.var];
+    if (!V || !g) return null;
+    const q = g.worldToLocal(p.clone()), divs = V.divisoes.filter((d) => d.pano);
+    const dentro = (d) => {
+      let s = false; const c = d.contorno || [];
+      for (let i = 0, j = c.length - 1; i < c.length; j = i++) {
+        const [xi, zi] = c[i], [xj, zj] = c[j];
+        if ((zi > q.z) !== (zj > q.z) && q.x < (xj - xi) * (q.z - zi) / (zj - zi) + xi) s = !s;
+      }
+      return s;
+    };
+    return divs.find(dentro) || divs.reduce((a, x) => {
+      const k = Math.hypot(x.p360[0] - q.x, x.p360[1] - q.z); return !a || k < a[0] ? [k, x] : a; }, null)?.[1] || null;
+  }
+  async function janelaEm(p) {                    // the photo of the room the eye stands in, behind its windows
+    const A = atual, d = divisaoEm(p), g = A && A.grupos[A.var];
+    // and the room's own exposure, as its photo (fotos_360.py EXPO_DIV: the T3 bathrooms, lamps only, −0,25 where the
+    // daylight rooms have 2,8: at 2,8 they read washed white next to their photos, 2026-12-14)
+    const base = A && A.expLuz ? A.expLuz[A.var] : undefined;
+    expAlvo = base === undefined ? undefined : d && d.exp !== undefined ? d.exp : base;
+    if (!d || janelaDe === A.var + '_' + d.id) return;
+    janelaDe = A.var + '_' + d.id;
+    const t = await texturaPano(A.var + '_' + d.id, d.pano);
+    if (!t || janelaDe !== A.var + '_' + d.id) return;
+    matJanela.map = t; matJanela.needsUpdate = true;
+    const olho = mundo(A, d.p360[0], D.olho, d.p360[1]);
+    const dir = new V3(Math.cos(d.rumo), 0, Math.sin(d.rumo)).transformDirection(g.matrixWorld);
+    janela.position.copy(olho); janela.rotation.set(0, Math.atan2(dir.z, -dir.x), 0);
+  }
   const texPano = {};
   let fadePano = null, panoPedido = 0;
   async function texturaPano(id, tipo) {           // decoded once; the photo is already AgX and sRGB (no tone mapping)
@@ -778,9 +871,10 @@ async function iniciar(L) {
     const A = atual, d = olharHorizontal(), primeira = estado !== 'andar';
     const olho = new V3(p.x, A.U0 + D.olho, p.z);
     semPano(); fecharMaquete();
-    estado = 'andar'; divAtual = null;
+    estado = 'andar'; divAtual = null; janelaEm(olho);
     laje.visible = false; isolar(1, 10); sombra.visible = contacto.visible = false;
     ambiente.intensity = 0.35; luzInterior(true, true, A);
+    if (expAlvo !== undefined) { expAgora = expAlvo; R.toneMappingExposure = Math.pow(2, expAgora); }   // the room's own
     tetosDe(A).forEach((t) => (t.visible = true));
     A.grupos[A.var].userData.marcas.forEach((m) => (m.visible = true)); marcasPorCima(false);
     ctl.minDistance = 0; ctl.maxDistance = Infinity;
@@ -892,6 +986,14 @@ async function iniciar(L) {
       matPano.opacity = fadePano.de + (fadePano.para - fadePano.de) * k * k * (3 - 2 * k);
       if (k >= 1) { if (fadePano.para === 0) esfera.visible = false; fadePano = null; }
     }
+    janela.visible = estado === 'andar' && !!matJanela.map;
+    for (const m of vidrosJanela) m.opacity = janela.visible ? 0.03 : m.userData.op0;
+    if (estado === 'andar') {
+      if (++quadro % 12 === 0) janelaEm(cam.position);
+      if (expAlvo !== undefined && Math.abs(expAlvo - expAgora) > 0.005) {   // ~0,4 s from one room's exposure to the next
+        expAgora += (expAlvo - expAgora) * 0.12; R.toneMappingExposure = Math.pow(2, expAgora);
+      }
+    }
     R.render(cena, cam);
     const w = vista.clientWidth, h = vista.clientHeight;
     const rq = mq && estado === 'apt' && elMq.classList.contains('on') ? rectMq() : null;
@@ -928,7 +1030,7 @@ async function iniciar(L) {
       }
     }
   });
-  window.__nav = { irPredio, irApt, ir360, andar, passo, D, cam, ctl, APT, mq: () => mq, pinos: () => pinos, estado: () => estado };
+  window.__nav = { irPredio, irApt, ir360, andar, passo, D, cam, ctl, APT, R, cena, mq: () => mq, pinos: () => pinos, estado: () => estado };
   window.__pronto = true;
 }
 try { await iniciar(await modulos()); } catch (e) { console.error(e); $('#carregar').textContent = 'Este browser não consegue abrir o modelo 3D.'; }

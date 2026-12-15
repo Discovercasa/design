@@ -260,6 +260,23 @@ def main(proj, saida=None):
                     V.setdefault("luz", {})[f.stem] = {"K": L["K"], "exp": L.get("exposicao", 0.0), "look": L.get("look", "None")}
                     blocos.append(f'<script id="lm_{f.stem}" type="text/plain">{base64.b64encode(lm.read_bytes()).decode("ascii")}</script>')
                     print(f"  luz cozida {f.stem}: {lm.stat().st_size / 2**20:.1f} MiB, K {L['K']}")
+            # the 3D drawn as its photos: the photos' exposure / white balance (fotos_360.py AJUSTES) must be the light
+            # file's (exportar_web.py --exposicao --temperatura), and a room with its own exposure keeps it (EXPO_DIV)
+            if str(AQUI) not in sys.path:
+                sys.path.insert(0, str(AQUI))
+            import fotos_360 as f360
+            aj = f360.AJUSTES.get(v, [])
+            for stem, L in V.get("luz", {}).items():
+                Lj = json.loads((web / f"{stem}_luz.json").read_text(encoding="utf-8"))
+                if Lj.get("wb"):
+                    L["wb"] = Lj["wb"]
+                for opc, chave in (("--exposicao", "exposicao"), ("--temperatura", "temperatura")):
+                    if opc in aj and abs(float(aj[aj.index(opc) + 1]) - float(Lj.get(chave, -99))) > 1e-3:
+                        print(f"AVISO {stem}: a luz cozida tem {chave} {Lj.get(chave)} e as fotos 360° {aj[aj.index(opc) + 1]}"
+                              f" (exportar_web.py {opc}): o 3D não fica como as fotos")
+            for d in V["divisoes"]:
+                if (v, d["id"]) in f360.EXPO_DIV:
+                    d["exp"] = f360.EXPO_DIV[(v, d["id"])]
             for d in V["divisoes"]:                  # the real 360° photo of the room (render_360.py), when made
                 f = proj / "modelos" / "navegacao" / "360" / f"{v}_{d['id']}.jpg"
                 if LEVE and f.with_name(f"{f.stem}_2048.jpg").exists():

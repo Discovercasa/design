@@ -903,3 +903,29 @@ he answers (`metodo-construtivo.md`). Condensed 2026-10-28 (history in git).
   from there: same eye, same direction), not only against older stills. Why: it found the T3 bake's two faults (indirect light
   clamped at 1.0, ceilings facing up) and the T1/T2 3Ds 13–37 levels darker than their photos, and works for any apartment whatever its scene history. Better: make it a
   gate before every send — one pair of screenshots per room. Status: **in use** (Senhora da Hora).
+- **2026-12-14** — **Why the Ribamar page went well and the apartments did not** (user: «porque é que na casa de ribamar tudo
+  correu super bem e agora estamos cheios de bugs»). Ribamar: one scene built from a clean description (`casa_blender.py`),
+  simple pieces, daylight, four 4096 light maps, the GLB uncompressed. Apartments: a new exporter (`exportar_web.py`) on harder
+  content — room scenes made one by one for their photos and assembled afterwards (stand-ins, doubled walls, plants through
+  walls, cm mismatches only visible once you can walk everywhere); thousands of small pieces in one 8192 light map with Draco
+  UVs at 12 bits (black lines, zebra patches); a dusk scene lit by lamps on settings copied from a daylight tool (clamp 1.0);
+  ceilings modelled facing up. The Cycles 360°s were right all along: every fault was in the conversion. Process faults
+  (mine): results shown before a room-by-room check against the 360°, one symptom fixed at a time, low-quality tests that
+  hid the full-resolution faults, a guess before measuring. Better: a new tool or new kind of scene is proven on one room at
+  final settings first, and four gates run before anything is shown — (1) each room's 3D vs its 360° from the same point
+  (brightness, ceiling); (2) the light map sampled at every triangle (share of black on lit pieces); (3) close views of thin
+  pieces; (4) a top view of the wall tops. Status: **gates being added; the full order of steps to agree with the user at the
+  end of the project** (user 2026-12-11).
+- **2026-12-15** — **Match the photos' colour management and texture density before judging the light** (follow-up of «estas
+  texturas e aspeto estão miseráveis»). Measured on the page's own pixels, room by room: the T3 3D was drawn at the scene's
+  exposure 3,2 without white balance while its photos are 5000 K at 2,8 (bathrooms −0,25): peach and too bright, bathrooms
+  washed white; the window panes lit live read as white sheets in front of the window photo; the half-metal window frames
+  read grey (photos: white); and one 4096 colour atlas for 928 m² gave 70 px/m, so wood grain, velvet and the kitchen
+  fronts were smudges up close. The light map's soft blotches come from OIDN at 256 samples, and the mottled door frames
+  from strips a few texels wide. Fixes: the photos' exposure and Blender's white-balance matrix travel with the light file
+  and the page applies them (each room its own exposure); panes faded while walking; half metals drawn with their baked
+  light; plain walls in an atlas of their own so furniture, floors and fronts get an 8192 one; light map at 1024 samples;
+  strips under 3 cm take corner light. Why it matters: the walls, ceilings and windows now measure within 2–5 levels of the
+  photos — the remaining gap is detail, not colour. Better: for every new project, (1) copy the photos' colour settings
+  into the 3D first, (2) size the colour atlas from the baked area (target ≥ 200 px/m for furniture and floors), (3) then
+  compare picture by picture. Status: **in use** (Senhora da Hora; T3 final export on the home PC).

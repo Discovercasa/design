@@ -20,6 +20,13 @@ direct + indirect, no colour, the scene's own lights, sun, sky and context (back
 UV map 'lm' (TEXCOORD_1) shared by the interior and its ceiling; saved as <saida>_lm.jpg, sRGB of value / K, with
 <saida>_luz.json {K, tam, exposicao} (exposicao: the scene's view exposure, which the page's AgX exposure follows: 2^x).
 The page draws each baked material as colour × lightmap × K (13-pagina-3d-realista.md §2), exactly Cycles' diffuse.
+The light map holds only the islands of ≥ --ilha-mapa m² (0,01); the faces of smaller islands, and the pieces made mostly
+of them, get the same light per face corner (COLOR_0, object mob_<nome>), baked on a copy pulled off the contact points
+(13-pagina-3d-realista.md §11, 2026-12-14). --so-mapa: everything in the light map, as before. Client pages: no decimation
+of furniture (--tris 60000 --tris-m2 30000). --temperatura 5000 --exposicao 2.8: the colour settings of the room photos
+(fotos_360.py AJUSTES) when they differ from the scene's: written to _luz.json (exposicao, and Blender's white balance as a
+3 x 3 matrix «wb» on linear Rec.709, measured through save_render) so the page draws the 3D as the photos (2026-12-14:
+the T3 3D read peach and bright at the scene's 3,2 without white balance, the photos at 2,8 and 5000 K).
 
 Materials: a Principled BSDF with a plain base colour exports as it is (glass keeps its transmission, a lamp's emission
 is carried over); one whose base colour comes from an image on its own UVs (the scanned CC0 assets) keeps that image
@@ -46,8 +53,17 @@ FORA = ("contexto_anexo", "_exterior", "contexto_exterior", "chao_rua", "fachada
 LUZ = "--luz" in ARGV
 CLAMP_CENA = bpy.context.scene.cycles.sample_clamp_indirect     # as the scene was saved, before anything here
 AMOSTRAS_LUZ = int(opc("--amostras-luz", 160))
+ILHA_MAPA = float(opc("--ilha-mapa", 0.01))    # m² (10 x 10 cm): a light-map island smaller than this gets its light
+                                               # per vertex (~1600 texels at 8192 for an apartment)
+LARG_MAPA = float(opc("--largura-mapa", 0.03))   # m: and an island narrower than this (a strip of a few texels: door
+                                               # frames, mouldings, shelf edges read as wavy mottled bands, 2026-12-15)
 TEX_MAX = int(opc("--tex-max", 512))
 ATLAS_MAX = int(opc("--atlas-max", 2048))
+# the plain wall and ceiling finishes (plaster, lime, the accent wall) take half of a flat's baked area and show almost
+# no detail: an atlas of their own at --densidade-lisa, so the furniture, floors and fronts keep the big one (T3,
+# 2026-12-14: one 4096 atlas for 928 m² gave 70 px/m, the wood grain and the fabrics read as smudges up close)
+LISO = opc("--atlas-liso", r"parede|teto|tecto|cal_|estuque|reboco|destaque")
+DENS_LISO = float(opc("--densidade-lisa", 100))
 QUALIDADE = int(opc("--qualidade", 80))
 CENA = bpy.context.scene
 
@@ -339,17 +355,25 @@ def usados(o):
 
 alvo = [o for o in objs if usados(o) & set(cozer)]
 if alvo:
-    area = 0.0
+    import re
+    eliso = {m: bool(LISO) and re.search(LISO, m.name, re.I) is not None for m in cozer}
+    area = {"det": 0.0, "liso": 0.0}
     for o in alvo:
         mw = o.matrix_world
-        idx = {i for i, s in enumerate(o.material_slots) if s.material in cozer}
+        idx = {i: ("liso" if eliso[s.material] else "det") for i, s in enumerate(o.material_slots) if s.material in cozer}
         bm = bmesh.new(); bm.from_mesh(o.data); bm.transform(mw)
-        area += sum(f.calc_area() for f in bm.faces if f.material_index in idx)
+        for f in bm.faces:
+            if f.material_index in idx:
+                area[idx[f.material_index]] += f.calc_area()
         bm.free()
-    N = 1024
-    while N < ATLAS_MAX and N < math.sqrt(area) * DENS * 1.25:
-        N *= 2
-    log(f"atlas {N}px para {len(alvo)} objetos, {area:.1f} m²")
+    TAM = {}
+    for k, dens in (("det", DENS), ("liso", min(DENS, DENS_LISO))):
+        if area[k] > 0:
+            N = 1024
+            while N < ATLAS_MAX and N < math.sqrt(area[k]) * dens * 1.25:
+                N *= 2
+            TAM[k] = N
+            log(f"atlas {k} {N}px, {area[k]:.1f} m² (" + ", ".join(sorted(m.name for m in cozer if eliso[m] == (k == "liso")))[:300] + ")")
     for o in alvo:
         uv = o.data.uv_layers
         render = next((l for l in uv if l.active_render), None)
@@ -373,22 +397,34 @@ if alvo:
             novos.append(j)
     objs, alvo = resto_b + novos, novos
     ativo(alvo)
-    bpy.ops.object.mode_set(mode="EDIT")
-    bpy.ops.mesh.select_all(action="SELECT")
-    bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.0, area_weight=0.0, scale_to_bounds=False)
-    bpy.ops.uv.select_all(action="SELECT")
-    bpy.ops.uv.average_islands_scale()
-    bpy.ops.uv.pack_islands(rotate=True, margin=6 / N)
-    bpy.ops.object.mode_set(mode="OBJECT")
-    atlas = bpy.data.images.new(f"atlas_{NOME}", N, N, alpha=False)
+    bpy.context.tool_settings.mesh_select_mode = (False, False, True)
+    for k, N in TAM.items():                       # each atlas its own unwrap and pack (the faces of its materials)
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="DESELECT")
+        for o in alvo:
+            bm = bmesh.from_edit_mesh(o.data)
+            ns = len(o.material_slots)
+            for f in bm.faces:
+                mat = o.material_slots[f.material_index].material if f.material_index < ns else None
+                if (k == "liso") == eliso.get(mat, False):
+                    f.select_set(True)
+            bm.select_flush_mode()
+            bmesh.update_edit_mesh(o.data)
+        bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.0, area_weight=0.0, scale_to_bounds=False)
+        bpy.ops.uv.select_all(action="SELECT")
+        bpy.ops.uv.average_islands_scale()
+        bpy.ops.uv.pack_islands(rotate=True, margin=6 / N)
+        bpy.ops.object.mode_set(mode="OBJECT")
+    ATLAS = {k: bpy.data.images.new(f"atlas_{NOME}" + ("" if k == "det" else "_liso"), N, N, alpha=False)
+             for k, N in TAM.items()}
     for m in cozer:
         t = m.node_tree.nodes.new("ShaderNodeTexImage")
-        t.image = atlas
+        t.image = ATLAS["liso" if eliso[m] else "det"]
         m.node_tree.nodes.active = t
     for m in {s.material for o in alvo for s in o.material_slots if s.material} - set(cozer):
         if m.use_nodes:                            # Cycles wants a target in every material of a baked object
             t = m.node_tree.nodes.new("ShaderNodeTexImage")   # (left unconnected: the plain colour still exports)
-            t.image = atlas
+            t.image = ATLAS.get("det") or next(iter(ATLAS.values()))
             m.node_tree.nodes.active = t
     gpu()
     CENA.render.engine = "CYCLES"
@@ -396,16 +432,17 @@ if alvo:
     CENA.render.bake.margin = 6
     ativo(alvo)
     bpy.ops.object.bake(type="DIFFUSE", pass_filter={"COLOR"}, margin=6, use_clear=True, target="IMAGE_TEXTURES")
-    caminho = os.path.splitext(SAIDA)[0] + "_atlas.jpg"
-    atlas.filepath_raw = caminho
-    atlas.file_format = "JPEG"
-    CENA.render.image_settings.quality = max(88, QUALIDADE)
-    atlas.save()
-    log("atlas cozido:", caminho)
+    for k, atlas in ATLAS.items():
+        caminho = os.path.splitext(SAIDA)[0] + ("_atlas.jpg" if k == "det" else "_atlas_liso.jpg")
+        atlas.filepath_raw = caminho
+        atlas.file_format = "JPEG"
+        CENA.render.image_settings.quality = max(88, QUALIDADE)
+        atlas.save()
+        log("atlas cozido:", caminho)
     for m in cozer:
         b0 = principled(m)
 
-        def ligar(nt, b):
+        def ligar(nt, b, atlas=ATLAS["liso" if eliso[m] else "det"]):
             t = nt.nodes.new("ShaderNodeTexImage")
             t.image = atlas
             nt.links.new(t.outputs["Color"], b.inputs["Base Color"])
@@ -429,6 +466,134 @@ for o in objs:
 # ---------------------------------------------------------------- 3. join per kind, the plan's axes, export
 tetos = [o for o in objs if o.name.startswith("teto")]
 resto = [o for o in objs if o not in tetos]
+# --luz: ONE light map cannot hold a furnished apartment — 227 000 triangles cut into ~38 000 islands, the chairs, sofas,
+# books and legs got a few texels each and read as black and white patches (T3, 2026-12-14). The light map keeps the big
+# islands (walls, floors, table tops, cabinet fronts: where light pools and shadows must be sharp); the faces of the small
+# islands (bevels, edges, legs) and the pieces made mostly of them (sofas, chairs, cushions, books) get the Cycles light
+# per face corner instead (COLOR_0): no islands, no gaps. Decided per island of the light map's own unwrap: by piece (the
+# mean triangle) took the walls too, cut into small faces by their openings, and they lost the lamps' light; by face size
+# it took the oval table top, a fan of thin triangles, and drew it in streaks (tests 2 and 3, 2026-12-14).
+def ilhas_uv(me, uv):
+    """The UV islands of mesh `me` on layer `uv`: one label per polygon (faces joined by an edge whose two ends have the
+    same UVs on both sides), by union-find in numpy (a few million faces)."""
+    import numpy as np
+    n, F = len(me.loops), len(me.polygons)
+    v = np.empty(n, dtype=np.int64); me.loops.foreach_get("vertex_index", v)
+    co = np.empty(n * 2, dtype=np.float32); uv.data.foreach_get("uv", co)
+    co = co.view(np.int32).reshape(n, 2).astype(np.int64)
+    ini = np.empty(F, dtype=np.int64); me.polygons.foreach_get("loop_start", ini)
+    tot = np.empty(F, dtype=np.int64); me.polygons.foreach_get("loop_total", tot)
+    ordem = np.argsort(ini)
+    pid = np.repeat(ordem, tot[ordem])[:n]
+    idx = np.arange(n)
+    st = ini[pid]
+    nx = st + (idx - st + 1) % tot[pid]
+    a_menor = v <= v[nx]                         # the edge as (low vertex, its UV, high vertex, its UV)
+    va, vb = np.where(a_menor, v, v[nx]), np.where(a_menor, v[nx], v)
+    ua, ub = np.where(a_menor[:, None], co, co[nx]), np.where(a_menor[:, None], co[nx], co)
+    _, gid = np.unique(np.column_stack([va, vb, ua, ub]), axis=0, return_inverse=True)
+    gid = gid.ravel()
+    o = np.argsort(gid, kind="stable")
+    g, pp = gid[o], pid[o]
+    mesmo = g[1:] == g[:-1]
+    a, b = pp[:-1][mesmo], pp[1:][mesmo]
+    lab = np.arange(F)
+    while True:
+        la, lb = lab[a], lab[b]
+        m = np.minimum(la, lb)
+        novo = lab.copy()
+        np.minimum.at(novo, la, m)
+        np.minimum.at(novo, lb, m)
+        while True:
+            nn = novo[novo]
+            if (nn == novo).all():
+                break
+            novo = nn
+        if (novo == lab).all():
+            return lab
+        lab = novo
+
+
+def separar_miudas(j):
+    """The faces of j (the joined interior) in small islands of the light map's unwrap — and the whole pieces made mostly
+    of them — into an object of their own, mob_<nome>, lit per vertex. 'lm_peca' (face attribute) says each face's piece."""
+    import numpy as np
+    ativo([j])
+    if j.data.users > 1:
+        j.data = j.data.copy()
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)   # areas in m²
+    me = j.data
+    F = len(me.polygons)
+    tmp = me.uv_layers.new(name="_ilhas")
+    me.uv_layers.active = tmp
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.0, area_weight=0.0, scale_to_bounds=False)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    lab = ilhas_uv(me, me.uv_layers["_ilhas"])
+    me.uv_layers.remove(me.uv_layers["_ilhas"])
+    ar = np.empty(F, dtype=np.float64); me.polygons.foreach_get("area", ar)
+    area_ilha = np.bincount(lab, ar, F)
+    peq = area_ilha[lab] < ILHA_MAPA
+    # each island's width: its area over its length along its main axis (the island's corners, principal component)
+    u, ilha = np.unique(lab, return_inverse=True)
+    ilha, M = ilha.ravel(), len(u)
+    n = len(me.loops)
+    vi = np.empty(n, dtype=np.int64); me.loops.foreach_get("vertex_index", vi)
+    co = np.empty(len(me.vertices) * 3); me.vertices.foreach_get("co", co); co = co.reshape(-1, 3)
+    ini = np.empty(F, dtype=np.int64); me.polygons.foreach_get("loop_start", ini)
+    tot = np.empty(F, dtype=np.int64); me.polygons.foreach_get("loop_total", tot)
+    ordem = np.argsort(ini)
+    il = ilha[np.repeat(ordem, tot[ordem])[:n]]
+    pts = co[vi]
+    cnt = np.maximum(np.bincount(il, minlength=M), 1).astype(np.float64)
+    med = np.stack([np.bincount(il, pts[:, k], M) for k in range(3)], 1) / cnt[:, None]
+    d = pts - med[il]
+    cov = np.empty((M, 3, 3))
+    for a in range(3):
+        for b in range(a, 3):
+            cov[:, a, b] = cov[:, b, a] = np.bincount(il, d[:, a] * d[:, b], M) / cnt
+    eixo = np.linalg.eigh(cov)[1][:, :, 2]
+    pr = (d * eixo[il]).sum(1)
+    lo = np.full(M, np.inf); np.minimum.at(lo, il, pr)
+    hi = np.full(M, -np.inf); np.maximum.at(hi, il, pr)
+    larg = area_ilha[u] / np.maximum(hi - lo, 1e-6)
+    fino = (larg < LARG_MAPA)[ilha] & ~peq
+    log(f"luz: {int(fino.sum())} faces em ilhas com menos de {LARG_MAPA * 100:.0f} cm de largura -> luz por vértice")
+    peq |= fino
+    at = me.attributes.get("lm_peca")
+    if at is not None:                           # a piece mostly in small islands goes whole: no seam on it
+        pc = np.empty(F, dtype=np.int32); at.data.foreach_get("value", pc)
+        P = int(pc.max()) + 1
+        frac = np.bincount(pc, ar * peq, P) / np.maximum(np.bincount(pc, ar, P), 1e-12)
+        peq |= frac[pc] > 0.5
+        me.attributes.remove(at)
+    log(f"luz: {len(np.unique(lab))} ilhas; {int(peq.sum())} de {F} faces em ilhas < {ILHA_MAPA} m² -> luz por vértice")
+    if not peq.any():
+        return None
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.context.tool_settings.mesh_select_mode = (False, False, True)
+    bpy.ops.mesh.select_all(action="DESELECT")
+    bm = bmesh.from_edit_mesh(me)
+    bm.faces.ensure_lookup_table()
+    for i in np.flatnonzero(peq):
+        bm.faces[int(i)].select_set(True)
+    bmesh.update_edit_mesh(me)
+    bpy.ops.mesh.separate(type="SELECTED")
+    bpy.ops.object.mode_set(mode="OBJECT")
+    novo = next(o for o in bpy.context.selected_objects if o is not j)
+    novo.name = f"mob_{NOME}"
+    if "lm_peca" in novo.data.attributes:
+        novo.data.attributes.remove(novo.data.attributes["lm_peca"])
+    log("luz: mapa para", tris(j), "triângulos;", tris(novo), "triângulos com luz por vértice")
+    return novo
+
+
+MIUDAS = LUZ and "--so-mapa" not in ARGV
+if MIUDAS:
+    for k, o in enumerate(x for x in resto if x.type == "MESH"):
+        at = o.data.attributes.get("lm_peca") or o.data.attributes.new("lm_peca", "INT", "FACE")
+        at.data.foreach_set("value", [k] * len(o.data.polygons))
 final = []
 for grupo, nome in ((resto, f"int_{NOME}"), (tetos, f"teto_{NOME}")):
     if not grupo:
@@ -439,6 +604,10 @@ for grupo, nome in ((resto, f"int_{NOME}"), (tetos, f"teto_{NOME}")):
     j = bpy.context.view_layer.objects.active
     j.name = nome
     final.append(j)
+    if MIUDAS and nome.startswith("int_"):
+        mob = separar_miudas(j)
+        if mob is not None:
+            final.append(mob)
 
 
 def _sem_ruido(img, n):
@@ -652,19 +821,232 @@ def cozer_luz(obs):
     for o in obs:
         o.data.uv_layers.active = o.data.uv_layers[0]
         o.data.uv_layers[0].active_render = True
-    info = {"K": round(K, 5), "tam": N, "exposicao": round(CENA.view_settings.exposure, 3),
+    expo = float(opc("--exposicao", CENA.view_settings.exposure))   # the photos' own when given (fotos_360.py AJUSTES)
+    info = {"K": round(K, 5), "tam": N, "exposicao": round(expo, 3),
             "look": CENA.view_settings.look}       # the page follows the AgX look's contrast too (2026-12-11)
+    temp = opc("--temperatura", None)
+    if temp:
+        info["temperatura"] = float(temp)
+        info["wb"] = matriz_wb(float(temp))
+        log("balanço de brancos", temp, "K:", info["wb"])
     json.dump(info, open(os.path.splitext(SAIDA)[0] + "_luz.json", "w"))
     log(f"luz cozida {N}px, {AMOSTRAS_LUZ} amostras, K {K:.4f}, {time.time() - t0:.0f} s ->", out.filepath_raw)
+    return K
+
+
+def matriz_wb(temp):
+    """Blender's view white balance (temperature, tint 0) as a 3 x 3 matrix on linear Rec.709, rows: measured on four
+    pixels saved through the Standard view (a grey and a grey plus each primary), so the page can apply exactly what
+    the photos got before its AgX (it is not a per-channel gain: 5000 K takes 12 % of green out of red)."""
+    import tempfile
+    sc = bpy.data.scenes.new("_wb")
+    vs = sc.view_settings
+    sc.display_settings.display_device = "sRGB"
+    vs.view_transform, vs.look, vs.exposure, vs.gamma, vs.use_curve_mapping = "Standard", "None", 0.0, 1.0, False
+    vs.use_white_balance = True
+    vs.white_balance_temperature, vs.white_balance_tint = temp, 0.0
+    base = [(0.1, 0.1, 0.1), (0.3, 0.1, 0.1), (0.1, 0.3, 0.1), (0.1, 0.1, 0.3)]
+    im = bpy.data.images.new("_wb", 4, 1, float_buffer=True, alpha=False)
+    im.pixels = [v for c in base for v in (*c, 1.0)]
+    st = sc.render.image_settings
+    st.file_format, st.color_depth, st.color_mode = "PNG", "16", "RGB"
+    f = os.path.join(tempfile.gettempdir(), f"_wb_{os.getpid()}.png")
+    im.save_render(f, scene=sc)
+    r = bpy.data.images.load(f)
+    r.colorspace_settings.name = "Non-Color"
+    px = list(r.pixels)
+    lin = [[(v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4) for v in px[i * 4:i * 4 + 3]] for i in range(4)]
+    for d in (im, r):
+        bpy.data.images.remove(d)
+    bpy.data.scenes.remove(sc)
+    os.remove(f)
+    return [[round((lin[j + 1][i] - lin[0][i]) / 0.2, 5) for j in range(3)] for i in range(3)]
+
+
+def cozer_vertices(obs, K):
+    """The same Cycles light (diffuse direct + indirect, no colour) per face corner into the colour attribute 'luz' of the
+    dense / small pieces, as value / K (0..1, linear, 16 bits in the GLB): the page draws colour x luz x K, as the map."""
+    import time
+    import numpy as np
+    t0 = time.time()
+
+    def cantos(me):
+        ca = me.color_attributes.get("luz") or me.color_attributes.new("luz", "FLOAT_COLOR", "CORNER")
+        me.color_attributes.active_color = ca
+        try:
+            me.color_attributes.render_color_index = me.color_attributes.active_color_index
+        except (AttributeError, TypeError):
+            pass
+
+    # Cycles bakes a corner AT its vertex, where the piece touches its neighbours (seams, piping, a picture under its frame,
+    # tiles at the grout): those corners came out black and showed as dark spots on the chairs and black paintings (T3,
+    # 2026-12-14). Each corner is baked instead on a copy built corner by corner (corner i of the copy is corner i of the
+    # piece): faces apart, each corner pulled halfway to its face's centre and 2 mm off the surface; the copy casts no
+    # shadow and is seen by no ray, the real pieces still cast every shadow.
+    amostras = []
+    for o in obs:
+        src = o.data
+        n, F = len(src.loops), len(src.polygons)
+        co = np.empty(len(src.vertices) * 3, dtype=np.float64); src.vertices.foreach_get("co", co)
+        v = np.empty(n, dtype=np.int64); src.loops.foreach_get("vertex_index", v)
+        ini = np.empty(F, dtype=np.int64); src.polygons.foreach_get("loop_start", ini)
+        tot = np.empty(F, dtype=np.int64); src.polygons.foreach_get("loop_total", tot)
+        mi = np.empty(F, dtype=np.int32); src.polygons.foreach_get("material_index", mi)
+        nf = np.empty(F * 3, dtype=np.float64); src.polygons.foreach_get("normal", nf)
+        ordem = np.argsort(ini)
+        pid = np.repeat(ordem, tot[ordem])[:n]
+        P = co.reshape(-1, 3)[v]
+        C = np.stack([np.bincount(pid, P[:, j], F) for j in range(3)], axis=1) / np.maximum(tot, 1)[:, None]
+        Q = P + 0.5 * (C[pid] - P) + 0.002 * nf.reshape(F, 3)[pid]
+        me = bpy.data.meshes.new(o.name + "_amostra")
+        me.vertices.add(n)
+        me.vertices.foreach_set("co", Q.astype(np.float32).ravel())
+        me.loops.add(n)
+        me.loops.foreach_set("vertex_index", np.arange(n, dtype=np.int32))
+        me.polygons.add(F)
+        me.polygons.foreach_set("loop_start", ini[ordem].astype(np.int32))
+        try:
+            me.polygons.foreach_set("loop_total", tot[ordem].astype(np.int32))
+        except (AttributeError, TypeError, RuntimeError):
+            pass                                  # Blender 4+: the sizes follow from the starts
+        me.polygons.foreach_set("material_index", mi[ordem])
+        for m in src.materials:
+            me.materials.append(m)
+        me.update(calc_edges=True)
+        uv = me.uv_layers.new(name="UVMap")         # the bake wants a UV map even for corners: the piece's own, corner for corner
+        if len(src.uv_layers):
+            u = np.empty(n * 2, dtype=np.float32); src.uv_layers[0].data.foreach_get("uv", u)
+            uv.data.foreach_set("uv", u)
+        if len(me.loops) != n or len(me.polygons) != F:
+            log("luz por vértice: a cópia afastada falhou para", o.name, "— cozido nos próprios cantos")
+            bpy.data.meshes.remove(me)
+            cantos(src)
+            amostras.append((o, o))
+            continue
+        t = bpy.data.objects.new(o.name + "_amostra", me)
+        t.matrix_world = o.matrix_world.copy()
+        CENA.collection.objects.link(t)
+        for at in ("visible_diffuse", "visible_glossy", "visible_transmission", "visible_shadow", "visible_volume_scatter"):
+            if hasattr(t, at):
+                setattr(t, at, False)
+        cantos(me)
+        amostras.append((o, t))
+    CENA.cycles.samples = AMOSTRAS_LUZ * 4         # a few hundred thousand corners: cheap next to the 8192 map
+    tile = CENA.cycles.use_auto_tile                # the corners as one image: tiled to disk, Cycles failed reading the
+    CENA.cycles.use_auto_tile = False               # tiles back (1,5 million corners, 2026-12-14)
+    ativo([t for _, t in amostras])
+    bpy.ops.object.bake(type="DIFFUSE", pass_filter={"DIRECT", "INDIRECT"}, target="VERTEX_COLORS", use_clear=True)
+    CENA.cycles.use_auto_tile = tile
+    pretos = {}
+    for o, t in amostras:
+        n = len(t.data.loops)
+        cor = np.empty(n * 4, dtype=np.float32)
+        t.data.color_attributes["luz"].data.foreach_get("color", cor)
+        cor = cor.reshape(n, 4)
+        if t is not o:
+            me_t = t.data
+            bpy.data.objects.remove(t)
+            bpy.data.meshes.remove(me_t)
+            cantos(o.data)
+        me = o.data
+        ca = me.color_attributes["luz"]
+        v = np.empty(n, dtype=np.int64)
+        me.loops.foreach_get("vertex_index", v)
+        nr = np.empty(n * 3, dtype=np.float32)
+        try:
+            me.corner_normals.foreach_get("vector", nr)
+        except AttributeError:
+            me.calc_normals_split()
+            me.loops.foreach_get("normal", nr)
+        ini = np.empty(len(me.polygons), dtype=np.int64); me.polygons.foreach_get("loop_start", ini)
+        tot = np.empty(len(me.polygons), dtype=np.int64); me.polygons.foreach_get("loop_total", tot)
+        mi = np.empty(len(me.polygons), dtype=np.int32); me.polygons.foreach_get("material_index", mi)
+        ordem = np.argsort(ini)
+        pid = np.repeat(ordem, tot[ordem])[:n]
+        # less noise: the corners of one vertex that face the same way (a smooth surface) share their mean, then two
+        # passes of a blur along the surface — a corner's neighbours are the next corners of its own faces, so the light
+        # never bleeds across a hard edge (a box's top into its side)
+        chave = np.column_stack([v, np.round(nr.reshape(n, 3) * 3).astype(np.int64)])
+        _, inv = np.unique(chave, axis=0, return_inverse=True)
+        inv = inv.ravel()
+        G = int(inv.max()) + 1
+        lum0 = cor[:, :3].mean(axis=1)
+        w = (lum0 > 0.02 * (np.bincount(inv, lum0, G) / np.maximum(np.bincount(inv, minlength=G), 1))[inv]).astype(np.float64)
+        w[np.bincount(inv, w, G)[inv] == 0] = 1.0          # all dark: keep them
+        cnt = np.bincount(inv, w, G)
+        idx = np.arange(n)
+        st, tt = ini[pid], tot[pid]
+        ga, gb = inv, inv[st + (idx - st + 1) % tt]
+        viz = np.bincount(ga, minlength=G) + np.bincount(gb, minlength=G)
+        for c in range(3):
+            val = np.bincount(inv, cor[:, c] * w, G) / np.maximum(cnt, 1e-9)
+            for _ in range(2):
+                val = 0.5 * val + 0.5 * (np.bincount(ga, val[gb], G) + np.bincount(gb, val[ga], G)) / np.maximum(viz, 1)
+            cor[:, c] = val[inv]
+        cor[:, :3] = np.clip(cor[:, :3] / K, 0, 1)
+        cor[:, 3] = 1
+        ca.data.foreach_set("color", cor.ravel())
+        lum = cor[:, :3].mean(axis=1)              # the gate, as the map's: a whole piece black
+        escuro = (np.bincount(pid, lum, len(me.polygons)) / np.maximum(tot, 1)) < 0.002
+        for k, sl in enumerate(o.material_slots):
+            m = sl.material
+            b = principled(m) if m else None     # metals, glass and lamps keep their own material on the page
+            if b is not None and not (valor(b, "Metallic", 0) > 0.5 or valor(b, "Transmission Weight", 0) > 0.1
+                                      or valor(b, "Emission Strength", 0) > 0.01):
+                sel = mi == k
+                t = pretos.setdefault(sl.material.name, [0, 0])
+                t[0] += int((sel & escuro).sum()); t[1] += int(sel.sum())
+    maus = sorted(((a / b, n) for n, (a, b) in pretos.items() if b and a / b > 0.9), reverse=True)
+    log("LUZ PRETA (vértices) em", len(maus), "materiais:", ", ".join(f"{n} {f:.0%}" for f, n in maus[:25]))
+    log(f"luz por vértice: {sum(len(o.data.loops) for o in obs)} cantos, {AMOSTRAS_LUZ * 4} amostras, "
+        f"{time.time() - t0:.0f} s")
+
+
+def vidro_deixa_passar():
+    """Clear and satin glass let the light through during the bakes (shadow rays only): the glass over a picture left its
+    mount black (CQ_passe_partout, T3 2026-12-14). Returns how to undo it."""
+    feitos = []
+    for m in bpy.data.materials:
+        b = principled(m)
+        if b is None or b.inputs["Transmission Weight"].is_linked or b.inputs["Transmission Weight"].default_value < 0.5:
+            continue
+        nt = m.node_tree
+        saida = next((n for n in nt.nodes if n.type == "OUTPUT_MATERIAL" and n.is_active_output), None) or \
+            next((n for n in nt.nodes if n.type == "OUTPUT_MATERIAL"), None)
+        if saida is None or not saida.inputs["Surface"].links:
+            continue
+        src = saida.inputs["Surface"].links[0].from_socket
+        lp, tr, mx = (nt.nodes.new("ShaderNodeLightPath"), nt.nodes.new("ShaderNodeBsdfTransparent"),
+                      nt.nodes.new("ShaderNodeMixShader"))
+        nt.links.new(lp.outputs["Is Shadow Ray"], mx.inputs[0])
+        nt.links.new(src, mx.inputs[1])
+        nt.links.new(tr.outputs[0], mx.inputs[2])
+        nt.links.new(mx.outputs[0], saida.inputs["Surface"])
+        feitos.append((m, src, saida, (lp, tr, mx)))
+    log("vidro transparente para a luz no cozimento:", len(feitos), "materiais")
+
+    def desfazer():
+        for m, src, saida, nos in feitos:
+            m.node_tree.links.new(src, saida.inputs["Surface"])
+            for n in nos:
+                m.node_tree.nodes.remove(n)
+    return desfazer
 
 
 if LUZ:
-    cozer_luz(final)
+    mobs = [o for o in final if o.name.startswith("mob_")]
+    desfazer_vidro = vidro_deixa_passar()
+    K_LUZ = cozer_luz([o for o in final if o not in mobs])
+    if mobs:
+        cozer_vertices(mobs, K_LUZ)
+    desfazer_vidro()
 if ORIGEM:
     for o in final:
         o.location += Vector((ORIGEM[0], -ORIGEM[1], 0.0))
 ativo(final)
+COR = {"export_vertex_color": "ACTIVE"} if bpy.app.version >= (4, 2, 0) else {"export_colors": True}
 bpy.ops.export_scene.gltf(filepath=SAIDA, export_format="GLB", use_selection=True, export_apply=True, export_yup=True,
+                          **COR, export_draco_color_quantization=16,
                           export_lights=False, export_cameras=False, export_image_format="AUTO",
                           export_image_quality=QUALIDADE, export_tangents=False, export_extras=False,
                           export_draco_mesh_compression_enable="--sem-draco" not in ARGV,

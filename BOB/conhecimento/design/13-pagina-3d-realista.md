@@ -206,6 +206,55 @@ Source: user's two screenshots (T1, T2) and verdict (registo 2026-12-11); diagno
   - *An approved photo can be older than the scene* (the T1 hall render 12-08, the scene changed 12-10, a different vase): compare
     with the latest photos (the 360°) when the dates differ.
 
+### One light map cannot hold a furnished apartment (T3, 2026-12-14) [TEC]
+The T3 kept its black-and-white patches on chairs, sofas and walls after the UV fix: 227 000 triangles cut by the unwrap
+into ~38 000 islands, most of them a few texels each. `exportar_web.py --luz` now splits the light:
+- **Light map** for the faces of islands ≥ `--ilha-mapa` (0,01 m² → ~1 600 texels at 8192): walls, floors, ceilings,
+  table tops, cabinet fronts — where lamp pools and shadows must be sharp.
+- **Light per face corner** (`COLOR_0` = light / K, object `mob_<nome>`) for the faces of smaller islands and for the
+  pieces made mostly of them (sofas, chairs, cushions, books, legs, edges). The page draws colour × corner light × K.
+- Decided **per island of the light map's own unwrap**, not per piece (whole walls went to corners — openings cut them into
+  small faces — and lost the lamps' light) and not per face (the oval table top, a fan of thin triangles, went to corners
+  and drew in streaks).
+- Cycles bakes a corner **at its vertex**, where a piece touches its neighbours (seams, a picture under its frame, tiles at
+  the grout): those corners bake black (dark spots on chairs, black paintings). Each corner is baked on a copy built corner
+  by corner, pulled halfway to its face's centre and 2 mm off the surface, seen by no ray; the real pieces cast the shadows.
+  Then the corners of one vertex facing the same way share a mean (black outliers dropped) and two blur passes run along
+  the surface, never across a hard edge.
+- **No decimation of furniture** now that there is no size limit (`--tris 60000 --tris-m2 30000`): at 3000 triangles a piece
+  the dining chairs melted and the pleated voile (16 000) broke into strips. T3: 7,2 M → 2,3 M triangles, GLB 23 MiB.
+- Corner bake: no auto tiling (Cycles failed reading its disk tiles back for 1,5 M corners).
+- Glass (Principled transmission ≥ 0,5) lets light through during the bakes (shadow rays only): the mount behind a
+  picture's glass baked black.
+- Page: a **dusk scene** (exposure > 1, lamps inside) draws its sheer curtains with their baked light, not the daylight
+  glow (which made the T3 voile a white sheet); walking inside, **the windows show the room's own 360° photo** behind
+  everything (the scene's context is not exported; the plain backdrop made every window a white panel).
+- **Gate that would have caught it all**: put each room's 3D and its 360° side by side *as pictures* (user 2026-12-14:
+  «basta fazeres uma comparação visual entre as duas imagens») — brightness numbers alone hid deformed chairs, broken
+  curtains, streaks and dark spots.
+
+### Why the T3 3D still read «miserável» next to its photos (2026-12-15) [TEC]
+Measured with the page's own pixels (`__nav.R`, mean sRGB of matching regions, photo vs 3D at the same standpoint):
+- **Colour management did not match.** The T3 photos are rendered at **5000 K, exposure 2,8** (`fotos_360.py AJUSTES`,
+  bathrooms −0,25 in `EXPO_DIV`); the 3D used the scene's own 3,2 and no white balance: peach and 0,4 stop too bright,
+  the bathrooms 3,45 stops too bright (washed white). Now `exportar_web.py --temperatura --exposicao` write the photos'
+  exposure and Blender's white balance as a **3 × 3 matrix** («wb» in `_luz.json`, measured through `save_render`; 5000 K
+  takes 12 % of green out of red, not a per-channel gain) and the page applies it before its AgX (a borrowed tone-mapping
+  slot); `pagina_navegacao.py` warns when the light file and the photos disagree and gives each room its photo's own
+  exposure (eased while walking; mirrors use their room's). After it, walls 210/193/173 vs photo 206/187/169.
+- **Window panes lit live** read as a white sheet in front of the window photo: faded while walking (the photo already holds
+  the glass as Cycles saw it). The window then matches the photo (130/109/88 vs 130/106/83).
+- **The colour atlas was too coarse**: one 4096 atlas for 928 m² of baked surfaces = **70 px/m** (1,4 cm a texel): wood
+  grain, velvet and the kitchen fronts read as smudges or flat colour up close. Plain wall finishes (half the area) now
+  get an atlas of their own (`--atlas-liso`, `--densidade-lisa 100`); furniture, floors and fronts the big one
+  (`--atlas-max 8192`).
+- **OIDN blotches in the light map**: at 256 samples the denoiser leaves broad soft blotches (chairs, walls near corners):
+  client pages bake the light map at 1024 samples.
+- **Thin strips** (door frames, mouldings, shelf edges, a few texels wide in the light map) read as wavy mottled bands:
+  islands narrower than `--largura-mapa` (3 cm, island area over its length along its main axis) take corner light.
+- Checked and not the cause: the dining chairs' mean colour already matched the photo (velvet sheen not needed in the
+  colour); the normal maps do not reach the light bake (the materials are simplified first).
+
 ## 12. Target UI of the 3D visit and surroundings for single houses (user 2026-12-11) [REC]
 Source: two reels the user sent (verbatim in `registo-conversas-2026-4.md`, 2026-12-11; the videos stay on the PC).
 - **UI target**: the user likes the flow and loves the UI of a dark, glassy house-tour page (reel «Claude killed boring house
