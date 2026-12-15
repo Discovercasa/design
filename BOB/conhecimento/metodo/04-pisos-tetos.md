@@ -81,9 +81,16 @@
   (from a plan the builder does not choose glulam by span itself). They bear on the interior modules they cross (§4).
 - **Lameladas are at most 13,5 m long** — user 2026-12-15 «As lameladas o comprimento máximo é de 13,5 metros portanto não
   vamos conseguir manter inteiras» — confirmed — JSON `estrutura.lameladas.comprimento_max` 13,5; Gerador. A ceiling zone
-  whose lameladas would pass 13,5 m is **split on an interior wall across it — the one nearest the ridge (else nearest the
-  middle) — both pieces ≤ 13,5**; where no interior wall spans it, an **ATENÇÃO** note. Vila Real ARQ.8: 13,88 → 5,91 + 8,27
-  over the wall under the ridge. **The two pieces lap side by side over the interior wall and are bolted together** — user
+  whose lameladas would pass 13,5 m is **split on the interior wall across it that buys the LEAST lamelada from the 8 / 13,5
+  bars — all the long zones of the house chosen together (every combination of their eligible walls, ≤ 256), the cutting plan
+  estimated from the lamelada bays — then, on equal lamelada, the wall nearest the ridge (else nearest the middle)**; each
+  piece still ≤ 13,5 and ≥ 1 m from the zone ends; where no interior wall spans it, an **ATENÇÃO** note — ours, 2026-12-15, from
+  comparing Vila Real's options (user 2026-12-15 «quero apenas que vas comparando e aprendendo com os dados passados que
+  geraste de forma a optimizares»; supersedes 2026-12-15 "the wall nearest the ridge (else the middle)", ours). Vila Real
+  ARQ.8: the ridge's wall (y 5,87) for both zones = 143 m bought / 11 bars / 22,7 m waste; right zone on the wall at y 7,33
+  (7,37 + 6,81) = 129,5 m / 10 bars / 9,2 m waste — chosen. Result: left zone 5,90 + 8,27 on y 5,87; right zone 7,37 + 6,81 on
+  y 7,33, its strip x 7,66–8,32 that the 7,33 wall does not span stays on y 5,87; re-checked (clashes as before, madres all on
+  lameladas, none < 1 m). (Superseded 2026-12-15: "13,88 → 5,91 + 8,27 over the wall under the ridge".) **The two pieces lap side by side over the interior wall and are bolted together** — user
   2026-12-15 «sobrepostas lado a lado as lameladas» — confirmed (our options were a) butt joint + steel plate, b) side by
   side, bolted; the user chose b); JSON `estrutura.lameladas.sobreposicao_junta` 0.30); each piece bears on the full width of
   the wall top (7,5). Gerador: each piece runs 0,15 past the wall axis (lap 0,30 centred on the wall — ours, to confirm), the
@@ -93,12 +100,12 @@
   confirm with the engineer): 0,30 fits two bolts (EC5: end distance ≥ max(7d; 80 mm), spacing 5d → 2 × M12 ≈ 0,23 m,
   2 × M16 ≈ 0,30 m); shorter leaves room for one bolt and the pieces can turn; longer gives no structural gain (the wall
   carries the load), costs timber and brings the piece nearer the 13,5 m limit — keep 0,30.
-- **Lameladas are bought in bars and cut to fit; the supplier has two bar lengths, 8 m and 13,5 m** (user 2026-12-15:
-  «lameladas penso que exitsem por causa do fornecedor dois tamanhos 8 metros e 13,5 metros» — "penso que": to confirm with
-  the supplier) — JSON `estrutura.lameladas.comprimentos_stock` [8.0, 13.5] (v8.24 had [12.0, 13.5]). D2503 sheet 1:
+- **Lameladas are bought in bars and cut to fit; the supplier has two bar lengths, 8 m and 13,5 m — and only those** (user 2026-12-15:
+  «lameladas penso que exitsem por causa do fornecedor dois tamanhos 8 metros e 13,5 metros»; **confirmed** the same day,
+  asked whether a 12 m bar exists: «a) só há 8 e 13,5 m») — confirmed — JSON `estrutura.lameladas.comprimentos_stock` [8.0, 13.5] (v8.24 had [12.0, 13.5]). D2503 sheet 1:
   "Lamelada (16x8) 13,5 m" → 8,5 m + "Desperdício = 5 m" (8 m is too short for 8,5: explained); "Lamelada (16x8) 12 m" → 11 m +
-  "Desperdício = 1 m" ("16x8" = the stale label, the section is 20×10) — company document. ⚠ CONFLICT: a 12 m bar is not one
-  of the two sizes (asked to the user, §15). **Generator rule** (ours, 2026-12-15): the lameladas are cut by the plan with
+  "Desperdício = 1 m" ("16x8" = the stale label, the section is 20×10) — company document. (Conflict closed 2026-12-15: a 12 m
+  bar does not exist; D2503's 12 m is a past project's, not pursued.) **Generator rule** (ours, 2026-12-15): the lameladas are cut by the plan with
   the least waste (then the fewest bars) of four — first fit decreasing into the longest bar, plus bar-by-bar best fill
   (subset sum) for the least waste / the fullest bar / the longest stock — each bar bought in the shortest stock that
   holds its pieces (the two halves of a lamelada split on a wall share a bar when they fit). Why: with an 8 m bar, packing

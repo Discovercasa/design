@@ -15,6 +15,9 @@
   suggestions — user 2026-10-21 "A altura não temos fixa o cliente pode escolher a vontade o que preferir"; (later) "O
   cliente pode escolher qualquer valor mas podemos deixar sugestões por exemplo essas 3 sugestões que falaste que por norma
   são o habitual" — confirmed — PO Q5; §2. Who chose TV's 2,50: not said (low priority).
+- **The project being prepared is the priority; past projects are not reworked** — their generated data are compared and
+  learnt from to optimise the current one — user 2026-12-15 «quero apenas que vas comparando e aprendendo com os dados
+  passados que geraste de forma a optimizares» — confirmed (e.g. the lamelada split wall, §6 in 04).
 - A house ending taller than the architecture is normal — user 2026-10-15 "sim isso é natural e também não tem qualquer
   tipo de problema" — confirmed — `casa_planta.construir`. ⚠ The licensed height still matters (TV #7, SB #22).
 - Rules the user gives hold for every house unless told otherwise — user 2026-10-09 "always follow this logic unless told

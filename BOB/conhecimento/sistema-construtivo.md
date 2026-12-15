@@ -145,7 +145,14 @@ rule by rule, in `metodo-construtivo.md`; the user's words in `registo-conversas
   (superseded 2026-12-15, see registo). **Joint decided 2026-12-15 (user: "sobrepostas lado a lado as lameladas")**: the two
   pieces lap SIDE BY SIDE over the wall and are bolted. Generator: each piece runs 0,15 past the wall axis (lap 0,30
   centred on the wall — OURS, to confirm), the far piece one lamelada width (0,10) over; JSON
-  `estrutura.lameladas.sobreposicao_junta` 0.30; Vila Real pieces 5,91 + 8,27 m. Open: lap length, bolts (number, diameter).
+  `estrutura.lameladas.sobreposicao_junta` 0.30; Vila Real pieces 5,91 + 8,27 m (left zone; the right one since 2026-12-15 7,37 + 6,81, below). Open: lap length, bolts (number, diameter).
+  **Where to split a zone over 13,5 m (changed 2026-12-15, ours)**: the configurator no longer takes "the wall nearest the
+  ridge" (ours, "to confirm"); over all long zones together it picks the interior walls that buy the least lamelada from
+  the 8 / 13,5 bars, then, on a tie, the one nearest the ridge. Vila Real: both zones on the ridge's wall (y 5,87) bought
+  143 m in 11 bars (22,7 m waste); now the left zone (x 3,73–5,08) stays on y 5,87 (5,90 + 8,27; y 2,17 ties, the ridge
+  wins) and the right zone goes on y 7,33 (7,37 + 6,81; its strip x 7,66–8,32, which that wall does not span, stays on
+  y 5,87): 129,5 m in 10 bars, 9,2 m waste (one 13,5 m bar less, −13,5 m of 200×100). Code: `para_construtor.
+  partir_lameladas`, cutting plan `ferramentas/modelo/corte.py`.
   The courtyard strip stays whole (12,38 m).
   **Fifth round fixes (2026-12-15)**: (1) an exterior wall's stretch running past the outline into the house becomes an
   interior wall (the 0,6 m beside the Vila Real bedroom had been lost; `de_desenhos.planta_para_casa`, `_fora_do_contorno`);
@@ -244,7 +251,7 @@ platibanda" (2026-10-21).
 | Vigas de afinação interior | 110×75 upright | on the interior modules, which are made so it meets the ceiling beams exactly |
 | Vigas de afinação exterior | 110×35 | on the exterior modules — exposed roofs only (not in 3_Vigamento) |
 | Vigas de apoio ao teto | 22×7,5 at ≈ 1 m (3_Vigamento 0,989) | down the slope (§6 item 2); **free span up to 8 m — the company limit** (2026-10-15); bear on interior walls too; hidden roof: on the ring, inside, against the modules (4b); the false ceiling hangs below (§5) |
-| Ceiling beams past 8 m (TV D2503) | glulam 200×100 "lameladas 20x10" at 0,915 (19 bays over 17,39 between the end walls' axes) | TV main block 8,50 / wing 11,00, cut from stock bars (the supplier's bars are 8 and 13,5 m — user 2026-12-15, "penso que", to confirm; the D2503 drawing cuts the 11 m from a 12 m bar: conflict to confirm); ceiling ≈ 0,15 under them; rev. C 2025-07-29 "Cobertura - Vigas de 16x8 para 20x10"; glulam because > 8 m (ours) |
+| Ceiling beams past 8 m (TV D2503) | glulam 200×100 "lameladas 20x10" at 0,915 (19 bays over 17,39 between the end walls' axes) | TV main block 8,50 / wing 11,00, cut from stock bars (the supplier's bars are only 8 and 13,5 m — user 2026-12-15, CONFIRMED by «a) só há 8 e 13,5 m»; the D2503 drawing cuts the 11 m from a 12 m bar: a past project's bar, not pursued); ceiling ≈ 0,15 under them; rev. C 2025-07-29 "Cobertura - Vigas de 16x8 para 20x10"; glulam because > 8 m (ours) |
 | Exposed ceiling beams (à vista) | glulam 200×100 at 1,02 | 3_Vigamento single-storey part (§2a) |
 | Floor joists | 22×7,5 at ≈ 0,61 (0,614); 0,50 over ≈ 4,8 m free; 0,466 beside the stair | §2a, §5 |
 | Vigas de apoio à cobertura (madres, purlins) | 110×75 | exposed roofs ≤ 1,2 m apart (3_Vigamento 0,89); hidden roof (TV): **standing on edge**, ≈ 1,26 apart from each gutter, ridge pair ("madres de cumeeira") 0,10 apart, pieces ≤ 3,66 (4 bays) jointed on a lamelada that runs under that madre line, no piece under 1,0 m (on two prumos at least; ours 2026-12-15, JSON `madres.peca_min`) |
@@ -336,10 +343,11 @@ revisions A "Dimensões para execução" … E "Cobertura e Módulos - Correçã
   lameladas from the bars ("Lamelada (16x8) 13,5 m": 8,5 m + "Desperdício = 5 m"; "12 m": 11 m + "Desperdício = 1 m"); sheet
   4 the counts as "28 ou 29 unidades (27 unidades + 1 ou 2 para corte)". The generator draws all of it since 2026-12-15.
   **Stock bars (user 2026-12-15, "lameladas penso que exitsem por causa do fornecedor dois tamanhos 8 metros e 13,5
-  metros" — "penso que": to confirm with the supplier)**: two sizes, 8 and 13,5 m; the generator uses these
+  metros" — "penso que"; CONFIRMED later the same day: «a) só há 8 e 13,5 m»)**: two sizes only, 8 and 13,5 m; the generator uses these
   (`estrutura.lameladas.comprimentos_stock` [8.0, 13.5]). It explains the 8,5 m A cut from 13,5 (8,5 does not fit an 8 m
-  bar). **Conflict to confirm**: the D2503 drawing cuts the B of 11 m from a "12 m" bar (waste 1 m), a size the two do not
-  include; with 8 / 13,5 the 11 m comes from 13,5 (waste 2,5 m). Asked to the user.
+  bar). The D2503 drawing cuts the B of 11 m from a "12 m" bar (waste 1 m), a size that does not exist (user 2026-12-15:
+  «a) só há 8 e 13,5 m», with «não te preocupes com as obras passadas»): a past project's bar, not pursued; with 8 / 13,5
+  the 11 m comes from 13,5 (waste 2,5 m). Closed.
 - **The generator** (built 2026-10-20 — "começa a preparar o método de geração dos documentos que falamos e gera-os,
   quero também que incluas um documento com a listagem de material"): `ferramentas/documentos/gerar.py` writes from the
   model `<obra>_Modulos.pdf`, `<obra>_Cobertura.pdf` and `<obra>_Listagem_Material.pdf` + `.csv` (by chapter, purchase

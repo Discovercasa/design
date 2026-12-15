@@ -14,6 +14,7 @@ const ficheiros = [
   "ferramentas/modelo/__init__.py",
   "ferramentas/modelo/camadas.py",
   "ferramentas/modelo/casa_planta.py",
+  "ferramentas/modelo/corte.py",
   "ferramentas/modelo/divisor_modulos.py",
   "ferramentas/modelo/estrutura_dc.py",
   "ferramentas/modelo/geometria2d.py",

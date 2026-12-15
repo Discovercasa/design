@@ -105,6 +105,27 @@ class TestLameladas(unittest.TestCase):
         self.assertEqual(z, [[0.0, 6.0, 0.0, 14.1]])
         self.assertTrue(notas and notas[0].startswith("ATENÇÃO"))
 
+    def test_parede_com_menos_desperdicio(self):
+        # the supplier's bars are 8 and 13,5 m (user 2026-12-15 «a) só há 8 e 13,5 m»): split on the wall at 7,33 the
+        # pieces are 7,37 + 6,81 (an 8 m bar each, 96 m bought) — on the ridge's wall 5,91 + 8,27 (121,5 m)
+        import json
+        S = json.loads((Path(__file__).resolve().parents[1] / "modelo" / "sistema_construtivo.json").read_text(encoding="utf-8"))
+        notas, juntas = [], []
+        z = partir_lameladas([[0.0, 6.0, 0.0, 14.1]], [{"de": [0.0, 5.87], "ate": [6.0, 5.87]},
+                                                       {"de": [0.0, 7.33], "ate": [6.0, 7.33]}], 5.68, notas, S,
+                             juntas=juntas)
+        self.assertEqual(z, [[0.0, 6.0, 0.0, 7.33], [0.0, 6.0, 7.33, 14.1]])
+        self.assertEqual(juntas, [[0.0, 6.0, 7.33]])
+        self.assertTrue(any("menos lamelada" in n for n in notas), notas)
+
+    def test_empate_fica_na_cumeeira(self):
+        # 5,87 (5,91 + 8,27) and 9,00 (9,04 + 5,14) buy the same bars: the wall under the ridge stays
+        import json
+        S = json.loads((Path(__file__).resolve().parents[1] / "modelo" / "sistema_construtivo.json").read_text(encoding="utf-8"))
+        z = partir_lameladas([[0.0, 6.0, 0.0, 14.1]], [{"de": [0.0, 5.87], "ate": [6.0, 5.87]},
+                                                       {"de": [0.0, 9.0], "ate": [6.0, 9.0]}], 5.68, [], S)
+        self.assertEqual(z, [[0.0, 6.0, 0.0, 5.87], [0.0, 6.0, 5.87, 14.1]])
+
     def test_curtas_ficam(self):
         self.assertEqual(partir_lameladas([[0.0, 6.0, 0.0, 12.0]], [], None, []), [[0.0, 6.0, 0.0, 12.0]])
 

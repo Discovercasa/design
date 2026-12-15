@@ -5,11 +5,11 @@
   draft, 3_Vigamento, D2503 — company document — JSON `materiais`; purchase lengths not computed.
 - **Glulam lameladas 20×10** (grade not given; GL24h in our checks): **cut to fit each house** (§4) — [TV] from stock 13,5
   m → 8,50 (≈ 5 m waste each, × 11 ≈ 1,1 m³) and 12 m → 11,00 (1 m, × 7) — D2503 sheet 1 — company document. The material
-  list should give each beam's cut length, the stock length and the offcut — ours. **Stock bars: 8 m and 13,5 m** (user
-  2026-12-15 «lameladas penso que exitsem por causa do fornecedor dois tamanhos 8 metros e 13,5 metros» — to confirm with the
-  supplier; generator `estrutura.lameladas.comprimentos_stock` [8.0, 13.5]) — this explains D2503's 8,5 m cut from 13,5 (8 m
-  too short). ⚠ CONFLICT (asked to the user): D2503 sheet 1 shows B 11 m from a "12 m" bar with 1 m waste — not one of the two
-  sizes. (Since 2026-12-15 the Cobertura sheet 1 prints the cutting plan, least waste of four plans, §6; the Listagem still lists modelled lengths, `documentos/dados.py`). ⚠ Order lengths per house to cut the waste ([TV] 2 × 8,28 from a 17 m
+  list should give each beam's cut length, the stock length and the offcut — ours. **Stock bars: only 8 m and 13,5 m** (user
+  2026-12-15 «lameladas penso que exitsem por causa do fornecedor dois tamanhos 8 metros e 13,5 metros»; confirmed: «a) só há
+  8 e 13,5 m» — confirmed; generator `estrutura.lameladas.comprimentos_stock` [8.0, 13.5]) — this explains D2503's 8,5 m cut
+  from 13,5 (8 m too short). D2503 sheet 1's B 11 m from a "12 m" bar (1 m waste) is a past project's, not pursued (conflict
+  closed 2026-12-15). (Since 2026-12-15 the Cobertura sheet 1 prints the cutting plan, least waste of four plans, §6; the Listagem still lists modelled lengths, `documentos/dados.py`). ⚠ Order lengths per house to cut the waste ([TV] 2 × 8,28 from a 17 m
   stock), or glulam made to length — suggestion (TV #12, `insights.md`). The 22×7,5 too; the longest stock bought: OPEN.
 - Madres 110×75: pieces ≤ 3,66 (4 bays of 0,915; one stock length — ours) jointed on a lamelada — D2503 sheet 3 —
   counted as pieces by `casa_planta`.

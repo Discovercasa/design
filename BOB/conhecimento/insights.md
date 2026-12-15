@@ -350,15 +350,26 @@ he answers (`metodo-construtivo.md`). Condensed 2026-10-28 (history in git).
   bars (6,5 + 1,5 fill one 8 m bar exactly; the old plan put 6,5 + 6,5 in a 13,5 and 1,5 + 1,5 in an 8: 5,5 m waste). The
   generator now keeps the plan with the least waste of four (the old first-fit plus three bar-by-bar best-fill plans):
   never worse than before, better in 163 of 2000 random sets (about 4,7 m less when better), exact optimum in 295 of 300
-  small sets. Open point: does a 12 m bar exist? D2503 cuts the B of 11 m from a "12 m" bar (waste 1 m); with only 8 / 13,5
-  the 11 m wastes 2,5 m. If it exists, add it to `comprimentos_stock` (the 11 m B then wastes 1 m instead of 2,5).
+  small sets. Former open point (closed): a 12 m bar does not exist (user 2026-12-15: «a) só há 8 e 13,5 m»); D2503's 11 m B from a
+  "12 m" bar is a past project's bar, not pursued (with 8 / 13,5 it wastes 2,5 m).
   On the houses generated from their drawings both plans are already the best possible (checked by hand on VR), so
   only the bar sizes change the result: TV 18 bars, 216 m bought with 12 / 13,5 → 243 m with 8 / 13,5 (waste 49,5 →
   76,5 m); VR 139,5 → 143 m (19,2 → 22,7 m). Suggestion told to the user: TV's 11 main-block lameladas of 8,28 m
   (D2503 8,50) miss the 8 m bar by 0,28 m and waste 5,2 m each (≈ 57 m, ≈ 1,1 m³ of 200×100 glulam per house):
   ask the supplier whether lameladas can be ordered cut to length (glulam is usually made to length; stock bars are
   a reseller's), or use the offcuts for other 200×100 pieces of the house.
-  Status: told the user (the 12 m question asked 2026-12-15); open until the supplier is confirmed.
+  Status: bar sizes CONFIRMED by the user 2026-12-15 (only 8 and 13,5 m). The user asked whether DiscoverCasa can cut
+  them itself: yes (the Cobertura plan assumes it), but the offcut is still paid, and a TV lamelada cannot be cut to
+  8 m (8,28 m is the clear width between the modules' inner faces on the 7,5 cm amarração). Offcut reuse stays open.
+- **2026-12-15** — Vila Real: lamelada joints chosen for the least lamelada bought (−13,5 m, one bar less). Two zones of
+  13,88 m must be split. Over all combinations with the full pipeline: on the ridge's wall (y 5,87) both zones = 143 m
+  bought in 11 bars, 22,7 m waste; the right zone on the wall at y 7,33 (pieces 7,37 + 6,81) = 129,5 m in 10 bars, 9,2 m
+  waste: one 13,5 m bar less (−13,5 m of 200×100). The configurator now picks, over all long zones together, the walls
+  that buy the least lamelada from the 8 / 13,5 bars, then the one nearest the ridge (the old "nearest the ridge" was
+  ours, to confirm). Checked after: 644 pieces, 18 clashes, 0 out (as before), 39 madres, none < 1 m, no joint without a
+  lamelada. Cutting-plan code now in `ferramentas/modelo/corte.py` (shared by documents and configurator). Follows the
+  user's way: do not rework past projects, compare with the data generated before and optimise the project in hand.
+  Status: **done in the generator 2026-12-15**.
 
 ## Recorded, not yet told (raise when it fits)
 - **2026-12-10** — Review / correction step in the Gerador before generating documents. Why: the user says reading the plans

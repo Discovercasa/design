@@ -6,6 +6,8 @@ How DiscoverCasa builds a house, ordered like the work on site. Kept by the agen
 version, how to use the book, the section map and the legend; the rules are in `conhecimento/metodo/`, one file per topic,
 text unchanged, § numbers and rule IDs kept ("rulebook §7", "metodo-construtivo.md §13" resolve through the map below).
 
+**Version 8.27, 2026-12-15** — lamelada stock bars CONFIRMED: only 8 m and 13,5 m (user «a) só há 8 e 13,5 m»; D2503's 12 m bar = a past project's, not pursued; §6 in 04, §11 in 08, §15 in 10); split rule changed: a zone over 13,5 m is split on the interior wall that buys the least lamelada from the 8 / 13,5 bars, all long zones chosen together (≤ 256 combinations), then nearest the ridge (§6; Vila Real: right zone on y 7,33, 129,5 m / 10 bars / 9,2 m waste vs 143 m / 11 / 22,7); working principle: the current project is the priority, past projects are not reworked but learnt from (§0).
+
 **Version 8.26, 2026-12-15** — lamelada stock bars are 8 m and 13,5 m (user, "penso que": to confirm with the supplier; `comprimentos_stock` [8.0, 13.5]; explains D2503's 8,5 from 13,5; conflict: D2503 B 11 m from a "12 m" bar, asked); cutting plan = least waste (then fewest bars) of four plans (§6 in 04, §11 in 08, §15 in 10).
 
 **Version 8.25, 2026-12-15** — madre joints of the hidden roof only on a lamelada that runs under that madre line; no madre piece < 1,0 m (`peca_min`); ridge section-change joints only on the first and last long lamelada (§7, 05); L81 (Vila Real: unsupported joints and 0,28 m stubs).

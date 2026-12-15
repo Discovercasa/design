@@ -8,6 +8,7 @@
  "ferramentas/modelo/camadas.py",
  "ferramentas/modelo/casa_planta.py",
  "ferramentas/modelo/construir_casa.py",
+ "ferramentas/modelo/corte.py",
  "ferramentas/modelo/divisor_modulos.py",
  "ferramentas/modelo/estrutura_dc.py",
  "ferramentas/modelo/extrair_casa.py",

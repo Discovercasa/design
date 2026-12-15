@@ -250,16 +250,16 @@ Each point is a Ribamar fact against a rule; the rule stands until he answers. A
 - **(answered 2026-12-15: max 13,5 m → split on the wall under the ridge, §6)** Lamelada length at Vila Real ARQ.8: with
   the drawn two águas the lameladas span ≈ 13,88 m along the slope.
 - **(answered 2026-12-15: «sobrepostas lado a lado as lameladas» — side by side, lapped over the wall and bolted, §6)**
-  Lamelada joint over the interior wall (Vila Real 5,91 + 8,27).
+  Lamelada joint over the interior wall (Vila Real 5,91 + 8,27; since v8.27 the wall is the one that buys the least lamelada, §6: 5,90 + 8,27 and 7,37 + 6,81).
 - **Lamelada lap length and bolts** (ours, to confirm, 2026-12-15): lap 0,30 centred on the wall (JSON
   `estrutura.lameladas.sobreposicao_junta`); bolts: number and diameter (e.g. 2 × M12) (§6). **Length answered** (user asked
   «que diferença faz 0,30 ou menos ou mais compriemnto ?»): 0,30 fits two bolts (2 × M12 ≈ 0,23, 2 × M16 ≈ 0,30 by EC5),
   shorter = one bolt and the pieces can turn, longer = no gain and nearer 13,5 m — keep 0,30; **bolts still to confirm with
   the engineer** (open).
 - **Lamelada stock bars** — answered 2026-12-15: the supplier has bars of 8 m and 13,5 m (user «penso que exitsem por causa do
-  fornecedor dois tamanhos 8 metros e 13,5 metros»), so D2503's 8,5 m came from 13,5 (8 m is too short). Still open: does a
-  12 m bar exist (D2503 sheet 1 B 11 m from "12 m", 1 m waste)? and the user's "penso que" to confirm with the supplier. The
-  generator buys the shortest of [8,0; 13,5] that holds each bar's pieces (§6).
+  fornecedor dois tamanhos 8 metros e 13,5 metros»), so D2503's 8,5 m came from 13,5 (8 m is too short). **CLOSED 2026-12-15** (asked
+  whether a 12 m bar exists: user «a) só há 8 e 13,5 m»; D2503's 12 m bar is a past project's, not pursued; no longer "penso
+  que"). The generator buys the shortest of [8,0; 13,5] that holds each bar's pieces (§6).
 - The header's section (≥ the beams' depth), end posts and size per span (§6, §13, X4); the encosto header 220×100 (X7).
 - The réguas de suspensão for drops up to ≈ 0,34 (§6).
 - Name the opening that raises the modules in the converter's note, drop "a confirmar", offer an alternative; the plan path
