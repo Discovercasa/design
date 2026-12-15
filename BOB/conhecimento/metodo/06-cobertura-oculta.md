@@ -1,11 +1,26 @@
 # Método DiscoverCasa — cobertura oculta (§7, Hidden roof) (parte de conhecimento/metodo-construtivo.md, v8.3)
 
 ### Hidden roof (cobertura oculta)
+- **The drawing's roof plan fixes the number of slopes, their direction, the ridge position and the slope %** — user
+  2026-12-15 (Vila Real ARQ.8) «a cobertura ficou mal feita porque no ficheiro DWFX a orientação da cobertura não é a que
+  utilizaste!! e são apenas duas àguas … faz com que o nosso gerador tenha sempre esses detalhes que são importantissimos,
+  numero de aguas e orientação das mesmas!!» — confirmed (user) — Gerador (reads the roof plan; L79). Whenever the drawing
+  has a roof plan, the **geometry is the architect's** (number of águas, the direction each falls, ridge position, slope %);
+  **how it is built stays the DiscoverCasa method** (lameladas / 22×7,5 beams, madres on prumos, hidden gutters, parapets).
+  The "we always try one água" below (2026-10-28) **applies only when the drawing has no roof plan** — and then the generator
+  must warn "confirmar".
+  - **A strip with several pieces** (drawn roof): each piece falls **away from the ridge**; a piece holding the ridge is two
+    slopes; a piece on one side of it is one slope up to its own high wall (a piece ending within 0,6 m of the ridge starts
+    its slope at that wall).
+  - **Ridge on prumos** (ours, generator rule, shown to the user): when the drawn ridge stands on prumos (high over the
+    lameladas) the ridge madre pair is **0,115 between axes** instead of 0,10 (D2503's ridge sat on the lameladas), so each
+    madre has its own prumo 11 deep. A lamelada **never lands inside an exterior wall's band** (dropped there; moved to the
+    face when against it) — assumed (ours).
 - **On the client's screen it is called "Oculta", not "escondida"** — user 2026-10-29 "muda o nome para este termo
   "Oculta" em vez de escondida, sendo que ambas são a mesma coisa mas é para ficar mais profissional no online builder"
   — confirmed (a screen name; same roof) — [cfgr] `main.js` roof cards and texts; the engine, the JSON, cfg and saved
   designs keep the key `escondida` (ours); this rulebook says either.
-- **Hidden by the house walls, in ONE água where it works — the best solution per house, not a pattern** — user
+- **(When the drawing has no roof plan — see the rule above)** **Hidden by the house walls, in ONE água where it works — the best solution per house, not a pattern** — user
   2026-10-15 "Cobertura é escondida pelas paredes da casa"; 2026-10-28 "Aqui depende do caso, nós tentamos sempre só fazer
   uma água e sempre coberturas ocultas"; on his U (a short middle part) "fariamos apenas uma água para a cobertura toda";
   "Não quero que assumas um padrão mas sim a solução mais eficaz e inteligente para cada caso" — confirmed — cfg

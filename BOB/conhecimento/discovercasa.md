@@ -83,7 +83,15 @@ Why Claude learns the method; "vamos passo a passo" — an overall idea, then an
    tem de funcionar sem erros, isto é crucial para a obra ficar bem feita, é a base de tudo." **Still OPEN, found by us (not
    marked by the user):** the I.S. courtyard (2,58 × 1,50 m) is still filled in as house because the hidden one-slope roof
    cannot yet span a strip with two bodies; its window is lost and an exterior wall closes the courtyard's mouth. The user is
-   being asked how the roof is done over that strip.
+   being asked how the roof is done over that strip. **(Closed 2026-12-15, see fourth round.)**
+   **Fourth round, "Vila Real" ARQ.8 (user 2026-12-15, later):** the roof was wrong — the drawing's roof plan (sheet
+   "Implantação e Cobertura") gives a hidden roof in TWO slopes at 8 %, ridge along walls P07/P08, one slope to the
+   bedrooms' side, one to the kitchen/living side; the generator had picked one slope itself and filled the I.S. courtyard
+   in ("isso é impensável de acontecer"). User rule: number of slopes and their direction ALWAYS from the drawing's roof plan.
+   Fixed: roof-plan reader `ferramentas/documentos/cobertura_desenho.py` (slope marks "N%" + arrow head, floor outline laid
+   over the sheet's thick lines at any turn/scale, ridge from marks); courtyards stay open when the drawing gives the roof;
+   without a readable roof plan (Torres Vedras) the generator warns "confirmar" and uses the method. Result: lameladas,
+   639 pieces, 17 ring-beam clashes (accepted), 0 out of place. Details: `sistema-construtivo.md`, registo-conversas-2026-4.md.
    **Client page (2026-11-11, Ribamar, the first real house):** the page built straight from the automatic reading was
    rejected ("péssimo", walls looked like pillars, the garage ramp buried by the terrain) — the user wants a page "digno de
    apresentar a um cliente" with a maquette view AND an ultra-realistic view. Now: a clean house description (`casa.json`:

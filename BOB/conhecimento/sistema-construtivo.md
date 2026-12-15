@@ -129,6 +129,15 @@ rule by rule, in `metodo-construtivo.md`; the user's words in `registo-conversas
   room walls end to end are now one straight wall; (d) a module never runs past its wall's end (a door 0,7 cm from the
   end moved instead). New pre-sheet check **e) módulos sobrepostos em planta** (must be empty): Vila Real ARQ.8, Torres
   Vedras and Sobral all give 0.
+  **Roof from the drawing (2026-12-15, user: number of slopes and their direction ALWAYS from the roof plan; filling a
+  courtyard / creating walls not in the plan is "impensável")**: `ferramentas/documentos/cobertura_desenho.py` reads the
+  roof plan (slope marks "N%" + filled isosceles arrow head, falling base→apex; floor outline laid over the sheet's thickest
+  lines at any turn/scale; ridge between marks falling away from it; % from the drawing). The house is turned so the slopes
+  fall along the builder's Y; each strip piece falls away from the ridge (a piece short of it rises to its own high wall);
+  courtyards stay open with their own gutter. No readable roof plan (Torres Vedras) → warning "confirmar" + the method.
+  Vila Real ARQ.8: two slopes, 8 %, ridge on P07/P08; lameladas (14,10 m along the slope > 8 m), 639 pieces, 17 ring-beam
+  clashes (accepted), lists a=b=d=e=0, c=118 (forced), 30 interior 11x7,5 pieces show the 11 face (open). Ridge madre pair
+  at 0,115 between axes (not 0,10) when the ridge stands on prumos, each madre with its own 11-deep prumo.
 - **Transport is not a design constraint** (confirmed 2026-10-21): "A questão do transporte não precisas de te
   preocupar, podemos sempre arranjar uma empresa especializada para transportar os módulos ou fazer os módulos em obra"
   → no limit on module height or the 2,55 road width in our designs. ⚠ A special load or site-built modules cost more —

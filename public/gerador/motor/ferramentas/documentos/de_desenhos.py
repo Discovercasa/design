@@ -208,7 +208,24 @@ def candidatos(caminho, tempo_max=240.0):
             continue
         out.append({"folha": folha, "nome": info.get(folha, {}).get("nome", ""), "regiao": doc["regiao"],
                     "escala": doc["escala"], "nota": doc["nota"], "planta": planta, "leitor": "forma"})
-    return sorted(out, key=lambda c: (c["leitor"] != "vermelho", -c["nota"]))
+    out = sorted(out, key=lambda c: (c["leitor"] != "vermelho", -c["nota"]))
+    _ler_coberturas(d, info, out)
+    return out
+
+
+def _ler_coberturas(d, info, cands):
+    """The roof plan of the drawing (cobertura_desenho), laid over each plan offered: its slopes, their fall and the
+    ridge (user 2026-12-15: «número de águas e orientação das mesmas» always from the drawing)."""
+    from ferramentas.documentos import cobertura_desenho as CD
+    cache = {}
+    for c in cands[:6]:
+        try:
+            r = CD.ler(d, [f for f in range(1, len(d.pages) + 1)], contorno_exterior(c["planta"]["paredes"]),
+                       {f: i.get("nome", "") for f, i in info.items()}, cache)
+        except Exception:
+            r = None
+        if r:
+            c["planta"]["cobertura_desenho"] = r
 
 
 def _candidatos_vermelho(caminho, d, info):
@@ -399,7 +416,14 @@ def planta_para_casa(doc, escolhas=None):
     """The walls document -> a configured house ("discovercasa-configurador/1")."""
     E = dict(ESCOLHAS, **(escolhas or {}))
     cont = contorno_exterior(doc["paredes"])
-    cont, cheios = _sem_recortes(cont)
+    # the roof plan of the drawing (hidden roof): its slopes as drawn — then every strip of the house is one slope's
+    # piece and a courtyard stays a courtyard (user 2026-12-15: «aquela zona que criaste na planta não existe na planta
+    # original, isso é impensável de acontecer»)
+    cobd = doc.get("cobertura_desenho") if E["cobertura"] == "escondida" else None
+    if cobd:
+        cheios = []
+    else:
+        cont, cheios = _sem_recortes(cont)
     avisos_forma = [f"ATENÇÃO: recorte de {l:.2f} × {f:.2f} m (pátio) tratado como casa — o construtor ainda não faz "
                     f"esta forma; as paredes do recorte entram como interiores e as quantidades têm essa área a mais"
                     for l, f in cheios]
@@ -467,6 +491,18 @@ def planta_para_casa(doc, escolhas=None):
         portas = [{"centro": round((o["s0"] + o["s1"]) / 2 - w["s0"], 3)} for o in w["aberturas"] if o["tipo"] in ("porta", "correr")]
         interiores.append({"de": [round(v, 3) for v in de], "ate": [round(v, 3) for v in ate], **({"portas": portas} if portas else {})})
     cob = {"tipo": "escondida"} if E["cobertura"] == "escondida" else {"tipo": E["cobertura"]}
+    if cobd:
+        cob["desenho"] = {"aguas": [{"ponto": [round(a["ponto"][0] - ox, 3), round(a["ponto"][1] - oy, 3)],
+                                     "cai": a["cai"], "pct": a["pct"]} for a in cobd["aguas"]],
+                          "inclinacao_pct": cobd["inclinacao_pct"], "folha": cobd.get("folha")}
+        if cobd.get("cumeeira"):
+            cm = dict(cobd["cumeeira"])
+            cm["pos"] = round(cm["pos"] - (oy if cm["eixo"] == "x" else ox), 3)
+            cob["desenho"]["cumeeira"] = cm
+        avisos.append(f"cobertura lida do desenho (folha {cobd.get('folha')}): {cobd['resumo']}")
+    elif E["cobertura"] == "escondida":
+        avisos.append("ATENÇÃO: o desenho não tem planta de cobertura legível (setas de pendente): número de águas e "
+                      "orientação escolhidos pelo método — confirmar")
     casa = {"formato": "discovercasa-configurador/1", "nome": E.get("projeto") or "Casa a partir da planta",
             "obra": E.get("obra") or "OBRA", "base": {"forma": "planta", "contorno": cont},
             "paredes_exteriores": paredes_ext, "vaos": vaos, "paredes_interiores": interiores, "cobertura": cob,

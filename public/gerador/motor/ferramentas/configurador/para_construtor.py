@@ -86,17 +86,19 @@ def lados(cont):
     return out
 
 
-def faixas(cont):
-    """Strips across X: [(x0, x1, y0, y1)] — the outline's depth in Y between consecutive corner abscissas."""
+def faixas(cont, corpos=False):
+    """Strips across X: [(x0, x1, y0, y1)] — the outline's depth in Y between consecutive corner abscissas. corpos=True:
+    a strip may hold several bodies (one entry each, same x0/x1) — a roof read from the drawing makes each its slope's
+    piece (cobertura_desenho, user 2026-12-15)."""
     xs = sorted({p[0] for p in cont})
     ls = [l for l in lados(cont) if l["eixo"] == "x"]
     out = []
     for xa, xb in zip(xs, xs[1:]):
         xm = (xa + xb) / 2
         ys = sorted(l["c"] for l in ls if l["s0"] < xm < l["s1"])
-        if len(ys) != 2:
+        if len(ys) != 2 and not (corpos and ys and len(ys) % 2 == 0):
             raise Erro("forma ainda não suportada (a casa não pode ter dois corpos na mesma faixa)")
-        out.append((xa, xb, ys[0], ys[1]))
+        out += [(xa, xb, ys[k], ys[k + 1]) for k in range(0, len(ys), 2)]
     return out
 
 
@@ -116,6 +118,14 @@ def rodar(casa):
             w["faces"] = {vira.get(k, k): v for k, v in w["faces"].items()}
     for d in novo.get("pavimentos", []):  # the floor of each room: a point inside it
         d["ponto"] = r(d["ponto"])
+    dz = novo.get("cobertura", {}).get("desenho")
+    if dz:  # the drawing's roof turns with the house
+        for a in dz["aguas"]:
+            a["ponto"] = r(a["ponto"])
+            a["cai"] = [-a["cai"][1], a["cai"][0]]
+        cm = dz.get("cumeeira")
+        if cm:  # a line y = c becomes x = Y - c; a line x = c becomes y = c
+            cm["eixo"], cm["pos"] = ("y", round(Y - cm["pos"], 4)) if cm["eixo"] == "x" else ("x", cm["pos"])
     novo["_rodada"] = True
     return novo
 
@@ -134,21 +144,31 @@ def converter(casa, S):
         raise Erro("o contorno tem de ir no sentido contrário ao dos ponteiros do relógio")
     cob_in = casa.get("cobertura", {})
     avista = cob_in.get("tipo") in ("duas_aguas", "quatro_aguas", "misto")  # exposed: the beams follow each slope, no turning
-    try:
-        prof = 0.0 if avista else max(f[3] - f[2] for f in faixas(cont))
-        erro = None
-    except Erro as e:  # two bodies in one strip this way (a courtyard cut into one side): try it turned
-        prof, erro = float("inf"), e
-    casa_r = rodar(casa)
-    try:
-        prof_r = float("inf") if avista else max(f[3] - f[2] for f in faixas(casa_r["base"]["contorno"]))
-    except Erro:  # turned, this shape has two bodies in one strip (a U open to the side): keep it as it is
-        prof_r = float("inf")
-    if erro and prof_r == float("inf"):
-        raise erro
-    if prof_r < prof - 1e-6:  # the beams across the shorter depth
-        casa, cont, prof = casa_r, casa_r["base"]["contorno"], prof_r
-        notas.append("casa rodada 90° para as vigas do teto vencerem o vão mais curto")
+    dz = None if avista else cob_in.get("desenho")
+    if dz:
+        # the roof read from the drawing (user 2026-12-15: number of slopes and their fall always as drawn): the house
+        # turned so the slopes fall along Y (the builder's ridge runs along X), whatever the depth
+        if all(a["cai"][0] != 0 for a in dz["aguas"]):
+            casa = rodar(casa)
+            notas.append("casa rodada 90° para as águas do desenho caírem ao longo de Y")
+        cont = [list(map(float, p)) for p in casa["base"]["contorno"]]
+        prof = max(f[3] - f[2] for f in faixas(cont, corpos=True))
+    else:
+        try:
+            prof = 0.0 if avista else max(f[3] - f[2] for f in faixas(cont))
+            erro = None
+        except Erro as e:  # two bodies in one strip this way (a courtyard cut into one side): try it turned
+            prof, erro = float("inf"), e
+        casa_r = rodar(casa)
+        try:
+            prof_r = float("inf") if avista else max(f[3] - f[2] for f in faixas(casa_r["base"]["contorno"]))
+        except Erro:  # turned, this shape has two bodies in one strip (a U open to the side): keep it as it is
+            prof_r = float("inf")
+        if erro and prof_r == float("inf"):
+            raise erro
+        if prof_r < prof - 1e-6:  # the beams across the shorter depth
+            casa, cont, prof = casa_r, casa_r["base"]["contorno"], prof_r
+            notas.append("casa rodada 90° para as vigas do teto vencerem o vão mais curto")
     ls = lados(cont)
 
     # the client's walls cover every side, and stay on the base
@@ -325,7 +345,8 @@ def converter(casa, S):
         except ValueError as e:
             raise Erro(str(e)) from None
     else:
-        cobertura = cobertura_escondida(casa, cont, prof, notas, S)
+        cobertura = (cobertura_do_desenho(casa, cont, prof, notas, S) if dz else
+                     cobertura_escondida(casa, cont, prof, notas, S))
 
     ac = casa.get("acabamentos", {})
     camadas = {"exterior": {"opcao_visivel": ac.get("exterior", "A")},
@@ -434,6 +455,76 @@ def cobertura_escondida(casa, cont, prof, notas, S=None):
                  "painel_espessura": 0.08, "cumeeira_y": yr, "aguas": aguas, "vigas_teto": zonas,
                  "_doc": "Cobertura escondida pela platibanda (método DiscoverCasa); cumeeira ao longo de X; inclinação "
                          "6 % como Torres Vedras (a mínima do painel — assumido)."}
+    if prof > LIMITE_VIGAS + 1e-6:
+        cobertura["estrutura"] = "lameladas"
+        notas.append(f"profundidade {prof:.2f} m > {LIMITE_VIGAS:.0f} m: vigas lameladas (como Torres Vedras)")
+    return cobertura
+
+
+def cobertura_do_desenho(casa, cont, prof, notas, S=None):
+    """The hidden roof as the drawing's roof plan draws it (cobertura_desenho; user 2026-12-15: «número de águas e
+    orientação das mesmas» are the drawing's): the slopes fall along Y (the converter turned the house). One way: one
+    slope, the gutter on that side. Two ways: the ridge along X where the drawing draws it; each piece of a strip
+    falls away from it — a piece holding the ridge is two slopes, a piece on one side one slope, up to its own high
+    wall when it stops short of the ridge (or at it, against a wall). Built the DiscoverCasa way (method §7)."""
+    dz = casa["cobertura"]["desenho"]
+    fx = faixas(cont, corpos=True)
+    zonas = []
+    for x0, x1, y0, y1 in sorted(fx, key=lambda f: (f[2], f[3], f[0])):
+        z = next((z for z in zonas if abs(z[2] - y0) < 1e-6 and abs(z[3] - y1) < 1e-6 and abs(z[1] - x0) < 1e-6), None)
+        if z:
+            z[1] = x1
+        else:
+            zonas.append([x0, x1, y0, y1])
+    zonas.sort(key=lambda z: (z[0], z[2]))
+    pct = float(dz.get("inclinacao_pct") or casa.get("cobertura", {}).get("inclinacao_pct", 6.0))
+    lados_ = {"N" if a["cai"][1] > 0 else "S" for a in dz["aguas"]}
+    pecas = []  # (x0, x1, lado, y_fim, y_topo or None)
+    if len(lados_) == 1:
+        lado = lados_.pop()
+        for x0, x1, y0, y1 in fx:
+            pecas.append((x0, x1, lado, y0 if lado == "S" else y1, y1 if lado == "S" else y0))
+        yr = (max if lado == "S" else min)(p[4] for p in pecas)
+        uma = True
+        if len({round(p[3], 3) for p in pecas}) > 1:
+            notas.append("ATENÇÃO: cobertura de uma água do desenho com o lado da caleira não reto — madres a confirmar")
+    else:
+        cm = dz.get("cumeeira") or {}
+        ys_n = [a["ponto"][1] for a in dz["aguas"] if a["cai"][1] > 0]
+        ys_s = [a["ponto"][1] for a in dz["aguas"] if a["cai"][1] < 0]
+        yr = cm["pos"] if cm.get("eixo") == "x" else (max(ys_s) + min(ys_n)) / 2
+        if not cm or cm.get("estimada"):
+            notas.append("ATENÇÃO: cumeeira não desenhada na planta de cobertura — posta entre as setas; confirmar")
+        uma = False
+        perto = 0.6  # a piece's end wall this near the ridge is where its slope starts (the drawn ridge runs on the
+        #              wall's inner face — Vila Real: no slope of a few cm the other way)
+        for x0, x1, y0, y1 in fx:
+            if y0 < yr - perto and y1 > yr + perto:  # the piece holds the ridge: a slope each way
+                pecas += [(x0, x1, "S", y0, None), (x0, x1, "N", y1, None)]
+            elif (y0 + y1) / 2 <= yr:                # south of it: one slope south, up to its high wall
+                pecas.append((x0, x1, "S", y0, y1))
+            else:
+                pecas.append((x0, x1, "N", y1, y0))
+    aguas = []
+    for x0, x1, lado, y_fim, y_topo in sorted(pecas, key=lambda p: (p[2] != "N", p[0])):
+        a = next((a for a in aguas if a["lado"] == lado and abs(a["y_fim"] - y_fim) < 1e-6 and
+                  (a.get("y_topo") is None) == (y_topo is None) and
+                  (y_topo is None or abs(a["y_topo"] - y_topo) < 1e-6) and abs(a["x"][1] - x0) < 1e-6), None)
+        if a:
+            a["x"][1] = x1
+        else:
+            aguas.append({"x": [x0, x1], "lado": lado, "y_fim": y_fim, **({"y_topo": y_topo} if y_topo is not None else {})})
+    if uma:
+        for a in aguas:
+            a.setdefault("y_topo", a["y_fim"])
+    n_ag = len({a["lado"] for a in aguas})
+    notas.append(f"cobertura do desenho: {'uma água' if n_ag == 1 else 'duas águas'} a {pct:g} %".replace(".", ",") +
+                 ("" if uma else f", cumeeira ao longo de X em y = {yr:.2f}"))
+    cobertura = {"tipo": "platibanda", **({"uma_agua": True} if uma else {}), "inclinacao_pct": pct,
+                 "painel_espessura": 0.08, "cumeeira_y": round(yr, 4), "aguas": aguas, "vigas_teto": zonas,
+                 "desenho": True,
+                 "_doc": "Cobertura escondida pela platibanda: águas, sentido e pendente da planta de cobertura do "
+                         "desenho (user 2026-12-15); construída pelo método DiscoverCasa (§7)."}
     if prof > LIMITE_VIGAS + 1e-6:
         cobertura["estrutura"] = "lameladas"
         notas.append(f"profundidade {prof:.2f} m > {LIMITE_VIGAS:.0f} m: vigas lameladas (como Torres Vedras)")

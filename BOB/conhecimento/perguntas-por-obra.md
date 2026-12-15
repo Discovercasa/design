@@ -156,6 +156,9 @@ faz-me essas perguntas", and on a missing answer "senão vai com o default de 2,
 
 **Q14 · Tipo de cobertura** — always
 > 14. A cobertura é oculta (escondida) atrás de platibanda ou à vista? Se for escondida: uma só água (o habitual) — para que lado cai, onde fica a caleira? Se for à vista e a nossa estrutura a subir, mantemos a inclinação ou a cota da cumeeira? (default: como no projeto; escondida numa água com a inclinação mínima do painel)
+- **First read the drawing's roof plan (user 2026-12-15):** when the set has one, the number of slopes, their direction and
+  the % come from it (Vila Real ARQ.8: two slopes, 8 %, ridge on the P07/P08 line) — never from the "uma água" habit; ask
+  only when there is no readable roof plan.
 - Default: the type from the architecture; hidden is the usual roof ("nós tentamos sempre só fazer uma água e sempre
   coberturas ocultas", 2026-10-28; say "Oculta" in client-facing texts — "muda o nome para este termo "Oculta" em vez de
   escondida", 2026-10-29; the gutter only on the low side of a one-água roof, none on the high side). Hidden → **one água where it works**, two only when the panels would be too long

@@ -40,6 +40,7 @@ def analisar(caminhos_json):
                     "largura": c["planta"]["contorno"][1], "profundidade": c["planta"]["contorno"][3],
                     "paredes": len(ps), "exteriores": sum(p["exterior"] for p in ps),
                     "vaos": sum(len(p["aberturas"]) for p in ps), "svg": DD.svg_planta(c["planta"], 420),
+                    "cobertura": (c["planta"].get("cobertura_desenho") or {}).get("resumo"),
                     "planta": {"contorno": c["planta"]["contorno"], "paredes": ps}})
     return json.dumps(out, ensure_ascii=False)
 

@@ -7,11 +7,18 @@ Asked for 2026-10-21: "Obrigado pelo insight depois grava junto com uma lista de
 he answers (`metodo-construtivo.md`). Condensed 2026-10-28 (history in git).
 
 ## Told to the user
+- **2026-12-15** — **Roof geometry (number of slopes, direction, % ) is a drawing fact, not a method choice.** The generator
+  applied "uma água" to Vila Real ARQ.8 whose roof plan shows two slopes at 8 % with a ridge on the P07/P08 line, and filled
+  the I.S. courtyard in → user: "impensável". Now read from the roof plan (`cobertura_desenho.py`); the method only fills in
+  when there is no readable roof plan (then "confirmar"). Ours, to tell: (1) ridge madre pair at 0,115 between axes, each
+  madre with its own 11-deep prumo (ridge 0,6 m above the lameladas at 8 %); (2) lameladas ~13,8 m — suggest bearing them on
+  the interior wall line under the ridge to shorten them (user decides). The 7,5x11 question is unchanged by the roof.
+  Status: user's reply to the question 2 still to be given by the caller.
 - **2026-12-15** — The Gerador's plan reading must not be trusted by "no errors on the drawings tried": module overlaps in
   plan (walls on one line, walls continuing an outside wall) went unseen until the user circled them → a geometric check
   "módulos sobrepostos em planta" is now a pre-sheet list (e). Still open: the Vila Real I.S. courtyard (2,58 × 1,50 m) is
   filled in as house (hidden one-slope roof cannot span a strip with two bodies) → needs the user's roof answer; until then
-  that sheet should be flagged "COM PROBLEMAS" per the release policy. Status: told (in the question to the user).
+  that sheet should be flagged "COM PROBLEMAS" per the release policy. Status: told; superseded the same day — the drawing's roof plan answers it, the courtyard stays open (entry above).
 - **2026-12-14** — Rules that force the stud layout can contradict each other (131 clear gaps outside 0,40–0,50 on Vila Real
   ARQ.8, all forced by mandatory studs at ends / jambs / OSB joints) → treat 0,40–0,50 as a target and report forced cases
   (done), and decide whether a short gap < 0,40 next to a jamb is acceptable or should be solved by moving the OSB start /

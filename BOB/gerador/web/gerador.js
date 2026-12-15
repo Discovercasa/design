@@ -70,7 +70,8 @@ function mostrarPlantas(cs) {
     el.tabIndex = 0;
     el.innerHTML = c.svg + `<p><strong>${c.ficheiro ? esc(c.ficheiro) + " · " : ""}Folha ${c.folha}</strong> · escala 1:${c.escala}</p>` +
       `<p class="ajuda">${m2(c.largura)} × ${m2(c.profundidade)} m · ${c.exteriores} paredes exteriores, ` +
-      `${c.paredes - c.exteriores} interiores · ${c.vaos} vãos</p>`;
+      `${c.paredes - c.exteriores} interiores · ${c.vaos} vãos</p>` +
+      `<p class="ajuda">Cobertura: ${c.cobertura ? "do desenho, " + esc(c.cobertura) : "sem planta de cobertura legível (método DiscoverCasa — confirmar)"}</p>`;
     const escolher = () => {
       if (escolhida === i) return;
       escolhida = i; box.querySelectorAll(".planta").forEach((p, k) => p.classList.toggle("escolhida", k === i));

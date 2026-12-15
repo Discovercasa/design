@@ -284,3 +284,12 @@ circled (`discovercasa.md`).
   against the exterior module it reaches (or is extended up to 0,35 m); two interior walls ≤ 6 cm apart on one line are one
   wall and a third meeting them stops against it; a module never runs past its wall's end. Fix: Gerador; pre-sheet check
   (e) «módulos sobrepostos em planta» must be empty (with a–d).
+- **L79** (Gerador de documentos, 2026-12-15; Vila Real ARQ.8 Cobertura and plan; user «a cobertura ficou mal feita porque no
+  ficheiro DWFX a orientação da cobertura não é a que utilizaste!! e são apenas duas àguas» and «aquela zona que criaste na
+  planta não existe na planta original, isso é impensável de acontecer») The generator ignored the drawing's roof plan: one
+  água falling its own way instead of the drawn **two águas at 8 %**, and it **filled in the I.S. courtyard with a wall that
+  is not in the plan**. Cause: the roof plan was not read at all (the "one água" default of 2026-10-28 was applied to
+  everything), and the builder could not make two bodies in one strip, so it closed the courtyard. Rules: the drawing's roof
+  plan fixes number of águas, fall direction, ridge position and slope % (§7); the plan's outline is never changed (§2);
+  each piece of a strip falls away from the ridge. Fix: Gerador reads the roof plan, warns "confirmar" only when there is
+  none; the builder makes several bodies per strip. Open: lamelada length (§15).

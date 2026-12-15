@@ -34,9 +34,10 @@
   the price list ("futuramente"; "Isso é um passo futuro", 2026-10-20 night).
 ### Asked, answer pending
 - **Roof over a courtyard cut into one side** (Vila Real ARQ.8, the I.S. courtyard 2,58 × 1,50 m, asked 2026-12-15): the
-  hidden one-slope roof cannot yet span a strip with two bodies, so the generator fills the courtyard in as house (its
-  window lost, an outside wall across its mouth). Our proposal: the part cut off by the courtyard gets its own slope
-  falling to a gutter in the courtyard's parapet. Awaiting the user (§7).
+  hidden one-slope roof could not span a strip with two bodies, so the generator filled the courtyard in as house — **wrong,
+  the plan has no such wall (L79, user 2026-12-15 "impensável de acontecer"): the courtyard stays**; the drawn roof plan
+  decides the slopes (§7). Our gutter proposal for the cut-off part (its own slope to a gutter in the courtyard's
+  parapet) still awaits the user.
 - **"Usamos os de 80mm" (2026-10-30 later still) — is it the hidden 5-ondas panel only (80 mm confirmed there), or also the
   exposed roof's Munditelha?** Our reading: the hidden one — the Munditelha sheet gives 40–60 mm; JSON `cobertura.painel.nucleo`
   stays 0,04 (assumed) until the user answers (§7; B1, PO Q15; X11).
@@ -77,6 +78,8 @@ roof items (old 1, 4, 5, 6, 8, 10, 11, 13, 15, 19, 20, 21; the other numbers bel
   - **B3** Verge = eave overhang (done 2026-10-29 night): confirm, and any maximum for the verge.
   - **B4** The eave line closed underneath: cladding to the panel, a profile closure / comb filler, a vent with mesh.
   - **B5** A maximum slope; one slope per house (now: ≥ 15 %, the configurator's 100 % cap).
+    When the drawing has a roof plan, its number of slopes and its % rule (2026-12-15, §7; Vila Real: two at 8 %);
+    B5 is only for roofs we choose (configurator, sets without a roof plan).
 - **C — gutters and downpipes, exposed roofs** (§7 E8):
   - **C1** Eave gutter: model, size, colour (125×90 assumed).
   - **C2** Downpipes outside the cladding (the tools) or inside as on hidden roofs; one at an inner corner; the section and
@@ -244,6 +247,8 @@ Each point is a Ribamar fact against a rule; the rule stands until he answers. A
   ≈ 5 cm above the panels → his folded sheet and flashing (≈ 0,12 up the parapet's face) fit under the chapéu only if the
   parapet is raised there; the parapet grows with the run (his U 3,82 vs TV 3,49 — cércea, price).
 ### Ours, not to ask (the engine's / the engineer's)
+- **Lamelada length at Vila Real ARQ.8** (ours, to ask, 2026-12-15): with the drawn two águas the lameladas span ≈ 13,8 m
+  along the slope — bear them on the interior wall line under the ridge to shorten them? (§7, §6).
 - The header's section (≥ the beams' depth), end posts and size per span (§6, §13, X4); the encosto header 220×100 (X7).
 - The réguas de suspensão for drops up to ≈ 0,34 (§6).
 - Name the opening that raises the modules in the converter's note, drop "a confirmar", offer an alternative; the plan path

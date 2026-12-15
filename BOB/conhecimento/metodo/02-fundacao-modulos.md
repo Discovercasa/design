@@ -92,6 +92,12 @@ studs below (each marked there).
     joint stops against it.
   - A module never runs past its wall's end; an opening too close to the end moves instead (flush jamb as end piece, or away
     from the end).
+  - **Extension (2026-12-15, Vila Real)**: an interior wall end is **never inside or behind an exterior module within
+    0,35 m of it** — it stops at that module's **inner face** (Vila Real: a room wall continuing the entrance recess's wall
+    ran through the module of the wall across it).
+- **Never change the plan's outline** — user 2026-12-15 "aquela zona que criaste na planta não existe na planta original,
+  isso é impensável de acontecer" — confirmed — Gerador (L79): a courtyard stays a courtyard; no wall is added that the
+  plan does not have (§7 for the roof over it).
 - **11×7,5 orientation**: corners, jambs, lintels and sills all with the **7,5 face visible in elevation**, same in every
   module (P07.4's left jamb was turned, 11 face visible — fixed) — user 2026-12-14 "em alçado vê-se a face de 7,5" —
   confirmed. **OPEN**: interior walls are 7,5 thick, so their 7,5×11 pieces would show the 11 face (the rule under "Sections

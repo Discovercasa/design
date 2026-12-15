@@ -339,9 +339,12 @@ def construir(cfg, S, E, planta):
                 c0, c1, a0, a1 = (r[2], r[3], r[0], r[1]) if w["eixo"] == "x" else (r[0], r[1], r[2], r[3])
                 if min(c1, w["f1"]) - max(c0, w["f0"]) < 0.005:
                     continue  # not across this wall's band
-                if a0 - 0.35 < w["b"] and a0 > w["a"] + 0.10 and a1 > w["b"]:
+                # a module across the band within 0,35 of an end — behind it, under it or just ahead (the wall
+                # running through it: Vila Real 2026-12-15, a room wall continuing the entrance recess's wall ran on
+                # through the module of the wall across): the end at its inner face
+                if a0 - 0.35 < w["b"] and a1 > w["b"] - 0.35 and a0 > w["a"] + 0.10:
                     nb.append(a0)
-                if a1 + 0.35 > w["a"] and a1 < w["b"] - 0.10 and a0 < w["a"]:
+                if a1 + 0.35 > w["a"] and a0 < w["a"] + 0.35 and a1 < w["b"] - 0.10:
                     na.append(a1)
             if na:
                 w["a"] = max(na)   # the nearest exterior module behind the end
@@ -446,11 +449,22 @@ def construir(cfg, S, E, planta):
         nb = max(1, math.ceil((xR - xL) / lam["espacamento_max"] - 1e-9))
         for i in range(1, nb):
             xv = round(xL + (xR - xL) * i / nb, 4)
-            zona = next((z for z in cfg["cobertura"]["vigas_teto"] if z[0] - 1e-6 <= xv <= z[1] + 1e-6), None)
-            if zona is None:
-                continue
             ys_ = [w for w in exts if w["eixo"] == "x" and w["a"] - 0.01 <= xv <= w["b"] + 0.01]
-            lams.append((xv, apoio_vigas(ys_, zona[2], True), apoio_vigas(ys_, zona[3], False)))
+            for zona in cfg["cobertura"]["vigas_teto"]:  # (two bodies in one strip: one each)
+                if not zona[0] - 1e-6 <= xv <= zona[1] + 1e-6:
+                    continue
+                # never in an exterior wall: inside its band it is not needed (the wall carries that edge, the next
+                # lamelada stays within the spacing of its face), against its face it moves to the face
+                x_l = xv
+                f0_ = face_interior("O", *zona)
+                f1_ = face_interior("E", *zona)
+                if (f0_ is not None and x_l + wl / 2 <= f0_ + 0.02) or (f1_ is not None and x_l - wl / 2 >= f1_ - 0.02):
+                    continue
+                if f0_ is not None and x_l - wl / 2 < f0_:
+                    x_l = round(f0_ + wl / 2, 4)
+                if f1_ is not None and x_l + wl / 2 > f1_:
+                    x_l = round(f1_ - wl / 2, 4)
+                lams.append((x_l, apoio_vigas(ys_, zona[2], True), apoio_vigas(ys_, zona[3], False)))
     continuos, juntas_w = {}, {}
 
     def continuar(ms, W, H, Hf, m0, w, k):
@@ -793,6 +807,10 @@ def construir(cfg, S, E, planta):
             for b in aguas:
                 if a is b or a["lado"] != b["lado"]:
                     continue
+                ya_ = sorted((a["y_lo"], a.get("y_hi", a["y_lo"] - (1 if a["lado"] == "N" else -1) * 1e3)))
+                yb_ = sorted((b["y_lo"], b.get("y_hi", b["y_lo"] - (1 if b["lado"] == "N" else -1) * 1e3)))
+                if min(ya_[1], yb_[1]) - max(ya_[0], yb_[0]) < 0.05:
+                    continue  # side by side in X but not in Y (two bodies of one strip)
                 if abs(a["x_bruto"][1] - b["x_bruto"][0]) < 1e-6:  # a west of b
                     if a["x1"] < a["x_bruto"][1] - 0.01 and abs(b["x0"] - b["x_bruto"][0]) < 1e-6:
                         b["x0"] = a["x1"]
@@ -827,6 +845,10 @@ def construir(cfg, S, E, planta):
         md = E["madres"]
         wm, hm = md["largura"], md["altura"]
         dc, passo = md.get("cumeeira_entre_eixos", 0.10), md["espacamento_max"]
+        if Cc.get("desenho") and not uma_agua and dc < pr["largura_y"] + 0.005:
+            # a ridge drawn high over the lameladas stands on prumos: the pair just far enough apart for one 11 deep
+            # under each (0,10 = D2503, whose ridge sits on the lameladas; Vila Real 2026-12-15: 8 % over 8 m; ours)
+            dc = round(pr["largura_y"] + 0.005, 4)
         cl = S["cobertura"]["caleira_oculta"]
         w_can = cl["largura"]
         vigas_pav, vigas, n_prumos, n_madres = [], [], 0, 0
@@ -847,9 +869,10 @@ def construir(cfg, S, E, planta):
             f_lo = face_interior(ag["lado"], x0, x1, ylo_, yhi_)
             a_ = {"x0": fx0 if fx0 is not None else x0, "x1": fx1 if fx1 is not None else x1,
                   "lado": ag["lado"], "y_lo": f_lo if f_lo is not None else y_out, "x_bruto": (x0, x1)}
-            if uma_agua:
+            if uma_agua or "y_topo" in ag:  # up to its own high wall (two slopes: a piece short of the ridge)
                 f_hi = face_interior("S" if ag["lado"] == "N" else "N", x0, x1, ylo_, yhi_)
                 a_["y_hi"] = f_hi if f_hi is not None else y_alto
+                a_["topo"] = True
             aguas.append(a_)
         fechar_aguas(aguas)
         for ag in aguas:
@@ -858,13 +881,14 @@ def construir(cfg, S, E, planta):
             ag["g"] = ag["y_gf"] - sg * wm / 2                  # axis of the gutter madre
             ag["y_pe"] = ag["y_gf"] + sg * md.get("beiral", 0.10)  # panel end, into the gutter
             # the ridge madre on this side; one slope: the top madre against its own high wall
-            ag["yrm"] = ag["y_hi"] + sg * wm / 2 if uma_agua else yr + sg * dc / 2
+            ag["yrm"] = ag["y_hi"] + sg * wm / 2 if ag.get("topo") else yr + sg * dc / 2
             ag["run"] = abs(ag["yrm"] - ag["g"])
         subida = 0
         if uma_agua:  # one plane, its top the highest strip's top madre
             yr = (min if aguas[0]["lado"] == "N" else max)(a["yrm"] for a in aguas)
             subida = 1 if aguas[0]["lado"] == "S" else -1
-        z_cume = z_vig + hm + tan * max(abs(yr - ag["g"]) if uma_agua else ag["run"] for ag in aguas)  # top madres
+        z_cume = z_vig + hm + tan * max(abs(yr - ag["g"]) if uma_agua else abs(ag["g"] - yr) - dc / 2
+                                        for ag in aguas)  # top madres (two slopes: the plane's, every piece on it)
 
         def topo_madre(y):
             if uma_agua:
@@ -873,7 +897,11 @@ def construir(cfg, S, E, planta):
 
         linhas = []
         for lado, sgn in (("N", 1), ("S", -1)):
+            # the slopes reaching the ridge first (shortest first), then the pieces stopping at a high wall
             ags = sorted([a for a in aguas if a["lado"] == lado], key=lambda a: a["run"])
+            if not uma_agua:
+                ags = [a for a in ags if not a.get("topo")] + sorted([a for a in ags if a.get("topo")],
+                                                                     key=lambda a: abs(a["g"] - yr))
             if not ags:
                 continue
             ys_l = []
@@ -893,16 +921,21 @@ def construir(cfg, S, E, planta):
                     if span > 0.05:
                         nb = math.ceil(span / passo - 1e-9)
                         ys_l += [ag["g"] - sgn * span * j / nb for j in range(nb)]
+                    elif all(abs(ag["g"] - y_) > 0.05 for y_ in ys_l):  # its gutter among the lines: its own madre
+                        ys_l.append(ag["g"])
             for y in ys_l:
                 ags_y = [a for a in ags if sgn * (a["g"] - y) >= -0.01 and
-                         sgn * (y - a["yrm"]) >= (wm + 0.04 if uma_agua else -0.01)]
+                         sgn * (y - a["yrm"]) >= (wm + 0.04 if a.get("topo") else -0.01)]
                 linhas.append((round(y, 4), dentro_da_casa(y, ags_y), "Madre"))
-            if uma_agua:  # a top madre against each strip's high wall, on the slope (no ridge pair)
-                for y_t in sorted({round(a["yrm"], 4) for a in ags}):
-                    linhas.append((y_t, dentro_da_casa(y_t, [a for a in ags if abs(a["yrm"] - y_t) < 1e-3]), "Madre"))
+            # a top madre against each high wall, on the slope (no ridge pair there)
+            for y_t in sorted({round(a["yrm"], 4) for a in ags if a.get("topo")}):
+                linhas.append((y_t, dentro_da_casa(y_t, [a for a in ags if a.get("topo") and abs(a["yrm"] - y_t) < 1e-3]),
+                               "Madre"))
+            ags_c = [a for a in ags if not a.get("topo")]
+            if uma_agua or not ags_c:
                 continue
             y_cm = yr + sgn * dc / 2
-            linhas.append((round(y_cm, 4), dentro_da_casa(y_cm, ags), "Madre de cumeeira"))
+            linhas.append((round(y_cm, 4), dentro_da_casa(y_cm, ags_c), "Madre de cumeeira"))
         xs_lam = sorted(v[0] for v in vigas)
         cm_ = md.get("cumeeira_vao_longo")  # D2503: ridge madres 22x7.5 over the 11 m lameladas
         # where the ridge changes section (a long lamelada next to a short one): a joint on that last long lamelada, so
@@ -1038,11 +1071,11 @@ def construir(cfg, S, E, planta):
         for k_t, ag in enumerate(aguas, 1):
             x0_, x1_ = ag["x0"], ag["x1"]
             z_borda = topo_madre(ag["y_pe"]) + pn_esp
-            y_c = ag["y_hi"] if uma_agua else yr  # one slope: the panels end against the high wall
+            y_c = ag["y_hi"] if ag.get("topo") else yr  # one slope / short piece: the panels end against the high wall
             telhados.append({"x0": round(x0_, 4), "x1": round(x1_, 4), "lado": ag["lado"],
                              "y_baixo": round(ag["y_pe"], 4), "y_cume": round(y_c, 4),
-                             "z_cume": round(topo_madre(y_c) if uma_agua else z_cume + tan * dc / 2, 4),
-                             **({"uma_agua": True} if uma_agua else {}),
+                             "z_cume": round(topo_madre(y_c) if ag.get("topo") else z_cume + tan * dc / 2, 4),
+                             **({"uma_agua": True} if ag.get("topo") else {}),
                              "inclinacao": tan, "y_parede": round(ag["y_lo"], 4), "y_caleira": round(ag["y_gf"], 4),
                              "canal": [round(min(ag["y_lo"], ag["y_gf"]), 4), round(max(ag["y_lo"], ag["y_gf"]), 4)],
                              **calhas_[k_t - 1], "z_borda": round(z_borda, 4), "grelha_x": round(x_grelha, 4)})
@@ -1072,11 +1105,12 @@ def construir(cfg, S, E, planta):
             f_lo = face_interior(ag["lado"], x0, x1, ylo_, yhi_)
             a_ = {"x0": fx0 if fx0 is not None else x0, "x1": fx1 if fx1 is not None else x1,
                   "lado": ag["lado"], "y_lo": f_lo if f_lo is not None else y_out, "x_bruto": (x0, x1)}
-            if uma_agua:  # its top purlin against the inner face of its high wall
+            if uma_agua or "y_topo" in ag:  # its top purlin against the inner face of its high wall
                 sg_ = 1 if ag["lado"] == "N" else -1
                 f_hi = face_interior("S" if ag["lado"] == "N" else "N", x0, x1, ylo_, yhi_)
                 a_["y_hi"] = f_hi if f_hi is not None else y_alto
                 a_["y_top"] = a_["y_hi"] + sg_ * wv / 2
+                a_["topo"] = True
             aguas.append(a_)
         fechar_aguas(aguas)
         if uma_agua:  # the plane's top: the highest strip's top purlin
@@ -1125,15 +1159,18 @@ def construir(cfg, S, E, planta):
                     if span > 0.05:
                         nb = math.ceil(span / esp - 1e-9)
                         ys_l += [y_1 - sg * span * j / nb for j in range(nb)]
+                    elif all(abs(y_1 - y_) > 0.05 for y_ in ys_l):  # its gutter among the lines: its own purlin
+                        ys_l.append(y_1)
             for yc in ys_l:
-                ags_y = [a for a in ags if sg * ((a["y_up"] - sg * wv / 2) - yc) >= -0.01 and  # (one slope: below its top
-                         (not uma_agua or sg * (yc - a["y_top"]) >= wv + 0.04)]           # purlin, clear of it)
+                ags_y = [a for a in ags if sg * ((a["y_up"] - sg * wv / 2) - yc) >= -0.01 and  # (to its top: below its top
+                         (not a.get("topo") or sg * (yc - a["y_top"]) >= wv + 0.04)]      # purlin, clear of it)
                 linhas_c.append((yc, dentro_da_casa(yc, ags_y), False))
-        if uma_agua:  # one slope: a top purlin against each strip's high wall, on the slope (no ridge)
-            for y_t in sorted({round(a["y_top"], 4) for a in aguas}):
-                linhas_c.append((y_t, dentro_da_casa(y_t, [a for a in aguas if abs(a["y_top"] - y_t) < 1e-3]), False))
-        else:
-            linhas_c.append((yr, dentro_da_casa(yr, aguas), True))
+        # a top purlin against each high wall, on the slope (one slope: every strip; two: the pieces short of the ridge)
+        for y_t in sorted({round(a["y_top"], 4) for a in aguas if a.get("topo")}):
+            linhas_c.append((y_t, dentro_da_casa(y_t, [a for a in aguas if a.get("topo") and abs(a["y_top"] - y_t) < 1e-3]),
+                             False))
+        if not uma_agua and any(not a.get("topo") for a in aguas):
+            linhas_c.append((yr, dentro_da_casa(yr, [a for a in aguas if not a.get("topo")]), True))
         for k_l, (yc, ivs, cume) in enumerate(linhas_c, 1):
             y0_, y1_ = yc - wv / 2, yc + wv / 2
             if cume:
@@ -1189,11 +1226,11 @@ def construir(cfg, S, E, planta):
                     peca(f"Prumo da caleira A{k_t} x{xv:.2f}", "1.9", pr["seccao"], "Prumo",
                          [caixa(xv - pr["largura_x"] / 2, xv + pr["largura_x"] / 2, ys_base[0], ys_base[1], z_vig, z_base)],
                          h, h * pr["largura_x"] * pr["largura_y"])
-            y_c = ag["y_hi"] if uma_agua else yr  # one slope: the panels end against the high wall
+            y_c = ag["y_hi"] if ag.get("topo") else yr  # one slope / short piece: the panels end against the high wall
             telhados.append({"x0": round(ag["x0"], 4), "x1": round(ag["x1"], 4), "lado": ag["lado"],
                              "y_baixo": round(ag["y_pe"], 4), "y_cume": round(y_c, 4),
-                             "z_cume": round(plano(y_c) if uma_agua else z_cume, 4), "inclinacao": tan,
-                             **({"uma_agua": True} if uma_agua else {}),
+                             "z_cume": round(plano(y_c) if ag.get("topo") else z_cume, 4), "inclinacao": tan,
+                             **({"uma_agua": True} if ag.get("topo") else {}),
                              "y_parede": round(y_lo, 4), "canal": [round(min(y_lo, y_gi), 4), round(max(y_lo, y_gi), 4)],
                              "z_canal": [round(z_osb_a, 4), round(z_osb_a + h_lado, 4)],
                              "z_borda": round(plano(ag["y_pe"]) + pn_esp, 4)})
@@ -1508,3 +1545,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
