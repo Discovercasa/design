@@ -249,6 +249,11 @@ faz-me essas perguntas", and on a missing answer "senão vai com o default de 2,
   wood"), ceramic on request; the inner face of exterior walls too ("o nosso acabamento padrão nessas faces interiores é
   gesso cartonado"). The interior finish list is promised ("Mias tarde vou ter fornecer …") — name the products then.
 - Feeds: §9; §6. Answer → cfg `camadas.interior.acabamento`, `tetos.acabamento`.
+- Added 2026-12-15 (quantities map, TV C2503): ask which wall gets **AP3 fire-resistant** (the heat source; TV 6,25 m²
+  in the sala), whether the floor has a **deck (AC1)**, and in an **open sala/cozinha** where the kitchen (hydrophobic)
+  zone ends (v1 takes the whole room as AT2/AP2). Per-house electrical questions (electricity map, v1 proposed
+  standard): **photovoltaic pre-installation** (TV note 3: none), **garage gate** wiring (TV note 4: yes), estore
+  windows (TV note 2), mechanical ventilation switch in the I.S. (TV note 1).
 
 **Q20 · Pavimentos** — always
 > 20. Pavimento vinílico em toda a casa, ou cerâmico nalgumas divisões (cozinha, casas de banho)? (default: vinílico em toda a casa)

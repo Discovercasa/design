@@ -28,7 +28,8 @@
   area (fine while offcuts are reused).
 - Volcalis COMFORT rolls (λ 0,037; widths 400 / 600) — product data — no purchase unit in the tools.
 - Cantoneira 30×30×0,5: bars of 3 m from the perimeter — confirmed — JSON `tetos.cantoneira` (waste 0; SC "plus cutting
-  waste"). Perfis and réguas: model and bar length OPEN.
+  waste"). Perfis: rows 0,50, margin ≈ 5 %; CS 0,16 m per profile per beam (§6; C2503) — company document; perfis bar
+  length bought and réguas model OPEN (§15).
 - Vinyl waste 8 %, XPS 5 %, cork 8 % — assumed — JSON.
 - **Sandwich panels** 1 m useful, ordered as a count per slope length and the ridge caps by count ([TV] 28–29 × 3,94 + 7 ×
   6,44, the strip and the L-cut panel cut from them; "ENCOMENDAR 18 CUMEEIRAS") — D2503 sheet 4 — company document — the

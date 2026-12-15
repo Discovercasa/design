@@ -124,11 +124,19 @@
   0,15 under the lameladas; OSB 15 up to the ring (2,543), Pladur to the ceiling — D2503.
 - **Réguas de suspensão (= calhas de suspensão) fixed upright to the side of each ceiling beam (or floor joist) hold the
   perfis** — user 2026-10-09 "are placed vertically onto the vigas de apoio ao teto and hold the fake roof" — confirmed (one
-  per perfil per beam, 30 wide — assumed; photos `fontes/produtos-teto/2_regua_suspensao_teto_falso.png`, SC §5) — JSON
+  per perfil per beam — company document C2503, see the CS rule below; 30 wide — assumed; photos `fontes/produtos-teto/2_regua_suspensao_teto_falso.png`, SC §5) — JSON
   `tetos.suspensao`. The gap: 0,027 under exposed roofs, 0,1185 under hidden ones, and on an exposed roof raised for a
   high head 0,027 + the raise (≈ 0,19 / ≈ 0,34, §3) → the régua's length must reach it (model and length OPEN) — not
   checked in the tools.
-- Perfis de teto in steel at 0,40 — confirmed (steel) / assumed (≈ 47×17, spacing, bar length) — JSON `tetos.perfis`.
+- **Perfis de teto in steel, rows 0,50 apart**: the first row by the room's wall (clear of the 30×30 perimeter angle), then
+  every 0,50 to the far wall; one profile per row run across the room (the grid starts at each room's own wall, never one
+  grid for the whole house; the 5 cm wall margin only at real walls, not on a thin strip between two rectangles of a room)
+  — C2503 quantities map of Torres Vedras (measured 2026-12-15: garage 11 rows, bedrooms 7 and 8, bathrooms 5, hall 5) —
+  company document (steel: confirmed 2026-10-09; ≈ 47×17 and bar length assumed) — JSON `tetos.perfis` (`espacamento`
+  0,50). (superseded 2026-12-15: 0,40 assumed.) L82.
+- **Suspension strips (calhas / réguas de suspensão, CS): one per profile at every ceiling beam it crosses, 0,16 m each**
+  (C2503: «CS EM METROS LINEARES» = units × 0,16); margin on the profiles ≈ 5 % (C2503: +6 on 112) — company document —
+  JSON `mapa_quantidades` (`cs_peca_m` 0,16, `margem_mt` 0,05).
 - **Cantoneira 30×30×0,5 steel screwed round the perimeter of every room, bars of 3 m** (e.g. Pertecno, Leroy Merlin
   15953000) — user 2026-10-09 "it has a fixed 3 meter of lenght so we gotta make calculation" — confirmed — JSON
   `tetos.cantoneira`.

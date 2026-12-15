@@ -199,7 +199,7 @@ Other items (numbers kept):
 - Vigas de amarração on the ground-floor walls under the floor joists (with an afinação?) (§4 — now [RB] too, below);
   living-room joists at 0,50 (§5); keep pitch or keep ridge (SB #22, §7).
 ### [RB] Ribamar = Casa CL as built (2026-11-19; the house's own list: `Construção Ribamar/docs/estado.md` "Open questions" Q1–Q13)
-Each point is a Ribamar fact against a rule; the rule stands until he answers. Asked 2026-11-19: Q1–Q6; not asked yet: Q7–Q12.
+Each point is a Ribamar fact against a rule; the rule stands until the user answers. Asked 2026-11-19: Q1–Q6; not asked yet: Q7–Q12.
 - **"Casa CL" = Ribamar's module sheets** (byte-identical; title block a template) — confirm (Q1, asked). Until then the
   legend's reading holds: Casa CL's framing = method, its house features = [RB].
 - **(a) Hidden roof, parapets** (§2, §7): on Piso 1 the full-height 3,52 modules only on the two gutter sides; front 2,97
@@ -272,6 +272,16 @@ Each point is a Ribamar fact against a rule; the rule stands until he answers. A
   hangers and their header (§6, X4); the beam-direction rule (§6 (a)–(e)) in `estrutura.vigas_teto`; the audit's limits;
   a per-house `beirado_max` (cfg). (Done 2026-10-28: the parapet roof-side finish follows the façade option —
   `camadas.camadas_platibanda`, L52.)
+### Quantities map and electricity (2026-12-15, from C2503 — Torres Vedras)
+- **Profile bar length bought** — C2503 counts 50 units for 17 rows of 7,19 m in the sala but 1 unit per 3,68 m row in the
+  bedrooms: 3 m or 4 m bars? — to ask (§6, §11).
+- **Kitchen zone in an open sala/cozinha** (Vila Real): the whole room is taken as hydrophobic (AT2 / AP2) meanwhile — ours
+  — to ask (§9).
+- **Electricity per room — a PROPOSED standard, to be confirmed by the user** (from C2503 plan and its map): focos by ceiling
+  area (m² per foco by room type), fixed sockets / switches per room type, one roller-shutter switch per window with
+  estore, I.S. with a separate mechanical-ventilation switch and a towel-rail socket, kitchen 2 boxes (oven and hob),
+  bedrooms 1 AC socket + 1 coaxial — assumed (from a company document, not yet said as the norm) — JSON
+  `mapa_eletricidade`.
 ### For the generator (§0a — points `gerar.py` still takes from the model's assumptions)
 - The rough openings: frame (the table tentatively; better the maker's order) + 2,5 cm a side and in height + the maker's
   box on windows; [TV]'s relations do not fit it (§3); a reader for the openings table; the remates and thresholds in the

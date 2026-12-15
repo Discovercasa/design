@@ -614,6 +614,13 @@ escolher a cobertura que quiser. Mesma lógica das garagens para anexos." (detai
    — smooth painted plasterboard, no relief or visible joints (Q3/Q4 skim finish; model and AR with a plain flat
    material, no bump texture). Promise (8): "Mias tarde vou ter fornecer uma lista de materiais para acabamentos interiores".
    ⚠ (ours) On an exterior wall the OSB 15 is the airtight / vapour layer: battens, boxes and fixings through it sealed.
+   - **Finish per room type, as in the company quantities map C2503 (Torres Vedras, measured 2026-12-15)**: codes AT1
+     ceiling gypsum board, AT2 ceiling hydrophobic, AP1 walls gypsum board, AP2 walls hydrophobic, AP3 walls
+     fire-resistant, AP4 walls ceramic, AC1 floor deck. I.S. → AT2 + AP4; garagem, lavandaria, cozinha → AT2 + AP2;
+     sala, quartos, hall → AT1 + AP1; AP3 (6,25 m²) only in the sala, by the heat source; closet counted with quarto 1.
+     Wall area = perimeter × 2,50, no deduction for openings (except the sala). TV totals: AT1 97,27; AT2 54,62; AP1
+     226,31; AP2 99,65; AP3 6,25; AP4 47,81; AC1 45,92 m²; perimeter 148,50 m. In an open sala/cozinha the whole room
+     is taken hydrophobic in the Vila Real v1 (kitchen zone to confirm). Consistent with the H1 / F rule above.
 
 ## 5. Floors and ceilings
 - **Floor finish per room** (confirmed 2026-10-22): "a pessoa pode aplicar pavimento que desejar na divisão que desejar e
@@ -649,7 +656,15 @@ escolher a cobertura que quiser. Mesma lógica das garagens para anexos." (detai
   3. **Perfis de teto** hung on the réguas, resting on the cantoneira at the walls; Pladur (or wood) below;
   4. **Perforated angle** "only on hard corners" = outside corners ("yes that is what i mean"); what it does (hanger or
      corner bead): OPEN.
-  Assumed: perfil 47×17 at 0,40, régua model and length, bar lengths.
+  Assumed: perfil 47×17 (~~at 0,40~~ superseded 2026-12-15, see registo: 0,50 from C2503, below), régua model and
+  length, bar lengths.
+  - **Profile spacing and rows (source: company quantities map C2503, Torres Vedras, measured 2026-12-15)**: rows of
+    perfis de teto (MT) **0,50 apart**, the first by the wall, then every 0,50 to the far wall (garage 11 rows, quarto 3
+    8, quarto 2 7, hall 5, I.S. 5). **CS (calhas de suspensão) = one per profile at every ceiling beam it crosses**
+    (each CS 0,16 m; TV 347 units, 55,52 m). Check: TV model with 0,50 gives 321,37 m of profiles vs 321,35 m in the map
+    (MT 112 units + margin 6 = 321,35 m); CS 342 vs 347. Standard `tetos.perfis.espacamento` 0,40 → 0,50 (assumption
+    replaced by evidence). OPEN: bar length bought — the sala/cozinha counts 50 MT units for 17 rows of 7,19 m (≈ 3
+    per row) while the bedrooms count 1 unit per row of 3,68 m: 3 m? 4 m bars? (asked to the user).
   - **Hidden roof on 22×7,5 — the ceiling below the ring** (confirmed 2026-10-21): "Sim como já te tinha explicado nos
     chats anteriores os tetos falsos ficam presos as vigas de 22x7,5 através dos perfis de teto e das calhas de suspensão
     que até cheguei a mandar foto delas" (model suspension 0,1185 under the beams, `tetos.suspensao.folga`).

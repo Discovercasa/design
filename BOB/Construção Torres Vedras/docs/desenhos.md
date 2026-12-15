@@ -101,6 +101,25 @@ depths — to confirm whether that is the ordered length (answered 2026-10-21, s
 lameladas cut to fit each house — "cortamos para "encaixar""); the downpipes are not drawn —
 `revisao-tecnica.md` #19, `docs/estado.md`.
 
+## `C2503` Mapa de quantidades (2 sheets) and Esquema elétrico (1 sheet) (DiscoverCasa, local PDFs; measured by Claude 2026-12-15)
+- **Mapa de quantidades**: codes AT1 ceiling gypsum board, AT2 ceiling hydrophobic, AP1 walls gypsum board, AP2 walls
+  hydrophobic, AP3 walls fire-resistant, AP4 walls ceramic, AC1 floor deck, MT montantes para teto, CS calhas de
+  suspensão. Per room: I.S. → AT2 + AP4; garagem, lavandaria, cozinha → AT2 + AP2; sala, quartos, hall → AT1 + AP1; AP3
+  6,25 m² only in the sala (heat source); closet counted with quarto 1. Wall area = perimeter × 2,50, no deduction for
+  openings (except the sala). Totals: AT1 97,27; AT2 54,62; AP1 226,31; AP2 99,65; AP3 6,25; AP4 47,81; AC1 45,92 m²;
+  perimeter 148,50 m; MT 112 units + margin 6, 321,35 m; CS 347 units, 55,52 m (each 0,16 m).
+- **Profile rows**: 0,50 apart, first by the wall, to the far wall (garage 11, quarto 3 8, quarto 2 7, hall 5, I.S. 5);
+  CS one per profile at each ceiling beam crossed. Rule filed in `sistema-construtivo.md` §5 (0,40 → 0,50). Our model
+  gives 321,37 m profiles vs 321,35 and CS 342 vs 347. OPEN: bar length — sala/cozinha 50 MT for 17 rows of 7,19 m
+  (≈ 3 per row), bedrooms 1 per 3,68 m row.
+- **Esquema elétrico**: «MAPA DE QUANTIDADES POR COMPARTIMENTO» per room plus a total (Focos 41, Tomada RJ45 41,
+  comutador de escada duplo 15, interruptor para estore 6, pontos de luz na parede exterior 10, …); legend with socket
+  heights 30/60/160/180/200 cm and box at 110 cm; symbols VP, ATI, quadro elétrico, AC pre-installation, ES entrada
+  subterrânea, PCVE. NOTA 1 mechanical ventilation in the I.S. on a separate switch; NOTA 2 provide electrical
+  installation at windows with estore; NOTA 3 no photovoltaic pre-installation; NOTA 4 provide electrical installation
+  for the garage gates. ⚠ Every socket is called «Tomada RJ45» (RJ45 is a data connector): probably a naming error in
+  the legend, to confirm.
+
 ## Other sheets
 - `20241024.PL_LA_muros-F05.1_MUROS.dwfx`: "MURO PARA ARRUAMENTO 34.91m" (plan + elevation, 1:200);
   house outline dimensions repeated (17,50 · 8,50 / 11,00).

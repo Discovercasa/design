@@ -6,6 +6,8 @@ How DiscoverCasa builds a house, ordered like the work on site. Kept by the agen
 version, how to use the book, the section map and the legend; the rules are in `conhecimento/metodo/`, one file per topic,
 text unchanged, § numbers and rule IDs kept ("rulebook §7", "metodo-construtivo.md §13" resolve through the map below).
 
+**Version 8.28, 2026-12-15** — from the company's Torres Vedras quantities map C2503 and electrical plan: ceiling profiles in rows 0,50 apart starting at each room's wall (was 0,40 assumed), suspension strips 0,16 m per profile per beam, margin ≈ 5 % (§6); interior finish by room AT1/AT2/AP1–AP4, wall area = perimeter × pé direito (§9); L82 (one profile grid for the whole house lost rows); open: profile bar length, kitchen zone in an open sala/cozinha, the proposed electricity-per-room standard (§15).
+
 **Version 8.27, 2026-12-15** — lamelada stock bars CONFIRMED: only 8 m and 13,5 m (user «a) só há 8 e 13,5 m»; D2503's 12 m bar = a past project's, not pursued; §6 in 04, §11 in 08, §15 in 10); split rule changed: a zone over 13,5 m is split on the interior wall that buys the least lamelada from the 8 / 13,5 bars, all long zones chosen together (≤ 256 combinations), then nearest the ridge (§6; Vila Real: right zone on y 7,33, 129,5 m / 10 bars / 9,2 m waste vs 143 m / 11 / 22,7); working principle: the current project is the priority, past projects are not reworked but learnt from (§0).
 
 **Version 8.26, 2026-12-15** — lamelada stock bars are 8 m and 13,5 m (user, "penso que": to confirm with the supplier; `comprimentos_stock` [8.0, 13.5]; explains D2503's 8,5 from 13,5; conflict: D2503 B 11 m from a "12 m" bar, asked); cutting plan = least waste (then fewest bars) of four plans (§6 in 04, §11 in 08, §15 in 10).
@@ -53,7 +55,7 @@ request; before it: git) and the original header paragraph in full: `metodo/00-h
 | 7 | `11-caleiras-tubos-oculta.md` | Hidden roof, the water: caleira oculta (company build, [TV] as built), **downpipes 100 × 50** (count by area, recess), outlet holes, overflow |
 | 8, 9 | `07-paredes-exterior-interior.md` | Exterior walls outside (OSB, Traspir, finishes A/B/C, battens; pergolas, garages, annexes); walls inside (wool, Pladur) |
 | 11, 12, 13 | `08-produtos-limites.md` | Products, brands, purchase units, waste; site consumables; spans and limits the company uses |
-| 14 | `09-licoes.md` | Lessons L1–L80 from model errors: what went wrong → the rule → where it lives |
+| 14 | `09-licoes.md` | Lessons L1–L82 from model errors: what went wrong → the rule → where it lives |
 | 15 | `10-pontos-abertos.md` | Still unknown or assumed: promised, pending, the roof questionnaire (A1–E8), [SB] / [RB] points, to ask / tell, ours |
 | 15 | `12-desvios-construtor.md` | What the builder still assumes or does differently from the rulebook (X1–X20, other assumptions) |
 | header | `00-historico.md` | The original version paragraph (v8.0–v8.3) |

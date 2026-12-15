@@ -305,3 +305,8 @@ circled (`discovercasa.md`).
   lamelada crossing that madre line; no piece < 1,0 m (`estrutura.madres.peca_min`); ridge joints only on the first and last
   long lamelada. Fix in `casa_planta`; regression test on a synthetic 15,0 × 14,1 m house. Lesson: every support a piece is
   jointed on must be checked at that piece's own position, not by its x alone.
+- **L82** (Quantities map, 2026-12-15; Torres Vedras vs the company's C2503) Ceiling profiles one row short in the
+  bedrooms and the hall, and a row lost on a thin strip. Cause: one profile grid for the whole house, so rooms whose walls
+  did not fall on the grid lost a row; a strip between two rectangles of a room fell inside the 5 cm wall margin. Rule: the
+  rows start at each room's own wall and run every 0,50 to the far wall; the margin applies only at real walls (§6). Fix:
+  `ferramentas/modelo/camadas.py` `tetos` (row grid per room, a row's pieces joined; commit d91c6b7).

@@ -191,6 +191,11 @@ The [TV] pergola above stays a project fact; these are the product's rules, buil
   ("Mias tarde vou ter fornecer uma lista de materiais para acabamentos interiores", 2026-10-22). ⚠ On an exterior wall the
   OSB 15 is the airtight / vapour-control layer → battens, boxes and adhesive leave it sealed (tape every penetration);
   ceramics on Pladur H1 in wet rooms — general practice.
+- **Interior finish by room (quantities map C2503, Torres Vedras)**: I.S. → ceiling hydrophobic gypsum (AT2) + ceramic
+  walls (AP4); kitchen, laundry, garage → hydrophobic ceiling and walls (AT2 / AP2); living room, bedrooms, hall →
+  standard gypsum (AT1 / AP1); fire-resistant walls (AP3) only by a heat source (stove / fireplace), per house. Wall area
+  for the quantities map = room perimeter × pé direito, openings not deducted (C2503: 36,38 = 14,55 × 2,50) — company
+  document — JSON `mapa_quantidades` (`regras`, by room name). Open sala/cozinha: see §15 (whole room taken as hydrophobic).
 - Opening reveals inside: lined to the finish — the inside remate (§3; Pladur N 13 assumed, JSON
   `caixilharia.remates.material_interior`); H1 or tiles in wet rooms, the shutter box's access free — general practice —
   **PO Q23**.
