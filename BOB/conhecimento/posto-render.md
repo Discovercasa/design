@@ -36,6 +36,11 @@ projects and caches go on D:.
 8192 light map); with C: at 7 GB free the T3 final failed «Failed OpenEXR write» and baked a NaN light map (K nan, the
 log otherwise looked fine). The batch files now `set TEMP=D:\BOB-posto\tmp` and `TMP` before starting the runner
 (Blender takes its temp folder from them). After a run, check the log for `ERROR` and `K nan`, not only `FEITO`.
+**The station is someone's PC: a run can die under them.** The same evening a game (Counter-Strike 2: 7 GB of RAM, the GPU
+at 99 %, 5,6 of 6 GB of video memory) left no room for Blender's 15 GB plus 1 GB more («Malloc returns null … Cycles
+Alloc», a C++ exception 171 s into the T3 export). The runner (`_trabalho/posto_envio/correr.py`, local) now tries a failed
+command again after 15 min, up to 4 times: failed = exit code ≠ 0, `K nan`, `Failed OpenEXR write` or `Malloc returns
+null`; the log says `FALHOU … (tentativa n/4)`, then `FEITO` or `DESISTO`. Big bakes are best left for the night.
 
 **Disk budget.** Client pages: tools ~2 GB; per house the drawings, the open data (OSM ~25 MB, terrain ~10 MB), the
 Blender scene and the renders/panoramas/page ~1–2 GB → 200 GB is plenty. Unreal 5: engine ~60 GB, each project
