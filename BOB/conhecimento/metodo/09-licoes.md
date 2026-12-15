@@ -269,3 +269,10 @@ circled (`discovercasa.md`).
   facade; pier cladding to the ground; balcony furniture is outdoor furniture and nothing crosses a railing or wall (§8).
   His meta-point: before any preview, a logical review of the 3D — cladding planes, finishes down to the ground, furniture
   type by space, collisions — then show it. Fix: local `gerar_casa.py` (`forro()`, `_colisoes` before every render).
+- **L77** (Gerador de documentos, 2026-12-14; user's circled Módulos PDF, Vila Real ARQ.8) The generated Módulos PDF had
+  interior modules longer than their walls (interior wall ends not snapped to the perpendicular wall — rule §2 "interior
+  walls stop on the frame of the wall they meet") and full-height exterior modules without a top plate (hidden roof), plus
+  the plan misread again, modules over 3 m, OSB joints without studs and a turned 11×7,5 jamb. Rules: module ≤ 2,55 m (yellow
+  site-built exception), plates over the whole length and inside the module height, studs on every OSB joint, 0,40–0,50
+  clear gaps, 7,5 face in elevation (§2, §8). Fix: Gerador and `estrutura_dc.emoldurar`; the four pre-sheet check lists
+  (a–d) must be empty before any sheet is generated.

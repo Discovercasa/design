@@ -3,6 +3,13 @@
 ## 8. Exterior walls, outside
 - **OSB3 9 mm all round** (2500×1250), 45 mm drywall screws — user 2026-09-24 "OSB 9mm all around the house"; draft —
   confirmed — JSON `exterior.osb`.
+- **OSB board grid (exterior 9 mm and interior 15 mm alike) — boards 2500×1250 laid horizontally in courses**; the grid is
+  counted over the **WHOLE wall, not per module**; courses **alternate the starting end** (1st from one wall end, 2nd from
+  the other, 3rd from the first again…) so vertical joints are staggered; each course starts tight to the wall end where a
+  whole board sits; **a stud centred on every vertical joint (every 2,50 m), counting the joints of both course
+  directions**; the **cut course (remaining height) goes on TOP**; the board grid is drawn on the elevations, to show every
+  joint over a stud — user 2026-12-14 "Obrigatório um montante centrado em CADA junta vertical de placa (a cada 2,50 m ao
+  eixo)" — confirmed — JSON `estrutura.placas_osb` (2,5 × 1,25), `casa_planta.construir`; studs: §2. Check (b) of §2.
 - **Rothoblaas TRASPIR 95** round the OSB (walls), laps 20 cm, galvanised staples — user 2026-09-24; draft "sobrepõem
   20cm" — confirmed — JSON `exterior.membrana`. ⚠ [TV] site photos: a **HOLZ TECHNIC** membrane on the walls (printed
   "TRASPIR HOUSE 95", "CE EN 13859-1/2" — a Traspir-family 95 g/m², our reading) and rothoblaas only on the top band —

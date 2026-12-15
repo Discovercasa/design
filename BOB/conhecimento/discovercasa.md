@@ -67,6 +67,14 @@ Why Claude learns the method; "vamos passo a passo" — an overall idea, then an
    doors drawn only as sliding-door rectangles or pink dashed boundaries are not yet typed as doors; automatic reading can
    never be guaranteed for every architect's style → suggestion: a review step (insights.md 2026-12-10). Files for "Vila
    Real" are local, no project folder yet.
+   **Second round, "Vila Real" ARQ.8 (user 2026-12-14, see registo-conversas-2026-4.md):** the Módulos PDF again had the plan
+   read wrongly (areas missing, circled by the user) and interior modules longer than their walls; the user dictated five
+   module corrections (rules in `sistema-construtivo.md` → «Gerador rules from 2026-12-14»). **Plan-reading fixes
+   (2026-12-14):** walls found by crosshatching; door swings drawn as filled dots now read; quarter-circle swing test;
+   sliding doors / glazing detected; walls that stop short of a perpendicular wall reach it through an opening; interior wall
+   ends snapped to the perpendicular wall's centre line (this removed the interior modules longer than their walls). Result:
+   22 walls on sheet 4 at 1:100, all openings typed (the earlier limit "interior doors as sliding rectangles" is thereby
+   addressed for this house).
    **Client page (2026-11-11, Ribamar, the first real house):** the page built straight from the automatic reading was
    rejected ("péssimo", walls looked like pillars, the garage ramp buried by the terrain) — the user wants a page "digno de
    apresentar a um cliente" with a maquette view AND an ultra-realistic view. Now: a clean house description (`casa.json`:

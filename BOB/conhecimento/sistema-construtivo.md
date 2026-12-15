@@ -87,6 +87,36 @@ rule by rule, in `metodo-construtivo.md`; the user's words in `registo-conversas
     opening needs** by default (TV garage 3,39, not D2503's 3,82); which situations want it longer: OPEN.
   Checked on TV: the rules hold, 19 of 50 modules identical, every difference = where a remainder goes (TV
   `docs/modulos-D2503.md`, `divisor-vs-D2503.svg`). The configurator's 3 m walls are the client's blocks, not modules.
+- **Gerador rules from 2026-12-14** (user, Vila Real ARQ.8, "MÓDULOS – CORREÇÕES A FAZER"; confirmed, implemented in the
+  Gerador de documentos; **supersedes the ≤ 3 m / preferred-length figures above for the documents the Gerador makes** —
+  superseded 2026-12-14, see registo-conversas-2026-4.md; JSON `estrutura.divisor` still to be aligned):
+  1. **No module, exterior or interior, longer than 2,55 m.** Exception: an opening + its jambs that does not fit in 2,55
+     (Vila Real: 2,5 m openings in P02.1 and P04.2, a 2,7 m window in P07.4) is **built on site**, drawn as a **YELLOW
+     module** (only to show how it is built), marked «construído em obra» in the dimensions table (Obs. column) and in the
+     legend. Divider: max 2,55, site-built stretch kept to the opening + jambs.
+  2. **OSB 2500×1250 laid horizontally in courses**, exterior 9 mm and interior 15 mm alike; the board grid counts over the
+     **whole wall**, not per module; courses **alternate the starting end** (1st from one wall end, 2nd from the other…);
+     each course starts as tight to the wall end as possible; **a stud centred on every vertical board joint** (every
+     2,50 m, joints of both course directions counted); the **cut course (remaining height) is on TOP**; the board grid is
+     drawn in the elevations.
+  3. **Plates over the whole module length**: bottom and top **11×3,5 exterior, 7,5×3,5 interior**; the module height
+     (2,853 exterior / 2,543 interior) **includes both plates**; **studs = height − 0,035 − 0,035**; cut list and
+     listagem updated. The bottom plate now also runs across door openings (see open question). Under the bottom plate an
+     **informative black, diagonally hatched piece** (for heights / dimensions): **not in the cut list**; a separate table
+     (total linear metres only, same section as the bottom plate) in the Módulos document and an informative annex line in
+     the Listagem de material.
+  4. **Stud spacing**: mandatory studs at the module ends, at the OSB joints and at the opening jambs; between mandatory
+     studs the intermediates are **equally spaced with a clear gap (face to face) of 0,40–0,50 m**; a clear-gap dimension
+     chain on every elevation. (Replaces "studs at 40 cm clear from one end, last bay taking the rest" for the Gerador.)
+  5. **All 11×7,5 pieces (corners, jambs, lintels, sills) have the same orientation: the 7,5 face visible in elevation**
+     (P07.4's left jamb was turned, 11 face visible — fixed).
+  6. **Pre-sheet checks** (printed by the generator and as the table «VERIFICAÇÃO ANTES DE GERAR AS FOLHAS» in the Módulos
+     document): (a) non-yellow modules > 2,55; (b) OSB joints without a stud; (c) clear gaps outside 0,40–0,50, forced cases
+     marked; (d) 11×7,5 pieces not showing the 7,5 face. Vila Real ARQ.8: a = 0, b = 0, d = 0, c = 131, all forced by
+     mandatory pieces (110 under 0,40, e.g. between an end stud and a jamb; 21 over 0,50 where no stud count fits).
+  OPEN (asked of the user): (i) the bottom plate across a door — Casa CL had none; is it cut on site after the module is
+  placed? (ii) interior walls are 7,5 thick, so their 11×7,5 pieces show the 11 face; turning them to show 7,5 would
+  protrude 3,5 cm — confirm.
 - **Transport is not a design constraint** (confirmed 2026-10-21): "A questão do transporte não precisas de te
   preocupar, podemos sempre arranjar uma empresa especializada para transportar os módulos ou fazer os módulos em obra"
   → no limit on module height or the 2,55 road width in our designs. ⚠ A special load or site-built modules cost more —

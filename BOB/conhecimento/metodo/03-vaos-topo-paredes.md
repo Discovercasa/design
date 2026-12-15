@@ -59,7 +59,9 @@
   reaches the top plate** (opening at its highest) — verga position confirmed user 2026-11-06 "Sim, baixa a verga"; the
   cripple counting our derived reading (L72) — `estrutura_dc.emoldurar` (argument `topo_montantes`, which `casa_planta`
   passes for the exterior modules of a hidden roof).
-- Doors: no bottom plate across the opening — Casa CL — `estrutura_dc.emoldurar`.
+- Doors: no bottom plate across the opening — Casa CL — `estrutura_dc.emoldurar`. **Now OPEN (2026-12-14)**: the Gerador
+  runs the bottom plate across door openings (new rule "plates over the whole module length", §2); is it cut on site after
+  the module is placed? — awaiting the user (§15).
 - **Interior doors 2,00 × 0,80 → rough opening 0,87 × 2,03** above the finished floor (3 cm on top, 3,5 cm each side) —
   user 2026-10-09 "usually we use 2mx0,8m doors and we leabe 3cm on top and 3,5 cm on each side" — confirmed — JSON
   `estrutura.porta_interior`; `casa_planta` centres it on the architect's door (assumed). [TV] all 8 = 0,87 × 2,03 (D2503).

@@ -77,6 +77,14 @@ def blocos(parede, P, avisos):
     for v in sorted(parede.get("aberturas", [])):
         s0, s1 = v[0], v[1]
         tipo = v[2] if len(v) > 2 else "janela"  # "janela" (incl. sliding windows to the floor) or "porta"
+        # a jamb closer to the wall end than an end stud (and not against it): moved against it — the module cannot
+        # end there with a stud, nor the jamb turn wider (user 2026-12-14: every 11x7,5 the same way round)
+        for lado in ("a", "b"):
+            folga = (s0 - J) - (a + w_a) if lado == "a" else (b - w_b) - (s1 + J)
+            if P["tol"] < folga < P["montante"] - 1e-4:
+                d = -folga if lado == "a" else folga
+                avisos.append(f"{parede['id']}: vão {s0:.3f}-{s1:.3f} encostado ao topo da parede ({abs(d) * 100:.1f} cm)")
+                s0, s1 = s0 + d, s1 + d
         if s0 - J < a + w_a - P["tol"]:
             d = a + w_a - (s0 - J)
             avisos.append(f"{parede['id']}: vão {s0:.3f}-{s1:.3f} afastado {d * 100:.1f} cm do topo da parede")
@@ -164,8 +172,8 @@ def custo_margem(m, w, P):
     """Cost of the stretch m between a module end (end piece w) and the jamb of its opening, or None."""
     if m <= P["tol"]:
         return 0.0
-    if m < w - P["tol"]:
-        return None  # no room for the module's end piece
+    if m < w - 1e-4:
+        return None  # no room for the module's end piece (a jamb overlapping it turned wider: user 2026-12-14, P07.4)
     return P["c"]["margem_inteira"] if vaos_inteiros(m, w, 0.0, P) else P["c"]["margem_irregular"]
 
 

@@ -7,6 +7,11 @@ Asked for 2026-10-21: "Obrigado pelo insight depois grava junto com uma lista de
 he answers (`metodo-construtivo.md`). Condensed 2026-10-28 (history in git).
 
 ## Told to the user
+- **2026-12-14** — Rules that force the stud layout can contradict each other (131 clear gaps outside 0,40–0,50 on Vila Real
+  ARQ.8, all forced by mandatory studs at ends / jambs / OSB joints) → treat 0,40–0,50 as a target and report forced cases
+  (done), and decide whether a short gap < 0,40 next to a jamb is acceptable or should be solved by moving the OSB start /
+  using a nogging; also the 2,55 m module cap makes 2,5 m openings site-built (yellow) → check cost per house. Detail:
+  `sistema-construtivo.md` «Gerador rules from 2026-12-14». Status: **not yet told** (to include in the reply).
 - **2026-09-24** — ETICS with XPS is vapour-tight on the cold side of a timber wall (outer OSB ≈ 99 % RH vs ≈ 70 % with
   wood fibre) → a vapour-open ETICS board and / or a sealed OSB 15 inside; XPS only after an EN ISO 13788 check —
   `sistema-construtivo.md` §3 B, Sobral #19 — **told** (explained again on request); XPS or vapour-open: **open**.

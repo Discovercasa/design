@@ -6,6 +6,7 @@ How DiscoverCasa builds a house, ordered like the work on site. Kept by the agen
 version, how to use the book, the section map and the legend; the rules are in `conhecimento/metodo/`, one file per topic,
 text unchanged, § numbers and rule IDs kept ("rulebook §7", "metodo-construtivo.md §13" resolve through the map below).
 
+**Version 8.19, 2026-12-14** — «MÓDULOS – CORREÇÕES A FAZER» (Vila Real ARQ.8): every module ≤ 2,55 m (yellow site-built exception), plates over the whole module length and inside the module height, studs mandatory at ends / OSB joints / jambs and equidistant 0,40–0,50 clear, OSB grid over the whole wall with alternating courses (§2, §8), 7,5 face in elevation; L77; two open questions (bottom plate across doors; 11×7,5 in 75 walls, §15).
 **Version 8.18, 2026-11-23** — ripado cladding on an ETICS facade replaces the ETICS zone, flush with the render, corner to corner; pier cladding to the ground (§8); L76 (Matosinhos 3D review before any preview). Depth 66 vs 74 vs 77 mm open.
 **Version 8.17, 2026-11-19** — **the Listagem gives a total per timber section (pieces, m, m³) and a «Compra» for every product in the Hub material the company buys** (user rule, §0a); ours: timber as m³ of casquinha 230x78 board by our cutting yield, pieces > 5,70 m flagged (§0a, §11; open: §15 item 27).
 **Version 8.16, 2026-11-19** — **"Casa CL" = Ribamar's module sheets as built** (byte-identical, found 2026-11-19, to confirm;
@@ -21,7 +22,7 @@ request; before it: git) and the original header paragraph in full: `metodo/00-h
 1. Read this index, then **only the topic file(s) the task touches** (map below); roof work: 05 and/or 06 (gutters and downpipes
    of the hidden roof: 11), usually with §6 in 04.
 2. Find a rule by ID or word: `grep -rn "X15" conhecimento/metodo/`. IDs: **E1–E11** exposed-roof build steps (05) ·
-   **L1–L75** lessons (09) · **X1–X20** builder deviations (defined in 12, cited in 03/04/05/06/08/10) · **PO Qn** = question n
+   **L1–L77** lessons (09) · **X1–X20** builder deviations (defined in 12, cited in 03/04/05/06/08/10) · **PO Qn** = question n
    of `conhecimento/perguntas-por-obra.md`. References inside the files ("§7", "L46") keep these numbers.
 3. Writing: a rule goes into its topic file under its §; a new topic = a new file + a row below. The version and its notes
    live only here (a topic file's first line names the version at the split — leave it). Read every file only for a full audit.
@@ -39,7 +40,7 @@ request; before it: git) and the original header paragraph in full: `metodo/00-h
 | 7 | `11-caleiras-tubos-oculta.md` | Hidden roof, the water: caleira oculta (company build, [TV] as built), **downpipes 100 × 50** (count by area, recess), outlet holes, overflow |
 | 8, 9 | `07-paredes-exterior-interior.md` | Exterior walls outside (OSB, Traspir, finishes A/B/C, battens; pergolas, garages, annexes); walls inside (wool, Pladur) |
 | 11, 12, 13 | `08-produtos-limites.md` | Products, brands, purchase units, waste; site consumables; spans and limits the company uses |
-| 14 | `09-licoes.md` | Lessons L1–L75 from model errors: what went wrong → the rule → where it lives |
+| 14 | `09-licoes.md` | Lessons L1–L77 from model errors: what went wrong → the rule → where it lives |
 | 15 | `10-pontos-abertos.md` | Still unknown or assumed: promised, pending, the roof questionnaire (A1–E8), [SB] / [RB] points, to ask / tell, ours |
 | 15 | `12-desvios-construtor.md` | What the builder still assumes or does differently from the rulebook (X1–X20, other assumptions) |
 | header | `00-historico.md` | The original version paragraph (v8.0–v8.3) |

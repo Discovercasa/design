@@ -45,33 +45,46 @@ def membro(tipo, seccao, poly):
 
 
 # ============================================================================ wall modules
-def emoldurar(f0, f1, H, aberturas, cls, E, canto0, canto1, ombreira0=False, ombreira1=False, topo_montantes=None):
+def n_intermedios(G, w, lo=0.40, hi=0.50):
+    """How many studs of width w go, equally spaced, in a clear stretch G between two members: the clear gap
+    (face to face) between 0,40 and 0,50 (user 2026-12-14); when no count gets it there (a stretch forced by
+    the members that must be where they are), the count with the gap closest to the range, more studs on a tie."""
+    best = None
+    n = 0
+    while True:
+        c = (G - n * w) / (n + 1)
+        if c < 0:
+            break
+        dev = 0.0 if lo - 1e-4 <= c <= hi + 1e-4 else (lo - c if c < lo else c - hi)
+        if best is None or (dev, -n) < best[0]:
+            best = ((dev, -n), n)
+        if c < lo:
+            break
+        n += 1
+    return best[1] if best else 0
+
+
+def emoldurar(f0, f1, H, aberturas, cls, E, canto0, canto1, ombreira0=False, ombreira1=False, topo_montantes=None,
+              juntas_osb=()):
     """Members of one rectangular module (elevation u from f0 to f1, v from 0 to H). canto: the end is a house
     corner; ombreira: the end is the jamb of a doorway next to the module (both 110x75). topo_montantes: the module
-    goes on above H with no top plate (full-height module of a hidden roof, casa_planta.continuar): the cripples and
-    jambs over a lintel run from its top up to there, and a 220 lintel may sit above H - top plate (up to that top). The 220 lintel sits on the opening head (user 2026-11-06);
-    its posts stop under it and go on above its ends (user 2026-11-07)."""
+    goes on above H (full-height module of a hidden roof, casa_planta.continuar): the cripples and jambs over a lintel
+    run up to under its top plate, and a 220 lintel may sit above H - top plate. The 220 lintel sits on the opening
+    head (user 2026-11-06); its posts stop under it and go on above its ends (user 2026-11-07).
+    User 2026-12-14 (MÓDULOS – CORREÇÕES): bottom and top plates over the whole module (the module height includes
+    them: studs = H - 2 x 0,035); a stud centred on every vertical joint of the OSB boards (juntas_osb, module u);
+    between the members that must be where they are (ends, jambs, joint studs) the studs equally spaced with 0,40-0,50
+    clear; every 11x7,5 the same way round (its own width along the wall, never merged into a wider piece)."""
     pl, livre = E["placa"], E["vao_livre"]
+    livre_max = E.get("vao_livre_max", 0.50)
     w, wr, hp, hs = cls["montante"], cls["reforco"], cls["padieira"], cls["peitoril"]
     sm, sr = cls["seccao_montante"], cls["seccao_reforco"]
     vg = E["verga_grande"]
     top = H - pl
-    ms = []
-    # plates: the bottom plate stops at door openings
-    x = f0
-    for u0, u1, v0, _v1, _k in sorted(aberturas):
-        if v0 <= 1e-6:
-            if u0 - x > 0.01:
-                ms.append(membro("Travessa inferior", sm, ret(x, u0, 0, pl)))
-            x = max(x, u1)
-    if f1 - x > 0.01:
-        ms.append(membro("Travessa inferior", sm, ret(x, f1, 0, pl)))
-    ms.append(membro("Travessa superior", sm, ret(f0, f1, top, H)))
-    # vertical reinforcements: jambs of every opening, ends (110x75 at house corners)
+    alto_max = (topo_montantes - pl) if topo_montantes else top   # under the module's top plate
+    ms = [membro("Travessa inferior", sm, ret(f0, f1, 0, pl)), membro("Travessa superior", sm, ret(f0, f1, top, H))]
     grandes = [a for a in aberturas if a[1] - a[0] >= vg["vao_min"]]
-    blocos = []
-    for u0, u1, *_ in aberturas:
-        blocos += [[u0 - wr, u0, "Ombreira", sr], [u1, u1 + wr, "Ombreira", sr]]
+
     def fim(canto, ombreira):
         if canto:
             return "Montante de canto", wr, sr
@@ -79,35 +92,76 @@ def emoldurar(f0, f1, H, aberturas, cls, E, canto0, canto1, ombreira0=False, omb
 
     t0, l0, s0 = fim(canto0, ombreira0)
     t1, l1, s1 = fim(canto1, ombreira1)
-    fim0 = [f0, f0 + l0, t0, s0]
-    fim1 = [f1 - l1, f1, t1, s1]
-    for b in blocos:  # a jamb next to a module end replaces the end stud
-        if fim0 and b[0] < fim0[1] + 0.035:
-            b[0], fim0 = f0, None
-        if fim1 and b[1] > fim1[0] - 0.035:
-            b[1], fim1 = f1, None
-    blocos += [b for b in (fim0, fim1) if b]
-    blocos.sort()
+    fixos = [[f0, f0 + l0, t0, s0], [f1 - l1, f1, t1, s1]]
+    for u0, u1, *_ in aberturas:
+        for a, b in ((u0 - wr, u0), (u1, u1 + wr)):
+            # a jamb with no room left for the end piece takes its place, flush with the module end, at its own width
+            if a < fixos[0][1] - 1e-4 and a < (f0 + f1) / 2:
+                fixos[0] = [f0, f0 + wr, "Ombreira", sr]
+            elif b > fixos[1][0] + 1e-4 and b > (f0 + f1) / 2:
+                fixos[1] = [f1 - wr, f1, "Ombreira", sr]
+            else:
+                fixos.append([a, b, "Ombreira", sr])
+    fixos.sort()
     unidos = []
-    for b in blocos:  # overlapping reinforcements become one member
-        if unidos and b[0] < unidos[-1][1] + 0.005:
-            unidos[-1][1] = max(unidos[-1][1], b[1])
-            if unidos[-1][2] == "Montante" or b[2] == "Ombreira":
-                unidos[-1][2:] = b[2:]
-        else:
-            unidos.append(list(b))
-    def base_verga(g):  # the 220 lintel sits on the opening head (user 2026-11-06), never above the top plate (above
-        return min(g[3], (topo_montantes or top) - vg["altura"])  # H only in a full-height module, which goes on)
+    for b in fixos:  # two jambs that overlap (openings closer than two jambs): one 11x7,5, the rest a stud
+        if unidos and b[0] < unidos[-1][1] - 1e-4:
+            a0, b1 = unidos[-1][0], max(unidos[-1][1], b[1])
+            unidos[-1] = [a0, a0 + wr, "Ombreira", sr]
+            if b1 - (a0 + wr) >= w - 1e-4:
+                unidos.append([b1 - w, b1, "Montante", sm])
+            continue
+        unidos.append(list(b))
+    # a stud centred on each OSB joint, unless a member already holds it (1 cm of timber each side); next to a member
+    # it moves to touch it (the joint still has timber on both sides)
+    for j in sorted(juntas_osb):
+        if not f0 + 0.005 < j < f1 - 0.005:
+            continue
+        if any(a + 0.01 - 1e-6 <= j <= b - 0.01 + 1e-6 for a, b, *_ in unidos):
+            continue
+        a, b = j - w / 2, j + w / 2
+        for m in unidos:
+            if a < m[1] and b > m[0]:
+                if m[0] < j:
+                    a, b = m[1], m[1] + w
+                else:
+                    a, b = m[0] - w, m[0]
+        if a < f0 or b > f1 or any(a < m[1] - 1e-6 and b > m[0] + 1e-6 for m in unidos):
+            continue           # nowhere to put it: list b) of the check shows it
+        unidos.append([a, b, "Montante", sm, "junta"])
+        unidos.sort()
 
-    for a, b, tipo, sec in unidos:
+    def base_verga(g):  # the 220 lintel sits on the opening head (user 2026-11-06), never above the top plate
+        return min(g[3], alto_max - vg["altura"])
+
+    def vertical(a, b, tipo, sec):
+        """A stud or post at [a, b]: full height, or cripples over and under an opening it stands in."""
+        dentro = [op for op in aberturas if a >= op[0] - 1e-6 and b <= op[1] + 1e-6]
+        if dentro:
+            u0, u1, v0, v1, _k = dentro[0]
+            if u1 - u0 >= vg["vao_min"]:
+                cima = base_verga(dentro[0]) + vg["altura"]
+            else:
+                cima = v1 + hp
+            if alto_max - cima > 0.03:
+                ms.append(membro("Montante curto", sm, ret(a, b, cima, alto_max)))
+            if v0 > 1e-6 and v0 - hs - pl > 0.03:
+                ms.append(membro("Montante curto", sm, ret(a, b, pl, v0 - hs)))
+            return
+        ms.append(membro(tipo, sec, ret(a, b, pl, alto_max if topo_montantes else top)))
+
+    for a, b, tipo, sec, *_ in unidos:
+        if tipo == "Montante":
+            vertical(a, b, tipo, sec)
+            continue
         sob = [base_verga(g) for g in grandes if a < g[1] + wr + 0.01 and b > g[0] - wr - 0.01]
         if not sob:
-            ms.append(membro(tipo, sec, ret(max(a, f0), min(b, f1), pl, top)))
+            ms.append(membro(tipo, sec, ret(max(a, f0), min(b, f1), pl, alto_max if topo_montantes else top)))
             continue
         # posts of a big opening stop under the 220 lintel; over its ends the jamb goes on from the lintel's top (user
-        # 2026-11-07 "Sim, confirmo": 110x75 over both ends, keeps the 40 cm clear between studs above the lintel)
+        # 2026-11-07 "Sim, confirmo": 110x75 over both ends)
         ms.append(membro(tipo, sec, ret(max(a, f0), min(b, f1), pl, min(sob))))
-        cima, alto = max(sob) + vg["altura"], (topo_montantes or top)
+        cima, alto = max(sob) + vg["altura"], alto_max
         if alto - cima > 0.03:
             ms.append(membro(tipo, sec, ret(max(a, f0), min(b, f1), cima, alto)))
     # headers, sills
@@ -119,30 +173,16 @@ def emoldurar(f0, f1, H, aberturas, cls, E, canto0, canto1, ombreira0=False, omb
             ms.append(membro("Padieira", sr, ret(u0, u1, v1, v1 + hp)))
         if v0 > 1e-6:
             ms.append(membro("Peitoril", sr, ret(u0, u1, v0 - hs, v0)))
-    # regular studs at 40 cm clear from the start end; cripples inside openings
-    x = f0 + (unidos[0][1] - f0 if unidos and unidos[0][0] <= f0 + 1e-6 else w) + livre
-    limite = f1 - (f1 - unidos[-1][0] if unidos and unidos[-1][1] >= f1 - 1e-6 else w)
-    while x + w <= limite - 0.03:
-        a, b = x, x + w
-        x += livre + w
-        if any(a < ub + 0.05 and b > ua - 0.05 for ua, ub, *_ in unidos):
+    # the studs between them, equally spaced (inside an opening: cripples)
+    for (_a0, a1, *_), (b0, _b1, *_) in zip(unidos, unidos[1:]):
+        G = b0 - a1
+        if G <= livre_max + 1e-4:
             continue
-        dentro = [op for op in aberturas if a >= op[0] - 1e-6 and b <= op[1] + 1e-6]
-        if dentro:
-            u0, u1, v0, v1, _k = dentro[0]
-            # cripples stand on the head, up to the top plate (to the module top in a full-height module): over a
-            # padieira, or over a 220 verga on the opening head — none when the verga reaches the top plate (they had
-            # started at its underside and run through it, 22 cm too long — verificar.py 2026-10-30)
-            if u1 - u0 >= vg["vao_min"]:
-                cima, alto = base_verga(dentro[0]) + vg["altura"], (topo_montantes or top)
-            else:
-                cima, alto = v1 + hp, (topo_montantes or top)
-            if alto - cima > 0.03:
-                ms.append(membro("Montante curto", sm, ret(a, b, cima, alto)))
-            if v0 > 1e-6 and v0 - hs - pl > 0.03:
-                ms.append(membro("Montante curto", sm, ret(a, b, pl, v0 - hs)))
-            continue
-        ms.append(membro("Montante", sm, ret(a, b, pl, top)))
+        n = n_intermedios(G, w, livre, livre_max)
+        c = (G - n * w) / (n + 1)
+        for i in range(1, n + 1):
+            x = a1 + i * c + (i - 1) * w
+            vertical(x, x + w, "Montante", sm)
     return ms
 
 

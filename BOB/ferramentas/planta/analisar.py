@@ -28,6 +28,7 @@ Output: {"escala", "regiao", "paredes" (any angle: p0, p1 in metres, y up, origi
 turned to them in the format of modelo/planta_arquitetura.py (eixo x|y, s0, s1, c, espessura, exterior,
 lado_exterior, aberturas), which the configurator chain (documentos/de_desenhos.py) builds the house from.
 """
+import bisect
 import math
 import sys
 from pathlib import Path
@@ -430,6 +431,94 @@ def paredes_de_faces(P, fs):
     return pecas
 
 
+def paredes_de_textura(P, linhas, segs, pecas, cel=0.25):
+    """Wall pieces found by their crosshatching: two drawn lines a wall's width apart with lines crossing between them
+    in both diagonal directions (and the wall mask there). A wall whose face the mask cannot see — a washbasin, a
+    toilet or a counter drawn against it fills the mask on both sides — is still found (Vila Real 2026-12-14: the
+    entrance I.S. walls). Single-direction hatching (decks, paving) is not a wall. [(theta, c_mid, s0, s1, esp)]."""
+    diag = {}
+    for x0, y0, x1, y1 in segs:
+        dx, dy = x1 - x0, y1 - y0
+        L_ = math.hypot(dx, dy)
+        if L_ < 0.03 or L_ > 0.8:
+            continue
+        diag.setdefault((int((x0 + x1) / 2 / cel), int((y0 + y1) / 2 / cel)), []).append((x0, y0, x1, y1))
+    if not diag:
+        return []
+    out = []
+    # only along the directions the walls found by their faces already follow (most of the length)
+    comp = {}
+    for p_ in pecas:
+        comp[round(p_[0] / ANG_TOL)] = comp.get(round(p_[0] / ANG_TOL), 0.0) + p_[3] - p_[2]
+    total = sum(comp.values())
+    dirs = {k for k, v in comp.items() if v >= 0.1 * total}
+    por_th = {}
+    for th, c, ivs in linhas:
+        if any(abs(round(th / ANG_TOL) - k) <= 1 for k in dirs):
+            por_th.setdefault(round(th / ANG_TOL), []).append((c, ivs, th))
+    for k, grupo in por_th.items():
+        grupo.sort(key=lambda g: g[0])
+        cs = [g[0] for g in grupo]
+        for i, (c, ivs, th) in enumerate(grupo):
+            j = bisect.bisect_left(cs, c + ESP[0] + 0.02)
+            while j < len(grupo) and grupo[j][0] - c <= 0.32:
+                c2, ivs2, _ = grupo[j]
+                j += 1
+                for a, b in ivs:
+                    for a2, b2 in ivs2:
+                        lo, hi = max(a, a2), min(b, b2)
+                        if hi - lo < 0.25:
+                            continue
+                        for r0, r1 in _cruzado(P, th, (c + c2) / 2, c2 - c, lo, hi, diag, cel):
+                            if r1 - r0 >= 0.2 and P.cheio(th, (c + c2) / 2, c2 - c, r0, r1, 0.6):
+                                out.append((th, (c + c2) / 2, r0, r1, c2 - c))
+    return out
+
+
+def _cruzado(P, th, c, esp, s0, s1, diag, cel):
+    """Runs of [s0, s1] where the band (th, c, esp) is crossed by diagonals in both directions (crosshatching)."""
+    u, n = (math.cos(th), math.sin(th)), (-math.sin(th), math.cos(th))
+    lim = esp / 2 - 0.01
+    if lim <= 0.02:
+        return []
+    pts = [P.ponto(th, c + sg * esp / 2, s) for sg in (-1, 1) for s in (s0, s1)]
+    xs, ys = [q[0] for q in pts], [q[1] for q in pts]
+    nb = int((s1 - s0) / 0.05) + 1
+    mais, menos = [0] * nb, [0] * nb
+    for gx in range(int(min(xs) / cel) - 1, int(max(xs) / cel) + 2):
+        for gy in range(int(min(ys) / cel) - 1, int(max(ys) / cel) + 2):
+            for x0, y0, x1, y1 in diag.get((gx, gy), ()):
+                a, b = (x0 - P.cx, y0 - P.cy), (x1 - P.cx, y1 - P.cy)
+                sa, sb = a[0] * u[0] + a[1] * u[1], b[0] * u[0] + b[1] * u[1]
+                ca, cb = a[0] * n[0] + a[1] * n[1] - c, b[0] * n[0] + b[1] * n[1] - c
+                ds, dc = sb - sa, cb - ca
+                ang = math.degrees(math.atan2(abs(dc), abs(ds)))
+                if not (20 <= ang <= 70) or max(ca, cb) < -lim or min(ca, cb) > lim:
+                    continue
+                t0, t1 = 0.0, 1.0
+                ta, tb = (-lim - ca) / dc, (lim - ca) / dc
+                t0, t1 = max(t0, min(ta, tb)), min(t1, max(ta, tb))
+                if t1 <= t0:
+                    continue
+                m = sa + ds * (t0 + t1) / 2
+                if not (s0 <= m <= s1):
+                    continue
+                conta = mais if ds * dc > 0 else menos
+                conta[min(nb - 1, int((m - s0) / 0.05))] += 1
+    runs = []
+    for i in range(nb):
+        # each direction seen within 10 cm (hatching lines are a few cm apart)
+        ok = any(mais[max(0, i - 1):i + 2]) and any(menos[max(0, i - 1):i + 2])
+        if not ok:
+            continue
+        a, b = s0 + i * 0.05, min(s1, s0 + (i + 1) * 0.05)
+        if runs and a <= runs[-1][1] + 0.06:
+            runs[-1][1] = b
+        else:
+            runs.append([a, b])
+    return [(a, b) for a, b in runs]
+
+
 def juntar(P, pecas):
     """Collinear pieces of the same thickness joined (across junctions the mask fills); gaps kept for openings.
     Returns walls [{"th", "c", "esp", "trocos": [(s0, s1)]}] sorted by length."""
@@ -496,10 +585,22 @@ def _mesma_faixa(ws):
 
 # ============================================================================ 4. openings
 class Pontos:
-    """Every stroke of the drawing as points (dashes included, long lines every 5 cm) in a 0,25 m grid."""
+    """Every stroke of the drawing as points (dashes included, long lines every 5 cm) in a 0,25 m grid, plus the
+    dots: fills smaller than 3 cm (a swing plotted as filled dots; Vila Real 2026-12-14, every door swing)."""
 
-    def __init__(self, tracos, passo=0.05):
+    def __init__(self, tracos, passo=0.05, cheios=()):
         self.g = {}
+        vistos = set()
+        for pts, _c in cheios:
+            xs, ys = [q[0] for q in pts], [q[1] for q in pts]
+            if not xs or max(xs) - min(xs) > 0.03 or max(ys) - min(ys) > 0.03:
+                continue
+            x, y = sum(xs) / len(xs), sum(ys) / len(ys)
+            chave = (round(x, 3), round(y, 3))
+            if chave in vistos:
+                continue
+            vistos.add(chave)
+            self.g.setdefault((int(x // 0.25), int(y // 0.25)), []).append((x, y))
         for pts, _l, _c in tracos:
             for a, b in zip(pts, pts[1:]):
                 L = math.hypot(b[0] - a[0], b[1] - a[1])
@@ -516,7 +617,7 @@ class Pontos:
         return out
 
 
-def _arco_em(pontos, jx, jy, r):
+def _arco_em(pontos, jx, jy, r, contraste=3):
     """A swing of radius r drawn around (jx, jy): points on the circle (solid or dashed) spanning at least 40 degrees,
     clearly more than on the circles 12 cm inside and outside (floor stipple and hatching are everywhere)."""
     hw = max(0.025, 0.04 * r)
@@ -530,7 +631,9 @@ def _arco_em(pontos, jx, jy, r):
             dentro += 1
         elif abs(d - (r + 0.12)) <= hw:
             fora_ += 1
-    if anel < 6 or anel < 3 * (max(dentro, fora_) + 1):
+    # 3x the rings beside it; 2x where the door is searched at a wall's end, the best swing kept (a swing plotted as
+    # dots beside hatching or a counter; Vila Real 2026-12-14: 122 dots on the ring, 41 on the ring outside)
+    if anel < 6 or anel < contraste * (max(dentro, fora_) + 1):
         return False
     angs.sort()
     # the largest empty angular gap; the swing covers the rest. A straight line passing at distance r (a dimension line, a facade
@@ -660,7 +763,53 @@ def _tipo_vao_textura(P, w, linhas, pontos, folhas, a, b):
             continue
         if sum(max(0.0, min(b, s1) - max(a, s0)) for s0, s1 in ivs) >= 0.6 * (b - a):
             return "janela"
+    if _e_correr(linhas, th, c, esp, a, b):
+        return "correr"
     return "porta" if _e_porta(P, pontos, folhas, th, c, esp, a, b) else "vao"
+
+
+def _e_correr(linhas, th, c, esp, a, b):
+    """A sliding door or sliding glazing in the opening [a, b]: (1) leaves drawn inside the wall, lines along it
+    at two offsets or more, each over part of the opening and together over nearly all of it; (2) one leaf drawn
+    inside the wall from a jamb over 35–65 % of the opening (the other half fixed); or (3) a leaf parked beside the
+    opening, a strip of two lines 1–8 cm apart about the opening's width, in the wall or along a face, that overlaps
+    the opening or ends at a jamb (Vila Real 2026-12-14: the living room's sliding door, the wardrobes, the 2,45 m
+    glass doors)."""
+    larg = b - a
+    dentro, todas = [], []
+    for t2, c2, ivs in linhas:
+        if abs(t2 - th) > ANG_TOL:
+            continue
+        d = abs(c2 - c)
+        if d > esp / 2 + 0.15:
+            continue
+        for s0, s1 in ivs:
+            todas.append((c2, s0, s1))
+            cob = max(0.0, min(b, s1) - max(a, s0))
+            if d <= esp / 2 - 0.02 and 0.25 * larg <= cob and s1 - s0 <= 0.85 * larg + 0.1:
+                dentro.append((c2, max(a, s0), min(b, s1)))
+    if len({round(x[0], 2) for x in dentro}) >= 2:
+        iv = sorted((x[1], x[2]) for x in dentro)
+        uni, fim = 0.0, a
+        for s0, s1 in iv:
+            if s1 > fim:
+                uni += s1 - max(s0, fim)
+                fim = s1
+        if uni >= 0.85 * larg:
+            return True
+    for _c2, s0, s1 in dentro:
+        if 0.35 * larg <= s1 - s0 <= 0.65 * larg and s1 - s0 >= 0.4 and min(abs(s0 - a), abs(s1 - b)) <= 0.1:
+            return True
+    for c1, s0, s1 in todas:
+        L_ = s1 - s0
+        if not (0.6 * larg <= L_ <= 1.3 * larg):
+            continue
+        if not (min(abs(s1 - a), abs(s0 - b)) <= 0.12 or min(b, s1) - max(a, s0) >= 0.3 * larg):
+            continue
+        for c2, t0, t1 in todas:
+            if 0.01 <= abs(c2 - c1) <= 0.08 and min(s1, t1) - max(s0, t0) >= 0.8 * L_ and abs((t1 - t0) - L_) <= 0.2 * L_:
+                return True
+    return False
 
 
 def _algo_no_vao(linhas, w, a, b, cobre=0.5):
@@ -673,15 +822,21 @@ def _algo_no_vao(linhas, w, a, b, cobre=0.5):
     return False
 
 
-def vaos(P, paredes, linhas, tracos, pecas, cheios=()):
-    """Openings between the pieces of each wall, and inside walls drawn with texture (see _vaos_por_textura)."""
-    arcos = Pontos(tracos)
+def _folhas(P, tracos, linhas):
+    """Straight lines long enough to be a door leaf drawn open: strokes, and lines made of pieces (a leaf plotted as
+    dashes)."""
     folhas = [s for s in _segmentos(tracos, []) if math.hypot(s[2] - s[0], s[3] - s[1]) >= VAO[0] * 0.6]
-    # and the straight lines made of pieces (a leaf plotted as dashes)
     for th, c, ivs in linhas:
         for s0, s1 in ivs:
             if s1 - s0 >= VAO[0] * 0.6:
                 folhas.append((*P.ponto(th, c, s0), *P.ponto(th, c, s1)))
+    return folhas
+
+
+def vaos(P, paredes, linhas, tracos, pecas, cheios=()):
+    """Openings between the pieces of each wall, and inside walls drawn with texture (see _vaos_por_textura)."""
+    arcos = Pontos(tracos, cheios=cheios)
+    folhas = _folhas(P, tracos, linhas)
     for w in paredes:
         tr = []
         for a, b in sorted(w["trocos"]):
@@ -706,7 +861,9 @@ def vaos(P, paredes, linhas, tracos, pecas, cheios=()):
                     # (Vila Real 2026-12-10: the wardrobes' walls joined across the bathroom and across a courtyard)
                     juntos.append([b0, b1])
                     continue
-                w["aberturas"].append({"s0": a1, "s1": b0, "tipo": "janela" if jan else "porta" if porta else "vao"})
+                tipo = "janela" if jan else "porta" if porta else \
+                    "correr" if _e_correr(linhas, w["th"], w["c"], w["esp"], a1, b0) else "vao"
+                w["aberturas"].append({"s0": a1, "s1": b0, "tipo": tipo})
                 juntos[-1][1] = b1
             else:
                 juntos.append([b0, b1])
@@ -724,7 +881,16 @@ def vaos(P, paredes, linhas, tracos, pecas, cheios=()):
             solido = nw.pop("textura", [])
             ab[:] = [x for x in ab if sum(max(0.0, min(x["s1"], t1) - max(x["s0"], t0)) for t0, t1 in solido) < 0.2]
             for o in tex:
-                if not any(min(o["s1"], x["s1"]) - max(o["s0"], x["s0"]) > 0 for x in ab):
+                sob = [x for x in ab if min(o["s1"], x["s1"]) - max(o["s0"], x["s0"]) > 0]
+                # a gap between pieces that sits inside a longer unhatched stretch is part of it: the mask closed
+                # over the rest (sliding glazing drawn as thin leaves; Vila Real 2026-12-14, the 2,45 m glass door
+                # read as a 0,64 m window)
+                if sob and all(o["s0"] - 0.05 <= x["s0"] and x["s1"] <= o["s1"] + 0.05 for x in sob) and \
+                        (o["s1"] - o["s0"]) >= 1.5 * sum(x["s1"] - x["s0"] for x in sob):
+                    for x in sob:
+                        ab.remove(x)
+                    sob = []
+                if not sob:
                     ab.append(o)
             ab.sort(key=lambda o: o["s0"])
             out.append(nw)
@@ -876,12 +1042,15 @@ def analisar(paths, regiao, escala):
     linhas = linhas_retas(_segmentos(tracos, cheios), cx, cy)
     fs = faces(P, linhas)
     pecas = paredes_de_faces(P, fs)
+    segs_ = _segmentos(tracos, cheios)
+    pecas += paredes_de_textura(P, linhas, segs_, pecas)
     if not pecas:
         return None
     ps = vaos(P, juntar(P, pecas), linhas, tracos, pecas, cheios)
     ps = _rede_principal(P, estender(P, ps))
     if len(ps) < 3:
         return None
+    ps = tipos_finais(P, ate_a_parede(P, sem_sobrepor(ps), linhas, tracos, cheios), linhas, tracos, cheios)
     fora, divisoes = fora_e_divisoes(P, ps)
     reais = sem_textura_fora(P, ps, _segmentos(tracos, cheios))
     if 3 <= len(reais) < len(ps):
@@ -896,6 +1065,164 @@ def analisar(paths, regiao, escala):
         ps = partidas
         fora, divisoes = fora_e_divisoes(P, ps)
     return _documento(P, ps, divisoes, regiao, escala, L, H)
+
+
+def _cruza(P, w, q, fim):
+    """Where wall q's centre line crosses wall w's axis beyond w's end `fim` ("s0" or "s1"): (distance from the end,
+    s on w's axis) or None. Only for q at right angles to w, crossing within q's length."""
+    d = abs((q["th"] - w["th"]) % math.pi - math.pi / 2)
+    if d > math.radians(3):
+        return None
+    sg = 1 if fim == "s1" else -1
+    ex, ey = P.ponto(w["th"], w["c"], w[fim])
+    u = (math.cos(w["th"]) * sg, math.sin(w["th"]) * sg)
+    nq = (-math.sin(q["th"]), math.cos(q["th"]))
+    uq = (math.cos(q["th"]), math.sin(q["th"]))
+    den = nq[0] * u[0] + nq[1] * u[1]
+    if abs(den) < 1e-6:
+        return None
+    t = (q["c"] - (nq[0] * (ex - P.cx) + nq[1] * (ey - P.cy))) / den
+    ix, iy = ex + u[0] * t, ey + u[1] * t
+    sq = uq[0] * (ix - P.cx) + uq[1] * (iy - P.cy)
+    if not (q["s0"] - 0.05 <= sq <= q["s1"] + 0.05):
+        return None
+    return t, w[fim] + sg * t
+
+
+def _arco_quadrante(pontos, jx, jy, ux, uy, nx, ny, r):
+    """Points of a door swing of radius r hinged at (jx, jy): on the quarter circle from the wall direction (ux, uy)
+    to the room side (nx, ny). Returns the ring's count when it stands out (2x the quarter rings 12 cm inside and
+    outside, at least 8 points, spread over 50 degrees or more), else 0. Looking only at the quarter the leaf sweeps
+    keeps a washbasin or a counter beside the door out of the count (Vila Real 2026-12-14, the bathroom door)."""
+    hw = max(0.025, 0.04 * r)
+    anel, dentro, fora_, angs = 0, 0, 0, []
+    for x, y in pontos.perto(jx, jy, r + 0.2):
+        dx, dy = x - jx, y - jy
+        a_, b_ = dx * ux + dy * uy, dx * nx + dy * ny
+        if a_ < -0.02 or b_ < -0.02:
+            continue
+        d = math.hypot(dx, dy)
+        if abs(d - r) <= hw:
+            anel += 1
+            angs.append(math.atan2(b_, a_))
+        elif abs(d - (r - 0.12)) <= hw:
+            dentro += 1
+        elif abs(d - (r + 0.12)) <= hw:
+            fora_ += 1
+    if anel < 8 or anel < 2 * (max(dentro, fora_) + 1) or max(angs) - min(angs) < math.radians(50):
+        return 0
+    return anel
+
+
+def _porta_no_vao(P, arcos, w, a, b, pilar=0.30):
+    """The door in the gap [a, b] of wall w (either order): a swing hinged on a face of the wall within 30 cm of
+    either end of the gap (a pier the junction hid), the leaf as wide as the swing's radius and inside the gap.
+    (s0, s1) of the door, or None."""
+    lo, hi = min(a, b), max(a, b)
+    u = (math.cos(w["th"]), math.sin(w["th"]))
+    n = (-u[1], u[0])
+    melhor = None
+    for lado in (lo, hi):
+        sg = 1 if lado == lo else -1
+        d = 0.0
+        while d <= pilar + 1e-9:
+            j0 = lado + sg * d
+            # the swing may reach a little past the far jamb (the leaf covers the frame's rebate)
+            r = min(1.30, hi - lo - d + 0.08)
+            while r >= VAO[0] + 0.15:
+                for e in (-1, 1):
+                    jx, jy = P.ponto(w["th"], w["c"] + e * w["esp"] / 2, j0)
+                    k = _arco_quadrante(arcos, jx, jy, sg * u[0], sg * u[1], e * n[0], e * n[1], r)
+                    if k and (melhor is None or k > melhor[0]):
+                        melhor = (k, max(lo, min(j0, j0 + sg * r)), min(hi, max(j0, j0 + sg * r)))
+                r -= 0.02
+            d += 0.02
+    return melhor and (melhor[1], melhor[2])
+
+
+def ate_a_parede(P, ps, linhas, tracos, cheios=()):
+    """A wall that stops 0,4 to 1,45 m short of the wall across its end, with nothing of its own in between, reaches
+    it through an opening: a door when a swing or a leaf is drawn there, else a passage (a doorless opening, flagged
+    for the review). The short pier between a door and the wall it meets is often lost to the junction, and the door
+    with it (Vila Real 2026-12-14: the office, both bedrooms, the entrance I.S., the wardrobes' passages)."""
+    arcos = Pontos(tracos, cheios=cheios)
+    folhas = _folhas(P, tracos, linhas)
+    for w in ps:
+        for fim in ("s0", "s1"):
+            sg = 1 if fim == "s1" else -1
+            # already against a wall at this end
+            if any(r is not None and r[0] <= q["esp"] / 2 + 0.06 and r[0] >= -q["esp"] / 2 - 0.06
+                   for q in ps if q is not w for r in [_cruza(P, w, q, fim)]):
+                continue
+            alvo = None
+            for q in ps:
+                if q is w:
+                    continue
+                r = _cruza(P, w, q, fim)
+                if r and 0 < r[0] and (alvo is None or r[0] < alvo[0][0]):
+                    alvo = (r, q)
+            if alvo is None:
+                continue
+            (t, s_eixo), q = alvo
+            g = t - q["esp"] / 2
+            if not (VAO[0] - 0.05 <= g <= 1.45):
+                continue
+            # nothing of another wall in line in the gap (that is vaos()' business)
+            if any(abs(o["c"] - w["c"]) <= w["esp"] / 2 and abs(o["th"] - w["th"]) <= ANG_TOL and o is not w and
+                   min(o["s1"], max(w[fim], w[fim] + sg * g)) > max(o["s0"], min(w[fim], w[fim] + sg * g)) for o in ps):
+                continue
+            a = w[fim]
+            b_ = a + sg * g              # the face of the wall across
+            porta = _porta_no_vao(P, arcos, w, a, b_)
+            lo, hi = min(a, b_), max(a, b_)
+            if porta is not None:
+                (lo, hi), tipo = porta, "porta"
+            elif _e_correr(linhas, w["th"], w["c"], w["esp"], lo, hi):
+                tipo = "correr"
+            elif _e_porta(P, arcos, folhas, w["th"], w["c"], w["esp"], lo, hi):
+                tipo = "porta"
+            else:
+                if g > 1.30:
+                    continue
+                tipo = "janela" if _e_janela(P, linhas, [], w["th"], w["c"], w["esp"], lo, hi) else "vao"
+            w["aberturas"] = sorted(w["aberturas"] + [{"s0": lo, "s1": hi, "tipo": tipo}], key=lambda o: o["s0"])
+            w[fim] = s_eixo
+    return ps
+
+
+def tipos_finais(P, ps, linhas, tracos, cheios=()):
+    """Openings still untyped (passages) looked at once more: a sliding leaf makes a sliding door, a swing (the
+    best one, at the looser contrast) a door. Vila Real 2026-12-14: the bathroom door, the sliding doors."""
+    arcos = Pontos(tracos, cheios=cheios)
+    for w in ps:
+        for o in w["aberturas"]:
+            if o["tipo"] != "vao":
+                continue
+            if _e_correr(linhas, w["th"], w["c"], w["esp"], o["s0"], o["s1"]):
+                o["tipo"] = "correr"
+            elif o["s1"] - o["s0"] <= 1.30 and _porta_no_vao(P, arcos, w, o["s0"], o["s1"], pilar=0.06):
+                o["tipo"] = "porta"
+    return ps
+
+
+def sem_sobrepor(ps):
+    """Two walls in line that overlap (a facade and the thinner inside wall that carries on from it, each read with
+    its own thickness): the thinner one starts where the thicker one ends."""
+    for w in ps:
+        for o in ps:
+            if o is w or abs(o["th"] - w["th"]) > ANG_TOL or abs(o["c"] - w["c"]) > max(o["esp"], w["esp"]) / 2:
+                continue
+            if w["esp"] >= o["esp"] - 0.02:
+                continue        # w is the thinner one
+            lo, hi = max(w["s0"], o["s0"]), min(w["s1"], o["s1"])
+            if hi - lo <= 0.01:
+                continue
+            if w["s0"] < o["s0"] < w["s1"] <= o["s1"] + 0.01 and o["s0"] - w["s0"] > 0.3:
+                w["s1"] = o["s0"]
+            elif o["s0"] - 0.01 <= w["s0"] < o["s1"] < w["s1"] and w["s1"] - o["s1"] > 0.3:
+                w["s0"] = o["s1"]
+            w["aberturas"] = [x for x in w["aberturas"] if x["s0"] >= w["s0"] - 1e-6 and x["s1"] <= w["s1"] + 1e-6]
+    return ps
 
 
 def sem_textura_fora(P, ps, segs):
@@ -957,6 +1284,22 @@ def partir_por_lado(P, ps, fora, minimo=0.6):
             out.append(w)
             continue
         cortes = [(runs[i][1] + runs[i + 1][0]) / 2 for i in range(len(runs) - 1)]
+        # the change happens where a wall meets this one: the cut goes on that wall's centre line when one crosses
+        # within 0,5 m (a cut 0,3 m off left the laundry's inside wall running into the courtyard, Vila Real 2026-12-14)
+        cruz = []
+        for q in ps:
+            if q is w or abs((q["th"] - w["th"]) % math.pi - math.pi / 2) > math.radians(3):
+                continue
+            nq, uq, u = (-math.sin(q["th"]), math.cos(q["th"])), (math.cos(q["th"]), math.sin(q["th"])), (math.cos(w["th"]), math.sin(w["th"]))
+            ox, oy = P.ponto(w["th"], w["c"], 0.0)
+            den = nq[0] * u[0] + nq[1] * u[1]
+            if abs(den) < 1e-6:
+                continue
+            t = (q["c"] - (nq[0] * (ox - P.cx) + nq[1] * (oy - P.cy))) / den
+            ix, iy = ox + u[0] * t, oy + u[1] * t
+            if q["s0"] - 0.1 <= uq[0] * (ix - P.cx) + uq[1] * (iy - P.cy) <= q["s1"] + 0.1:
+                cruz.append(t)
+        cortes = [min(cruz, key=lambda t: abs(t - c)) if cruz and min(abs(t - c) for t in cruz) <= 0.5 else c for c in cortes]
         # never cut through an opening
         cortes = [next((o["s1"] if c - o["s0"] > o["s1"] - c else o["s0"]) for o in w["aberturas"]
                        if o["s0"] < c < o["s1"]) if any(o["s0"] < c < o["s1"] for o in w["aberturas"]) else c for c in cortes]
@@ -1131,8 +1474,8 @@ def em_eixos(doc, tol=math.radians(1.5)):
             t0, t1 = (s0 + o["t0"] * sentido, s0 + o["t1"] * sentido)
             # an opening neither window nor door (a passage, or a gap the reader could not type) is built as a door
             # and flagged for the review step (user 2026-12-10: every opening identified)
-            ab.append({"s0": min(t0, t1), "s1": max(t0, t1), "tipo": "janela" if o["tipo"] == "janela" else "porta",
-                       **({"duvida": True} if o["tipo"] not in ("janela", "porta") else {})})
+            ab.append({"s0": min(t0, t1), "s1": max(t0, t1), "tipo": o["tipo"] if o["tipo"] in ("janela", "correr") else "porta",
+                       **({"duvida": True} if o["tipo"] not in ("janela", "porta", "correr") else {})})
         paredes.append({"eixo": "x" if horiz else "y", "s0": min(s0, s1), "s1": max(s0, s1), "c": c,
                         "espessura": p["espessura"], "exterior": p["exterior"], "lado_exterior": lado,
                         "aberturas": sorted(ab, key=lambda o: o["s0"])})

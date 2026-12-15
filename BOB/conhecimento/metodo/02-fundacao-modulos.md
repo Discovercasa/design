@@ -32,10 +32,11 @@
   the corners and on the vãos (… two timbers of 11x7,5m one next to each other)" — confirmed — `estrutura_dc.emoldurar`;
   JSON `estrutura.*.seccao_reforco`. In 75 walls turned (75 across, 110 along) — Casa CL — JSON
   `estrutura.interior.reforco` 0,11.
-- **Studs at 40 cm clear** (≈ 0,435 centres), from one end, the last bay taking the rest — Casa CL; D2503 Módulos
+- **(superseded 2026-12-14 for generated documents: equidistant 0,40–0,50 clear between mandatory studs)** **Studs at 40 cm clear** (≈ 0,435 centres), from one end, the last bay taking the rest — Casa CL; D2503 Módulos
   ("CONSIDERAÇÕES GERAIS": same in every module, not dimensioned) — company document — JSON `estrutura.vao_livre` 0,40.
   (D2503 lays them from the corner post / jambs — not reproduced, §15 X-list.)
-- Single bottom and top plates 35 — Casa CL, D2503 Módulos — company document — JSON `estrutura.placa`.
+- (2026-12-14: the plates now run over the whole module length and are part of the module height — see the block above.)
+  Single bottom and top plates 35 — Casa CL, D2503 Módulos — company document — JSON `estrutura.placa`.
 - **Escadas: 4 noggings at 0,66 between two studs of the receiving module at every wall junction** (11×3,5 exterior,
   7,5×3,5 interior; interior walls on exterior ones and at corners) — *why (ours)*: fixing for the abutting module — D2503
   Módulos — company document (one house; "escadas" is our word — check his) — JSON `estrutura.escadas` (`travessas` 4,
@@ -50,8 +51,42 @@
   23 % (D2503 cut list ≈ 4,34 m³) → a volume mix (ours) — not in the tools (§11).
 - Module screws Turbosharp 6×70, 6×140, 6×160 (torx) — draft — company document — not in the tools.
 
+### Module rules of 2026-12-14 (generated documents; "MÓDULOS – CORREÇÕES A FAZER", Vila Real ARQ.8)
+These supersede, for the documents the Gerador makes, the 3 m cap, the whole-bay plain modules and the "40 cm from one end"
+studs below (each marked there).
+- **Module length ≤ 2,55 m for ALL modules, exterior and interior** — user 2026-12-14 "Nenhum módulo, exterior ou interior,
+  pode ter mais de 2,55 m de comprimento" — confirmed — JSON `estrutura.divisor.comprimento_max` 2,55 and
+  `comprimento_preferido` 2,55 / 2,55.
+- **Exception — site-built stretch**: an opening + its jambs that does not fit in 2,55 m (Vila Real: 2,5 m openings P02.1
+  and P04.2, 2,7 m window P07.4) is built on site, drawn as a **YELLOW module** (only to show how it is built), labelled
+  «construído em obra» in the dimensions table and the legend, **only as long as opening + jambs need** — user 2026-12-14
+  "esse troço é construído no local. Desenha-o como módulo a AMARELO" — confirmed — JSON `divisor.custos.obra_por_metro`
+  10,0 (was 2,0, which let it grow to 3,6 m). Final check: no non-yellow module with "Comp." > 2,55.
+- **Studs**: mandatory at the module ends, at the OSB joints (§8) and at the opening jambs; between mandatory studs the
+  intermediates are **equidistant with a clear gap (face to face) of 0,40–0,50 m**; the clear gap dimensioned between all
+  studs on the elevations — user 2026-12-14 "Entre montantes obrigatórios, os intermédios ficam equidistantes, com vão livre
+  (face a face) entre 0,40 e 0,50 m" — confirmed — JSON `estrutura.vao_livre` 0,40 / `vao_livre_max` 0,50;
+  `estrutura_dc.emoldurar`. When the mandatory pieces leave no count that fits, the gap is **reported as forced**, not
+  hidden (Vila Real ARQ.8: 131 forced gaps — 110 under 0,40, 21 over 0,50 — with the lists a, b, d empty).
+- **Plates over the whole module length**: bottom and top plate **11×3,5 exterior, 7,5×3,5 interior**; the module height
+  (**2,853 exterior / 2,543 interior**) **includes both plates**; **studs = height − 0,035 − 0,035 (= height − 0,070)** —
+  user 2026-12-14 "A altura do módulo … INCLUI as vigas inferior e superior" — confirmed — JSON `estrutura.placa` 0,035;
+  cut list and listagem follow. (Replaces: bottom plate stopping at doors; exterior hidden-roof modules without a top plate.)
+- **Informative base piece**: under the bottom plate a black piece hatched diagonally, for heights and dimensions only —
+  **not in the cut list**; a separate table with the total linear metres only (same section as the bottom plate: 11×3,5
+  exterior, 7,5×3,5 interior) — user 2026-12-14 "Esta peça NÃO entra na lista de corte" — confirmed — Gerador (`gerar.py`).
+- **Pre-sheet checks** — these lists must be EMPTY before sheets are generated: (a) non-yellow modules > 2,55; (b) OSB
+  vertical joints (any course, exterior or interior) with no stud under them; (c) clear gaps outside 0,40–0,50 (forced cases
+  named); (d) 11×7,5 pieces not showing the 7,5 face in elevation — user 2026-12-14 "VERIFICAÇÃO ANTES DE GERAR AS FOLHAS" —
+  confirmed — Gerador.
+- **11×7,5 orientation**: corners, jambs, lintels and sills all with the **7,5 face visible in elevation**, same in every
+  module (P07.4's left jamb was turned, 11 face visible — fixed) — user 2026-12-14 "em alçado vê-se a face de 7,5" —
+  confirmed. **OPEN**: interior walls are 7,5 thick, so their 7,5×11 pieces would show the 11 face (the rule under "Sections
+  and framing" has 75 walls with the piece turned, 75 across, 110 along); turning them to show 7,5 would protrude 3,5 cm —
+  awaiting the user (§15).
+
 ### Module length and splitting
-- **Factory modules normally ≤ 3 m; exterior factory modules up to 3 m** (a maximum, not a target); 5 m done once (an
+- **(superseded 2026-12-14 for generated documents: all modules ≤ 2,55 m, see above)** **Factory modules normally ≤ 3 m; exterior factory modules up to 3 m** (a maximum, not a target); 5 m done once (an
   exception); site-built modules may be the exact wall length — user 2026-10-15 "Valor base dos módulos qaundo produzidos
   em fábrica 3 metros mas isto depende do transporte", "já fizemos módulos de 5 metros", "se forem feitos em obra os
   módulos podem ser feitos na medida exata da parede"; 2026-10-19 "o tamanho que normalmente fazemos em fábrica não
@@ -69,7 +104,8 @@
   podemos sempre arranjar uma empresa especializada para transportar os módulos ou fazer os módulos em obra" — confirmed —
   no transport or module-height cap in the tools; the 3 m factory maximum is their rule and stays. ⚠ Cost: special
   transport / site assembly belongs in the price per house — ours (§15).
-- **Plain modules are whole bays of the grid + the last stud**: exterior **2,21 = 5 bays**; interior **1,78 = 4 bays**,
+- **(superseded 2026-12-14: 2,65 is over the 2,55 cap; interior plain [4, 5] bays; studs per the 0,40–0,50 rule above)
+  Plain modules are whole bays of the grid + the last stud**: exterior **2,21 = 5 bays**; interior **1,78 = 4 bays**,
   **2,65 = 6 bays**; the rest of a wall = opening modules (§3) and remainder modules — D2503 Módulos [TV: 2,21 = M8, M11,
   M17, M19, M21, M22, M25, M26; 1,78 = M5, M7, M11, M14, M16, M18; 2,65 = M2, M3, M13] — company document (one house) —
   `divisor_modulos.py` (JSON `estrutura.divisor.vaos_lisos` exterior [5] / interior [4, 6]; other whole-bay counts ≥ 2

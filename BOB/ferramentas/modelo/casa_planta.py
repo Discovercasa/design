@@ -401,17 +401,20 @@ def construir(cfg, S, E, planta):
     continuos, juntas_w = {}, {}
 
     def continuar(ms, W, H, Hf, m0, w, k):
-        """Exterior module of a glulam roof: no top plate, the studs run on to the module top (they go on in the
-        parapet module above), pockets where a beam would cross the wall (none on a hidden roof since 2026-10-21: the beams end at the inner face)."""
+        """Exterior module of a glulam roof: the studs run on to the module top, where the top plate is (user
+        2026-12-14: top plate over the whole module, the module height includes it — before, no top plate and the
+        studs to the top), pockets where a beam would cross the wall (none on a hidden roof since 2026-10-21: the beams end at the inner face)."""
         res, vert = [], []
         for m in ms:
             if m["tipo"] == "Travessa superior":
+                us = [q[0] for q in m["poly"]]
+                res.append(membro(m["tipo"], m["section"], ret(min(us), max(us), H - pl, H)))
                 continue
             us, vs = [q[0] for q in m["poly"]], [q[1] for q in m["poly"]]
             u0, u1, v0, v1 = min(us), max(us), min(vs), max(vs)
             if v1 >= Hf - pl - 0.002 and v1 - v0 > u1 - u0:
-                m = membro(m["tipo"], m["section"], ret(u0, u1, v0, H))
-                v1 = H
+                m = membro(m["tipo"], m["section"], ret(u0, u1, v0, H - pl))
+                v1 = H - pl
                 vert.append((u0, u1, m["tipo"], m["section"]))
             res.append(m)
         continuos[(w["id"], k)] = vert
@@ -586,8 +589,23 @@ def construir(cfg, S, E, planta):
         else:
             pts = juntas(w["a"], w["b"], [(o[0], o[1]) for o in abert], lmax)
         juntas_w[w["id"]] = pts
+        # OSB boards 2500x1250 laid flat in courses over the WHOLE wall (user 2026-12-14): the 1st course from one
+        # end, the 2nd from the other, and so on (joints staggered), the cut course on top; a stud on every joint
+        osb = E.get("placas_osb", {})
+        pc_, pa_ = osb.get("comprimento", 2.5), osb.get("largura", 1.25)
+        fiadas = []
+        for i in range(max(1, math.ceil(H / pa_ - 1e-6))):
+            if i % 2 == 0:
+                js = [pts[0] + pc_ * n for n in range(1, int((pts[-1] - pts[0]) / pc_) + 2) if pts[0] + pc_ * n < pts[-1] - 0.005]
+            else:
+                js = [pts[-1] - pc_ * n for n in range(1, int((pts[-1] - pts[0]) / pc_) + 2) if pts[-1] - pc_ * n > pts[0] + 0.005]
+            fiadas.append((i * pa_, min(H, (i + 1) * pa_), sorted(js)))
         for k, (m0, m1) in enumerate(zip(pts, pts[1:]), 1):
             W = m1 - m0
+            osb_m = [{"v0": round(v0, 4), "v1": round(v1, 4), "juntas": [round(j - m0, 4) for j in js if m0 + 0.001 < j < m1 - 0.001]}
+                     for v0, v1, js in fiadas]
+            # joints at a module joint (within 2 cm) sit on the two end studs
+            j_obrig = sorted({u for f in osb_m for u in f["juntas"] if 0.02 < u < W - 0.02})
             loc = []
             for s0, s1, z0, z1, kind, _ in abert:
                 if s0 >= m0 - 1e-6 and s1 <= m1 + 1e-6:
@@ -598,12 +616,13 @@ def construir(cfg, S, E, planta):
                     loc.append([round(s0 - m0, 4), round(s1 - m0, 4), round(v0, 4), round(min(z1, topo), 4), kind])
             c0 = k == 1 and (w["id"], "a") in cantos
             c1 = k == len(pts) - 1 and (w["id"], "b") in cantos
-            ms = emoldurar(0.0, W, Hf, loc, cls, E, c0, c1, topo_montantes=H if (anel and w["exterior"]) else None)
+            ms = emoldurar(0.0, W, Hf, loc, cls, E, c0, c1, topo_montantes=H if (anel and w["exterior"]) else None,
+                           juntas_osb=j_obrig)
             if anel and w["exterior"]:
                 ms = continuar(ms, W, H, Hf, m0, w, k)
             nome = f"{'PE' if w['exterior'] else 'PI'} {w['id']}.{k}"
             chave = f"{nome}__dc"
-            alcados[chave] = {"W": W, "H": H, "members": ms, "frame_u0": 0.0, "frame_u1": W,
+            alcados[chave] = {"W": W, "H": H, "members": ms, "frame_u0": 0.0, "frame_u1": W, "osb": osb_m,
                               "section": cls["seccao_montante"], "aberturas": loc, "sistema": "discovercasa",
                               "studs": sorted((m["poly"][0][0] + m["poly"][1][0]) / 2 for m in ms if m["tipo"] == "Montante")}
             if (em_obra.get(w["id"]) or [False] * k)[k - 1]:

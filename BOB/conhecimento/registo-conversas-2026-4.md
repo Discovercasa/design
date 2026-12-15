@@ -241,3 +241,73 @@ filed. Oldest first. Kept by the agent `guardiao-detalhes`. Grep all logs for th
   edges, bevels, legs, frames) sampled the black gaps between islands — the black lines and the zebra patches on the T3 sofa and
   chairs. UVs now at 16 bits; the three 3Ds re-exported on the home PC.
 - Filed in: `conhecimento/design/13-pagina-3d-realista.md` §11 (two lessons); `exportar_web.py`, `modelo_navegacao.html`.
+
+### 2026-12-14 — Módulos: planta mal lida outra vez + correções a fazer (2,55 m, OSB, vigas, montantes, 11x7,5) [Vila Real ARQ.8 · Gerador de documentos]
+> [anexo: OBRA_Modulos.pdf gerado pelo gerador] [anexo: ARQ.8.dwfx de Vila Real]
+> Esse ficheiro DWFX anexado gerou este documento PDF dos Módulos e há bastante coisa que correu mal. A planta ficou uma vez mais mal lida e com bastantes diferenças em relação ao documento dwfx, circulei algumas àreas do que estava em falta ou erradas, há módulos interiores que estão mais compridos que as paredes.
+>
+> [2 imagens anexas: a planta e a planta dos Módulos com círculos vermelhos nas áreas em falta ou erradas]
+>
+> MÓDULOS – CORREÇÕES A FAZER
+>
+> 1. LARGURA MÁXIMA DOS MÓDULOS
+> - Nenhum módulo, exterior ou interior, pode ter mais de 2,55 m de comprimento.
+> - Exceção: quando um vão + as suas ombreiras não cabe num módulo de 2,55 m
+>   (ex.: vãos de 2,5 m em P02.1 e P04.2; janela de 2,7 m em P07.4), esse troço
+>   é construído no local. Desenha-o como módulo a AMARELO, apenas para mostrar
+>   como se constrói em obra, e identifica-o como "construído em obra" no quadro
+>   de dimensões e na legenda.
+> - Verificação final: no quadro de dimensões nenhum módulo (exceto os amarelos)
+>   pode ter "Comp." superior a 2,55 m.
+>
+> 2. MONTANTES NAS JUNTAS DAS PLACAS OSB (TRAVAMENTO)
+> - Placas OSB 2500x1250 colocadas deitadas, em fiadas.
+> - Aplica-se igual ao OSB exterior (9 mm) e ao interior (15 mm).
+> - A grelha das placas conta-se pela PAREDE INTEIRA, não por módulo.
+> - As fiadas alternam o ponto de partida: 1.ª fiada começa numa extremidade da
+>   parede, a 2.ª na extremidade oposta, a 3.ª de novo na primeira, e assim por
+>   diante, para as juntas verticais ficarem desencontradas (travamento).
+> - Cada fiada começa no ponto mais encostado possível à extremidade da parede
+>   onde a placa inteira assenta.
+> - Obrigatório um montante centrado em CADA junta vertical de placa (a cada
+>   2,50 m ao eixo), considerando as juntas das fiadas que partem dos dois lados.
+> - A fiada cortada (restante da altura) fica EM CIMA.
+> - Desenhar nos alçados a quadrícula das placas (com as fiadas) para se ver que
+>   todas as juntas verticais caem sobre um montante.
+>
+> 3. VIGAS HORIZONTAIS DOS MÓDULOS
+> - Viga inferior em todo o comprimento do módulo: 11x3,5 nos exteriores,
+>   7,5x3,5 nos interiores.
+> - Viga superior em todo o comprimento do módulo: mesma secção da inferior
+>   (11x3,5 exteriores, 7,5x3,5 interiores).
+> - A altura do módulo (2,853 m exteriores / 2,543 m interiores) INCLUI as vigas
+>   inferior e superior. Os montantes passam a medir:
+>   altura do módulo − 0,035 − 0,035. Atualizar a lista de corte e a listagem.
+> - Por baixo da viga inferior desenha-se uma peça preta riscada na diagonal,
+>   apenas informativa (para cotas e alturas). Esta peça NÃO entra na lista de
+>   corte; vai para uma tabela à parte nas contabilizações, só com o total em
+>   metros lineares, na mesma secção da viga inferior (11x3,5 exteriores,
+>   7,5x3,5 interiores).
+>
+> 4. ESPAÇAMENTO DOS MONTANTES
+> - Montantes obrigatórios: extremidades do módulo, juntas das placas OSB (ponto
+>   2), ombreiras dos vãos.
+> - Entre montantes obrigatórios, os intermédios ficam equidistantes, com vão
+>   livre (face a face) entre 0,40 e 0,50 m.
+> - Pôr nos alçados a cota do vão livre entre todos os montantes.
+>
+> 5. ORIENTAÇÃO DAS PEÇAS 11x7,5
+> - Todas as peças 11x7,5 (cantos, ombreiras, padieiras, peitoris) ficam com a
+>   mesma orientação em todos os módulos: em alçado vê-se a face de 7,5.
+> - Corrigir o P07.4 (ombreira esquerda está rodada, vê-se a face de 11).
+>
+> VERIFICAÇÃO ANTES DE GERAR AS FOLHAS
+> Antes de gerar os desenhos, lista e confirma que estão VAZIAS estas listas:
+> a) módulos (não amarelos) com comprimento > 2,55 m;
+> b) juntas verticais de OSB (de qualquer fiada, exterior ou interior) sem
+>    montante por baixo;
+> c) vãos livres entre montantes fora de 0,40–0,50 m (indicando os casos
+>    forçados por montantes obrigatórios, ver nota);
+> d) peças 11x7,5 com orientação diferente de "face 7,5 em alçado".
+- Context: a Gerador de documentos run on the Vila Real ARQ.8 drawing (same house as the 2026-12-10 failure); the user circled missing / wrong areas in the plan read and interior modules longer than their walls, and dictated the five module corrections plus the pre-sheet check lists (a–d). (The message also carried a linked-sessions status block, dropped here.)
+- Filed in: `sistema-construtivo.md` → «Module size — length» (new sub-block «Gerador rules from 2026-12-14»: max 2,55, yellow site-built module, OSB grid, plates, studs, 11x7,5 orientation, checks; the old 3 m rule marked superseded for the Gerador); `discovercasa.md` → Gerador failure «Vila Real» (second round + plan-reading fixes); `insights.md` → 2026-12-14 entry. Open questions to the user: bottom plate across doors; 11x7,5 orientation in 7,5-thick interior walls.

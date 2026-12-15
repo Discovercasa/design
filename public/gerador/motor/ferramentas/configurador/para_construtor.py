@@ -243,15 +243,7 @@ def converter(casa, S):
         else:
             raise Erro(f"parede interior {k}: só paredes a direito, ao longo de X ou de Y")
         sg = 1 if sb > sa else -1
-        ends = []
-        for s_ in (sa, sb):
-            alvo = s_
-            for q in paredes:
-                if q["eixo"] == eixo or not (q["s0"] - 0.05 <= c <= q["s1"] + 0.05):
-                    continue
-                if abs(q["c"] - s_) < 0.35:  # snap onto the centre line of the wall it meets
-                    alvo = q["c"]
-            ends.append(alvo)
+        ends = [sa, sb]               # snapped below, once every interior wall is known
         pid = f"P{len(paredes) + 1:02d}"
         portas = []
         for d in wi.get("portas", []):
@@ -262,6 +254,22 @@ def converter(casa, S):
                         "aberturas": sorted(portas, key=lambda o: o["s0"]),
                         # each face's finish, by the side it faces (the client's choice; "pladur" = the standard)
                         **({"faces": wi["faces"]} if wi.get("faces") else {})})
+
+    # each interior wall end onto the centre line of the wall it meets (outside walls and the other inside walls:
+    # the builder stops it at that wall's face). The nearest one within 0,35 m, across or short of the end — an end
+    # read past a wall (Vila Real 2026-12-14) made modules longer than the wall
+    for w in paredes:
+        if w["exterior"]:
+            continue
+        for fim in ("s0", "s1"):
+            s_ = w[fim]
+            alvos = [q["c"] for q in paredes if q is not w and q["eixo"] != w["eixo"]
+                     and q["s0"] - 0.05 <= w["c"] <= q["s1"] + 0.05 and abs(q["c"] - s_) < 0.35]
+            if alvos:
+                w[fim] = round(min(alvos, key=lambda v: abs(v - s_)), 4)
+        if w["s1"] - w["s0"] < 0.1:
+            notas.append(f"parede interior {w['id']}: comprimento {w['s1'] - w['s0']:.2f} depois de ligada — retirada")
+    paredes[:] = [w for w in paredes if w["exterior"] or w["s1"] - w["s0"] >= 0.1]
 
     if avista:  # exposed sandwich-panel roof (telhado.py builds its surface, telhado_estrutura.py its timber)
         # the slope in % (the company's unit; minimum 15 % — user 2026-10-21: "A inclinação mínima da cobertura à

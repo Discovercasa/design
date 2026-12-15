@@ -44,6 +44,10 @@
   (§6, §13; the rule stays ours / the engineer's).
 - **"metros quadrados totais … de cada viga"** (2026-11-19): read as running metres, asked back — the Listagem gives pieces,
   m and m³ per section meanwhile (§0a).
+- **Bottom plate across a door opening (2026-12-14)**: the Gerador runs the bottom plate over the whole module length, also
+  across doors (Casa CL had none, §3). Is it cut on site after the module is placed? (§2, §3). Asked of the user.
+- **11×7,5 pieces in 7,5-thick interior walls (2026-12-14)**: the rule is "7,5 face visible in elevation" everywhere, but a
+  wall 7,5 thick shows the 11 face of its 7,5×11 pieces; turning them would protrude 3,5 cm. Confirm (§2). Asked of the user.
 ### To ask now (one point per question, with the images / sketch named; §0)
 **Roof questionnaire, asked 2026-10-29 night** — his words "faz todas as questões que precisares para começarmos a fazer as
 coberturas sem falhas algumas!!"; he answers by the code; in brackets what the engine does now; replaces the earlier scattered

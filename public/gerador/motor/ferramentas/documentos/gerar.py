@@ -25,7 +25,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from ferramentas.documentos.dados import (Casa, caixa_planta, comprimento_membro, contorno_planta, corte,  # noqa: E402
                                           corte_x)
-from ferramentas.documentos.folha import (A4, AZUL, CASTANHO, CINZA, CINZA_CLARO, CORES_TIPO, ESCURO_DC, MAGENTA,  # noqa: E402
+from ferramentas.documentos.folha import (A4, AMARELO_DC, AZUL, CASTANHO, CINZA, CINZA_CLARO, CORES_TIPO, ESCURO_DC, MAGENTA,  # noqa: E402
                                           PRETO, VERDE, VERMELHO, Tabela, Vista, cota_h, cota_v, escala_para, fmt,
                                           folha, logo, seccao)
 from ferramentas.documentos.pdf import PDF, hexcor, largura  # noqa: E402
@@ -81,6 +81,91 @@ def membro_cor(mb):
     return (PRETO, None) if fino < 0.05 else (VERMELHO, VERMELHO_CLARO)
 
 
+# ============================================================================ module checks (user 2026-12-14)
+COMP_MAX_MODULO = 2.55      # m: no module longer, except the ones built on site (yellow)
+PLACA = 0.035               # bottom / top plate height (and the informative base piece under the module)
+
+
+def _caixa_mb(mb):
+    us, vs = [q[0] for q in mb["poly"]], [q[1] for q in mb["poly"]]
+    return min(us), max(us), min(vs), max(vs)
+
+
+def vaos_livres(m):
+    """Clear gaps (face to face) between the vertical members of a module, just under its top plate (cripples over
+    openings included; the stretch under a 220 lintel that reaches there is not a gap): [(u0, u1)]."""
+    nivel = m.H - PLACA - 0.03
+    cx = [_caixa_mb(mb) for mb in m.membros]
+    vert = sorted((u0, u1) for u0, u1, v0, v1 in cx if v1 - v0 > u1 - u0 and v0 <= nivel <= v1)
+    hor = [(u0, u1) for u0, u1, v0, v1 in cx if v1 - v0 <= u1 - u0 and v0 <= nivel <= v1]
+    out = []
+    for (a0, a1), (b0, b1) in zip(vert, vert[1:]):
+        if b0 - a1 <= 0.002:
+            continue
+        if any(h0 < b0 - 1e-3 and h1 > a1 + 1e-3 for h0, h1 in hor):
+            continue
+        out.append((a1, b0))
+    return out
+
+
+def verificacao_modulos(casa):
+    """The four lists that must be empty before the sheets are drawn (user 2026-12-14, MÓDULOS – CORREÇÕES):
+    a) modules (not built on site) longer than 2,55 m; b) OSB joints with no stud under them; c) clear gaps between
+    studs outside 0,40-0,50 (those forced by the studs that must be where they are, marked); d) 11x7,5 pieces not
+    showing their 7,5 face in elevation. Plus "interior": the 7,5x11 of the 7,5 interior walls (11 along the wall)."""
+    a, b, c, d, interior = [], [], [], [], []
+    for m in sorted(casa.modulos, key=lambda m: (not m.exterior, m.rotulo)):
+        if m.W > COMP_MAX_MODULO + 1e-4 and not m.em_obra:
+            a.append(f"{m.rotulo}: {fmt(m.W, 3)} m")
+        cx = [(_caixa_mb(mb), mb) for mb in m.membros]
+        for i, f in enumerate(m.alcado.get("osb", []), 1):
+            for u in f["juntas"]:
+                if not 0.02 < u < m.W - 0.02:
+                    continue           # on the module joint: the two end studs
+                falha = False
+                v = max(f["v0"], PLACA) + 0.01
+                while v <= min(f["v1"], m.H - PLACA) - 0.01 and not falha:
+                    vazio = any(ab[0] - 1e-3 <= u <= ab[1] + 1e-3 and ab[2] < v < ab[3] for ab in m.aberturas)
+                    if not vazio:
+                        ivs = sorted((u0, u1) for (u0, u1, v0, v1), _mb in cx if v0 - 1e-6 <= v <= v1 + 1e-6)
+                        lo, ok = u - 0.01, False
+                        for u0, u1 in ivs:
+                            if u0 <= lo + 1e-4 and u1 > lo:
+                                lo = u1
+                            if lo >= u + 0.01 - 1e-4:
+                                ok = True
+                                break
+                        falha = not ok
+                    v += 0.05
+                if falha:
+                    b.append(f"{m.rotulo} fiada {i}: junta a {fmt(u, 3)} m do início do módulo")
+        for g0, g1 in vaos_livres(m):
+            g = g1 - g0
+            if g < 0.40 - 1e-3 or g > 0.50 + 1e-3:
+                motivo = ("forçado: entre peças obrigatórias (extremidade, ombreira, junta OSB), sem lugar para outro "
+                          "montante" if g < 0.40 else "forçado: nenhum número de montantes dá 0,40-0,50 entre as peças "
+                          "obrigatórias")
+                c.append(f"{m.rotulo}: {fmt(g, 3)} m a {fmt(g0, 3)} m ({motivo})")
+        for (u0, u1, v0, v1), mb in cx:
+            if not mb["section"].startswith("110x75"):
+                continue
+            vert = v1 - v0 > u1 - u0
+            face = (u1 - u0) if vert else (v1 - v0)
+            if abs(face - 0.075) > 0.002:
+                (d if m.exterior else interior).append(f"{m.rotulo}: {mb['tipo']} com {fmt(face * 100, 1)} cm em alçado")
+    return {"a": a, "b": b, "c": c, "d": d, "interior": interior}
+
+
+def base_modulos(casa):
+    """The informative base piece under every module's bottom plate, total metres by (exterior, section): drawn for
+    the levels only, not in the cut list (user 2026-12-14)."""
+    base = defaultdict(float)
+    for m in casa.modulos:
+        sec = next((mb["section"] for mb in m.membros if mb["tipo"] == "Travessa inferior"), "110x35" if m.exterior else "75x35")
+        base[(m.exterior, sec)] += m.W
+    return sorted(base.items(), key=lambda t: not t[0][0])
+
+
 def planta_modulos(casa):
     xs = [v for m in casa.modulos for v in m.pegada()[:2]]
     ys = [v for m in casa.modulos for v in m.pegada()[2:]]
@@ -95,9 +180,9 @@ def planta_modulos(casa):
         for m in sorted(casa.modulos, key=lambda m: m.exterior):
             a, b, c, d = m.pegada()
             (pa, pc), (pb, pd) = V.p(a, c), V.p(b, d)
-            cor = PRETO if m.exterior else VERDE
+            cor = AMARELO_DC if m.em_obra else (PRETO if m.exterior else VERDE)
             pg.ret(pa, pc, pb - pa, pd - pc, esp=0.3 if m.exterior else 0.22, cor=cor,
-                   preench=(0.9, 0.9, 0.9) if m.exterior else (0.94, 0.97, 0.94))
+                   preench=clarear(AMARELO_DC, 0.55) if m.em_obra else (0.9, 0.9, 0.9) if m.exterior else (0.94, 0.97, 0.94))
             cx, cy = (pa + pb) / 2, (pc + pd) / 2
             ang = 90 if m.eixo == "y" else 0
             off = (-1.6 if m.exterior else -1.4) if ang == 0 else 0
@@ -182,8 +267,22 @@ def desenhar_parede(pg, mods, s_min, s_max, x_esq, y_base, k, mirror, exterior, 
     for m in mods:
         s0 = m.o[0] if m.eixo == "x" else m.o[1]
         a, b = sorted((px(s0), px(s0 + m.W)))
-        if caixa:  # the module's outline (not round a gable triangle)
-            pg.ret(a, y_base, b - a, m.H * k, esp=0.15, cor=CINZA)
+        if caixa:  # the module's outline (not round a gable triangle); built on site: yellow (user 2026-12-14)
+            if m.em_obra:
+                pg.ret(a, y_base, b - a, m.H * k, esp=0.5, cor=AMARELO_DC, preench=clarear(AMARELO_DC, 0.7))
+            else:
+                pg.ret(a, y_base, b - a, m.H * k, esp=0.15, cor=CINZA)
+            # the base piece under the bottom plate, informative only (levels; not in the cut list)
+            hb = PLACA * k
+            pg.ret(a, y_base - hb, b - a, hb, esp=0.12, cor=PRETO)
+            pg.tracejar([(a, y_base - hb), (b, y_base - hb), (b, y_base), (a, y_base)], 0.6, 45, 0.08, PRETO)
+            # the OSB boards: courses, and the vertical joints of each course
+            for f in m.alcado.get("osb", []):
+                if f["v1"] < m.H - 1e-3:
+                    pg.linha(a, y_base + f["v1"] * k, b, y_base + f["v1"] * k, 0.12, MAGENTA, tracejado=(1.2, 0.6))
+                for u in f["juntas"]:
+                    xj = px(s0 + u)
+                    pg.linha(xj, y_base + f["v0"] * k, xj, y_base + f["v1"] * k, 0.18, MAGENTA, tracejado=(1.2, 0.6))
         for mb in m.membros:
             cor, fill = membro_cor(mb)
             pts = [(px(s0 + u), y_base + v * k) for u, v in mb["poly"]]
@@ -202,6 +301,15 @@ def desenhar_parede(pg, mods, s_min, s_max, x_esq, y_base, k, mirror, exterior, 
             if v0 > 0.05:
                 pg.texto((pa + pb) / 2, qa + 0.8, f"peitoril {fmt(v0)}", 1.4, CINZA, alinh="c")
         pg.texto((a + b) / 2, y_base + m.H * k + 7.6, m.rotulo, 2.0, AZUL if exterior else VERDE, negrito=True, alinh="c")
+        if caixa:  # the clear gap between every two studs (user 2026-12-14)
+            vl = vaos_livres(m)
+            for g0, g1 in vl:
+                xa, xb = sorted((px(s0 + g0), px(s0 + g1)))
+                yl = y_base - PLACA * k - 3.0
+                pg.linha(xa, yl, xb, yl, 0.08, ESCURO_DC)
+                for xx in (xa, xb):
+                    pg.linha(xx, yl - 0.5, xx, yl + 0.5, 0.08, ESCURO_DC)
+                pg.texto((xa + xb) / 2, yl + 0.5, fmt(g1 - g0), 1.0, ESCURO_DC, alinh="c")
     ordem = sorted(mods, key=lambda m: px(m.o[0] if m.eixo == "x" else m.o[1]))
     xs = []
     for m in ordem:
@@ -217,15 +325,32 @@ def desenhar_parede(pg, mods, s_min, s_max, x_esq, y_base, k, mirror, exterior, 
 
 def doc_modulos(casa, info, caminho):
     D = Documento(info, f"{info['obra']} - Módulos")
+    # the four lists that must be empty before the sheets are drawn (user 2026-12-14)
+    V = verificacao_modulos(casa)
+    print("Verificação dos módulos (listas que têm de estar vazias):")
+    for chave, nome in (("a", "a) módulos (não amarelos) com mais de 2,55 m"), ("b", "b) juntas de OSB sem montante"),
+                        ("c", "c) vãos livres fora de 0,40-0,50"), ("d", "d) peças 11x7,5 sem a face de 7,5 em alçado")):
+        print(f"  {nome}: {len(V[chave])}" + "".join(f"\n    {x}" for x in V[chave][:40]))
+    if V["interior"]:
+        print(f"  (interiores: {len(V['interior'])} peças 7,5x11 com a face de 11 em alçado — parede de 7,5, a confirmar)")
+    amarelos = [m for m in casa.modulos if m.em_obra]
     leg_planta = [("ret", PRETO, "Módulos exteriores (Mn a azul)"), ("ret", VERDE, "Módulos interiores (Mn a verde)"),
+                  ("ret", AMARELO_DC, "Construído em obra: o vão + ombreiras não cabe num módulo de 2,55 m"),
                   ("cota", VERMELHO, "Comprimento dos módulos / dimensões da fundação e módulos")]
     e, des = planta_modulos(casa)
     D.add("Módulos - Planta", e, leg_planta, des,
           [f"{sum(1 for m in casa.modulos if m.exterior)} módulos exteriores, "
-           f"{sum(1 for m in casa.modulos if not m.exterior)} interiores.",
+           f"{sum(1 for m in casa.modulos if not m.exterior)} interiores"
+           + (f" ({len(amarelos)} construídos em obra, a amarelo)." if amarelos else "."),
+           "Nenhum módulo com mais de 2,55 m, exceto os construídos em obra.",
            "Gerado a partir do modelo (método DiscoverCasa)."])
-    leg_alc = [("linha", PRETO, "Madeira 11x3,5 / 7,5x3,5"), ("ret", VERMELHO, "Madeira 11x7,5 / 7,5x11 (cantos, ombreiras, padieiras, peitoris)"),
+    leg_alc = [("linha", PRETO, "Madeira 11x3,5 / 7,5x3,5 (montantes, vigas inferior e superior)"),
+               ("ret", VERMELHO, "Madeira 11x7,5 / 7,5x11 (cantos, ombreiras, padieiras, peitoris; face de 7,5 em alçado)"),
                ("ret", hexcor("#E07B00"), "Madeira 22x7,5"), ("linha", CINZA, "Vão em bruto (L x A)"),
+               ("ret", AMARELO_DC, "Construído em obra (vão + ombreiras > 2,55 m)"),
+               ("trac", PRETO, "Peça de base sob a viga inferior: informativa (cotas), fora da lista de corte"),
+               ("linha", MAGENTA, "Placas OSB 2500x1250 deitadas: fiadas desencontradas, cada junta sobre um montante"),
+               ("cota", ESCURO_DC, "Vão livre entre montantes (0,40-0,50)"),
                ("cota", VERMELHO, "Dimensões dos módulos")]
     for exterior in (True, False):
         if not casa.paredes(exterior):
@@ -243,7 +368,7 @@ def doc_modulos(casa, info, caminho):
                         mirror = exterior and m0.fora > 0
                         desenhar_parede(pg, mods, s_min, s_max, x, y, k, mirror, exterior)
                         rot = f"Parede {pid}" + (f" - {m0.orientacao()} (vista do exterior)" if exterior else " (interior)")
-                        pg.texto(x, y - 5.0, rot, 2.2, PRETO, negrito=True)
+                        pg.texto(x, y - 7.5, rot, 2.2, PRETO, negrito=True)
                         x += (s_max - s_min) * k + 16
                     y -= alt_linha
             tit = f"Módulos {'exteriores' if exterior else 'interiores'} - Alçados" + (f" ({nf}/{len(folhas)})" if len(folhas) > 1 else "")
@@ -285,20 +410,18 @@ def doc_modulos(casa, info, caminho):
         ms = sorted([m for m in casa.modulos if m.exterior == exterior], key=lambda m: int("".join(c for c in m.rotulo if c.isdigit()) or 0))
         for m in ms:
             vaos = ", ".join(f"{fmt(a[1] - a[0])}x{fmt(a[3] - a[2])}" for a in m.aberturas)
-            linhas_q.append([m.rotulo + (" *" if m.em_obra else ""), m.parede, fmt(m.W, 3), fmt(m.H, 3), fmt(m.t, 2),
-                             str(len(m.membros)), vaos])
-        linhas_q.append([f"Total {len(ms)}", "", fmt(sum(m.W for m in ms), 2), "", "", str(sum(len(m.membros) for m in ms)), ""])
+            linhas_q.append([m.rotulo, m.parede, fmt(m.W, 3), fmt(m.H, 3), fmt(m.t, 2),
+                             str(len(m.membros)), vaos, "construído em obra" if m.em_obra else ""])
+        linhas_q.append([f"Total {len(ms)}", "", fmt(sum(m.W for m in ms), 2), "", "", str(sum(len(m.membros) for m in ms)), "", ""])
     if casa.empenas:
         linhas_q.append("# Empenas (cobertura à vista)")
         for m in casa.empenas:
-            linhas_q.append([m.parede, m.orientacao(), fmt(m.W, 3), fmt(m.H, 3), fmt(m.t, 2), str(len(m.membros)), ""])
+            linhas_q.append([m.parede, m.orientacao(), fmt(m.W, 3), fmt(m.H, 3), fmt(m.t, 2), str(len(m.membros)), "", ""])
         linhas_q.append([f"Total {len(casa.empenas)}", "", fmt(sum(m.W for m in casa.empenas), 2), "", "",
-                         str(sum(len(m.membros) for m in casa.empenas)), ""])
-    if any(m.em_obra for m in casa.modulos):
-        linhas_q.append(["*", "", "", "", "", "", "Painel a executar em obra"])
+                         str(sum(len(m.membros) for m in casa.empenas)), "", ""])
     tq = Tabela("QUADRO DE DIMENSÕES E QUANTIDADES", [("Módulo", 14, "e"), ("Parede", 13, "e"), ("Comp. (m)", 17, "d"),
                                                        ("Alt. (m)", 15, "d"), ("Esp. (m)", 15, "d"), ("Peças", 12, "d"),
-                                                       ("Vãos em bruto (L x A)", 44, "e")], linhas_q, 1.8, 3.2)
+                                                       ("Vãos em bruto (L x A)", 40, "e"), ("Obs.", 27, "e")], linhas_q, 1.8, 3.2)
     corte = casa.lista_corte(True)
     linhas_c = []
     for sec in sorted(corte, key=ordem_secoes):
@@ -312,7 +435,19 @@ def doc_modulos(casa, info, caminho):
         linhas_c.append([f"Total {seccao(sec)}", "", str(n), f"{fmt(tot, 1)} m / {fmt(tot * a * b, 3)} m³"])
     tc = Tabela("COMPRIMENTO DAS VIGAS (lista de corte dos módulos)", [("Secção", 18, "e"), ("Comp. (m)", 18, "d"),
                                                                        ("Quant.", 14, "d"), ("Total", 32, "d")], linhas_c, 1.8, 3.2)
-    blocos = [(tq, 0), (tc, 0)]
+    # the base piece under every module: informative, its own table (total metres, the bottom plate's section)
+    linhas_b = [[("Exteriores " if ext else "Interiores ") + seccao(sec), f"{fmt(L, 2)} m"] for (ext, sec), L in base_modulos(casa)]
+    tb = Tabela("PEÇA DE BASE SOB A VIGA INFERIOR (informativa, fora da lista de corte)", [("Secção", 40, "e"), ("Total", 26, "d")],
+                linhas_b, 1.8, 3.2)
+    linhas_v = []
+    for chave, nome in (("a", "a) Módulos (não amarelos) > 2,55 m"), ("b", "b) Juntas de OSB sem montante"),
+                        ("c", "c) Vãos livres fora de 0,40-0,50"), ("d", "d) 11x7,5 sem a face de 7,5 em alçado")):
+        linhas_v.append([nome, "vazia" if not V[chave] else str(len(V[chave]))])
+        linhas_v += [["   " + x, ""] for x in V[chave][:30]]
+    if V["interior"]:
+        linhas_v.append([f"Interiores: {len(V['interior'])} peças 7,5x11 com 11 em alçado (parede de 7,5) — a confirmar", ""])
+    tv = Tabela("VERIFICAÇÃO ANTES DE GERAR AS FOLHAS", [("Lista", 100, "e"), ("", 14, "d")], linhas_v, 1.6, 2.9)
+    blocos = [(tq, 0), (tc, 0), (tb, 0), (tv, 0)]
 
     def des_tabelas(pg, estado):
         x = 14.0
@@ -1254,6 +1389,10 @@ def doc_listagem(casa, info, caminho_pdf, caminho_csv):
                         f"{it.get('modulo') or it.get('parede', '')} {it.get('divisao', '')} - {it.get('descricao_curta', '')}", it.get("descricao", ""),
                         1, "", round(it["largura"] * it["altura"], 3), "", 1, f"{fmt(it['largura'])}x{fmt(it['altura'])}"
                         + (" + estore" if it.get("estore") else ""), ""])
+        for (ext, sec), L in base_modulos(casa):  # informative, never priced (user 2026-12-14)
+            w.writerow([CAPITULOS["1"] + " (informativo)", "RESUMO", f"Peça de base sob a viga inferior - "
+                        f"{'exteriores' if ext else 'interiores'} (fora da lista de corte)", f"Madeira {seccao(sec)}", "",
+                        round(L, 2), "", "", "", "", ""])
         for cod, desc, a in areas(casa.G):  # the house's data, for the parcels priced per m² (Orçamentação)
             w.writerow(["Dados da obra", cod, desc, "", "", "", a, "", "", "", ""])
     # PDF (A4 portrait)
@@ -1295,6 +1434,9 @@ def doc_listagem(casa, info, caminho_pdf, caminho_csv):
     for sec in sorted(corte, key=ordem_secoes):
         for cm, q in sorted(corte[sec].items(), reverse=True):
             tab.append([f"Madeira {seccao(sec)}", f"{fmt(cm / 100)} m", str(q), fmt(q * cm / 100, 1), "", "", ""])
+    tab.append("# Anexo - peça de base sob a viga inferior dos módulos (informativa: cotas; fora da lista de corte)")
+    for (ext, sec), L in base_modulos(casa):
+        tab.append([f"Módulos {'exteriores' if ext else 'interiores'}", f"Madeira {seccao(sec)}", "", fmt(L, 1), "", "", ""])
     t = Tabela("", cols, tab, 1.8, 3.3)
     paginas = []
     ini = 0
