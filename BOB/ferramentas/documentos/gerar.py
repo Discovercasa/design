@@ -17,7 +17,9 @@ Config "documentos" (optional): obra (code, e.g. D2503), projeto, local, revisoe
 import argparse
 import csv
 import datetime
+import json
 import math
+import re
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -1733,6 +1735,292 @@ def doc_listagem(casa, info, caminho_pdf, caminho_csv):
 
 
 # ============================================================================ main
+# ============================================================================ MAPA DE QUANTIDADES
+def fmt_m(v, un="m"):
+    return f"{v:.2f}".replace(".", ",") + un
+
+
+def _em(x, y, rs):
+    """Point inside one of the plan rectangles (lists of corner points)."""
+    return any(min(q[0] for q in r) - 1e-6 <= x <= max(q[0] for q in r) + 1e-6 and
+               min(q[1] for q in r) - 1e-6 <= y <= max(q[1] for q in r) + 1e-6 for r in rs)
+
+
+def _rotulos_salas(pg, casa, V, salas, rotulos):
+    """The plan (outline and walls in grey) with each room's label block on a white box: rotulos(room) ->
+    [(text, bold)], the first line the name."""
+    fundo_planta(pg, casa, V)
+    for s_ in salas:
+        x, y = V.p(*s_["centro"])
+        linhas_ = rotulos(s_)
+        y0 = y + (len(linhas_) - 1) * 1.4
+        w = max(largura(t_, 2.1 if k == 0 else 1.7, n_) for k, (t_, n_) in enumerate(linhas_)) + 1.6
+        pg.ret(x - w / 2, y0 - (len(linhas_) - 1) * 2.6 - 1.9, w, (len(linhas_) - 1) * 2.6 + 4.4, esp=0.05,
+               cor=(1, 1, 1), preench=(1, 1, 1))  # over the profiles
+        for k, (txt, neg) in enumerate(linhas_):
+            pg.texto(x, y0 - k * 2.6 - (0.6 if k else 0), txt, 2.1 if k == 0 else 1.7, ESCURO_DC if k == 0 else PRETO,
+                     negrito=neg, alinh="c")
+
+
+def _quadro(pg, titulo, linhas_, xs=(255, 304), cols=(25, 21)):
+    """A two-column table (item, value) flowing into a second column at xs[1]."""
+    tb = Tabela(titulo, [("", cols[0], "e"), ("", cols[1], "d")], linhas_, tam=1.8, alt=3.1)
+    i = tb.desenhar(pg, xs[0], 284, 14)
+    if i < len(linhas_):
+        Tabela("", tb.colunas, linhas_, tam=1.8, alt=3.1).desenhar(pg, xs[1], 284, 14, i)
+
+
+def salas_quantidades(casa):
+    """Per room of the layers (camadas.py `divisao`): its name(s) from the drawing (config `divisoes`: a point inside
+    each room), the finish codes (JSON `mapa_quantidades.regras`), ceiling area, perimeter (the perimeter angle), wall
+    area (perimeter x pé direito, openings not deducted - as the company's map C2503), the ceiling profiles (rows,
+    metres) and suspension strips; the ceiling boards' and profiles' outlines for the plan. Sorted top to bottom."""
+    MQ, T = casa.S.get("mapa_quantidades", {}), casa.S.get("tetos", {})
+    nome_de = {T.get(k, {}).get("nome"): k for k in ("acabamento", "perfis", "suspensao", "cantoneira")}
+    pe = float(casa.cfg.get("niveis", {}).get("pe_direito", 2.5))
+    salas = {}
+    for o in casa.objetos:
+        pr = o["props"]
+        dv, k = pr.get("divisao"), nome_de.get(pr.get("camada"))
+        if not dv or not k:
+            continue
+        s_ = salas.setdefault(dv, {"id": dv, "piso": pr.get("piso", 0), "rects": [], "perfis": [], "calhas": [],
+                                   "teto": 0.0, "perim": 0.0, "mt_n": 0, "mt_m": 0.0, "cs_n": 0})
+        if k == "acabamento":
+            s_["teto"] += pr.get("area_m2", 0.0) or 0.0
+            s_["rects"] += [[q[:2] for q in pc["b"]] for pc in o["pecas"]]
+        elif k == "cantoneira":
+            s_["perim"] += pr.get("comprimento_m", 0.0) or 0.0
+        elif k == "perfis":
+            s_["mt_n"] += pr.get("pecas", 1)
+            s_["mt_m"] += pr.get("comprimento_m", 0.0) or 0.0
+            s_["perfis"] += [[q[:2] for q in pc["b"]] for pc in o["pecas"]]
+        elif k == "suspensao":
+            s_["cs_n"] += pr.get("pecas", 1)
+            s_["calhas"] += [[q[:2] for q in pc["b"]] for pc in o["pecas"]]
+
+    dentro = _em
+    regras = MQ.get("regras") or [{"nomes": ".", "teto": "AT1", "paredes": "AP1"}]
+    out = []
+    for s_ in salas.values():
+        if not s_["rects"]:
+            continue
+        nomes = [d["nome"] for d in casa.cfg.get("divisoes", []) if dentro(*d["ponto"], s_["rects"])]
+        s_["nome"] = " + ".join(nomes) if nomes else s_["id"]
+        s_["com_nome"] = bool(nomes)
+        r = next((r for r in regras if re.search(r["nomes"], s_["nome"].upper())), regras[-1])
+        s_["cod_teto"], s_["cod_paredes"] = r["teto"], r["paredes"]
+        s_["paredes"] = s_["perim"] * pe
+        xs = [q[0] for r_ in s_["rects"] for q in r_]
+        ys = [q[1] for r_ in s_["rects"] for q in r_]
+        s_["caixa"] = (min(xs), max(xs), min(ys), max(ys))
+        # the label where the drawing writes the room's name; else the middle of the room (or of its largest board
+        # when the middle is outside it: an L-shaped room)
+        pts = [d["ponto"] for d in casa.cfg.get("divisoes", []) if dentro(*d["ponto"], s_["rects"])]
+        meio = ((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2)
+        if pts:
+            s_["centro"] = (sum(p_[0] for p_ in pts) / len(pts), sum(p_[1] for p_ in pts) / len(pts))
+        elif dentro(*meio, s_["rects"]):
+            s_["centro"] = meio
+        else:
+            r_ = max(s_["rects"], key=lambda r_: (max(q[0] for q in r_) - min(q[0] for q in r_)) *
+                     (max(q[1] for q in r_) - min(q[1] for q in r_)))
+            s_["centro"] = (sum(q[0] for q in r_) / len(r_), sum(q[1] for q in r_) / len(r_))
+        out.append(s_)
+    out.sort(key=lambda s_: (-round(s_["caixa"][3], 1), s_["caixa"][0]))
+    return out, pe
+
+
+def doc_quantidades(casa, info, caminho):
+    """Mapa de quantidades (company document, as Torres Vedras C2503): sheet 1 the gypsum board / ceramic areas per
+    room on the plan and the room table; sheet 2 the ceiling profiles (montantes para teto, MT) and suspension strips
+    (calhas de suspensão, CS) per room."""
+    MQ = casa.S.get("mapa_quantidades", {})
+    sig = MQ.get("siglas", {})
+    salas, pe = salas_quantidades(casa)
+    if not salas:
+        return 0
+    D = Documento(info, f"{info['obra']} - Mapa de quantidades")
+    V, e = vista_caixa(casa, 12, 14, 238, 270)
+    cs_peca = MQ.get("cs_peca_m", 0.16)
+    AZUL_MT, LARANJA = (0.0, 0.44, 0.58), (1.0, 0.5, 0.0)
+    tot = {}
+    for s_ in salas:
+        tot[s_["cod_teto"]] = tot.get(s_["cod_teto"], 0.0) + s_["teto"]
+        tot[s_["cod_paredes"]] = tot.get(s_["cod_paredes"], 0.0) + s_["paredes"]
+    perim = sum(s_["perim"] for s_ in salas)
+    sem_nome = [s_["id"] for s_ in salas if not s_["com_nome"]]
+    notas = [f"Áreas de parede = perímetro × pé direito ({fmt_m(pe)}), vãos não descontados (como o mapa C2503).",
+             "AP3 (gesso cartonado ignífugo): só junto a salamandra / lareira — indicar por obra."]
+    if any("COZINHA" in s_["nome"].upper() and "SALA" in s_["nome"].upper() for s_ in salas):
+        notas.append("Sala e cozinha numa só divisão: toda em hidrófugo (AT2 / AP2) — confirmar a zona da cozinha.")
+    if sem_nome:
+        notas.append(f"Sem nome no desenho: {', '.join(sem_nome)} — acabamento normal (AT1 / AP1), a confirmar.")
+
+    def planta(pg, rotulos):
+        _rotulos_salas(pg, casa, V, salas, rotulos)
+
+    quadro = _quadro
+
+    def des1(pg):
+        planta(pg, lambda s_: [(s_["nome"], True), (f"{s_['cod_teto']}: {fmt_m(s_['teto'], ' m²')}", False),
+                               (f"{s_['cod_paredes']}: {fmt_m(s_['paredes'], ' m²')}", False),
+                               (f"PERÍMETRO: {fmt_m(s_['perim'])}", False)])
+        ls = []
+        for s_ in salas:
+            ls += [f"#{s_['nome']}", [s_["cod_teto"], fmt_m(s_["teto"], " m²")], [s_["cod_paredes"], fmt_m(s_["paredes"], " m²")],
+                   ["PERÍMETRO", fmt_m(s_["perim"])]]
+        ls += ["#TOTAL"] + [[c, fmt_m(tot[c], " m²")] for c in sig if c in tot] + [["PERÍMETRO", fmt_m(perim)]]
+        quadro(pg, "QUADRO DE ÁREAS", ls)
+
+    leg1 = [("texto", PRETO, f"{c}  {t}") for c, t in sig.items() if c.startswith(("AT", "AP", "AC"))]
+    D.add("Mapa de quantidades - Áreas", e, leg1, des1, notas)
+
+    mt_n = sum(s_["mt_n"] for s_ in salas)
+    mt_m = sum(s_["mt_m"] for s_ in salas)
+    cs_n = sum(s_["cs_n"] for s_ in salas)
+    margem = math.ceil(mt_n * MQ.get("margem_mt", 0.05))
+
+    def des2(pg):
+        for s_ in salas:
+            for r_ in s_["perfis"]:  # each profile along its length
+                xs, ys = [q[0] for q in r_], [q[1] for q in r_]
+                if max(xs) - min(xs) >= max(ys) - min(ys):
+                    ym = (min(ys) + max(ys)) / 2
+                    pg.linha(*V.p(min(xs), ym), *V.p(max(xs), ym), 0.3, AZUL_MT, tracejado=(2.0, 0.8))
+                else:
+                    xm = (min(xs) + max(xs)) / 2
+                    pg.linha(*V.p(xm, min(ys)), *V.p(xm, max(ys)), 0.3, AZUL_MT, tracejado=(2.0, 0.8))
+            for r_ in s_["calhas"]:
+                cx, cy = V.p(sum(q[0] for q in r_) / 4, sum(q[1] for q in r_) / 4)
+                pg.ret(cx - 0.35, cy - 0.35, 0.7, 0.7, esp=0.05, cor=LARANJA, preench=LARANJA)
+        planta(pg, lambda s_: [(s_["nome"], True), (f"MT: {s_['mt_n']} un. ({fmt_m(s_['mt_m'])})", False),
+                               (f"CS: {s_['cs_n']} un.", False)])
+        ls = []
+        for s_ in salas:
+            ls += [f"#{s_['nome']}", ["MT", f"{s_['mt_n']} UNID."], ["MT EM METROS LINEARES", fmt_m(s_["mt_m"])],
+                   ["CS", f"{s_['cs_n']} UNID."], ["CS EM METROS LINEARES", fmt_m(s_["cs_n"] * cs_peca)],
+                   ["PERÍMETRO", fmt_m(s_["perim"])]]
+        ls += ["#TOTAL", ["MT", f"{mt_n} UNID."], ["MARGEM MT", f"+{margem} UNID."], ["CS", f"{cs_n} UNID."],
+               ["MT EM METROS LINEARES", fmt_m(mt_m)], ["CS EM METROS LINEARES", fmt_m(cs_n * cs_peca)],
+               ["PERÍMETRO", fmt_m(perim)]]
+        quadro(pg, "QUADRO DE QUANTIDADES", ls)
+
+    esp = casa.S.get("tetos", {}).get("perfis", {}).get("espacamento", 0.5)
+    leg2 = [("linha", AZUL_MT, f"MT  {sig.get('MT', 'MONTANTES PARA TETO')} (a {fmt_m(esp)})"),
+            ("ret", LARANJA, f"CS  {sig.get('CS', 'CALHAS DE SUSPENSÃO')} (uma por montante em cada viga, {fmt_m(cs_peca)})")]
+    notas2 = ["MT: uma fiada por linha de montantes, do canto à parede (unidades = fiadas, como o mapa C2503).",
+              f"Margem MT {MQ.get('margem_mt', 0.05) * 100:.0f} % (C2503: +6 em 112).",
+              "Cantoneira perimetral 30x30 ao longo do PERÍMETRO de cada divisão."]
+    D.add("Mapa de quantidades - Montantes de teto e calhas de suspensão", e, leg2, des2, notas2)
+    return D.gravar(caminho)
+
+
+# ============================================================================ MAPA DE ELETRICIDADE
+def aberturas_salas(casa, salas):
+    """Per room id: {"portas", "portas_ext", "janelas", "estores"} from the plan walls (config `planta`) and the
+    roller shutters of the layers (collection 7.3, each matched to the nearest window); and the facade length."""
+    f = casa.base / str(casa.cfg.get("planta") or "planta_paredes.json")
+    out = {s_["id"]: {"portas": 0, "portas_ext": 0, "janelas": 0, "estores": 0} for s_ in salas}
+    cont = casa.contorno
+    fachada = sum(math.dist(cont[i - 1], cont[i]) for i in range(len(cont))) if cont else 0.0
+    if not f.exists():
+        return out, fachada
+    pl = json.load(open(f, encoding="utf-8"))
+    vaos = []
+    for w in pl.get("paredes", []):
+        for ab in w.get("aberturas", []):
+            m = (ab["s0"] + ab["s1"]) / 2
+            if not (w["s0"] - 0.01 <= ab["s0"] and ab["s1"] <= w["s1"] + 0.01):  # along the wall from its start
+                m += w["s0"]
+            d = w["espessura"] / 2 + 0.15
+            c = (m, w["c"]) if w["eixo"] == "x" else (w["c"], m)
+            lados = [(m, w["c"] - d), (m, w["c"] + d)] if w["eixo"] == "x" else [(w["c"] - d, m), (w["c"] + d, m)]
+            ids = [s_["id"] for x, y in lados for s_ in salas if _em(x, y, s_["rects"])]
+            vaos.append({"tipo": ab.get("tipo", ""), "c": c, "ext": bool(w.get("exterior")), "salas": ids, "estore": False})
+    for o in casa.objetos_de("7.3"):  # a shutter -> the nearest window
+        pts = [q for pc in o.get("pecas", []) for q in pc.get("b", [])]
+        if not pts:
+            continue
+        cx, cy = sum(q[0] for q in pts) / len(pts), sum(q[1] for q in pts) / len(pts)
+        js = [v for v in vaos if v["tipo"] != "porta" and not v["estore"]]
+        if js:
+            v = min(js, key=lambda v: math.dist(v["c"], (cx, cy)))
+            if math.dist(v["c"], (cx, cy)) < 1.0:
+                v["estore"] = True
+    for v in vaos:
+        for i in v["salas"]:
+            o = out[i]
+            if v["tipo"] == "porta":
+                o["portas"] += 1
+                o["portas_ext"] += v["ext"]
+            else:
+                o["janelas"] += 1
+                o["estores"] += v["estore"]
+    return out, fachada
+
+
+def pontos_eletricos(casa):
+    """(rooms with their electrical points, exterior points, general points) by the JSON `mapa_eletricidade`."""
+    E = casa.S.get("mapa_eletricidade") or {}
+    salas, _pe = salas_quantidades(casa)
+    if not E or not salas:
+        return [], {}, {}
+    abt, fachada = aberturas_salas(casa, salas)
+    for s_ in salas:
+        r = next((r for r in E["regras"] if re.search(r["nomes"], s_["nome"].upper())), E["regras"][-1])
+        it = {"Focos": max(1, round(s_["teto"] / r["focos_m2"]))}
+        it.update(r.get("fixos", {}))
+        if abt[s_["id"]]["estores"]:
+            it[E.get("estore", "Interruptor para estore")] = abt[s_["id"]]["estores"]
+        s_["eletrico"], s_["aberturas"] = it, abt[s_["id"]]
+    ex = E.get("exterior") or {}
+    n_ext = ex.get("por_porta", 1) * sum(a["portas_ext"] for a in abt.values()) + \
+        (round(fachada / ex["fachada_m"]) if ex.get("fachada_m") else 0)
+    return salas, ({ex.get("item", "Ponto de luz na parede (exterior)"): n_ext} if n_ext else {}), dict(E.get("gerais", {}))
+
+
+def doc_eletricidade(casa, info, caminho):
+    """Mapa de eletricidade (company document, as Torres Vedras C2503 'Esquema elétrico'): the electrical points of
+    each room by the standard (JSON `mapa_eletricidade`, proposed from C2503) on the plan, per room and in total.
+    The points' positions on the walls are not drawn yet."""
+    salas, ext, gerais = pontos_eletricos(casa)
+    if not salas:
+        return 0
+    E = casa.S["mapa_eletricidade"]
+    D = Documento(info, f"{info['obra']} - Mapa de eletricidade")
+    V, e = vista_caixa(casa, 12, 14, 186, 270)
+    tot = {}
+    for it in [s_["eletrico"] for s_ in salas] + [ext, gerais]:
+        for k, v in it.items():
+            tot[k] = tot.get(k, 0) + v
+
+    def n_de(it, *pref):
+        return sum(v for k, v in it.items() if k.startswith(pref))
+
+    def des(pg):
+        _rotulos_salas(pg, casa, V, salas, lambda s_: [
+            (s_["nome"], True), (f"Focos: {s_['eletrico']['Focos']}", False),
+            (f"Tomadas: {n_de(s_['eletrico'], 'Tomada', 'Caixa de aparelhagem')}", False),
+            (f"Interruptores: {n_de(s_['eletrico'], 'Interruptor', 'Comutador')}", False)])
+        ls = []
+        for s_ in salas:
+            ls += [f"#{s_['nome']}"] + [[k, str(v)] for k, v in s_["eletrico"].items()]
+        if ext:
+            ls += ["#EXTERIOR"] + [[k, str(v)] for k, v in ext.items()]
+        if gerais:
+            ls += ["#GERAIS"] + [[k, str(v)] for k, v in gerais.items()]
+        ls += ["#MAPA DE QUANTIDADES TOTAL"] + [[k, str(v)] for k, v in tot.items()]
+        _quadro(pg, "MAPA DE QUANTIDADES POR COMPARTIMENTO", ls, xs=(204, 281), cols=(62, 10))
+
+    notas = list(E.get("notas", [])) + [
+        "Quantidades pelo padrão proposto a partir do esquema elétrico C2503 (focos pela área do teto; interruptor "
+        "de estore por janela com estore) — a confirmar.",
+        "Posição e alturas dos pontos nas paredes ainda não desenhadas."]
+    D.add("Mapa de eletricidade - Quantidades por compartimento", e, (), des, notas)
+    return D.gravar(caminho)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("config")
@@ -1758,9 +2046,15 @@ def main():
     doc_cob = doc_cobertura_avista if casa.G["cobertura"].get("tipo") == "a_vista" else doc_cobertura
     n2 = doc_cob(casa, info, saida / f"{pre}_Cobertura.pdf")
     n3, linhas = doc_listagem(casa, info, saida / f"{pre}_Listagem_Material.pdf", saida / f"{pre}_Listagem_Material.csv")
+    n4 = doc_quantidades(casa, info, saida / f"{pre}_Mapa_Quantidades.pdf")
+    n5 = doc_eletricidade(casa, info, saida / f"{pre}_Mapa_Eletricidade.pdf")
     mad = [l for l in linhas if l[0] == "1"]
     print(f"DOCS_OK {saida}")
     print(f"  {pre}_Modulos.pdf: {n1} folhas; {pre}_Cobertura.pdf: {n2} folhas; {pre}_Listagem_Material.pdf: {n3} páginas")
+    if n4:
+        print(f"  {pre}_Mapa_Quantidades.pdf: {n4} folhas")
+    if n5:
+        print(f"  {pre}_Mapa_Eletricidade.pdf: {n5} folhas")
     print(f"  madeira da estrutura: {sum(l[3] for l in mad)} peças, {sum(l[4] for l in mad):.1f} m, {sum(l[6] for l in mad):.2f} m3")
 
 

@@ -210,6 +210,13 @@ def candidatos(caminho, tempo_max=240.0):
                     "escala": doc["escala"], "nota": doc["nota"], "planta": planta, "leitor": "forma"})
     out = sorted(out, key=lambda c: (c["leitor"] != "vermelho", -c["nota"]))
     _ler_coberturas(d, info, out)
+    for c in out:  # the rooms' names (the quantities map: which finish each room takes)
+        af = c["planta"].get("origem_desenho", {}).get("folha_para_planta")
+        if af:
+            try:
+                c["planta"]["divisoes"] = divisoes_do_desenho(d, c["folha"], af)
+            except (ValueError, KeyError, IndexError):
+                pass
     return out
 
 
@@ -439,6 +446,37 @@ def _fora_do_contorno(w, lados, ox, oy, folga=0.30):
     return [(a, b) for a, b in res if b - a > max(folga, w["espessura"] + 0.10)]
 
 
+AREA_SALA = re.compile(r"^\s*(\d+(?:[.,]\d+)?)\s*m\s*(?:2|²)\s*$", re.I)
+
+
+def divisoes_do_desenho(d, folha, af):
+    """The rooms' names on the plan sheet: a name with its area just under it («LAVANDARIA» / «7.43 m2», Vila Real
+    ARQ.8), at the plan's metres (af = folha_para_planta: x = a X + b Y + c, y = d X + e Y + f, sheet mm X, Y down):
+    [{"nome", "area", "ponto": [x, y]}]. Drawings whose room names are drawn as outlines (not text) give none."""
+    if hasattr(d, "glyphs"):
+        ls = [l for l in linhas_texto(d.glyphs(folha)) if l["ang"] == 0]
+    else:
+        ls = [{"x": x, "y": y, "h": h, "ang": ang, "text": t, "xend": x + len(t) * h * 0.55}
+              for t, x, y, h, ang in d.textos(folha) if abs(ang) < 1]
+    out = []
+    for la in ls:
+        m = AREA_SALA.match(la["text"])
+        if not m:
+            continue
+        acima = [l for l in ls if l is not la and 0 < la["y"] - l["y"] < 3.5 * la["h"]
+                 and abs((l["x"] + l["xend"]) / 2 - (la["x"] + la["xend"]) / 2) < 12
+                 and len(re.findall(r"[A-Za-zÀ-ÿ]", l["text"])) >= 2 and not AREA_SALA.match(l["text"])]  # «I.S.» too
+        if not acima:
+            continue
+        nome = min(acima, key=lambda l: la["y"] - l["y"])
+        X = (nome["x"] + nome["xend"] + la["x"] + la["xend"]) / 4
+        Y = (nome["y"] + la["y"]) / 2
+        a_, b_, c_, d_, e_, f_ = af
+        out.append({"nome": nome["text"].strip(), "area": float(m.group(1).replace(",", ".")),
+                    "ponto": [round(a_ * X + b_ * Y + c_, 3), round(d_ * X + e_ * Y + f_, 3)]})
+    return out
+
+
 def planta_para_casa(doc, escolhas=None):
     """The walls document -> a configured house ("discovercasa-configurador/1")."""
     E = dict(ESCOLHAS, **(escolhas or {}))
@@ -560,6 +598,11 @@ def planta_para_casa(doc, escolhas=None):
             "paredes_exteriores": paredes_ext, "vaos": vaos, "paredes_interiores": interiores, "cobertura": cob,
             "acabamentos": {"exterior": E["exterior"], "contra_ripado": True}, "pe_direito": float(E["pe_direito"]),
             "paredes_desenho": desenho}
+    divs = [{"nome": v["nome"], "area": v["area"], "ponto": [round(v["ponto"][0] - ox, 3), round(v["ponto"][1] - oy, 3)]}
+            for v in doc.get("divisoes", [])]
+    divs = [v for v in divs if _dentro_poligono(v["ponto"][0], v["ponto"][1], cont)]
+    if divs:
+        casa["divisoes"] = divs
     return casa, avisos
 
 

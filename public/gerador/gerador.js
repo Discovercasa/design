@@ -118,7 +118,7 @@ function mostrarDocs({ ficheiros, notas, avisos }) {
   urls = [];
   const box = $("docs");
   box.innerHTML = "";
-  const ordem = (n) => ["Modulos.pdf", "Cobertura.pdf", "Listagem_Material.pdf", "Listagem_Material.csv"].findIndex((s) => n.endsWith(s));
+  const ordem = (n) => ["Modulos.pdf", "Cobertura.pdf", "Listagem_Material.pdf", "Listagem_Material.csv", "Mapa_Quantidades.pdf", "Mapa_Eletricidade.pdf"].findIndex((s) => n.endsWith(s));
   ficheiros.sort((a, b) => ordem(a.nome) - ordem(b.nome)).forEach(({ nome, bytes }) => {
     const tipo = nome.endsWith(".pdf") ? "application/pdf" : "text/csv";
     const url = URL.createObjectURL(new Blob([bytes], { type: tipo }));

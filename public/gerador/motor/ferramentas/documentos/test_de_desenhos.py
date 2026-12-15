@@ -150,5 +150,58 @@ class TestMadres(unittest.TestCase):
         self.assertGreater(juntas, 0)
 
 
+class TestMapaQuantidades(unittest.TestCase):
+    def test_nomes_das_divisoes(self):
+        # the plan sheet writes each room's name with its area just under it (Vila Real ARQ.8, 2026-12-15); sheet mm,
+        # y down; «I.S.» has no two letters in a row
+        class Folha:
+            def textos(self, folha):
+                return [("QUARTO", 100.0, 50.0, 1.9, 0.0), ("13.39 m2", 99.0, 53.0, 1.9, 0.0),
+                        ("I.S.", 150.0, 50.0, 1.9, 0.0), ("3,04 m²", 149.5, 53.0, 1.9, 0.0),
+                        ("2,50", 200.0, 50.0, 1.9, 0.0), ("PLANTA PISO 1", 100.0, 20.0, 3.3, 0.0)]
+        divs = DD.divisoes_do_desenho(Folha(), 1, [0.1, 0.0, -5.0, 0.0, -0.1, 20.0])  # 1:100
+        self.assertEqual([(d["nome"], d["area"]) for d in divs], [("QUARTO", 13.39), ("I.S.", 3.04)])
+        x, y = divs[0]["ponto"]
+        self.assertTrue(5.0 < x < 6.0 and 14.5 < y < 15.1, divs[0]["ponto"])
+
+    def test_areas_e_fiadas_por_divisao(self):
+        # the company's quantities map (Torres Vedras C2503): each room's finish from its name, wall area =
+        # perimeter x pé direito, ceiling profile rows from the wall every 0,50 (garage 5,21 deep: 11 rows)
+        import contextlib
+        import io
+        import json
+        import math
+        import tempfile
+        from ferramentas.configurador.para_construtor import converter
+        from ferramentas.documentos import gerar as G
+        S = json.loads((Path(DD.__file__).resolve().parents[1] / "modelo" / "sistema_construtivo.json").read_text(encoding="utf-8"))
+        planta = _caixa(interiores=[{"id": "N01", "eixo": "x", "s0": 0.2, "s1": 7.8, "c": 3.73, "espessura": 0.13,
+                                     "exterior": False, "lado_exterior": 0, "aberturas": []}])
+        planta["divisoes"] = [{"nome": "QUARTO", "area": 25.0, "ponto": [4.0, 2.0]},
+                              {"nome": "I.S.", "area": 15.0, "ponto": [4.0, 4.8]}]
+        casa, _ = DD.planta_para_casa(planta)
+        pl, cfg, _n = converter(casa, S)
+        self.assertEqual(len(cfg.get("divisoes", [])), 2)
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "planta_paredes.json").write_text(json.dumps(pl), encoding="utf-8")
+            (Path(d) / "config.json").write_text(json.dumps(cfg), encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()):
+                c = G.Casa(str(Path(d) / "config.json"), reconstruir=True)
+        salas, pe = G.salas_quantidades(c)
+        por_nome = {s_["nome"]: s_ for s_ in salas}
+        self.assertEqual(set(por_nome), {"QUARTO", "I.S."})
+        self.assertEqual((por_nome["I.S."]["cod_teto"], por_nome["I.S."]["cod_paredes"]), ("AT2", "AP4"))
+        self.assertEqual((por_nome["QUARTO"]["cod_teto"], por_nome["QUARTO"]["cod_paredes"]), ("AT1", "AP1"))
+        T = S["tetos"]
+        esp, off = T["perfis"]["espacamento"], T["cantoneira"]["aba"] + T["perfis"]["largura"] / 2
+        for s_ in salas:
+            self.assertAlmostEqual(s_["paredes"], s_["perim"] * pe, places=6)
+            x0, x1, y0, y1 = s_["caixa"]
+            fundo = y1 - y0  # the profiles run along x, spaced along y
+            filas = sorted({round(sum(q[1] for q in r) / 4, 3) for r in s_["perfis"]})
+            self.assertEqual(len(filas), math.floor((fundo - off - 0.05) / esp + 1e-9) + 1, (s_["nome"], fundo, filas))
+            self.assertAlmostEqual(filas[0] - y0, off, delta=0.003)  # the boards stop 1 mm short (joint)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1132,28 +1132,36 @@ def tetos(casa, S, out, resumo):
                 rs = [q for r in rs for q in menos_retangulo(r, ab)]
             pc = {cid: [] for cid in tot}
             q = {cid: {"area": 0.0, "comp": 0.0} for cid in tot}
-            for x0, x1, y0, y1 in rs:
+            # the profile rows of each room: the first by the wall (clear of the perimeter angle), then every
+            # `espacamento` to the far wall - the company's quantities map of Torres Vedras (C2503, 2026-12-15:
+            # garage 11 rows, bedrooms 7 and 8, bathrooms 5 - all as this rule; a grid common to the house lost a row)
+            y_ini = (min(r[2] for r in rs) + cn["aba"] + lg / 2) if rs else 0.0
+            filas = {}  # row y -> the room's rectangles it crosses (joined into one profile per run)
+
+            def continua(r, lado):  # the room goes on past this rectangle's lower (0) / upper (1) edge
+                ye = r[2] if lado == 0 else r[3]
+                return any(r2 is not r and abs((r2[3] if lado == 0 else r2[2]) - ye) < 0.003
+                           and r2[0] < r[1] - 0.01 and r2[1] > r[0] + 0.01 for r2 in rs)
+            for r in rs:
+                x0, x1, y0, y1 = r
                 # thin strips (where wall faces of different rooms do not line up) still get Pladur and wool,
                 # only no profiles: skipping them left slots in the ceiling (Torres Vedras sala, 2026-10-15)
                 fino = x1 - x0 < 0.05 or y1 - y0 < 0.05
                 if x1 - x0 < 0.003 or y1 - y0 < 0.003 or (fino and not plano):
                     continue
                 if plano:
-                    yps = []
-                    k = math.ceil((y0 + 0.05 - esp / 2) / esp)
-                    while not fino and esp / 2 + k * esp < y1 - 0.05:
-                        yc = esp / 2 + k * esp
-                        pc["5.2"].append(caixa(x0, x1, yc - lg / 2, yc + lg / 2, z_pf, z_ca))
-                        q["5.2"]["comp"] += x1 - x0
-                        yps.append(yc)
+                    # rows 0,05 off the walls, not off a split of the room into rectangles: a row on a thin strip
+                    # between two rectangles was lost (Torres Vedras hall: 4 rows, the company's map 5 - 2026-12-15)
+                    sobe = continua(r, 1)
+                    lo = y0 if continua(r, 0) else y0 + 0.05
+                    hi = y1 if sobe else y1 - 0.05
+                    k = max(0, math.ceil((lo - y_ini) / esp - 1e-9))
+                    while y_ini + k * esp <= hi + 1e-9:
+                        yc = y_ini + k * esp
+                        if not (sobe and yc > y1 - 1e-6):  # a row on a shared edge goes with the rectangle above
+                            filas.setdefault(round(yc, 4), []).append((x0, x1))
                         k += 1
-                    dentro = [(xv, wv) for xv, wv in vigas[piso] if x0 + 0.02 < xv < x1 - 0.02]  # no profiles -> no réguas
-                    for xv, wv in dentro:  # one régua per profile on every beam, on the beam's side face
-                        xs = xv + wv / 2
-                        for yc in yps:
-                            pc["5.1"].append(caixa(xs, xs + ca["espessura"], yc - ca["largura"] / 2, yc + ca["largura"] / 2,
-                                                   z_pf, zb + ca["fixacao"]))
-                            q["5.1"]["comp"] += zb + ca["fixacao"] - z_pf
+                    dentro = [(xv, wv) for xv, wv in vigas[piso] if x0 + 0.02 < xv < x1 - 0.02]
                     for cid_l, cam_l in las:  # wool laid on the ceiling, between the beams / joists
                         if piso not in cam_l.get("pisos", []):
                             continue
@@ -1199,6 +1207,24 @@ def tetos(casa, S, out, resumo):
                         c = encolher(c, ac["junta"] / 2)
                         pc["5.4"].append(prisma([(u, v, casa.z_rb(v) - off) for u, v in c],
                                                 (0, nd[0] * ac["espessura"], nd[1] * ac["espessura"])))
+            for yc, segs in sorted(filas.items()):  # one profile per run of touching rectangles
+                runs = []
+                for a_, b_ in sorted(segs):
+                    if runs and a_ - runs[-1][1] < 0.01:
+                        runs[-1][1] = max(runs[-1][1], b_)
+                    else:
+                        runs.append([a_, b_])
+                for a_, b_ in runs:
+                    if b_ - a_ < 0.10:  # a slot where wall faces do not line up: the boards span it
+                        continue
+                    pc["5.2"].append(caixa(a_, b_, yc - lg / 2, yc + lg / 2, z_pf, z_ca))
+                    q["5.2"]["comp"] += b_ - a_
+                    for xv, wv in vigas[piso]:  # one régua per profile on every beam, on the beam's side face
+                        if a_ + 0.02 < xv < b_ - 0.02:
+                            xs = xv + wv / 2
+                            pc["5.1"].append(caixa(xs, xs + ca["espessura"], yc - ca["largura"] / 2,
+                                                   yc + ca["largura"] / 2, z_pf, zb + ca["fixacao"]))
+                            q["5.1"]["comp"] += zb + ca["fixacao"] - z_pf
             if plano:  # perimeter angle on the real walls of the room (not on virtual doorways)
                 for f in grid.faces(comp):
                     if not paineis_da_face(f, pan):
