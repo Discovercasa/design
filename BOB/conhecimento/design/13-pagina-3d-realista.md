@@ -259,6 +259,24 @@ Measured with the page's own pixels (`__nav.R`, mean sRGB of matching regions, p
   (hide half the materials, re-render, keep the half that changed it).
 - Checked and not the cause: the dining chairs' mean colour already matched the photo (velvet sheen not needed in the
   colour); the normal maps do not reach the light bake (the materials are simplified first).
+- **Lamps shut in by their shades** (evening, from the 9-room gate: the hall read 166/135/109 against its photo's 206/179/156,
+  0,6 of the light): the export simplifies every material to one opaque Principled *before* the light bake, so a lamp inside a
+  translucent shade lit nothing. A ray probe from each lamp (600 directions, first surface hit) found the T3 hall rice-paper
+  pendant 100 % enclosed, the linen shades 54–70 %, the T2 island and bedroom pendants 98 % (opal glass), the T1 hall pendant
+  100 %, and window lights behind voile. `exportar_web.py` now keeps a copy of each material light goes through (Translucent or
+  Transparent BSDF, thin transmission, subsurface) and puts it back in its slots only while the light is baked (`LUZ_ORIG`);
+  the shade then glows in the light map as in the photo. Quick test (64 samples): hall 210/187/164, all nine rooms within ~10.
+- **three's AgX is not Blender's**: the page's tone curve (Filament's polynomial) gives mid grey 128 where Blender's AgX
+  gives 118, and a warm brown (0,2 / 0,12 / 0,06) 133/107/82 against 123/94/64: the 3D read paler and cooler than its photos
+  (bathrooms +14–20 in blue). The page now uses Blender's own curve, measured on the grey axis through its view transform
+  (65 points, Blender 4.4 and 5.2 identical), for «None» and for «AgX - Medium High Contrast» (until then faked as a 1,2× push,
+  off by 0,04 in the dark mid-tones). After it the nine T3 rooms are within ~6 of their photos (whole-frame means).
+- **No reflection in a light map**: lacquer, kitchen fronts, the table and the tiles lacked their sheen (the baked materials are
+  unlit colour × light). `brilho_web.py` reads each glossy non-metal's real roughness, F0 and coat from the node trees
+  (textured sockets on their mean; the GLB keeps 0,6 for any textured roughness) into `<nome>_brilho.json`; the page adds a
+  Fresnel reflection of the room's own 360° photo, box-projected into the room's box (plan contour × floor to ceiling, looked
+  up from the photo's eye: the window lands in the worktop under it). The photo is first turned back into the scene's light
+  (Blender's AgX curve and the white balance undone), otherwise it went through both twice and greyed the walnut.
 
 ## 12. Target UI of the 3D visit and surroundings for single houses (user 2026-12-11) [REC]
 Source: two reels the user sent (verbatim in `registo-conversas-2026-4.md`, 2026-12-11; the videos stay on the PC).

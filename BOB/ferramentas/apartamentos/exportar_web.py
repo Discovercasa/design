@@ -270,6 +270,29 @@ for o in objs:                                   # one UV set per object: a scan
 log("materiais:", {k: sum(1 for v in CL.values() if v == k) for k in ("plano", "uv", "cozer")})
 
 
+def deixa_luz(m):
+    """A material light goes through as it is drawn (paper and linen shades, opal glass, voile): the tidy below turns it
+    into an opaque Principled."""
+    if not m.use_nodes:
+        return False
+    ns = m.node_tree.nodes
+    if any(n.type in ("BSDF_TRANSLUCENT", "BSDF_TRANSPARENT") for n in ns):
+        return True
+    b = principled(m)
+    if b is None:
+        return False
+    t, sss = b.inputs["Transmission Weight"], b.inputs["Subsurface Weight"]
+    return t.is_linked or 0.05 < t.default_value < 0.5 or sss.is_linked or sss.default_value > 0.05
+
+
+# the light bake sees these as the 360° photos do: a copy of each as drawn, put back in its slots only while the light
+# is baked. Made opaque, the rice-paper pendant shut its 30 W lamp in and the T3 hall came out at 0.6 of its photo; the
+# linen shades held back 54-70 % of their lamps, the opal glass 98 % of the T2 island pendants (2026-12-15)
+LUZ_ORIG = {m: m.copy() for m in mats if deixa_luz(m)} if LUZ else {}
+for m, c in LUZ_ORIG.items():
+    c.name = m.name + "_luz_orig"
+
+
 def novo_principled(m, b_antigo, extra=None):
     """Replace the node tree with one Principled BSDF keeping roughness / metal / transmission / alpha."""
     nt = m.node_tree
@@ -1006,6 +1029,23 @@ def cozer_vertices(obs, K):
         f"{time.time() - t0:.0f} s")
 
 
+def luz_como_desenhada(obs):
+    """Each shade, glass and voile as drawn while the light is baked (LUZ_ORIG); returns how to undo it."""
+    trocas = []
+    for o in obs:
+        for i, m in enumerate(o.data.materials):
+            if m in LUZ_ORIG:
+                o.data.materials[i] = LUZ_ORIG[m]
+                trocas.append((o, i, m))
+    log("luz passa como desenhada no cozimento:", len(LUZ_ORIG), "materiais:",
+        ", ".join(sorted(m.name for m in LUZ_ORIG))[:400])
+
+    def desfazer():
+        for o, i, m in trocas:
+            o.data.materials[i] = m
+    return desfazer
+
+
 def vidro_deixa_passar():
     """Clear and satin glass let the light through during the bakes (shadow rays only): the glass over a picture left its
     mount black (CQ_passe_partout, T3 2026-12-14). Returns how to undo it."""
@@ -1040,9 +1080,11 @@ def vidro_deixa_passar():
 if LUZ:
     mobs = [o for o in final if o.name.startswith("mob_")]
     desfazer_vidro = vidro_deixa_passar()
+    desfazer_orig = luz_como_desenhada(final)
     K_LUZ = cozer_luz([o for o in final if o not in mobs])
     if mobs:
         cozer_vertices(mobs, K_LUZ)
+    desfazer_orig()
     desfazer_vidro()
 if ORIGEM:
     for o in final:

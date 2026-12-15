@@ -406,3 +406,16 @@ filed. Oldest first. Kept by the agent `guardiao-detalhes`. Grep all logs for th
 - PENDING (ours to confirm): lap length (0,30 m centred on the wall?) and the bolts (number, diameter).
 - USER INFO (documents): three Torres Vedras documents announced: (1) ROOF document (Cobertura) — "podes dar upgrade no documento que geramos atualmente": use it to improve the generated Cobertura sheet; (2) QUANTITIES MAP with ÁREA TETO - GESSO CARTONADO AT1, ÁREA PAREDES - GESSO CARTONADO, ÁREA TETO - GESSO CARTONADO HIDRÓFUGO, ÁREA PAREDES - GESSO CARTONADO HIDRÓFUGO, ÁREA PAREDES - GESSO CARTONADO IGNÍFUGO, ÁREA PAREDES - CERÂMICO, ÁREA CHÃO - DECK, and Montantes para teto e calhas de suspensão; (3) ELECTRICITY MAP (mapa de eletricidade). Quantities map and electricity map: STANDBY for now, but "irão ser os próximos documentos que vamos gerar para cada obra" (roadmap).
 - PENDING: the three files (Cobertura, mapa de quantidades, mapa de eletricidade of Torres Vedras) have not arrived; the user was asked to send them again. Cobertura upgrade is the only one to act on when they arrive.
+### 2026-12-15 — «status?» / «continue where you left off» [Senhora da Hora, T3 3D]
+> status?
+
+> continue where you left off
+- Context: the final T3/T2/T1 export on the home PC had stopped after the T3 colour atlases (its console window closed
+  while someone used the PC; no crash). Relaunched at 14:22 without any window (`pythonw` + `CREATE_NO_WINDOW`).
+- Filed in: `conhecimento/posto-render.md` (no window on the desktop).
+
+### 2026-12-15 — «não quero tudo na qualidade que o cliente supostamente irá ver» [Senhora da Hora, 3D exports]
+> não quero tudo na qualidade que o cliente supostamente irá ver
+- Context: reply to my offer to halve the light samples of the T2 and T1 to finish sooner. Read as «Não, quero tudo na
+  qualidade que o cliente irá ver»: no shortcuts, everything at the client's final quality (1024 / 4096 samples kept).
+- Filed in: this log (export left unchanged).

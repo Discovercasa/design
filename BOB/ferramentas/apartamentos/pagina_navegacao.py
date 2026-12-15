@@ -270,6 +270,11 @@ def main(proj, saida=None):
                 Lj = json.loads((web / f"{stem}_luz.json").read_text(encoding="utf-8"))
                 if Lj.get("wb"):
                     L["wb"] = Lj["wb"]
+                fb = web / f"{stem}_brilho.json"       # brilho_web.py: the real gloss, drawn live over the baked light
+                if fb.exists():
+                    L["brilho"] = json.loads(fb.read_text(encoding="utf-8"))
+                else:
+                    print(f"AVISO {stem}: sem {fb.name} (brilho_web.py): lacados, madeiras e cerâmicas sem reflexo")
                 for opc, chave in (("--exposicao", "exposicao"), ("--temperatura", "temperatura")):
                     if opc in aj and abs(float(aj[aj.index(opc) + 1]) - float(Lj.get(chave, -99))) > 1e-3:
                         print(f"AVISO {stem}: a luz cozida tem {chave} {Lj.get(chave)} e as fotos 360° {aj[aj.index(opc) + 1]}"

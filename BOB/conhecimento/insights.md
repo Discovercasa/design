@@ -954,3 +954,12 @@ he answers (`metodo-construtivo.md`). Condensed 2026-10-28 (history in git).
   photos — the remaining gap is detail, not colour. Better: for every new project, (1) copy the photos' colour settings
   into the 3D first, (2) size the colour atlas from the baked area (target ≥ 200 px/m for furniture and floors), (3) then
   compare picture by picture. Status: **in use** (Senhora da Hora; T3 final export on the home PC).
+- **2026-12-15** — **Before baking light for the web, check what each lamp can see; and draw the 3D with the photos' own
+  tone curve.** The T3 hall read at 0,6 of its photo: the export made every material opaque before the light bake, so the
+  rice-paper pendant (and the T1 hall pendant, the T2 opal-glass pendants, half of every linen-shade lamp, the window light
+  behind voile) lit nothing. A ray probe from each lamp found them in minutes; the export now bakes the light with those
+  materials as drawn. Separately, three.js's AgX is not Blender's (mid grey 128 vs 118, warm colours paler): the page now
+  uses Blender's curve measured through its view transform. Why it matters: both errors read as «the 3D looks dull/grey next
+  to the photo» and no amount of texture work would fix them. Better: for every new scene, run the lamp probe before the
+  export (`exportar_web.py` logs `luz passa como desenhada`), and never trust a web tone-mapping approximation without
+  passing known colours through both. Status: **in use** (T3/T2/T1 final exports relaunched 2026-12-15 18:11).
