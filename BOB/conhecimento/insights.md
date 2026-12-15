@@ -7,6 +7,16 @@ Asked for 2026-10-21: "Obrigado pelo insight depois grava junto com uma lista de
 he answers (`metodo-construtivo.md`). Condensed 2026-10-28 (history in git).
 
 ## Told to the user
+- **2026-12-15** — **Madre joints must sit on a lamelada under that madre line; no madre piece under 1,0 m (the user said «Sim,
+  investiga» to our question about 0,25 m madres in Vila Real).** Found: two 0,28 m stubs by the courtyard (run 1,05-4,97 =
+  3,92 m > peca_max 3,67, joint on the farthest lamelada); and a real error: joints were picked among ALL lameladas of the
+  house, also ones not under that madre line, so with lameladas split and lapped side by side Vila Real had 9 madre joints
+  with no lamelada under them; the ridge was also cut 0,96 + 0,81 for no reason (the section-change rule added a joint on
+  the last short lamelada). Fix in `casa_planta.py`: joints only on lameladas crossing the madre line; new
+  `estrutura.madres.peca_min` 1,0 m; ridge changes section only on the first and last long lamelada. Vila Real now: 0
+  pieces under 1 m, 0 unsupported joints, ridge 1,77 | 1,81 (22x7,5) | 3,57; regression test added. Suggestion: whenever a
+  lamelada layout changes (lap, courtyard, wing), check the "Madres (pendentes) - Posicionamento" sheet for stubs: it is
+  what exposed this. Status: fixed in the generator 2026-12-15 (told in chat); rulebook entry by `mestre-construtor`.
 - **2026-12-15** — **Lamelada lap length (the user's question: "que diferença faz 0,30 ou menos ou mais compriemnto ?").** The wall
   carries the load; the lap only ties the two pieces together and keeps them in line. EC5 minimum bolt distances: end ≥
   max(7d, 80 mm), spacing along the grain 5d → 2 × M12 need ≈ 0,23 m, 2 × M16 ≈ 0,30 m, so 0,30 fits two bolts with margin.

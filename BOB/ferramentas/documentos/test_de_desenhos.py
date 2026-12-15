@@ -104,5 +104,51 @@ class TestCompra(unittest.TestCase):
         self.assertEqual([r[0] for r in t], ["16x8"])
 
 
+class TestMadres(unittest.TestCase):
+    def test_madres_assentam_em_lameladas(self):
+        # Vila Real 2026-12-15: a 14,1 m deep house has its lameladas split on a wall and lapped side by side, so the
+        # pieces beyond the wall stand 0,10 aside; madre joints must sit on a lamelada under that madre line, and no
+        # madre piece is a stub (>= peca_min: on two prumos at least)
+        import json
+        import tempfile
+        from ferramentas.configurador.para_construtor import converter
+        from ferramentas.documentos import gerar as G
+        S = json.loads((Path(DD.__file__).resolve().parents[1] / "modelo" / "sistema_construtivo.json").read_text(encoding="utf-8"))
+
+        def w(i, eixo, c, s0, s1, lado, ext=True, esp=0.2):
+            return {"id": i, "eixo": eixo, "s0": s0, "s1": s1, "c": c, "espessura": esp, "exterior": ext,
+                    "lado_exterior": lado, "aberturas": []}
+        planta = {"contorno": [0.0, 15.0, 0.0, 14.1],  # both sides > 13,5: the lameladas split on N01
+                  "paredes": [w("P01", "x", 0.1, 0.0, 15.0, -1), w("P02", "x", 14.0, 0.0, 15.0, 1),
+                              w("P03", "y", 0.1, 0.0, 14.1, -1), w("P04", "y", 14.9, 0.0, 14.1, 1),
+                              w("N01", "x", 5.87, 0.2, 14.8, 0, ext=False, esp=0.13)]}
+        casa, _ = DD.planta_para_casa(planta)
+        pl, cfg, _n = converter(casa, S)
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "planta_paredes.json").write_text(json.dumps(pl), encoding="utf-8")
+            (Path(d) / "config.json").write_text(json.dumps(cfg), encoding="utf-8")
+            import contextlib
+            import io
+            with contextlib.redirect_stdout(io.StringIO()):
+                c = G.Casa(str(Path(d) / "config.json"), reconstruir=True)
+        lams = [G.caixa_planta(l["pecas"][0]) for l in c.extra if l["colecao"] == "1.7"]
+        self.assertGreater(len({round(l[0], 2) for l in lams}), len({round(l[2], 2) for l in lams}))  # lapped: shifted
+        linhas = {}
+        for p in c.extra:
+            if p["colecao"] == "1.9" and p["props"]["tipo"].startswith("Madre"):
+                a, b, y0, y1, *_ = G.caixa_planta(p["pecas"][0])
+                self.assertGreaterEqual(b - a, S["estrutura"]["madres"]["peca_min"] - 1e-6, (a, b, y0))
+                linhas.setdefault(round((y0 + y1) / 2, 3), []).append((a, b))
+        juntas = 0
+        for y, pcs in linhas.items():
+            pcs.sort()
+            for (_a1, b1), (a2, _b2) in zip(pcs, pcs[1:]):
+                if abs(b1 - a2) < 0.01:
+                    juntas += 1
+                    self.assertTrue(any(abs((l[0] + l[1]) / 2 - b1) < 0.02 and l[2] - 0.01 <= y <= l[3] + 0.01 for l in lams),
+                                    f"junta x={b1:.3f} na madre y={y} sem lamelada por baixo")
+        self.assertGreater(juntas, 0)
+
+
 if __name__ == "__main__":
     unittest.main()

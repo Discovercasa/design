@@ -247,7 +247,7 @@ platibanda" (2026-10-21).
 | Ceiling beams past 8 m (TV D2503) | glulam 200×100 "lameladas 20x10" at 0,915 (19 bays over 17,39 between the end walls' axes) | TV main block 8,50 / wing 11,00, cut from 13,5 / 12 m stock; ceiling ≈ 0,15 under them; rev. C 2025-07-29 "Cobertura - Vigas de 16x8 para 20x10"; glulam because > 8 m (ours) |
 | Exposed ceiling beams (à vista) | glulam 200×100 at 1,02 | 3_Vigamento single-storey part (§2a) |
 | Floor joists | 22×7,5 at ≈ 0,61 (0,614); 0,50 over ≈ 4,8 m free; 0,466 beside the stair | §2a, §5 |
-| Vigas de apoio à cobertura (madres, purlins) | 110×75 | exposed roofs ≤ 1,2 m apart (3_Vigamento 0,89); hidden roof (TV): **standing on edge**, ≈ 1,26 apart from each gutter, ridge pair ("madres de cumeeira") 0,10 apart, pieces ≤ 3,66 (4 bays) jointed on a lamelada |
+| Vigas de apoio à cobertura (madres, purlins) | 110×75 | exposed roofs ≤ 1,2 m apart (3_Vigamento 0,89); hidden roof (TV): **standing on edge**, ≈ 1,26 apart from each gutter, ridge pair ("madres de cumeeira") 0,10 apart, pieces ≤ 3,66 (4 bays) jointed on a lamelada that runs under that madre line, no piece under 1,0 m (on two prumos at least; ours 2026-12-15, JSON `madres.peca_min`) |
 | Ridge madres over the TV wing | 22×7,5 | "então é como estão no desenho com 22x7,5" (2026-10-16, night); when the company uses them: promise (7); the builder's trigger "lamelada > 9 m" is ours (JSON `estrutura.madres.cumeeira_vao_longo.lamelada_min` 9,0) |
 | Porch beam and pillars (3_Vigamento) | glulam 200×100 | beam 6,00 m; "Pilares 20x10 lameladas", 2,52 high |
 | Verga of wide openings | 22×7,5 | from ≈ 2,8–3 m (above) |

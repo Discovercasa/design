@@ -1012,20 +1012,22 @@ def construir(cfg, S, E, planta):
                 continue
             y_cm = yr + sgn * dc / 2
             linhas.append((round(y_cm, 4), dentro_da_casa(y_cm, ags_c), "Madre de cumeeira"))
-        xs_lam = sorted(v[0] for v in vigas)
         cm_ = md.get("cumeeira_vao_longo")  # D2503: ridge madres 22x7.5 over the 11 m lameladas
-        # where the ridge changes section (a long lamelada next to a short one): a joint on that last long lamelada, so
-        # both ridge madres change at the same place and the 22x7,5 covers every long lamelada
-        longa = {round(xv, 4): (yb - ya) > cm_["lamelada_min"] for xv, ya, yb in vigas} if cm_ else {}
-        troca = [xs_lam[i] for i in range(len(xs_lam) - 1)
-                 if longa.get(round(xs_lam[i], 4)) != longa.get(round(xs_lam[i + 1], 4))]
-        troca += [xs_lam[i + 1] for i in range(len(xs_lam) - 1)
-                  if not longa.get(round(xs_lam[i], 4)) and longa.get(round(xs_lam[i + 1], 4))]
+        pmin = md.get("peca_min", 0.0)
         altas = []  # taller ridge madres (the prumos under them are shorter)
         for y, ivs, tipo_m in linhas:
             zt = topo_madre(y)
             h = zt - hm - z_vig
             k = 0
+            # joints only on the lameladas under this madre line (a lamelada lapped on a wall or a short one by a
+            # courtyard does not reach every line: Vila Real 2026-12-15 had joints with nothing under them)
+            vy = sorted(v for v in vigas if v[1] - 0.01 <= y <= v[2] + 0.01)
+            xs_lam = [v[0] for v in vy]
+            # where the ridge changes section: joints on the first and the last long lamelada, so both ridge madres
+            # change at the same place and the 22x7,5 covers every long lamelada (no joint on the short one before it)
+            longa = [(yb - ya) > cm_["lamelada_min"] for _x, ya, yb in vy] if cm_ else [False] * len(vy)
+            troca = [xs_lam[i] for i in range(len(vy) - 1) if longa[i] and not longa[i + 1]]
+            troca += [xs_lam[i + 1] for i in range(len(vy) - 1) if not longa[i] and longa[i + 1]]
             for x0_, x1_ in ivs:
                 s = x0_
                 while x1_ - s > 0.01:  # pieces jointed on lameladas (D2503: 3,60 / 3,66 / 2,75 / 2,90)
@@ -1033,6 +1035,9 @@ def construir(cfg, S, E, planta):
                         e_ = x1_
                     else:
                         cand = [x for x in xs_lam if s + 0.3 < x <= s + md["peca_max"]]
+                        # no stub at the end: what is left after the joint is either more pieces or >= peca_min
+                        # (Vila Real 2026-12-15: 0,28 m madres by a courtyard); else the joint moves back
+                        cand = [x for x in cand if x1_ - x > md["peca_max"] or x1_ - x >= pmin] or cand
                         e_ = max(cand) if cand else s + md["peca_max"]
                     if tipo_m == "Madre de cumeeira":
                         e_ = min([e_] + [x for x in troca if s + 0.3 < x < e_ - 0.01])

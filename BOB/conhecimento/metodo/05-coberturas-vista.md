@@ -48,10 +48,20 @@
   two slopes meet with no wall between them, jointed only on a lamelada — user 2026-10-21 "algumas vigas não estão
   interligadas" — confirmed (the break is wrong) / assumed (wording) — `casa_planta.construir` (`dentro_da_casa`). Not
   checked on 22×7,5 roofs (L47).
+- **A madre joint sits ON a lamelada that runs under that madre line** — a lamelada split on a wall and lapped side by side
+  puts its far piece 0,10 aside, so it does not reach the lines on the other side; a short lamelada by a courtyard does not
+  reach every line; the lamelada must be checked at the madre's own y, not by its x alone — ours 2026-12-15 (Vila Real model
+  error, L81) — assumed (by us) — `casa_planta` joint candidates = the lameladas crossing the line.
+- **No madre piece shorter than 1,0 m** — with the lameladas ≤ 0,92 apart every piece then rests on at least two prumos;
+  when the longest piece (≤ `peca_max` 3,67; D2503 3,60 / 3,66 / 2,75 / 2,90) would leave a shorter end, the joint moves back
+  to an earlier lamelada; otherwise D2503's pattern stays (longest pieces first, a shorter last piece) — ours 2026-12-15
+  (L81) — assumed (by us) — JSON `estrutura.madres.peca_min` 1,0; `casa_planta`.
 - **Ridge madres over long lameladas: 22×7,5** ([TV] over the wing's 11 m lameladas, as D2503's label — "então é como estão
   no desenho com 22x7,5", user 2026-10-16 — confirmed); **both ridge madres change section at the same place, on the last
   long lamelada** — assumed (a pair is one detail, L47) — JSON `estrutura.madres.cumeeira_vao_longo` (`lamelada_min` 9,0;
-  top level with the 11×7,5 ones, prumos 0,11 shorter); `casa_planta.construir` (`troca`). **The company's criterion —
+  top level with the 11×7,5 ones, prumos 0,11 shorter); `casa_planta.construir` (`troca`); **where the ridge changes section the joints are on the FIRST and the LAST long lamelada only** (the old code also
+  jointed on the last short lamelada before them: Vila Real ridge 0,96 + 0,81 instead of one 1,77 piece; ours 2026-12-15, L81).
+  **The company's criterion —
   promised** ("Posso te responder a isso depois", 2026-10-21); until then the > 9 m trigger is OURS, said so in every
   delivery, and the reason should show with the model ("22×7,5 — sobre lameladas > 9 m, critério nosso a confirmar") — not
   in the tools. He asked twice (TV, the U 11,60 × 18,50).

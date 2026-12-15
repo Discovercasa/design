@@ -299,3 +299,9 @@ circled (`discovercasa.md`).
   module plan is exactly the drawing's walls; an exterior stretch past the outline is an interior wall (§2). Fix: Gerador
   keeps it as an interior wall and checks (f) drawing walls with no module, (g) modules on no drawing wall, so it cannot pass
   silently again (lists on the web page).
+- **L81** (Gerador de documentos, 2026-12-15; Vila Real, new Cobertura madre positioning sheet, one plan per madre length)
+  Madre joints with nothing under them and 0,28 m stubs: 9 unsupported joints and 2 stubs. Cause: joints were picked among all
+  lameladas regardless of their y range, and the greedy longest-piece rule had no minimum. Rules (§7): a joint sits on a
+  lamelada crossing that madre line; no piece < 1,0 m (`estrutura.madres.peca_min`); ridge joints only on the first and last
+  long lamelada. Fix in `casa_planta`; regression test on a synthetic 15,0 × 14,1 m house. Lesson: every support a piece is
+  jointed on must be checked at that piece's own position, not by its x alone.

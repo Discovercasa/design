@@ -6,6 +6,8 @@ How DiscoverCasa builds a house, ordered like the work on site. Kept by the agen
 version, how to use the book, the section map and the legend; the rules are in `conhecimento/metodo/`, one file per topic,
 text unchanged, § numbers and rule IDs kept ("rulebook §7", "metodo-construtivo.md §13" resolve through the map below).
 
+**Version 8.25, 2026-12-15** — madre joints of the hidden roof only on a lamelada that runs under that madre line; no madre piece < 1,0 m (`peca_min`); ridge section-change joints only on the first and last long lamelada (§7, 05); L81 (Vila Real: unsupported joints and 0,28 m stubs).
+
 **Version 8.24, 2026-12-15** — lameladas bought in bars of 12 / 13,5 m and cut to fit (D2503 sheet 1), generator packs longest first in the shortest stock (§6, §11); hidden-gutter lining profile 0,30 + 0,30 + 0,10 + 0,10 = 0,80 (D2503 sheet 5; consistent with §7); the generated Cobertura has D2503's 5 sheets (+ madre positioning, madre pieces, panels "N ou M un.", gutter detail; §0a); lap length 0,30 answered, bolts still open (§15); new open point: why D2503 used a 13,5 m bar for the 8,5 m pieces.
 
 **Version 8.23, 2026-12-15** — the two lamelada pieces over the interior wall lap side by side and are bolted (user «sobrepostas lado a lado as lameladas», §6); open: lap length 0,30 and bolts (§15).
