@@ -7,6 +7,19 @@ Asked for 2026-10-21: "Obrigado pelo insight depois grava junto com uma lista de
 he answers (`metodo-construtivo.md`). Condensed 2026-10-28 (history in git).
 
 ## Told to the user
+- **2026-12-15** — **Lamelada lap length (the user's question: "que diferença faz 0,30 ou menos ou mais compriemnto ?").** The wall
+  carries the load; the lap only ties the two pieces together and keeps them in line. EC5 minimum bolt distances: end ≥
+  max(7d, 80 mm), spacing along the grain 5d → 2 × M12 need ≈ 0,23 m, 2 × M16 ≈ 0,30 m, so 0,30 fits two bolts with margin.
+  Shorter (≈ 0,15): one bolt only, the pieces can turn or twist; bearing is full only if each piece passes the far edge of
+  the 7,5 cm amarração. Longer: no structural gain (still two beams on the wall), more timber, each piece closer to the
+  13,5 m maximum. Suggestion: keep 0,30 and confirm the bolts with the engineer. Status: answered 2026-12-15; bolts to
+  confirm with the engineer (reaction awaited). Also asked (open): D2503 cuts the 8,5 m piece from a 13,5 m bar (waste 5 m)
+  though a 12 m bar would do (waste 3,5 m) — supplier, price, other? (TV: 18 bars of 12 m, 49,5 m offcuts, vs ≈ 57 m).
+- **2026-12-15** — **Next documents per project (standby, the user's words "irão ser os próximos documentos que vamos gerar para
+  cada obra"):** mapa de quantidades (ÁREA TETO/PAREDES - GESSO CARTONADO AT1 / hidrófugo / ignífugo, ÁREA PAREDES -
+  CERÂMICO, ÁREA CHÃO - DECK, montantes para teto e calhas de suspensão, from the Torres Vedras example) and mapa/planta de
+  eletricidade. Not started; tracked in Torres Vedras `docs/estado.md` and the generator roadmap in `discovercasa.md`.
+  Status: standby by the user's decision.
 - **2026-12-15** — **Module joints on OSB board joints; faithfulness checks; lamelada joint.** (1) Asked "lengthen P02.2,
   shorten P02.1 to save studs?": by itself no (2,55 / 0,33 still 9 vertical pieces) because every board joint (grid over
   the whole wall) needs a stud; moving the module joint ONTO the board joint (0,60 / 2,275) saves one stud and removes two

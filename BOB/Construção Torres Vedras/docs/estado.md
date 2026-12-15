@@ -88,6 +88,20 @@ gutters; document generator first run) · v6.5 to rebuild (beams inside).
   generate), a mapa de quantidades (areas: teto gesso cartonado AT1, paredes gesso cartonado / hidrófugo / ignífugo, teto
   hidrófugo, paredes cerâmico, chão deck, montantes para teto e calhas de suspensão) and a mapa de eletricidade; the files
   did not reach the computer, the user was asked to send them again. The two maps stay on standby (roadmap, `discovercasa.md`).
+  **(Resolved 2026-12-15: all three received, kept on the PC only, not in Git.)** (1) Roof structure D2503 as PDF (5 pages,
+  the same set as the D2503 roof DWFx we had): used to upgrade the generator's Cobertura document, now 5 sheets like D2503 —
+  lamelada cutting plan from the bars with the waste, madre pieces and joints under the madres plan, new sheet "Madres
+  (pendentes) - Posicionamento" (one small plan per madre length), panels written "N ou M un. (inteiros + para corte)",
+  gutter lining detail 0,30 + 0,30 + 0,10 + 0,10 on the sections sheet. (2) "Mapa de quantidades" (2 pages) and (3)
+  "Planta de Eletricidade" (1 page): STANDBY by the user's decision; "irão ser os próximos documentos que vamos gerar para
+  cada obra" (user 2026-12-15). Quantities categories as the user listed them: ÁREA TETO - GESSO CARTONADO AT1 · ÁREA PAREDES -
+  GESSO CARTONADO · ÁREA TETO - GESSO CARTONADO HIDRÓFUGO · ÁREA PAREDES - GESSO CARTONADO HIDRÓFUGO · ÁREA PAREDES -
+  GESSO CARTONADO IGNÍFUGO · ÁREA PAREDES - CERÂMICO · ÁREA CHÃO - DECK · Montantes para teto e calhas de suspensão.
+  Pending generator work (every project): mapa de quantidades + mapa/planta de eletricidade.
+- **Open question (user, 2026-12-15):** D2503 cuts the 8,5 m lamelada from a 13,5 m bar (waste 5 m) though a 12 m bar would
+  do (waste 3,5 m) — supplier availability, price, other? For TV with our lengths (A 8,28 ×11, B 10,78 ×7): 18 bars of
+  12 m, 49,5 m of offcuts, against ≈ 57 m if A came from 13,5 m bars. Stock lengths 12 / 13,5 m: JSON
+  `estrutura.lameladas.comprimentos_stock` (ours, from D2503 sheet 1).
 - The downpipes: how TV's bottom outlet (photo) reached its downpipes outside the cladding (optional); their foot —
   where the water goes (#9). The chapéus: what goes under them (reminder above), a drip / vent gap at the cavity top
   (#13).

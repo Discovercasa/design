@@ -88,7 +88,17 @@
   side, bolted; the user chose b); JSON `estrutura.lameladas.sobreposicao_junta` 0.30); each piece bears on the full width of
   the wall top (7,5). Gerador: each piece runs 0,15 past the wall axis (lap 0,30 centred on the wall — ours, to confirm), the
   far piece one lamelada width (0,10) over, so the bays on that side shift 0,10 (spacing still ≤ 0,92); one prumo where both
-  pieces carry a madre. Lap length and bolts (number, diameter, e.g. 2 × M12 — ours): open (§15).
+  pieces carry a madre. Lap length and bolts (number, diameter, e.g. 2 × M12 — ours): open (§15). **Why 0,30 and not
+  shorter or longer** (user 2026-12-15 «que diferença faz 0,30 ou menos ou mais compriemnto ?», our answer — assumed, bolts to
+  confirm with the engineer): 0,30 fits two bolts (EC5: end distance ≥ max(7d; 80 mm), spacing 5d → 2 × M12 ≈ 0,23 m,
+  2 × M16 ≈ 0,30 m); shorter leaves room for one bolt and the pieces can turn; longer gives no structural gain (the wall
+  carries the load), costs timber and brings the piece nearer the 13,5 m limit — keep 0,30.
+- **Lameladas are bought in bars of 12 m and 13,5 m and cut to fit** — D2503 sheet 1: "Lamelada (16x8) 13,5 m" → 8,5 m +
+  "Desperdício = 5 m"; "Lamelada (16x8) 12 m" → 11 m + "Desperdício = 1 m" ("16x8" = the stale label, the section is
+  20×10) — company document — JSON `estrutura.lameladas.comprimentos_stock` [12.0, 13.5]. **Generator rule** (ours,
+  2026-12-15): the pieces packed longest first, each bar bought in the shortest stock that holds them (the two halves of a
+  lamelada split on a wall share a bar when they fit); the Cobertura sheet 1 prints the cutting plan and the waste — assumed
+  (ours) — `documentos/gerar.py` `doc_cobertura`. ⚠ D2503 cut the 8,5 from a 13,5 bar though a 12 m bar would do: open (§15).
 - **One beam system for the whole house once any span passes 8 m** — [cfgr] `para_construtor.py` (`LIMITE_VIGAS` 8,0;
   the U 11,60 × 18,50: lameladas 6,35 over the middle too) — assumed (ours; [TV] every span > 8 m, so D2503 does not show a
   mix) — to ask (cost). Exposed roofs choose per rectangle instead — X2.

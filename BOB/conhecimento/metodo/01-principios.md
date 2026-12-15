@@ -160,8 +160,9 @@
   `doc_modulos` draws ("*" from the divider's site-built flag; a real module longer than the factory maximum flagged too).
 - **Cobertura** (D2503): 5 A3 sheets — 1 "Lameladas horizontais e amarração"; 2 "Madres (Pendentes) - Esquema geral" with
   the gutter falls; 3 "Madres (Pendente) - Posicionamento"; 4 the panels ("telhas", ridge caps to order); 5 "Secções tipo"
-  1:50 + "pormenor caleira/algeroz" — company document — `gerar.py` `doc_cobertura` in 4 sheets; whether the pormenor is
-  drawn: not checked.
+  1:50 + "pormenor caleira/algeroz" — company document — `gerar.py` `doc_cobertura` in the same 5 sheets since 2026-12-15
+  (user: "podes dar upgrade no documento que geramos atualmente"): + the lamelada cutting plan from the bars (D2503 sheet 1),
+  the madre pieces under the plan, the positioning sheet, panels "N ou M un. (inteiros + para corte)", the gutter detail.
 - Title block DISCOVERCASA, obra, revisions (TV A "Dimensões para execução" … C "Cobertura - Vigas de 16x8 para 20x10" … E
   "Cobertura e Módulos - Correção para produção") — company document. ⚠ D2503 kept stale labels ("16x8") and view
   mismatches (P01 2,64 / 2,61; module 3,50 / parapet 3,4915) → update every label from one source and cross-check the

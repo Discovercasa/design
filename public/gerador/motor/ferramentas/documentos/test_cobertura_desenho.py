@@ -108,5 +108,30 @@ class TestConstrucao(unittest.TestCase):
         self.assertEqual(dz["aguas"][0]["ponto"], [round(14.1 - 7.0, 4), 2.0])
 
 
+class TestFolhasCobertura(unittest.TestCase):
+    """Cutting plan of the lameladas from bars and the panels to cut (Cobertura sheets, as the company's D2503)."""
+
+    def setUp(self):
+        from ferramentas.documentos import gerar as G
+        self.G = G
+
+    def test_barra_mais_curta_que_serve(self):
+        # one piece per bar when two do not fit: each bar is the shortest stock that holds it
+        b = self.G.barras_corte([10.78, 8.28], [12.0, 13.5])
+        self.assertEqual([(st, pcs) for st, pcs, _s in b], [(12.0, [10.78]), (12.0, [8.28])])
+        self.assertAlmostEqual(sum(s for *_r, s in b), 1.22 + 3.72, places=6)
+
+    def test_lamelada_partida_partilha_barra(self):
+        # a lamelada split on a wall (5,90 + 5,91): both halves come out of one 12 m bar
+        b = self.G.barras_corte([5.90, 5.91, 8.27], [12.0, 13.5])
+        self.assertEqual(len(b), 2)
+        self.assertIn((12.0, [5.91, 5.90]), [(st, pcs) for st, pcs, _s in b])
+
+    def test_faixas_de_painel(self):
+        # 0,503 + 0,497 fit one 1,00 m panel; 0,28 needs another: 2 panels to cut (3 at most, one per strip)
+        self.assertEqual(len(self.G.faixas_corte([0.503, 0.497, 0.28], 1.0)), 2)
+        self.assertEqual(self.G.faixas_corte([], 1.0), [])
+
+
 if __name__ == "__main__":
     unittest.main()

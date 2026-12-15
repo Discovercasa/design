@@ -5,8 +5,8 @@
   draft, 3_Vigamento, D2503 — company document — JSON `materiais`; purchase lengths not computed.
 - **Glulam lameladas 20×10** (grade not given; GL24h in our checks): **cut to fit each house** (§4) — [TV] from stock 13,5
   m → 8,50 (≈ 5 m waste each, × 11 ≈ 1,1 m³) and 12 m → 11,00 (1 m, × 7) — D2503 sheet 1 — company document. The material
-  list should give each beam's cut length, the stock length and the offcut — ours, not in the tools
-  (`documentos/dados.py` lists modelled lengths). ⚠ Order lengths per house to cut the waste ([TV] 2 × 8,28 from a 17 m
+  list should give each beam's cut length, the stock length and the offcut — ours (since 2026-12-15 the Cobertura sheet 1 prints
+  the cutting plan from stock bars 12 / 13,5 m, §6; the Listagem still lists modelled lengths, `documentos/dados.py`). ⚠ Order lengths per house to cut the waste ([TV] 2 × 8,28 from a 17 m
   stock), or glulam made to length — suggestion (TV #12, `insights.md`). The 22×7,5 too; the longest stock bought: OPEN.
 - Madres 110×75: pieces ≤ 3,66 (4 bays of 0,915; one stock length — ours) jointed on a lamelada — D2503 sheet 3 —
   counted as pieces by `casa_planta`.

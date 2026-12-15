@@ -600,6 +600,49 @@ def vista_planta(casa, larg_mm=290, alt_mm=225):
     return Vista(px0, py0, e, x0, y0), e, (x0, x1, y0, y1)
 
 
+def vista_caixa(casa, px, py, larg_mm, alt_mm, escalas=(20, 25, 50, 75, 100, 125, 150, 200, 250, 300, 400)):
+    """Plan view of the house centred in the paper box (px, py, larg_mm, alt_mm): (Vista, escala)."""
+    xs = [p[0] for p in casa.contorno] or [v for m in casa.modulos for v in m.pegada()[:2]]
+    ys = [p[1] for p in casa.contorno] or [v for m in casa.modulos for v in m.pegada()[2:]]
+    x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+    e = escala_para(x1 - x0, y1 - y0, larg_mm, alt_mm, escalas)
+    k = 1000 / e
+    return Vista(px + (larg_mm - (x1 - x0) * k) / 2, py + (alt_mm - (y1 - y0) * k) / 2, e, x0, y0), e
+
+
+def barras_corte(pecas, stocks):
+    """Cutting plan of pieces from bar lengths (D2503 sheet 1: "Lamelada 13,5 m", 8,5 m, "Desperdício = 5 m"):
+    pieces packed longest first into the longest bar, then each bar bought in the shortest stock that holds its
+    pieces. [(stock, [pieces], waste)]."""
+    smax = max(stocks)
+    barras = []
+    for c in sorted(pecas, reverse=True):
+        for b in barras:
+            if sum(b) + c <= smax + 1e-6:
+                b.append(c)
+                break
+        else:
+            barras.append([c])
+    out = []
+    for b in barras:
+        st = min((s_ for s_ in stocks if s_ >= sum(b) - 1e-6), default=smax)
+        out.append((st, sorted(b, reverse=True), st - sum(b)))
+    return out
+
+
+def faixas_corte(faixas, largura):
+    """Narrow panel strips packed into whole panels (first fit decreasing): the panels to cut, each a list of strips."""
+    caixas = []
+    for f in sorted(faixas, reverse=True):
+        for cx in caixas:
+            if sum(cx) + f <= largura + 1e-6:
+                cx.append(f)
+                break
+        else:
+            caixas.append([f])
+    return caixas
+
+
 def fundo_planta(pg, casa, V, cor=CINZA_CLARO):
     for m in casa.modulos:
         a, b, c, d = m.pegada()
@@ -628,7 +671,14 @@ def doc_cobertura(casa, info, caminho):
     t_ext = max((m.t for m in casa.modulos if m.exterior), default=0.11)
 
     # ---------------------------------------------------------------- sheet 1: lameladas and amarração
+    # the cutting plan from the bars under the plan (D2503 sheet 1): the plan in a shorter box
+    L_ = casa.S["estrutura"].get("lameladas", {})
+    stocks = L_.get("comprimentos_stock") or [13.5]
+    barras = barras_corte([round(l["props"]["comprimento_m"], 2) for l in lams], stocks) if lams else []
+    V1, e1 = (vista_caixa(casa, 14, 62, 290, 160) if barras else (V, e))
+
     def des1(pg):
+        V = V1
         fundo_planta(pg, casa, V)
         for p in casa.extra:
             if p["colecao"] == "1.6":
@@ -671,15 +721,47 @@ def doc_cobertura(casa, info, caminho):
             pg.texto(29, y, f"Lameladas {letra[c]} ({seccao(sec_l)}x{fmt(c * 100, 0)}): {n} un. x {fmt(c)} m", 2.2, cores[c], negrito=True)
             y += 4.2
         tot = sum(l["props"]["comprimento_m"] for l in lams)
-        pg.texto(150, 16, f"Total: {len(lams)} lameladas, {fmt(tot, 1)} m, {fmt(tot * a_l * b_l / 1e6, 2)} m³", 2.2, PRETO)
+        pg.texto(18, y + 0.6, f"Total: {len(lams)} lameladas, {fmt(tot, 1)} m, {fmt(tot * a_l * b_l / 1e6, 2)} m³", 2.2, PRETO)
+        # cutting plan: one row per bar pattern (how many bars, the pieces cut from each, the waste)
+        if barras:
+            grupos_b = defaultdict(int)
+            for st, pcs, _sb in barras:
+                grupos_b[(st, tuple(pcs))] += 1
+            kb = 120.0 / max(st for st, _p, _s in barras)
+            xb, yb_ = 196.0, 50.0
+            pg.texto(150, yb_ + 4.5, f"CORTE DAS LAMELADAS ({seccao(sec_l)}) A PARTIR DAS BARRAS", 2.2, PRETO, negrito=True)
+            linhas_b = sorted(grupos_b.items(), key=lambda kv: (-kv[0][0], kv[0][1]))
+            for (st, pcs), n in linhas_b[:6]:
+                pg.texto(150, yb_ - 0.4, f"{n} x barra de {fmt(st, 1)} m", 2.0, PRETO)
+                pg.ret(xb, yb_ - 0.9, st * kb, 2.6, esp=0.15, cor=CINZA)
+                x_ = xb
+                for c in pcs:
+                    cor_ = cores.get(round(c, 2), AZUL)
+                    pg.ret(x_, yb_ - 0.9, c * kb, 2.6, esp=0.25, cor=cor_, preench=clarear(cor_, 0.7))
+                    pg.texto(x_ + c * kb / 2, yb_ - 0.2, f"{letra.get(round(c, 2), '')} {fmt(c)}", 1.6, cor_, alinh="c")
+                    x_ += c * kb
+                sob = st - sum(pcs)
+                if sob > 0.01:
+                    pg.tracejar([(x_, yb_ - 0.9), (xb + st * kb, yb_ - 0.9), (xb + st * kb, yb_ + 1.7), (x_, yb_ + 1.7)],
+                                0.8, 45, 0.06, CINZA)
+                    pg.texto(xb + st * kb + 1.5, yb_ - 0.2, f"sobra {fmt(sob)} m", 1.7, CINZA)
+                yb_ -= 4.6
+            if len(linhas_b) > 6:
+                pg.texto(150, yb_, f"… e mais {len(linhas_b) - 6} combinações", 1.8, CINZA)
+                yb_ -= 4.6
+            por_st = " + ".join(f"{sum(1 for b in barras if b[0] == s_)} x {fmt(s_, 1)} m" for s_ in sorted({b[0] for b in barras}, reverse=True))
+            pg.texto(150, yb_ + 0.6, f"{len(barras)} barras ({por_st}), sobra {fmt(sum(sb for _st, _p, sb in barras), 1)} m. "
+                     f"Barras de {' / '.join(fmt(s_, 1) for s_ in sorted(stocks))} m (a confirmar com o fornecedor).", 1.9, ESCURO_DC)
     leg1 = [("linha", CASTANHO, "Dimensão da fundação e módulos"), ("ret", (0.85, 0.8, 0.7), "Módulos"),
             ("linha", MAGENTA, "Amarrações (11x7,5)")] + \
            [("trac", cores[c], f"Lameladas {letra[c]} ({seccao(sec_l)}x{fmt(c * 100, 0)})") for c in comps] + \
            [("linha", CINZA, "Linha de cumeeira"), ("cota", VERMELHO, "Dimensões")]
-    D.add("Cobertura - Lameladas horizontais e amarração", e, leg1, des1)
+    D.add("Cobertura - Lameladas horizontais e amarração", e1, leg1, des1)
 
     # ---------------------------------------------------------------- sheet 2: madres, prumos, caleiras
-    madres = [p for p in casa.extra if p["colecao"] == "1.9" and p["props"]["tipo"].startswith("Madre")]
+    # madres; on a small house (no lameladas) the vigas de apoio à cobertura do the same job
+    madres = [p for p in casa.extra if p["colecao"] == "1.9" and (p["props"]["tipo"].startswith("Madre")
+                                                                   or p["props"]["tipo"] == "Viga de apoio à cobertura")]
     prumos = [p for p in casa.extra if p["colecao"] == "1.9" and p["props"]["tipo"] == "Prumo"]
     calcos = [p for p in casa.extra if p["colecao"] == "1.9" and p["props"]["tipo"].startswith("Calço")]
 
@@ -735,7 +817,8 @@ def doc_cobertura(casa, info, caminho):
             hs = sorted({round(p["props"]["comprimento_m"], 2) for p in prumos
                          if abs((caixa_planta(p["pecas"][0])[2] + caixa_planta(p["pecas"][0])[3]) / 2 - y) < 0.08})
             tipo = segs[0][3]
-            txt = f"{'Cumeeira' if 'cumeeira' in tipo else 'Madre'} {'/'.join(seccao(s) for s in secs)}"
+            nome_ = "Cumeeira" if "cumeeira" in tipo else ("Viga de apoio" if tipo.startswith("Viga") else "Madre")
+            txt = f"{nome_} {'/'.join(seccao(s) for s in secs)}"
             txt += f" - prumos {', '.join(fmt(h) for h in hs)}" if hs else " - sobre as lameladas"
             pg.texto(V.p(x1, 0)[0] + 3, V.p(0, y)[1] - 0.7, txt, 1.6, MAGENTA)
         ys_m = sorted(linhas_m)
@@ -743,6 +826,21 @@ def doc_cobertura(casa, info, caminho):
             xl = V.p(x0, 0)[0]
             ys = [y0] + ys_m + [y1]
             cota_v(pg, [V.p(0, y)[1] for y in ys], xl - 2, xl - 8, [fmt(b - a) for a, b in zip(ys, ys[1:])], 1.7)
+        # the madre pieces and their joints (D2503 sheet 2: 3,6 | 3,66 | 3,66 | 2,75), one chain per pattern
+        padroes = []
+        for y in sorted(linhas_m):
+            pc_ = tuple(sorted((round(a, 3), round(b, 3)) for a, b, *_r in linhas_m[y]))
+            if pc_ and pc_ not in padroes:
+                padroes.append(pc_)
+        yb0 = V.p(0, y0)[1]
+        cabem = max(0, int((yb0 - 26) // 6))
+        for i, pc_ in enumerate(padroes[:min(3, cabem)]):
+            pts_j = sorted({v for a, b in pc_ for v in (a, b)})
+            vals = [fmt(q - p_) if any(abs(a - p_) < 0.01 and abs(b - q) < 0.01 for a, b in pc_) else ""
+                    for p_, q in zip(pts_j, pts_j[1:])]
+            cota_h(pg, [V.p(x, 0)[0] for x in pts_j], yb0, yb0 - 5 - 6 * i, vals, 1.7)
+        if padroes and cabem:
+            pg.texto(V.p(x1, 0)[0] + 3, yb0 - 5.6, "Peças das madres (juntas sobre as lameladas)", 1.6, VERMELHO)
         tot = defaultdict(lambda: [0, 0.0])
         for p in madres + prumos + calcos:
             k_ = (p["props"]["tipo"], p["props"]["seccao"])
@@ -758,6 +856,64 @@ def doc_cobertura(casa, info, caminho):
             ("cota", VERMELHO, "Dimensões ao eixo das madres")]
     D.add("Cobertura - Madres (pendentes), prumos e caleiras", e, leg2, des2)
 
+    # ---------------------------------------------------------------- madre positioning (D2503 sheet 3)
+    grupos_m = defaultdict(list)
+    for p in madres:
+        grupos_m[round(p["props"]["comprimento_m"], 2)].append(p)
+    ordem_m = sorted(grupos_m, key=lambda L: (-len(grupos_m[L]), -L))
+    if len(ordem_m) > 1:  # one length only: sheet 2 already shows where every piece goes
+        por = 4 if len(ordem_m) <= 4 else 6
+        ncol = 2 if por == 4 else 3
+        cw, ch = (336 - (ncol - 1) * 5) / ncol, (268 - 5) / 2
+        _vp, e_p = vista_caixa(casa, 0, 0, cw - 10, ch - 30)
+        folhas_m = [ordem_m[i:i + por] for i in range(0, len(ordem_m), por)]
+
+        def des_pos(pg, grupo):
+            for i, L in enumerate(grupo):
+                cx0 = 12 + (i % ncol) * (cw + 5)
+                cy0 = 284 - (i // ncol + 1) * ch - (i // ncol) * 5
+                pg.ret(cx0, cy0, cw, ch, esp=0.12, cor=CINZA_CLARO)
+                Vg, _e = vista_caixa(casa, cx0 + 5, cy0 + 26, cw - 10, ch - 30)
+                fundo_planta(pg, casa, Vg)
+                for l in lams:
+                    ret_planta(pg, Vg, l["pecas"][0], esp=0.06, cor=CINZA_CLARO)
+                ids = {id(p) for p in grupos_m[L]}
+                for p in madres:
+                    if id(p) not in ids:
+                        for pc in p["pecas"]:
+                            ret_planta(pg, Vg, pc, esp=0.08, cor=clarear(MAGENTA, 0.6))
+                vaos_x, vaos_y = [], []
+                for p in grupos_m[L]:
+                    for pc in p["pecas"]:
+                        ret_planta(pg, Vg, pc, esp=0.3, cor=MAGENTA, preench=MAGENTA)
+                        a, b, c, d, *_r = caixa_planta(pc)
+                        for t_ in ((a, b) if b - a >= d - c else (c, d)):  # the piece ends (joints) as ticks
+                            if b - a >= d - c:
+                                (xa, ya), (_xb, yb2) = Vg.p(t_, c - 0.25), Vg.p(t_, d + 0.25)
+                                pg.linha(xa, ya, xa, yb2, 0.25, PRETO)
+                            else:
+                                (xa, ya), (xb2, _yb) = Vg.p(a - 0.25, t_), Vg.p(b + 0.25, t_)
+                                pg.linha(xa, ya, xb2, ya, 0.25, PRETO)
+                        lst, v = (vaos_x, (a, b)) if b - a >= d - c else (vaos_y, (c, d))
+                        if not any(abs(v[0] - u0) < 0.02 and abs(v[1] - u1) < 0.02 for u0, u1 in lst):
+                            lst.append(v)
+                yb_, xl_ = Vg.p(0, y0)[1], Vg.p(x0, 0)[0]
+                for j, (a, b) in enumerate(sorted(vaos_x)):
+                    cota_h(pg, [Vg.p(a, 0)[0], Vg.p(b, 0)[0]], yb_, yb_ - 4 - 4 * (j % 3), [fmt(L)], 1.8)
+                for j, (c, d) in enumerate(sorted(vaos_y)):
+                    cota_v(pg, [Vg.p(0, c)[1], Vg.p(0, d)[1]], xl_, xl_ - 4 - 4 * (j % 3), [fmt(L)], 1.8)
+                secs = "/".join(sorted({seccao(p["props"]["seccao"]) for p in grupos_m[L]}))
+                nome_ = "VIGAS DE APOIO" if all(p["props"]["tipo"].startswith("Viga") for p in grupos_m[L]) else "MADRES"
+                pg.texto(cx0 + cw / 2, cy0 + 5, f"{nome_} {secs} DE {fmt(L)} m: {len(grupos_m[L])} UN.",
+                         2.4, PRETO, negrito=True, alinh="c")
+        leg_p = [("ret", MAGENTA, "Madres desta medida (a colocar)"), ("linha", clarear(MAGENTA, 0.6), "Outras madres"),
+                 ("linha", CINZA_CLARO, "Lameladas"), ("linha", PRETO, "Juntas (pontas das peças)"),
+                 ("cota", VERMELHO, "Comprimento da peça")]
+        for k_f, grupo in enumerate(folhas_m, 1):
+            D.add("Cobertura - Madres (pendentes) - Posicionamento" + (f" ({k_f}/{len(folhas_m)})" if len(folhas_m) > 1 else ""),
+                  e_p, leg_p, lambda pg, grupo=grupo: des_pos(pg, grupo),
+                  ["Uma planta por medida de madre: onde vai cada peça (juntas sobre as lameladas)."])
+
     # ---------------------------------------------------------------- sheet 3: sandwich panels
     paineis = [o for o in casa.objetos if o["colecao"] == "6.2"]
     cumes = [o for o in casa.objetos if o["props"].get("camada") == "Cumeeira"]
@@ -770,24 +926,41 @@ def doc_cobertura(casa, info, caminho):
             c = round(o["props"].get("comprimento_m", 0), 2)
             pts = ret_planta(pg, V, o["pecas"][0], esp=0.2, cor=cor_p[c], preench=clarear(cor_p[c], 0.82))
             xs_, ys_ = [p[0] for p in pts], [p[1] for p in pts]
-            if max(xs_) - min(xs_) > 3:
-                pg.texto((min(xs_) + max(xs_)) / 2, (min(ys_) + max(ys_)) / 2, fmt(c), 1.7, cor_p[c], alinh="c", ang=90)
+            lg_ = o["props"].get("largura_m", pn.get("largura", 1.0))
+            faixa = lg_ < pn.get("largura", 1.0) - 0.01
+            if max(xs_) - min(xs_) > 3 or faixa:
+                pg.texto((min(xs_) + max(xs_)) / 2, (min(ys_) + max(ys_)) / 2, f"{fmt(c)} x {fmt(lg_)}" if faixa else fmt(c),
+                         1.7, cor_p[c], alinh="c", ang=90)
         for o in cumes:
             for pc in o["pecas"]:
                 ret_planta(pg, V, pc, esp=0.4, cor=ESCURO_DC)
         y = 16.0
-        tot_a = 0.0
+        tot_a, n_min, n_max = 0.0, 0, 0
+        lu = pn.get("largura", 1.0)
         for c in comp_p:
             sel = [o for o in paineis if round(o["props"].get("comprimento_m", 0), 2) == c]
             a = sum(o["props"].get("area_m2", 0) for o in sel)
             tot_a += a
+            inteiros = sum(1 for o in sel if o["props"].get("largura_m", lu) >= lu - 0.01)
+            faixas = sorted((o["props"]["largura_m"] for o in sel if o["props"].get("largura_m", lu) < lu - 0.01), reverse=True)
+            c_min, c_max = len(faixas_corte(faixas, lu)), len(faixas)
+            n_min, n_max = n_min + inteiros + c_min, n_max + inteiros + c_max
+            txt = f"Painel {fmt(c)} x {fmt(lu)} m: "
+            if faixas:
+                ou = (lambda u, v: f"{u}" if u == v else f"{u} ou {v}")
+                txt += (f"{ou(inteiros + c_min, inteiros + c_max)} un. ({inteiros} + {ou(c_min, c_max)} para corte: "
+                        f"faixas de {' / '.join(fmt(f) for f in faixas)} m)")
+            else:
+                txt += f"{inteiros} un."
             pg.ret(18, y - 0.4, 8, 2.4, esp=0.3, cor=cor_p[c], preench=clarear(cor_p[c], 0.82))
-            pg.texto(29, y, f"Painel {fmt(c)} m: {len(sel)} un. ({fmt(a, 1)} m²)", 2.2, cor_p[c], negrito=True)
+            pg.texto(29, y, txt + f", {fmt(a, 1)} m²", 2.2, cor_p[c], negrito=True)
             y += 4.2
-        pg.texto(150, 16, f"Total: {len(paineis)} painéis, {fmt(tot_a, 1)} m²; cumeeira {fmt(sum(o['props'].get('comprimento_m', 0) for o in cumes), 1)} m",
-                 2.2, PRETO)
+        n_txt = f"{n_min}" if n_min == n_max else f"{n_min} ou {n_max}"
+        l_cume = sum(o["props"].get("comprimento_m", 0) for o in cumes)
+        pg.texto(18, y + 0.6, f"Total: {n_txt} painéis a encomendar, {fmt(tot_a, 1)} m²"
+                 + (f"; cumeeira {fmt(l_cume, 1)} m" if l_cume > 0.01 else ""), 2.2, PRETO)
         if any("grelha_x" in t for t in telh):
-            pg.texto(150, 20.2, "Colocação a partir de nascente (faixa de acerto a poente).", 2.0, ESCURO_DC)
+            pg.texto(18, y + 4.8, "Colocação a partir de nascente (faixa de acerto a poente).", 2.0, ESCURO_DC)
     pn = casa.S["cobertura"].get("painel_oculto", {})
     leg3 = [("ret", CORES_TIPO[i % len(CORES_TIPO)], f"Painel {fmt(c)} m") for i, c in enumerate(comp_p)] + \
            [("linha", ESCURO_DC, "Cumeeira")]
@@ -873,6 +1046,21 @@ def doc_cobertura(casa, info, caminho):
                     xp, yp = Vs.p((cc + d) / 2, z1)
                     pg.texto(xp, yp + 3.5, fmt(z1 - z0), 1.6, VERMELHO, alinh="c", ang=90)
             pg.texto(40, yb - 12, f"SECÇÃO TIPO PARA AS LAMELADAS {letra[c]} DE {fmt(c)} m  (x = {fmt(xs)})", 2.4, PRETO, negrito=True)
+        cl_ = casa.S["cobertura"].get("caleira_oculta", {})
+        pf = cl_.get("perfil")
+        if pf and len(pf) == 4:
+            k10 = 100.0  # 1:10, paper mm per metre
+            ox, oy = 300.0, 17.0
+            h_p, fu, h_m, ab = pf
+            pg.poli([(ox, oy + h_p * k10), (ox, oy), (ox + fu * k10, oy), (ox + fu * k10, oy + h_m * k10),
+                     (ox + (fu + ab) * k10, oy + h_m * k10)], False, esp=0.6, cor=AZUL)
+            cota_v(pg, [oy, oy + h_p * k10], ox, ox - 4, [fmt(h_p)], 1.8)
+            cota_h(pg, [ox, ox + fu * k10], oy, oy - 4, [fmt(fu)], 1.8)
+            cota_v(pg, [oy, oy + h_m * k10], ox + fu * k10, ox + fu * k10 + 4, [fmt(h_m)], 1.8)
+            cota_h(pg, [ox + fu * k10, ox + (fu + ab) * k10], oy + h_m * k10, oy + h_m * k10 + 4, [fmt(ab)], 1.8)
+            pg.texto(232, 40, "PORMENOR CALEIRA/ALGEROZ (1:10)", 2.0, PRETO, negrito=True)
+            pg.texto(232, 36.5, f"{cl_.get('material', 'Chapa')}, desenvolvimento {fmt(sum(pf))} m", 1.7, ESCURO_DC)
+            pg.texto(232, 33.6, "lado da platibanda, fundo, lado da madre, aba", 1.6, CINZA)
     leg4 = [("ret", CASTANHO, "Módulos"), ("trac", MAGENTA, "Amarrações, madres, prumos e calços (11x7,5)")] + \
            [("trac", cores[c], f"Lameladas {letra[c]}") for c, _ in cortes] + \
            [("ret", CINZA, "Painel sandwich / camadas"), ("ret", AZUL, "Caleira oculta"), ("ret", ESCURO_DC, "Chapéu"),

@@ -21,7 +21,8 @@
   to outlets at the gutter ends** (long gutter high in the middle, outlets at both ends — north 0 → 0,17, two halves of
   8,61; shorter ones one outlet — main-block south 0 → 0,22 west, wing 0 → 0,06 east), **never closer than ≈ 4–5 cm to the
   madre's top**; **lining 0,30 bottom + 0,30 parapet side + 0,10 madre side + 0,10 flange over the madre = 0,80 = the
-  draft's 80 cm sheet**; the panels ≈ 0,10 into the gutter — JSON `cobertura.caleira_oculta` (`largura` 0,31, `queda_pct`
+  draft's 80 cm sheet** (D2503 sheet 5 "PORMENOR CALEIRA/ALGEROZ"; JSON `cobertura.caleira_oculta.perfil`, drawn on the
+  generator's sections sheet); the panels ≈ 0,10 into the gutter — JSON `cobertura.caleira_oculta` (`largura` 0,31, `queda_pct`
   2,0, `folga_min` 0,04), `estrutura.madres.calco_madre` 0,19; TV cfg `cobertura.caleiras`. The lining runs up the parapet
   face to the top (Parapets, in 06): with the 80 cm sheet a second piece lapped over the 0,30 leg or a wider sheet — OPEN,
   low priority. At the main-block south gutter's high end its bottom (0,22) is above the madre's 0,15 packing — reread.

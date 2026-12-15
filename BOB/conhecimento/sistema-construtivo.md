@@ -332,7 +332,9 @@ revisions A "Dimensões para execução" … E "Cobertura e Módulos - Correçã
 - **Cobertura** — 5 A3 sheets: 1 "Lameladas horizontais e amarração"; 2 "Madres (Pendentes) - Esquema geral" (gutter
   falls); 3 "Madres (Pendente) - Posicionamento"; 4 the panels ("telhas", ridge caps to order); 5 "Secções tipo" 1:50 +
   "pormenor caleira/algeroz". Legend: "Dimensão da fundação e módulos", "Dimensões ao eixo", "Dimensões de espaçamento",
-  "Linhas de pronto", Módulos, Amarrações (TV `docs/cobertura-D2503.md`).
+  "Linhas de pronto", Módulos, Amarrações (TV `docs/cobertura-D2503.md`). Sheet 1 also has the cutting plan of the
+  lameladas from the bars ("Lamelada (16x8) 13,5 m": 8,5 m + "Desperdício = 5 m"; "12 m": 11 m + "Desperdício = 1 m"); sheet
+  4 the counts as "28 ou 29 unidades (27 unidades + 1 ou 2 para corte)". The generator draws all of it since 2026-12-15.
 - **The generator** (built 2026-10-20 — "começa a preparar o método de geração dos documentos que falamos e gera-os,
   quero também que incluas um documento com a listagem de material"): `ferramentas/documentos/gerar.py` writes from the
   model `<obra>_Modulos.pdf`, `<obra>_Cobertura.pdf` and `<obra>_Listagem_Material.pdf` + `.csv` (by chapter, purchase

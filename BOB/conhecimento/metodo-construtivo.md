@@ -6,6 +6,8 @@ How DiscoverCasa builds a house, ordered like the work on site. Kept by the agen
 version, how to use the book, the section map and the legend; the rules are in `conhecimento/metodo/`, one file per topic,
 text unchanged, § numbers and rule IDs kept ("rulebook §7", "metodo-construtivo.md §13" resolve through the map below).
 
+**Version 8.24, 2026-12-15** — lameladas bought in bars of 12 / 13,5 m and cut to fit (D2503 sheet 1), generator packs longest first in the shortest stock (§6, §11); hidden-gutter lining profile 0,30 + 0,30 + 0,10 + 0,10 = 0,80 (D2503 sheet 5; consistent with §7); the generated Cobertura has D2503's 5 sheets (+ madre positioning, madre pieces, panels "N ou M un.", gutter detail; §0a); lap length 0,30 answered, bolts still open (§15); new open point: why D2503 used a 13,5 m bar for the 8,5 m pieces.
+
 **Version 8.23, 2026-12-15** — the two lamelada pieces over the interior wall lap side by side and are bolted (user «sobrepostas lado a lado as lameladas», §6); open: lap length 0,30 and bolts (§15).
 
 **Version 8.22, 2026-12-15** — lameladas at most 13,5 m, a longer zone split on the interior wall nearest the ridge (§6); a plain-module joint goes on an OSB board joint when that saves a stud (§2); the module plan is exactly the drawing's walls, pre-sheet checks f/g (§2); L80 (Vila Real: the missing 0,6 m wall). (Joint answered in v8.23: side-by-side bolted lap.)

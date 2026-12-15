@@ -252,7 +252,13 @@ Each point is a Ribamar fact against a rule; the rule stands until he answers. A
 - **(answered 2026-12-15: «sobrepostas lado a lado as lameladas» — side by side, lapped over the wall and bolted, §6)**
   Lamelada joint over the interior wall (Vila Real 5,91 + 8,27).
 - **Lamelada lap length and bolts** (ours, to confirm, 2026-12-15): lap 0,30 centred on the wall (JSON
-  `estrutura.lameladas.sobreposicao_junta`); bolts: number and diameter (e.g. 2 × M12) (§6).
+  `estrutura.lameladas.sobreposicao_junta`); bolts: number and diameter (e.g. 2 × M12) (§6). **Length answered** (user asked
+  «que diferença faz 0,30 ou menos ou mais compriemnto ?»): 0,30 fits two bolts (2 × M12 ≈ 0,23, 2 × M16 ≈ 0,30 by EC5),
+  shorter = one bolt and the pieces can turn, longer = no gain and nearer 13,5 m — keep 0,30; **bolts still to confirm with
+  the engineer** (open).
+- **Lamelada stock bars: why D2503 cut the 8,5 m pieces from 13,5 m bars** (waste 5 m) though a 12 m bar would do (waste 3,5 m)
+  — supplier availability or price? Ask the user (2026-12-15); until then the generator buys the shortest stock that holds
+  the pieces (12 / 13,5 m, §6).
 - The header's section (≥ the beams' depth), end posts and size per span (§6, §13, X4); the encosto header 220×100 (X7).
 - The réguas de suspensão for drops up to ≈ 0,34 (§6).
 - Name the opening that raises the modules in the converter's note, drop "a confirmar", offer an alternative; the plan path

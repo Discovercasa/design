@@ -130,9 +130,12 @@ No module drawings: the walls come from the plan, everything else from the Disco
 `python ferramentas/documentos/gerar.py "<project>/modelos/casa/config.json" [--svg]` rebuilds the model data
 (casa_planta + camadas, no Blender) and writes to `<project>/documentos/`: `<obra>_Modulos.pdf` (plan of the
 modules with their lengths, elevations of every module — members by section, openings —, quadro de dimensões e
-quantidades with "* Painel a executar em obra", comprimento das vigas), `<obra>_Cobertura.pdf` (lameladas
-+ amarração with axis / clear dims, madres + prumos heights + caleiras with falls and outlets, sandwich panels,
-typical sections cut through the model at a lamelada of each length), `<obra>_Listagem_Material.pdf/.csv` (by
+quantidades with "* Painel a executar em obra", comprimento das vigas), `<obra>_Cobertura.pdf` (5 sheets as the
+company's D2503, since 2026-12-15: lameladas + amarração with axis / clear dims and the cutting plan from the bars
+(`estrutura.lameladas.comprimentos_stock`, waste per bar); madres + prumos heights + caleiras with falls and outlets +
+the madre pieces and joints under the plan; madre positioning, one small plan per piece length; sandwich panels as
+"N ou M un. (inteiros + para corte)"; typical sections cut through the model at a lamelada of each length + the
+gutter lining detail `cobertura.caleira_oculta.perfil`), `<obra>_Listagem_Material.pdf/.csv` (by
 chapter with purchase units, caixilharia items, cut list). Config "documentos": `obra` (code), `projeto`, `local`,
 `revisoes`. **Exposed roof** (geometry `cobertura.tipo` "a_vista", since 2026-10-22): `_Cobertura.pdf` becomes
 `doc_cobertura_avista` — (1) águas, cumeeiras, rincões, larós (true lengths, ridge levels, slope arrows, overhangs,
