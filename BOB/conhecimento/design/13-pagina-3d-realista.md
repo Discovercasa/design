@@ -252,6 +252,11 @@ Measured with the page's own pixels (`__nav.R`, mean sRGB of matching regions, p
   client pages bake the light map at 1024 samples.
 - **Thin strips** (door frames, mouldings, shelf edges, a few texels wide in the light map) read as wavy mottled bands:
   islands narrower than `--largura-mapa` (3 cm, island area over its length along its main axis) take corner light.
+- **Designed colours on scanned pieces were dropped**: a piece with its own UVs and an image went to the page as the bare
+  image, even when the scene tints it (Mix multiply by a colour, a greyscale remap): the terracotta and sand vases and
+  pots (T1 4, T2 5, T3 6 materials) came out the scan's white with its pattern. Only a bare image is passed through now;
+  anything between the image and the base colour is baked into the atlas. Found by picking the odd pixel in the page
+  (hide half the materials, re-render, keep the half that changed it).
 - Checked and not the cause: the dining chairs' mean colour already matched the photo (velvet sheen not needed in the
   colour); the normal maps do not reach the light bake (the materials are simplified first).
 

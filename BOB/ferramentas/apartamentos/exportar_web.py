@@ -246,6 +246,10 @@ def classe(m):
                               "UVMAP", "HUE_SAT", "GAMMA", "BRIGHTCONTRAST")
                    for n in nos) and all(not t.inputs["Vector"].is_linked or
                                          t.inputs["Vector"].links[0].from_node.type == "UVMAP" for t in tex):
+        # only a bare image goes to the page as it is: a tint, remap or colour correction on it is part of the colour
+        # and the bare image drops it (the designed terracotta and sand vases came out as the scans' white, 2026-12-15)
+        if any(n.type not in ("TEX_IMAGE", "UVMAP", "FRAME", "NORMAL_MAP") for n in nos):
+            return "cozer"
         return "uv"
     return "cozer"
 

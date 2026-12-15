@@ -311,6 +311,7 @@ filed. Oldest first. Kept by the agent `guardiao-detalhes`. Grep all logs for th
 > d) peças 11x7,5 com orientação diferente de "face 7,5 em alçado".
 - Context: a Gerador de documentos run on the Vila Real ARQ.8 drawing (same house as the 2026-12-10 failure); the user circled missing / wrong areas in the plan read and interior modules longer than their walls, and dictated the five module corrections plus the pre-sheet check lists (a–d). (The message also carried a linked-sessions status block, dropped here.)
 - Filed in: `sistema-construtivo.md` → «Module size — length» (new sub-block «Gerador rules from 2026-12-14»: max 2,55, yellow site-built module, OSB grid, plates, studs, 11x7,5 orientation, checks; the old 3 m rule marked superseded for the Gerador); `discovercasa.md` → Gerador failure «Vila Real» (second round + plan-reading fixes); `insights.md` → 2026-12-14 entry. Open questions to the user: bottom plate across doors; 11x7,5 orientation in 7,5-thick interior walls.
+
 ### 2026-12-14 — «porque é que isto está a acontecer com os renders? Porque é que na casa de ribamar tudo correu super bem…» [Apartamentos Senhora da Hora · hub task 187]
 > porque é que isto está a acontecer com os renders? Porque é que na casa de ribamar tudo correu super bem e agora estamos cheios de bugs e renders falhados?
 - Context: with a screenshot of the T3 kitchen web 3D (the 12-bit-UV export: black patches on the cabinets). Answered: the
