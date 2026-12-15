@@ -494,10 +494,11 @@ def partir_lameladas(zonas, interiores, yr, notas, S=None, esp_ext=0.11, juntas=
         (custo, _d), r = melhor
         if custo < base:
             res, js, nt = r
+            # the saving only: the totals here are estimated from the bays (the Cobertura sheet has the real plan)
             nt.append(f"lameladas: juntas nas paredes que gastam menos lamelada das barras de "
-                      f"{' / '.join(f'{st:g}' for st in sorted(stocks))} m: {custo[0]:.1f} m em {custo[1]} barras "
-                      f"(na parede mais perto {'da cumeeira' if yr is not None else 'do meio'} {base[0]:.1f} m em {base[1]}): "
-                      f"{base[0] - custo[0]:.1f} m menos lamelada")
+                      f"{' / '.join(f'{st:g}' for st in sorted(stocks))} m: cerca de {base[0] - custo[0]:.1f} m de lamelada "
+                      f"a menos do que na parede mais perto "
+                      f"{'da cumeeira' if yr is not None else 'do meio'} (plano de corte na folha da Cobertura)")
     notas += nt
     if juntas is not None:
         juntas += js
