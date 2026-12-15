@@ -286,6 +286,14 @@ Measured with the page's own pixels (`__nav.R`, mean sRGB of matching regions, p
   the corridor's box, where they reflected black. Before, the photo was used as it was, with hand factors (0,85; mirrors 1,35;
   plants 1,6): the brushed-brass pendant and candlesticks read dark and striped, the WC fittings black. Now brass reads warm
   as in the photos and the T3 bathrooms are within 1–4 levels of them (whole frame).
+- **The colour bake read every procedural material in the wrong object's space.** `exportar_web.py` joins the pieces into
+  one object before baking the colour atlas (one bake pass instead of one per object), and nearly every procedural
+  material (57 in the T3, 51 in the T1: walnut, oak, fabrics, rugs, floors, tiles) draws on its **Object** coordinates — so
+  after the join every piece was drawn as if it stood in another object's frame. The T3 dining table's planks (Object Y
+  every 12 cm) ran diagonally across the top, coarse and striped, where Cycles and the photo show fine planks along it in a
+  smooth reddish walnut. Fix: before the join each piece's own coordinates go with its vertices (`dc_obj`, `dc_gen`
+  attributes) and the materials read them back (`coords_proprias`). Check for every new scene: a Cycles render of one
+  procedural piece next to the page's atlas from the same eye.
 
 ## 12. Target UI of the 3D visit and surroundings for single houses (user 2026-12-11) [REC]
 Source: two reels the user sent (verbatim in `registo-conversas-2026-4.md`, 2026-12-11; the videos stay on the PC).

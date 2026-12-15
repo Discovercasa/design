@@ -444,3 +444,10 @@ filed. Oldest first. Kept by the agent `guardiao-detalhes`. Grep all logs for th
   - Worse, a real construction error: madre joints were chosen among ALL lameladas of the house, also ones not under that madre line. With the lameladas split on a wall and lapped side by side (the far piece stands 0,10 aside), Vila Real had 9 madre joints with no lamelada under them (x 4,69 and 8,32 on the lines south of the wall, and one on the ridge).
   - The ridge was cut 0,96 + 0,81 for no reason (1,77 fits one piece): the section-change rule (22x7,5 over the long lameladas) also added a joint on the last SHORT lamelada.
   - Fix in `ferramentas/modelo/casa_planta.py`: joints only on lameladas crossing that madre line; new `estrutura.madres.peca_min` 1,0 m (ours: with lameladas <= 0,92 apart every piece rests on at least two prumos; when the longest piece would leave a shorter end the joint moves back one lamelada); the ridge changes section only on the first and the last long lamelada. Vila Real now: 0 pieces under 1 m, 0 unsupported joints, ridge 1,77 | 1,81 (22x7,5) | 3,57. A synthetic regression test (15,0 x 14,1 m house with an interior wall) fails on the old code and passes on the new.
+
+### 2026-12-15 — «continue where you left off» (evening) [Senhora da Hora, T3 3D]
+> continue where you left off
+- Context: the session resumed after a context break while the station ran the quick T3 test with the coordinates fix
+  (the colour bake read every Object-mapped procedural material in the joined object's space). Test checked: the table's
+  planks now run along it, the baked colours are clean; T3/T2/T1 final exports running since 18:48 (log_web10).
+- Filed in: `conhecimento/design/13-pagina-3d-realista.md` §11; `insights.md` 2026-12-15 (bake that joins objects).

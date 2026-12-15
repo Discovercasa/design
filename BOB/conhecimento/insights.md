@@ -986,3 +986,11 @@ he answers (`metodo-construtivo.md`). Condensed 2026-10-28 (history in git).
   to the photo» and no amount of texture work would fix them. Better: for every new scene, run the lamp probe before the
   export (`exportar_web.py` logs `luz passa como desenhada`), and never trust a web tone-mapping approximation without
   passing known colours through both. Status: **in use** (T3/T2/T1 final exports relaunched 2026-12-15 18:11).
+- **2026-12-15** — **A bake that joins objects first must carry each object's own texture coordinates.** The web export
+  joined the pieces before baking their colours, and nearly every procedural material (walnut, oak, fabrics, rugs, floors,
+  tiles: 57 in the T3) is drawn on Object coordinates: after the join each was drawn in another object's frame (the T3
+  dining table's planks ran across it, coarse and striped). Found by rendering the table in Blender from the photo's eye
+  next to the page's atlas. The export now stores each piece's coordinates on its vertices before the join. Why it matters:
+  this, not the texture resolution, is much of why the textures read «miseráveis» next to the 360°s. Better: whenever a
+  tool joins, applies transforms or re-parents before a bake, check one object-mapped piece against Cycles first. Status:
+  **in use** (T3/T2/T1 final exports relaunched 2026-12-15 18:48).

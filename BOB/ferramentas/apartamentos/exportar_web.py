@@ -380,6 +380,73 @@ def usados(o):
     return {o.material_slots[p.material_index].material for p in o.data.polygons if p.material_index < n}
 
 
+IMPLICITO = {"TEX_NOISE", "TEX_VORONOI", "TEX_WAVE", "TEX_MAGIC", "TEX_GRADIENT", "TEX_BRICK", "TEX_CHECKER",
+             "TEX_MUSGRAVE", "TEX_GABOR"}         # Cycles feeds their empty Vector input the Generated coordinates
+
+
+def coords_proprias(obs, mats):
+    """The bake joins the pieces into ONE object first, and a material read on its Object (or Generated) coordinates
+    then draws as if every piece stood in that object's frame: nearly all the procedural ones (57 in the T3: walnut planks
+    from Object Y, fabrics, floors, rugs) — the T3 dining table's planks ran across it, coarse and striped, against the
+    photo's smooth walnut (2026-12-15). Each piece's own coordinates go with its vertices (dc_obj, dc_gen) and the
+    materials read them back."""
+    for o in obs:
+        me = o.data
+        if "dc_obj" in me.attributes:
+            continue
+        n = len(me.vertices)
+        co = [0.0] * (3 * n)
+        me.vertices.foreach_get("co", co)
+        me.attributes.new("dc_obj", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", co)
+        L, S = me.texspace_location, [v or 1.0 for v in me.texspace_size]
+        me.attributes.new("dc_gen", "FLOAT_VECTOR", "POINT").data.foreach_set(
+            "vector", [(c - L[i % 3]) / S[i % 3] * 0.5 + 0.5 for i, c in enumerate(co)])
+
+    def atributo(nt, nome, sitio):
+        a = nt.nodes.new("ShaderNodeAttribute")
+        a.attribute_type, a.attribute_name, a.location = "GEOMETRY", nome, sitio
+        return a.outputs["Vector"]
+
+    copias = {}
+
+    def trocar(nt):
+        mudou = False
+        for n in list(nt.nodes):
+            if n.type == "TEX_COORD" and n.object is None:
+                for saida, nome in (("Object", "dc_obj"), ("Generated", "dc_gen")):
+                    ls = list(n.outputs[saida].links)
+                    if ls:
+                        v = atributo(nt, nome, n.location)
+                        for l in ls:
+                            nt.links.new(v, l.to_socket)
+                        mudou = True
+            elif n.type in IMPLICITO and "Vector" in n.inputs and not n.inputs["Vector"].is_linked:
+                nt.links.new(atributo(nt, "dc_gen", n.location), n.inputs["Vector"])
+                mudou = True
+            elif n.type == "GROUP" and n.node_tree:    # a copy: the group may serve materials left as they are
+                if n.node_tree.name not in copias:
+                    c = n.node_tree.copy()
+                    if trocar(c):
+                        copias[n.node_tree.name] = c
+                    else:
+                        copias[n.node_tree.name] = None
+                        bpy.data.node_groups.remove(c)
+                if copias[n.node_tree.name] is not None:
+                    n.node_tree = copias[n.node_tree.name]
+                    mudou = True
+        return mudou
+    feitos = [m.name for m in mats if m.use_nodes and trocar(m.node_tree)]
+    log(f"coordenadas próprias de cada peça (antes de juntar): {len(feitos)} materiais")
+
+
+def sem_coords(obs):
+    for o in obs:
+        for nome in ("dc_obj", "dc_gen"):
+            a = o.data.attributes.get(nome)
+            if a is not None:
+                o.data.attributes.remove(a)
+
+
 alvo = [o for o in objs if usados(o) & set(cozer)]
 if alvo:
     import re
@@ -410,6 +477,7 @@ if alvo:
             render.active_render = True
         else:
             nova.active_render = True
+    coords_proprias(alvo, cozer)
     # one bake pass per object costs a full scene sync each: join them first (the ceilings apart, the page hides them)
     nomes = {o.name for o in alvo}
     resto_b = [o for o in objs if o.name not in nomes]
@@ -459,6 +527,7 @@ if alvo:
     CENA.render.bake.margin = 6
     ativo(alvo)
     bpy.ops.object.bake(type="DIFFUSE", pass_filter={"COLOR"}, margin=6, use_clear=True, target="IMAGE_TEXTURES")
+    sem_coords(alvo)
     for k, atlas in ATLAS.items():
         caminho = os.path.splitext(SAIDA)[0] + ("_atlas.jpg" if k == "det" else "_atlas_liso.jpg")
         atlas.filepath_raw = caminho
