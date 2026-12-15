@@ -256,9 +256,10 @@ Each point is a Ribamar fact against a rule; the rule stands until he answers. A
   «que diferença faz 0,30 ou menos ou mais compriemnto ?»): 0,30 fits two bolts (2 × M12 ≈ 0,23, 2 × M16 ≈ 0,30 by EC5),
   shorter = one bolt and the pieces can turn, longer = no gain and nearer 13,5 m — keep 0,30; **bolts still to confirm with
   the engineer** (open).
-- **Lamelada stock bars: why D2503 cut the 8,5 m pieces from 13,5 m bars** (waste 5 m) though a 12 m bar would do (waste 3,5 m)
-  — supplier availability or price? Ask the user (2026-12-15); until then the generator buys the shortest stock that holds
-  the pieces (12 / 13,5 m, §6).
+- **Lamelada stock bars** — answered 2026-12-15: the supplier has bars of 8 m and 13,5 m (user «penso que exitsem por causa do
+  fornecedor dois tamanhos 8 metros e 13,5 metros»), so D2503's 8,5 m came from 13,5 (8 m is too short). Still open: does a
+  12 m bar exist (D2503 sheet 1 B 11 m from "12 m", 1 m waste)? and the user's "penso que" to confirm with the supplier. The
+  generator buys the shortest of [8,0; 13,5] that holds each bar's pieces (§6).
 - The header's section (≥ the beams' depth), end posts and size per span (§6, §13, X4); the encosto header 220×100 (X7).
 - The réguas de suspensão for drops up to ≈ 0,34 (§6).
 - Name the opening that raises the modules in the converter's note, drop "a confirmar", offer an alternative; the plan path

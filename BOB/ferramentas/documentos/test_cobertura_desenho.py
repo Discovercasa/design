@@ -116,16 +116,25 @@ class TestFolhasCobertura(unittest.TestCase):
         self.G = G
 
     def test_barra_mais_curta_que_serve(self):
-        # one piece per bar when two do not fit: each bar is the shortest stock that holds it
-        b = self.G.barras_corte([10.78, 8.28], [12.0, 13.5])
-        self.assertEqual([(st, pcs) for st, pcs, _s in b], [(12.0, [10.78]), (12.0, [8.28])])
-        self.assertAlmostEqual(sum(s for *_r, s in b), 1.22 + 3.72, places=6)
+        # the supplier's bars 8 and 13,5 m (user 2026-12-15): an 8,5 m lamelada does not fit 8 m, so it comes out of
+        # a 13,5 m bar with 5 m waste, as D2503 sheet 1; a 7,9 m one out of an 8 m bar
+        b = self.G.barras_corte([8.5, 7.9], [8.0, 13.5])
+        self.assertEqual([(st, pcs) for st, pcs, _s in b], [(13.5, [8.5]), (8.0, [7.9])])
+        self.assertAlmostEqual(sum(s for *_r, s in b), 5.0 + 0.1, places=6)
 
     def test_lamelada_partida_partilha_barra(self):
-        # a lamelada split on a wall (5,90 + 5,91): both halves come out of one 12 m bar
-        b = self.G.barras_corte([5.90, 5.91, 8.27], [12.0, 13.5])
+        # a lamelada split on a wall (5,90 + 5,91): both halves come out of one 13,5 m bar (1,69 waste, not two 8 m)
+        b = self.G.barras_corte([5.90, 5.91, 8.27], [8.0, 13.5])
         self.assertEqual(len(b), 2)
-        self.assertIn((12.0, [5.91, 5.90]), [(st, pcs) for st, pcs, _s in b])
+        self.assertIn((13.5, [5.91, 5.90]), [(st, pcs) for st, pcs, _s in b])
+
+    def test_barras_de_8_sem_desperdicio(self):
+        # 6,5 + 1,5 fill an 8 m bar exactly: two 8 m bars, no waste (packing the 13,5 m bars first gave
+        # 6,5 + 6,5 in a 13,5 and 1,5 + 1,5 in an 8: 5,5 m waste)
+        b = self.G.barras_corte([6.5, 6.5, 1.5, 1.5], [8.0, 13.5])
+        self.assertEqual(sorted(st for st, *_r in b), [8.0, 8.0])
+        self.assertAlmostEqual(sum(s for *_r, s in b), 0.0, places=6)
+        self.assertEqual(sorted(c for _st, pcs, _s in b for c in pcs), [1.5, 1.5, 6.5, 6.5])  # every piece once
 
     def test_faixas_de_painel(self):
         # 0,503 + 0,497 fit one 1,00 m panel; 0,28 needs another: 2 panels to cut (3 at most, one per strip)

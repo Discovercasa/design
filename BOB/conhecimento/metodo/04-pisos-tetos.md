@@ -93,12 +93,18 @@
   confirm with the engineer): 0,30 fits two bolts (EC5: end distance ≥ max(7d; 80 mm), spacing 5d → 2 × M12 ≈ 0,23 m,
   2 × M16 ≈ 0,30 m); shorter leaves room for one bolt and the pieces can turn; longer gives no structural gain (the wall
   carries the load), costs timber and brings the piece nearer the 13,5 m limit — keep 0,30.
-- **Lameladas are bought in bars of 12 m and 13,5 m and cut to fit** — D2503 sheet 1: "Lamelada (16x8) 13,5 m" → 8,5 m +
-  "Desperdício = 5 m"; "Lamelada (16x8) 12 m" → 11 m + "Desperdício = 1 m" ("16x8" = the stale label, the section is
-  20×10) — company document — JSON `estrutura.lameladas.comprimentos_stock` [12.0, 13.5]. **Generator rule** (ours,
-  2026-12-15): the pieces packed longest first, each bar bought in the shortest stock that holds them (the two halves of a
-  lamelada split on a wall share a bar when they fit); the Cobertura sheet 1 prints the cutting plan and the waste — assumed
-  (ours) — `documentos/gerar.py` `doc_cobertura`. ⚠ D2503 cut the 8,5 from a 13,5 bar though a 12 m bar would do: open (§15).
+- **Lameladas are bought in bars and cut to fit; the supplier has two bar lengths, 8 m and 13,5 m** (user 2026-12-15:
+  «lameladas penso que exitsem por causa do fornecedor dois tamanhos 8 metros e 13,5 metros» — "penso que": to confirm with
+  the supplier) — JSON `estrutura.lameladas.comprimentos_stock` [8.0, 13.5] (v8.24 had [12.0, 13.5]). D2503 sheet 1:
+  "Lamelada (16x8) 13,5 m" → 8,5 m + "Desperdício = 5 m" (8 m is too short for 8,5: explained); "Lamelada (16x8) 12 m" → 11 m +
+  "Desperdício = 1 m" ("16x8" = the stale label, the section is 20×10) — company document. ⚠ CONFLICT: a 12 m bar is not one
+  of the two sizes (asked to the user, §15). **Generator rule** (ours, 2026-12-15): the lameladas are cut by the plan with
+  the least waste (then the fewest bars) of four — first fit decreasing into the longest bar, plus bar-by-bar best fill
+  (subset sum) for the least waste / the fullest bar / the longest stock — each bar bought in the shortest stock that
+  holds its pieces (the two halves of a lamelada split on a wall share a bar when they fit). Why: with an 8 m bar, packing
+  the 13,5 m bars first wasted 8 m bars (6,5 + 6,5 + 1,5 + 1,5: 5,5 m waste vs 0 with two 8 m bars). Never worse than the
+  old plan (2000 random sets: better in 163); exact optimum in 295 of 300 small sets. The Cobertura sheet 1 prints the
+  cutting plan and the waste — assumed (ours) — `documentos/gerar.py` `doc_cobertura`.
 - **One beam system for the whole house once any span passes 8 m** — [cfgr] `para_construtor.py` (`LIMITE_VIGAS` 8,0;
   the U 11,60 × 18,50: lameladas 6,35 over the middle too) — assumed (ours; [TV] every span > 8 m, so D2503 does not show a
   mix) — to ask (cost). Exposed roofs choose per rectangle instead — X2.

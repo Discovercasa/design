@@ -451,3 +451,13 @@ filed. Oldest first. Kept by the agent `guardiao-detalhes`. Grep all logs for th
   (the colour bake read every Object-mapped procedural material in the joined object's space). Test checked: the table's
   planks now run along it, the baked colours are clean; T3/T2/T1 final exports running since 18:48 (log_web10).
 - Filed in: `conhecimento/design/13-pagina-3d-realista.md` §11; `insights.md` 2026-12-15 (bake that joins objects).
+
+### 2026-12-15 — Lamelada bars: two sizes, 8 and 13,5 m [Torres Vedras · Gerador de documentos]
+> lameladas penso que exitsem por causa do fornecedor dois tamanhos 8 metros e 13,5 metros
+
+- Context: the user's answer to our question on the lamelada bars (D2503 sheet 1 cut the 8,5 m lamelada A from a 13,5 m bar, 5 m waste, though a 12 m bar would do; the generator used bars of 12 and 13,5 m and took the shortest that fits). "penso que" = the user thinks so: to confirm with the supplier.
+- Filed in: JSON `estrutura.lameladas.comprimentos_stock` (by us); `sistema-construtivo.md` → ceiling beams past 8 m table row and the D2503 cutting-plan note; `insights.md` → Told to the user (2026-12-15, lamelada bars); rulebook by `mestre-construtor`.
+- What we did (ours, 2026-12-15):
+  - Generator bars now 8 and 13,5 m (`estrutura.lameladas.comprimentos_stock` [8.0, 13.5]). This explains D2503's A: 8,5 m does not fit an 8 m bar.
+  - CONFLICT, asked to the user: D2503 sheet 1 also shows lameladas B 11 m from a "Lamelada (16x8) 12 m" bar, "Desperdício = 1 m" (company drawing), a 12 m bar the two sizes do not have. With 8 / 13,5 the 11 m piece comes from 13,5 (2,5 m waste).
+  - The cutting plan: with an 8 m bar, packing the 13,5 m bars first wasted 8 m bars (6,5 + 1,5 fill one 8 m bar exactly; the old plan put 6,5 + 6,5 in a 13,5 and 1,5 + 1,5 in an 8: 5,5 m waste). Now the plan with the least waste of four (the old first-fit plus three bar-by-bar best-fill plans), never worse than before: on 2000 random sets better in 163 (about 4,7 m less waste when better), on small sets the exact optimum in 295 of 300.

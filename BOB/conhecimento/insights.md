@@ -345,6 +345,20 @@ he answers (`metodo-construtivo.md`). Condensed 2026-10-28 (history in git).
   caught what the satellite comparison hid (buildings in the middle of roads, a road through a building, badly connected
   roads, road textures in the middle of nowhere: 2 buildings removed, 4 corrected). Do this check before showing a site
   sketch. Status: **aplicado** (stage 1 sketch rebuilt; the user answered «podes prosseguir», see registo).
+- **2026-12-15** — Lamelada bars 8 / 13,5 m: the cutting plan now looks for the least waste. The user thinks the supplier
+  has two bar sizes, 8 and 13,5 m ("penso que", to confirm). With an 8 m bar, packing the 13,5 m bars first wasted 8 m
+  bars (6,5 + 1,5 fill one 8 m bar exactly; the old plan put 6,5 + 6,5 in a 13,5 and 1,5 + 1,5 in an 8: 5,5 m waste). The
+  generator now keeps the plan with the least waste of four (the old first-fit plus three bar-by-bar best-fill plans):
+  never worse than before, better in 163 of 2000 random sets (about 4,7 m less when better), exact optimum in 295 of 300
+  small sets. Open point: does a 12 m bar exist? D2503 cuts the B of 11 m from a "12 m" bar (waste 1 m); with only 8 / 13,5
+  the 11 m wastes 2,5 m. If it exists, add it to `comprimentos_stock` (the 11 m B then wastes 1 m instead of 2,5).
+  On the houses generated from their drawings both plans are already the best possible (checked by hand on VR), so
+  only the bar sizes change the result: TV 18 bars, 216 m bought with 12 / 13,5 → 243 m with 8 / 13,5 (waste 49,5 →
+  76,5 m); VR 139,5 → 143 m (19,2 → 22,7 m). Suggestion told to the user: TV's 11 main-block lameladas of 8,28 m
+  (D2503 8,50) miss the 8 m bar by 0,28 m and waste 5,2 m each (≈ 57 m, ≈ 1,1 m³ of 200×100 glulam per house):
+  ask the supplier whether lameladas can be ordered cut to length (glulam is usually made to length; stock bars are
+  a reseller's), or use the offcuts for other 200×100 pieces of the house.
+  Status: told the user (the 12 m question asked 2026-12-15); open until the supplier is confirmed.
 
 ## Recorded, not yet told (raise when it fits)
 - **2026-12-10** — Review / correction step in the Gerador before generating documents. Why: the user says reading the plans
