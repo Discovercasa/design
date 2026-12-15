@@ -33,6 +33,10 @@
 - The foundation base step by step ("explicarei mais tarde"; an indicative slab for now) (§1); the TV real materials list;
   the price list ("futuramente"; "Isso é um passo futuro", 2026-10-20 night).
 ### Asked, answer pending
+- **Roof over a courtyard cut into one side** (Vila Real ARQ.8, the I.S. courtyard 2,58 × 1,50 m, asked 2026-12-15): the
+  hidden one-slope roof cannot yet span a strip with two bodies, so the generator fills the courtyard in as house (its
+  window lost, an outside wall across its mouth). Our proposal: the part cut off by the courtyard gets its own slope
+  falling to a gutter in the courtyard's parapet. Awaiting the user (§7).
 - **"Usamos os de 80mm" (2026-10-30 later still) — is it the hidden 5-ondas panel only (80 mm confirmed there), or also the
   exposed roof's Munditelha?** Our reading: the hidden one — the Munditelha sheet gives 40–60 mm; JSON `cobertura.painel.nucleo`
   stays 0,04 (assumed) until the user answers (§7; B1, PO Q15; X11).
@@ -44,10 +48,11 @@
   (§6, §13; the rule stays ours / the engineer's).
 - **"metros quadrados totais … de cada viga"** (2026-11-19): read as running metres, asked back — the Listagem gives pieces,
   m and m³ per section meanwhile (§0a).
-- **Bottom plate across a door opening (2026-12-14)**: the Gerador runs the bottom plate over the whole module length, also
-  across doors (Casa CL had none, §3). Is it cut on site after the module is placed? (§2, §3). Asked of the user.
 - **11×7,5 pieces in 7,5-thick interior walls (2026-12-14)**: the rule is "7,5 face visible in elevation" everywhere, but a
-  wall 7,5 thick shows the 11 face of its 7,5×11 pieces; turning them would protrude 3,5 cm. Confirm (§2). Asked of the user.
+  wall 7,5 thick shows the 11 face of its 7,5×11 pieces; turning them would protrude 3,5 cm. Confirm (§2). Asked of the
+  user; a demonstration was given 2026-12-15, answer still pending.
+- (Answered 2026-12-15: **bottom plate across a door opening** — it runs across, not cut: "essa viga em baixo é uma viga onde
+  os módulos assentam e passa por baixo das portas também" (§2, §3).)
 ### To ask now (one point per question, with the images / sketch named; §0)
 **Roof questionnaire, asked 2026-10-29 night** — his words "faz todas as questões que precisares para começarmos a fazer as
 coberturas sem falhas algumas!!"; he answers by the code; in brackets what the engine does now; replaces the earlier scattered

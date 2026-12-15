@@ -51,6 +51,22 @@ class TestRevisao(unittest.TestCase):
         self.assertEqual(v[1]["altura"], DD.PORTA_ALTURA)
         self.assertEqual(v[2]["altura"], 2.1)
 
+    def test_paredes_interiores_na_mesma_linha(self):
+        # two room walls end to end read 3 cm apart (Vila Real 2026-12-14) and a wall meeting them at the joint:
+        # one straight wall, no module over another
+        import json
+        from ferramentas.configurador.para_construtor import converter
+        def i(n, eixo, c, s0, s1, ab=()):
+            return {"id": n, "eixo": eixo, "s0": s0, "s1": s1, "c": c, "espessura": 0.13, "exterior": False,
+                    "lado_exterior": 0, "aberturas": list(ab)}
+        planta = _caixa(interiores=[i("N01", "x", 3.0, 0.2, 4.0), i("N02", "x", 3.03, 4.0, 7.8),
+                                    i("N03", "y", 4.0, 0.2, 3.0)])
+        casa, _ = DD.planta_para_casa(planta)
+        S = json.loads((Path(DD.__file__).resolve().parents[1] / "modelo" / "sistema_construtivo.json").read_text(encoding="utf-8"))
+        pl, _cfg, _n = converter(casa, S)
+        linhas = [w for w in pl["paredes"] if not w["exterior"]]
+        self.assertEqual(len(linhas), 2, [(w["eixo"], w["c"], w["s0"], w["s1"]) for w in linhas])
+
     def test_porta_interior_padrao(self):
         # interior doors are the standard 0,80 x 2,00 (method §3): only their centre goes to the builder
         int_ = {"id": "N01", "eixo": "y", "s0": 0.2, "s1": 5.8, "c": 4.0, "espessura": 0.1, "exterior": False,

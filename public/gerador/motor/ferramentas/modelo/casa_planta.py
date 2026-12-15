@@ -300,9 +300,60 @@ def construir(cfg, S, E, planta):
                     if abs(qx - px) < 0.03 and abs(qy - py) < 0.03:
                         cantos_int[(id(w), fim)] = q["c"] + (-corpo if w["eixo"] == "x" else corpo) * q["t"] / 2
 
+    def frame_ext(q):
+        """Plan rectangle of an exterior wall's frame (modules), with its final ends."""
+        return (q["a"], q["b"], q["f0"], q["f1"]) if q["eixo"] == "x" else (q["f0"], q["f1"], q["a"], q["b"])
+
+    def alinhar_continuacoes():
+        """An interior wall that goes on along an exterior wall's line from its end (Vila Real 2026-12-14: a room
+        wall carrying on from a corner of the outside wall) stands on the exterior module's end: its frame flush with
+        the exterior frame's inner face, inside the exterior wall's band. Read on its own centre line it stood half
+        off the corner module (user: "conflito")."""
+        for w in ws:
+            if w["exterior"] or w.get("mods"):
+                continue
+            for q in ws:
+                if not q["exterior"] or q.get("mods") or q["eixo"] != w["eixo"] or abs(q["fc"] - w["fc"]) > 0.20:
+                    continue
+                perto = min(abs(w["s0"] - q["b"]), abs(w["s1"] - q["a"]))
+                if perto > 0.35 or min(w["s1"], q["b"]) - max(w["s0"], q["a"]) > 0.40:
+                    continue  # not end to end (alongside it)
+                sg = q["lado_exterior"]
+                fi = q["f0"] if sg > 0 else q["f1"]            # the exterior frame's inner face
+                w["f0"], w["f1"] = sorted((fi, fi + sg * w["t"]))
+                w["fc"] = (w["f0"] + w["f1"]) / 2
+                w["c"] = round(w["fc"], 4)
+                break
+
+    def encostar_ao_exterior():
+        """Each interior wall end against the exterior modules it reaches (or runs into, up to 0,35 m on): no
+        interior module over an exterior one (Vila Real 2026-12-14: a room wall run into the corner module)."""
+        for w in ws:
+            if w["exterior"] or w.get("mods"):
+                continue
+            na, nb = [], []
+            for q in ws:
+                if not q["exterior"]:
+                    continue
+                r = frame_ext(q)
+                c0, c1, a0, a1 = (r[2], r[3], r[0], r[1]) if w["eixo"] == "x" else (r[0], r[1], r[2], r[3])
+                if min(c1, w["f1"]) - max(c0, w["f0"]) < 0.005:
+                    continue  # not across this wall's band
+                if a0 - 0.35 < w["b"] and a0 > w["a"] + 0.10 and a1 > w["b"]:
+                    nb.append(a0)
+                if a1 + 0.35 > w["a"] and a1 < w["b"] - 0.10 and a0 < w["a"]:
+                    na.append(a1)
+            if na:
+                w["a"] = max(na)   # the nearest exterior module behind the end
+            if nb:
+                w["b"] = min(nb)
+
     ordem = [w for w in ws if w["exterior"] and w["eixo"] == "x"] + \
         [w for w in ws if w["exterior"] and w["eixo"] == "y"] + [w for w in ws if not w["exterior"]]
-    for w in ordem:
+    n_ext = sum(1 for w in ws if w["exterior"])
+    for k_o, w in enumerate(ordem):
+        if k_o == n_ext:
+            alinhar_continuacoes()  # the exterior ends are known: before the interior walls take theirs
         if w.get("mods"):
             continue  # ends as in the module drawings
         for fim in ("a", "b"):
@@ -330,6 +381,8 @@ def construir(cfg, S, E, planta):
                     novo = cand if novo is None else (max(novo, cand) if corpo > 0 else min(novo, cand))
             if novo is not None:
                 w[fim] = novo
+
+    encostar_ao_exterior()
 
     # ------------------------------------------------------------------ lameladas: positions
     # D2503: wall to wall (outer faces of the walls they cross), the length between the end walls' axes in

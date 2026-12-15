@@ -81,15 +81,16 @@ def blocos(parede, P, avisos):
         # end there with a stud, nor the jamb turn wider (user 2026-12-14: every 11x7,5 the same way round)
         for lado in ("a", "b"):
             folga = (s0 - J) - (a + w_a) if lado == "a" else (b - w_b) - (s1 + J)
-            if P["tol"] < folga < P["montante"] - 1e-4:
+            if 1e-4 < folga < P["montante"] - 1e-4:
                 d = -folga if lado == "a" else folga
                 avisos.append(f"{parede['id']}: vão {s0:.3f}-{s1:.3f} encostado ao topo da parede ({abs(d) * 100:.1f} cm)")
                 s0, s1 = s0 + d, s1 + d
-        if s0 - J < a + w_a - P["tol"]:
+        # (a module never runs past its wall's end, by any tolerance: it would stand over the wall it meets)
+        if s0 - J < a + w_a - 1e-4:
             d = a + w_a - (s0 - J)
             avisos.append(f"{parede['id']}: vão {s0:.3f}-{s1:.3f} afastado {d * 100:.1f} cm do topo da parede")
             s0, s1 = s0 + d, s1 + d
-        if s1 + J > b - w_b + P["tol"]:
+        if s1 + J > b - w_b + 1e-4:
             d = s1 + J - (b - w_b)
             avisos.append(f"{parede['id']}: vão {s0:.3f}-{s1:.3f} afastado {d * 100:.1f} cm do topo da parede")
             s0, s1 = s0 - d, s1 - d

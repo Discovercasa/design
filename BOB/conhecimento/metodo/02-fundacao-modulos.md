@@ -72,13 +72,26 @@ studs below (each marked there).
   (**2,853 exterior / 2,543 interior**) **includes both plates**; **studs = height − 0,035 − 0,035 (= height − 0,070)** —
   user 2026-12-14 "A altura do módulo … INCLUI as vigas inferior e superior" — confirmed — JSON `estrutura.placa` 0,035;
   cut list and listagem follow. (Replaces: bottom plate stopping at doors; exterior hidden-roof modules without a top plate.)
+  **The bottom plate also runs under the doors** (confirmed 2026-12-15, user "essa viga em baixo é uma viga onde os módulos
+  assentam e passa por baixo das portas também"; §3) — it is the beam the modules sit on.
 - **Informative base piece**: under the bottom plate a black piece hatched diagonally, for heights and dimensions only —
   **not in the cut list**; a separate table with the total linear metres only (same section as the bottom plate: 11×3,5
   exterior, 7,5×3,5 interior) — user 2026-12-14 "Esta peça NÃO entra na lista de corte" — confirmed — Gerador (`gerar.py`).
 - **Pre-sheet checks** — these lists must be EMPTY before sheets are generated: (a) non-yellow modules > 2,55; (b) OSB
   vertical joints (any course, exterior or interior) with no stud under them; (c) clear gaps outside 0,40–0,50 (forced cases
   named); (d) 11×7,5 pieces not showing the 7,5 face in elevation — user 2026-12-14 "VERIFICAÇÃO ANTES DE GERAR AS FOLHAS" —
-  confirmed — Gerador.
+  confirmed — Gerador. **(e) «módulos sobrepostos em planta»** (two modules overlapping in plan) — added 2026-12-15 —
+  generator rule — ours, shown to the user — Gerador.
+- **Wall junctions in the module plan** (generator, 2026-12-15, from the user's circled conflicts on Vila Real ARQ.8, L78) —
+  generator rule — ours, shown to the user — Gerador:
+  - An interior wall that **continues an exterior wall's line from its corner** stands on the exterior corner module's end:
+    its frame flush with the exterior frame's inner face (inside the exterior wall's band), not on its own drawn centre line.
+  - An interior wall end **never runs into an exterior module**: it stops against the exterior module it reaches (or is
+    extended up to 0,35 m to meet it).
+  - Two interior walls end to end on (nearly) one line (≤ 6 cm apart) are **one straight wall**; a wall meeting them at the
+    joint stops against it.
+  - A module never runs past its wall's end; an opening too close to the end moves instead (flush jamb as end piece, or away
+    from the end).
 - **11×7,5 orientation**: corners, jambs, lintels and sills all with the **7,5 face visible in elevation**, same in every
   module (P07.4's left jamb was turned, 11 face visible — fixed) — user 2026-12-14 "em alçado vê-se a face de 7,5" —
   confirmed. **OPEN**: interior walls are 7,5 thick, so their 7,5×11 pieces would show the 11 face (the rule under "Sections

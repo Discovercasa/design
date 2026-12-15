@@ -276,3 +276,11 @@ circled (`discovercasa.md`).
   site-built exception), plates over the whole length and inside the module height, studs on every OSB joint, 0,40–0,50
   clear gaps, 7,5 face in elevation (§2, §8). Fix: Gerador and `estrutura_dc.emoldurar`; the four pre-sheet check lists
   (a–d) must be empty before any sheet is generated.
+- **L78** (Gerador de documentos, 2026-12-15; Vila Real ARQ.8 module plan, three junction conflicts circled by the user) (1) a
+  room wall ran into the corner module of the exterior wall; (2) a room wall stood half off the corner module; (3) two room
+  walls 3 cm apart overlapped at a T. Cause: interior walls were placed on their own drawn centre lines and their ends were
+  not tied to the exterior modules or to each other. Rules (§2, "Wall junctions"): an interior wall continuing an exterior
+  wall's line stands on the corner module's end, flush with the exterior frame's inner face; an interior wall end stops
+  against the exterior module it reaches (or is extended up to 0,35 m); two interior walls ≤ 6 cm apart on one line are one
+  wall and a third meeting them stops against it; a module never runs past its wall's end. Fix: Gerador; pre-sheet check
+  (e) «módulos sobrepostos em planta» must be empty (with a–d).

@@ -344,3 +344,15 @@ filed. Oldest first. Kept by the agent `guardiao-detalhes`. Grep all logs for th
   white balance and exposures, window panes and frames fixed, two colour atlases, light map at 1024 samples, thin strips
   to corner light (details in `conhecimento/design/13-pagina-3d-realista.md` §11, 2026-12-15).
 - Filed in: `conhecimento/insights.md` 2026-12-15.
+
+### 2026-12-15 — Bottom beam under doors confirmed; asks for a demonstration of the 11 face; plan still wrong, circled areas [Vila Real ARQ.8 · Gerador de documentos]
+> 1-essa viga em baixo é uma viga onde os módulos assentam e passa por baixo das portas também
+> 2- explica-me melhor por favor como assim as peças de 7,5x11 mostram essa face ? demonstra-me
+>
+> No documento que geraste a planta ainda não me parece estar bem vou assinalar as áreas onde acho que existe conflito. O nosso gerador tem de funcionar sem erros, isto é crucial para a obra ficar bem feita, é a base de tudo
+
+[imagem anexa: planta dos módulos de Vila Real ARQ.8 com 3 zonas circuladas]
+- Context: answers the two questions of 2026-12-14: (1) the bottom plate now runs across door openings — cut on site after placing, or doors without bottom plate as before (Casa CL)? (2) interior walls are 7,5 thick so their 7,5x11 pieces show the 11 face in elevation; keep, or turn them (protrude 3,5 cm)? Plus the 3 circled areas on the module plan.
+- Filed in: `sistema-construtivo.md` → «Gerador rules from 2026-12-14» (answer 1 confirmed, open question closed; question 2 kept open with the demonstration given; the three circled conflicts and fixes a–d, new check e); `discovercasa.md` → Gerador failure «Vila Real» (third round, plus the open I.S. courtyard problem); `insights.md` → 2026-12-15 entry.
+- Fixes made 2026-12-15 for the three circled areas: (a) P16/P02: a room wall continuing an outside wall's line ran 26 cm into the corner module → interior wall ends now stop against the exterior modules they reach; (b) P13 at the P02/P03 corner: stood half off the corner module → aligned with the exterior frame's inner face, standing on the corner module's end; (c) P17/P18: two room walls on one line read 3 cm apart, each running through the wall that met them (P10) → collinear room walls end to end are one straight wall; (d) a module never runs past its wall's end (a door 0,7 cm from the end moved instead); (e) new pre-sheet check list "e) módulos sobrepostos em planta" (must be empty): Vila Real ARQ.8, Torres Vedras, Sobral = 0.
+- Still open, found by us (not marked by the user): the I.S. courtyard (2,58 × 1,50 m) is still filled in as house because the hidden one-slope roof cannot yet span a strip with two bodies; its window is lost and an exterior wall closes the courtyard's mouth. The user is being asked how the roof is done over that strip.

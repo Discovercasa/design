@@ -75,6 +75,15 @@ Why Claude learns the method; "vamos passo a passo" — an overall idea, then an
    ends snapped to the perpendicular wall's centre line (this removed the interior modules longer than their walls). Result:
    22 walls on sheet 4 at 1:100, all openings typed (the earlier limit "interior doors as sliding rectangles" is thereby
    addressed for this house).
+   **Third round, "Vila Real" ARQ.8 (user 2026-12-15, see registo-conversas-2026-4.md):** the user circled 3 areas of the
+   module plan as conflicts; fixed 2026-12-15 (details in `sistema-construtivo.md` → «Plan-reading / module-overlap fixes
+   2026-12-15»): room walls stop against the exterior modules they reach; a room wall continuing an outside wall's line is
+   aligned with the exterior frame's inner face; collinear room walls are one wall; a module never runs past its wall's end;
+   new pre-sheet check e) módulos sobrepostos (0 on Vila Real ARQ.8, Torres Vedras, Sobral). His requirement: "O nosso gerador
+   tem de funcionar sem erros, isto é crucial para a obra ficar bem feita, é a base de tudo." **Still OPEN, found by us (not
+   marked by the user):** the I.S. courtyard (2,58 × 1,50 m) is still filled in as house because the hidden one-slope roof
+   cannot yet span a strip with two bodies; its window is lost and an exterior wall closes the courtyard's mouth. The user is
+   being asked how the roof is done over that strip.
    **Client page (2026-11-11, Ribamar, the first real house):** the page built straight from the automatic reading was
    rejected ("péssimo", walls looked like pillars, the garage ramp buried by the terrain) — the user wants a page "digno de
    apresentar a um cliente" with a maquette view AND an ultra-realistic view. Now: a clean house description (`casa.json`:

@@ -153,7 +153,16 @@ def verificacao_modulos(casa):
             face = (u1 - u0) if vert else (v1 - v0)
             if abs(face - 0.075) > 0.002:
                 (d if m.exterior else interior).append(f"{m.rotulo}: {mb['tipo']} com {fmt(face * 100, 1)} cm em alçado")
-    return {"a": a, "b": b, "c": c, "d": d, "interior": interior}
+    # e) modules over each other in plan (user 2026-12-14: an interior wall run into the corner module, two interior
+    # lines 3 cm apart each running through the wall that met them — "O nosso gerador tem de funcionar sem erros")
+    e = []
+    pg = [(m.rotulo, m.pegada()) for m in casa.modulos]
+    for i, (n1, p1) in enumerate(pg):
+        for n2, p2 in pg[i + 1:]:
+            ox, oy = min(p1[1], p2[1]) - max(p1[0], p2[0]), min(p1[3], p2[3]) - max(p1[2], p2[2])
+            if ox > 0.002 and oy > 0.002:
+                e.append(f"{n1} e {n2}: {fmt(ox * 100, 1)} x {fmt(oy * 100, 1)} cm")
+    return {"a": a, "b": b, "c": c, "d": d, "e": e, "interior": interior}
 
 
 def base_modulos(casa):
@@ -325,11 +334,12 @@ def desenhar_parede(pg, mods, s_min, s_max, x_esq, y_base, k, mirror, exterior, 
 
 def doc_modulos(casa, info, caminho):
     D = Documento(info, f"{info['obra']} - Módulos")
-    # the four lists that must be empty before the sheets are drawn (user 2026-12-14)
+    # the lists that must be empty before the sheets are drawn (user 2026-12-14; e: overlaps, same day)
     V = verificacao_modulos(casa)
     print("Verificação dos módulos (listas que têm de estar vazias):")
     for chave, nome in (("a", "a) módulos (não amarelos) com mais de 2,55 m"), ("b", "b) juntas de OSB sem montante"),
-                        ("c", "c) vãos livres fora de 0,40-0,50"), ("d", "d) peças 11x7,5 sem a face de 7,5 em alçado")):
+                        ("c", "c) vãos livres fora de 0,40-0,50"), ("d", "d) peças 11x7,5 sem a face de 7,5 em alçado"),
+                        ("e", "e) módulos sobrepostos em planta")):
         print(f"  {nome}: {len(V[chave])}" + "".join(f"\n    {x}" for x in V[chave][:40]))
     if V["interior"]:
         print(f"  (interiores: {len(V['interior'])} peças 7,5x11 com a face de 11 em alçado — parede de 7,5, a confirmar)")
@@ -441,7 +451,8 @@ def doc_modulos(casa, info, caminho):
                 linhas_b, 1.8, 3.2)
     linhas_v = []
     for chave, nome in (("a", "a) Módulos (não amarelos) > 2,55 m"), ("b", "b) Juntas de OSB sem montante"),
-                        ("c", "c) Vãos livres fora de 0,40-0,50"), ("d", "d) 11x7,5 sem a face de 7,5 em alçado")):
+                        ("c", "c) Vãos livres fora de 0,40-0,50"), ("d", "d) 11x7,5 sem a face de 7,5 em alçado"),
+                        ("e", "e) Módulos sobrepostos em planta")):
         linhas_v.append([nome, "vazia" if not V[chave] else str(len(V[chave]))])
         linhas_v += [["   " + x, ""] for x in V[chave][:30]]
     if V["interior"]:

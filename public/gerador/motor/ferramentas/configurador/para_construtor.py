@@ -271,6 +271,31 @@ def converter(casa, S):
             notas.append(f"parede interior {w['id']}: comprimento {w['s1'] - w['s0']:.2f} depois de ligada — retirada")
     paredes[:] = [w for w in paredes if w["exterior"] or w["s1"] - w["s0"] >= 0.1]
 
+    # two interior walls end to end on (nearly) one line are one wall (Vila Real 2026-12-14: two lines read 3 cm
+    # apart, each running through the wall that met them at the joint — modules over each other): the shorter one
+    # on the longer one's line, then joined
+    juntou = True
+    while juntou:
+        juntou = False
+        ints = [w for w in paredes if not w["exterior"]]
+        for w in ints:
+            for q in ints:
+                if q is w or q["eixo"] != w["eixo"] or abs(q["c"] - w["c"]) > 0.06:
+                    continue
+                if abs(w["s1"] - q["s0"]) > 0.06:
+                    continue
+                longa = w if w["s1"] - w["s0"] >= q["s1"] - q["s0"] else q
+                w["c"] = longa["c"]
+                w["s1"] = q["s1"]
+                w["aberturas"] = sorted(w["aberturas"] + q["aberturas"], key=lambda o: o["s0"])
+                if q.get("faces") and not w.get("faces"):
+                    w["faces"] = q["faces"]
+                paredes.remove(q)
+                juntou = True
+                break
+            if juntou:
+                break
+
     if avista:  # exposed sandwich-panel roof (telhado.py builds its surface, telhado_estrutura.py its timber)
         # the slope in % (the company's unit; minimum 15 % — user 2026-10-21: "A inclinação mínima da cobertura à
         # vista é 15 %"); a house given in degrees is read too

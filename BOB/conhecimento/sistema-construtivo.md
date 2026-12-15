@@ -114,9 +114,21 @@ rule by rule, in `metodo-construtivo.md`; the user's words in `registo-conversas
      document): (a) non-yellow modules > 2,55; (b) OSB joints without a stud; (c) clear gaps outside 0,40–0,50, forced cases
      marked; (d) 11×7,5 pieces not showing the 7,5 face. Vila Real ARQ.8: a = 0, b = 0, d = 0, c = 131, all forced by
      mandatory pieces (110 under 0,40, e.g. between an end stud and a jamb; 21 over 0,50 where no stud count fits).
-  OPEN (asked of the user): (i) the bottom plate across a door — Casa CL had none; is it cut on site after the module is
-  placed? (ii) interior walls are 7,5 thick, so their 11×7,5 pieces show the 11 face; turning them to show 7,5 would
-  protrude 3,5 cm — confirm.
+  (i) ANSWERED 2026-12-15 (user): "essa viga em baixo é uma viga onde os módulos assentam e passa por baixo das portas
+  também" → the bottom plate is the beam the modules sit on and it **runs across door openings (not cut)**; this
+  supersedes the Casa CL rule "doors without bottom plate" for the Gerador (see registo-conversas-2026-4.md 2026-12-15).
+  (ii) OPEN: interior walls are 7,5 thick, so their 11×7,5 pieces show the 11 face; turning them to show 7,5 would
+  protrude 3,5 cm — the user (2026-12-15) asked for a demonstration ("explica-me melhor ... demonstra-me"); one was given
+  (plan section: exterior 11 wall → piece shows 7,5 in elevation; interior 7,5 wall → piece 7,5 across, 11 along, shows 11;
+  turned → protrudes 3,5 cm). Still awaiting his decision.
+  **Plan-reading / module-overlap fixes 2026-12-15** (user circled 3 conflicts in the ARQ.8 module plan): (a) a room wall
+  continuing an outside wall's line from its corner ran 26 cm into the corner module (P16/P02) → interior wall ends now stop
+  against the exterior modules they reach; (b) a room wall continuing an outside wall's line stood half off the corner
+  module (P13, P02/P03 corner) → aligned with the exterior frame's inner face, standing on the corner module's end;
+  (c) two room walls on one line read 3 cm apart (P17/P18), each running through the wall that met them (P10) → collinear
+  room walls end to end are now one straight wall; (d) a module never runs past its wall's end (a door 0,7 cm from the
+  end moved instead). New pre-sheet check **e) módulos sobrepostos em planta** (must be empty): Vila Real ARQ.8, Torres
+  Vedras and Sobral all give 0.
 - **Transport is not a design constraint** (confirmed 2026-10-21): "A questão do transporte não precisas de te
   preocupar, podemos sempre arranjar uma empresa especializada para transportar os módulos ou fazer os módulos em obra"
   → no limit on module height or the 2,55 road width in our designs. ⚠ A special load or site-built modules cost more —

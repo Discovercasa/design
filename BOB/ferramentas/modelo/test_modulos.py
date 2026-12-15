@@ -109,6 +109,15 @@ class TestDivisor(unittest.TestCase):
             self.assertLessEqual(m["comprimento"], 2.55 + 1e-6)
             self.assertFalse(m["obra"])
 
+    def test_nunca_passa_do_topo(self):
+        # a door whose jamb ends 0,7 cm past the wall end (Vila Real P21, 2026-12-14): the door moves, the module
+        # stops at the wall it meets
+        P = parametros(E, False)
+        r = dividir({"id": "T", "exterior": False, "a": 0.11, "b": 8.13, "fim_a": "parede", "fim_b": "parede",
+                     "aberturas": [[5.168, 6.038, "porta"], [7.157, 8.027, "porta"]], "juncoes": []}, P)
+        self.assertLessEqual(max(m["s1"] for m in r["modulos"]), 8.13 + 1e-6)
+        self.assertGreaterEqual(min(m["s0"] for m in r["modulos"]), 0.11 - 1e-6)
+
     def test_vao_grande_em_obra(self):
         # a 2,70 window + its jambs (2,85) does not fit a 2,55 module: built on site, only as long as it needs
         P = parametros(E, True)

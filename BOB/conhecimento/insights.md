@@ -7,6 +7,11 @@ Asked for 2026-10-21: "Obrigado pelo insight depois grava junto com uma lista de
 he answers (`metodo-construtivo.md`). Condensed 2026-10-28 (history in git).
 
 ## Told to the user
+- **2026-12-15** — The Gerador's plan reading must not be trusted by "no errors on the drawings tried": module overlaps in
+  plan (walls on one line, walls continuing an outside wall) went unseen until the user circled them → a geometric check
+  "módulos sobrepostos em planta" is now a pre-sheet list (e). Still open: the Vila Real I.S. courtyard (2,58 × 1,50 m) is
+  filled in as house (hidden one-slope roof cannot span a strip with two bodies) → needs the user's roof answer; until then
+  that sheet should be flagged "COM PROBLEMAS" per the release policy. Status: told (in the question to the user).
 - **2026-12-14** — Rules that force the stud layout can contradict each other (131 clear gaps outside 0,40–0,50 on Vila Real
   ARQ.8, all forced by mandatory studs at ends / jambs / OSB joints) → treat 0,40–0,50 as a target and report forced cases
   (done), and decide whether a short gap < 0,40 next to a jamb is acceptable or should be solved by moving the OSB start /
