@@ -107,6 +107,9 @@ wants this work on that PC (2026-11-13), which implies it may hold client files 
   that runs a .cmd chaining the batches (`_trabalho/posto_envio/lote.cmd`); the runner logs only to its log file. First 360°
   finals there (user 2026-12-10: «Sim, começa já mas usa o PC de casa não este»): ~2,5–5 min per 4096×2048 photo at 128
   samples (the office 1050 Ti is about 6× slower).
+- **No window on the desktop (2026-12-15):** the task runs in the desktop of whoever is using the PC; its console window
+  was closed during a T3 export (python and Blender gone together, no crash, no log line). The .cmd now starts the runner
+  with `pythonw.exe` through `start ""` and the runner starts Blender with `CREATE_NO_WINDOW`: nothing to close by mistake.
 - **Following from elsewhere (optional, ask first):** Remote Control in the Claude app (phone, office); later SSH
   (OpenSSH + a VPN such as Tailscale) so an office session can start jobs there.
 - **Memory:** a session there does not see the office conversations; the shared memory is the repo (`BOB/CLAUDE.md`,
