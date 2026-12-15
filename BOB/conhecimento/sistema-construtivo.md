@@ -138,6 +138,21 @@ rule by rule, in `metodo-construtivo.md`; the user's words in `registo-conversas
   Vila Real ARQ.8: two slopes, 8 %, ridge on P07/P08; lameladas (14,10 m along the slope > 8 m), 639 pieces, 17 ring-beam
   clashes (accepted), lists a=b=d=e=0, c=118 (forced), 30 interior 11x7,5 pieces show the 11 face (open). Ridge madre pair
   at 0,115 between axes (not 0,10) when the ridge stands on prumos, each madre with its own 11-deep prumo.
+  **Lamelada maximum length 13,5 m (user 2026-12-15, "As lameladas o comprimento máximo é de 13,5 metros portanto não vamos
+  conseguir manter inteiras")**: glulam beams are made at most 13,5 m long; longer spans are split. JSON
+  `estrutura.lameladas.comprimento_max` 13.5. Vila Real ARQ.8: 13,88 m → split over the interior wall under the ridge
+  (P17 line, y = 5,87) into 5,75 + 8,12 m, butt-jointed over the wall's axis (each piece bears half the wall top) — OURS,
+  to confirm; how the pieces connect (steel plate? side-by-side overlap?) is OPEN (ask). The courtyard strip stays whole
+  (12,38 m).
+  **Fifth round fixes (2026-12-15)**: (1) an exterior wall's stretch running past the outline into the house becomes an
+  interior wall (the 0,6 m beside the Vila Real bedroom had been lost; `de_desenhos.planta_para_casa`, `_fora_do_contorno`);
+  (2) new checks per generation (`gerar.py` `verificacao_modulos`, ATENÇÃO notes on the page): f) drawing walls with no
+  module (> 0,20 m), g) modules on no drawing wall (> 0,30 m); lists a, b, d, e, f, g all shown on the web page; Vila Real
+  e=f=g=0 — on Torres Vedras f) at once found a room wall moved 14 cm off its drawn line (pulled into the façade step's
+  band though drawn beyond its outer face; fixed, `alinhar_continuacoes`); (3) module joint on the OSB board joint: the board grid is counted over the whole wall (user 2026-12-14) and every
+  board joint needs a stud, so a joint between two plain modules is moved onto a board joint when that takes a stud off
+  (P02: 0,67 / 2,21 → 0,60 / 2,275: 9 → 8 vertical pieces; lengthening P02.2 alone to 2,55 / 0,33 saves nothing). Vila Real
+  P02, P09, P11, P23 one stud less each (437 → 433 module members).
 - **Transport is not a design constraint** (confirmed 2026-10-21): "A questão do transporte não precisas de te
   preocupar, podemos sempre arranjar uma empresa especializada para transportar os módulos ou fazer os módulos em obra"
   → no limit on module height or the 2,55 road width in our designs. ⚠ A special load or site-built modules cost more —

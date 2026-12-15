@@ -7,11 +7,20 @@ Asked for 2026-10-21: "Obrigado pelo insight depois grava junto com uma lista de
 he answers (`metodo-construtivo.md`). Condensed 2026-10-28 (history in git).
 
 ## Told to the user
+- **2026-12-15** — **Module joints on OSB board joints; faithfulness checks; lamelada joint.** (1) Asked "lengthen P02.2,
+  shorten P02.1 to save studs?": by itself no (2,55 / 0,33 still 9 vertical pieces) because every board joint (grid over
+  the whole wall) needs a stud; moving the module joint ONTO the board joint (0,60 / 2,275) saves one stud and removes two
+  studs 1,2 cm apart. The generator does it on every wall (Vila Real 437 → 433 members). (2) A plan-reading check that only
+  looks at overlaps (list e) cannot see a lost wall: added f) drawing walls with no module and g) modules on no wall —
+  generation compares the output with the drawing in both directions (the missing 0,6 m wall beside the bedroom was found
+  that way). (3) Lameladas max 13,5 m (his): Vila Real's 13,88 m split over the interior wall under the ridge (5,75 + 8,12);
+  ours: butt joint over the wall axis — ask how he joins them (steel plate / overlap), and prefer a joint where the beam
+  bears on a wall, never at mid-span. Status: told in chat 2026-12-15; the lamelada joint detail awaits his answer.
 - **2026-12-15** — **Roof geometry (number of slopes, direction, % ) is a drawing fact, not a method choice.** The generator
   applied "uma água" to Vila Real ARQ.8 whose roof plan shows two slopes at 8 % with a ridge on the P07/P08 line, and filled
   the I.S. courtyard in → user: "impensável". Now read from the roof plan (`cobertura_desenho.py`); the method only fills in
   when there is no readable roof plan (then "confirmar"). Ours, to tell: (1) ridge madre pair at 0,115 between axes, each
-  madre with its own 11-deep prumo (ridge 0,6 m above the lameladas at 8 %); (2) lameladas ~13,8 m — suggest bearing them on
+  madre with its own 11-deep prumo (ridge 0,6 m above the lameladas at 8 %); (2) lameladas 13,88 m (measured; answered 2026-12-15: max 13,5 → split over a wall, entry above) — suggested bearing them on
   the interior wall line under the ridge to shorten them (user decides). The 7,5x11 question is unchanged by the roof.
   Status: user's reply to the question 2 still to be given by the caller.
 - **2026-12-15** — The Gerador's plan reading must not be trusted by "no errors on the drawings tried": module overlaps in

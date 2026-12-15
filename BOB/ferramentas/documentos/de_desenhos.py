@@ -412,6 +412,33 @@ def _sem_recortes(cont, maximo=3):
     return cont, cheios
 
 
+def _dentro_poligono(x, y, cont):
+    """Point inside a polygon (ray casting)."""
+    d = False
+    for i in range(len(cont)):
+        (x0, y0), (x1, y1) = cont[i - 1], cont[i]
+        if (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0):
+            d = not d
+    return d
+
+
+def _fora_do_contorno(w, lados, ox, oy, folga=0.30):
+    """The stretches (in the drawing's frame along the wall) of an outside wall that no side of the outline holds:
+    longer than its thickness at a corner (a wall drawn to the other wall's outer face is not one)."""
+    linha = _face_fora(w) - (oy if w["eixo"] == "x" else ox)
+    d0 = ox if w["eixo"] == "x" else oy
+    ivs = sorted((min(l["a"], l["b"]) + d0, max(l["a"], l["b"]) + d0) for l in lados
+                 if l["eixo"] == w["eixo"] and abs(l["c"] - linha) < 0.05)
+    res, s = [], w["s0"]
+    for a, b in ivs:
+        if a > s and a < w["s1"]:
+            res.append((s, min(a, w["s1"])))
+        s = max(s, b)
+    if s < w["s1"]:
+        res.append((s, w["s1"]))
+    return [(a, b) for a, b in res if b - a > max(folga, w["espessura"] + 0.10)]
+
+
 def planta_para_casa(doc, escolhas=None):
     """The walls document -> a configured house ("discovercasa-configurador/1")."""
     E = dict(ESCOLHAS, **(escolhas or {}))
@@ -477,6 +504,22 @@ def planta_para_casa(doc, escolhas=None):
                              "peitoril": float(o.get("peitoril") if o.get("peitoril") is not None else JANELA_PEITORIL),
                              "estore": True})
     interiores = []
+    # an outside wall that runs on past a corner of the outline into the house (Vila Real 2026-12-15: the courtyard's
+    # side wall carried on 0,6 m to the bedroom wall — lost, a room left open): that stretch is an inside wall
+    for w in doc["paredes"]:
+        if not w["exterior"] or not w["lado_exterior"] or w["id"] in dentro:
+            continue
+        for a, b in _fora_do_contorno(w, lados, ox, oy):
+            m = (a + b) / 2
+            px, py = ((m - ox, w["c"] - oy) if w["eixo"] == "x" else (w["c"] - ox, m - oy))
+            if not _dentro_poligono(px, py, cont):
+                continue
+            if w["eixo"] == "x":
+                de, ate = [a - ox, w["c"] - oy], [b - ox, w["c"] - oy]
+            else:
+                de, ate = [w["c"] - ox, a - oy], [w["c"] - ox, b - oy]
+            interiores.append({"de": [round(v, 3) for v in de], "ate": [round(v, 3) for v in ate]})
+            avisos.append(f"parede {w['id']} continua {b - a:.2f} m para dentro da casa: entra como parede interior")
     for w in doc["paredes"]:
         if w["exterior"] and w["id"] not in dentro:
             continue
@@ -503,10 +546,20 @@ def planta_para_casa(doc, escolhas=None):
     elif E["cobertura"] == "escondida":
         avisos.append("ATENÇÃO: o desenho não tem planta de cobertura legível (setas de pendente): número de águas e "
                       "orientação escolhidos pelo método — confirmar")
+    # every wall as read (axis, thickness), in the house's frame: the module plan is checked against them (gerar.py
+    # lists f/g — user 2026-12-15: a wall missing, a wall invented, «isso é impensável de acontecer»)
+    desenho = []
+    for w in doc["paredes"]:
+        a, b = (w["s0"] - ox, w["s1"] - ox) if w["eixo"] == "x" else (w["s0"] - oy, w["s1"] - oy)
+        c = w["c"] - (oy if w["eixo"] == "x" else ox)
+        de, ate = ([a, c], [b, c]) if w["eixo"] == "x" else ([c, a], [c, b])
+        desenho.append({"id": w["id"], "de": [round(v, 3) for v in de], "ate": [round(v, 3) for v in ate],
+                        "esp": round(w["espessura"], 3), "ext": bool(w["exterior"])})
     casa = {"formato": "discovercasa-configurador/1", "nome": E.get("projeto") or "Casa a partir da planta",
             "obra": E.get("obra") or "OBRA", "base": {"forma": "planta", "contorno": cont},
             "paredes_exteriores": paredes_ext, "vaos": vaos, "paredes_interiores": interiores, "cobertura": cob,
-            "acabamentos": {"exterior": E["exterior"], "contra_ripado": True}, "pe_direito": float(E["pe_direito"])}
+            "acabamentos": {"exterior": E["exterior"], "contra_ripado": True}, "pe_direito": float(E["pe_direito"]),
+            "paredes_desenho": desenho}
     return casa, avisos
 
 
@@ -566,7 +619,19 @@ def gerar(casa, saida, escolhas=None):
     if r.returncode:
         porque = "\n".join(x for x in ((r.stderr or "").strip()[-1200:], (r.stdout or "").strip()[-600:]) if x)
         raise RuntimeError(f"gerar.py falhou: {porque or f'código {r.returncode}, sem mensagem'}")
-    return sorted(str(p) for p in (saida / "documentos").iterdir()), notas, verificacao(cfg, planta, S)
+    ver = verificacao(cfg, planta, S)
+    # the lists that must be empty (gerar.py): on the page as warnings, never silent (user 2026-12-15)
+    linha = next((l for l in (r.stdout or "").splitlines() if l.startswith("LISTAS_JSON ")), None)
+    if linha:
+        L = json.loads(linha[len("LISTAS_JSON "):])
+        ver["listas"] = L
+        for k, nome in (("f", "paredes do desenho sem módulo"), ("g", "módulos sem parede no desenho"),
+                        ("e", "módulos sobrepostos em planta"), ("a", "módulos com mais de 2,55 m"),
+                        ("b", "juntas de OSB sem montante"), ("d", "peças 11x7,5 sem a face de 7,5 em alçado")):
+            if L.get(k):
+                notas.insert(0, f"ATENÇÃO {k}) {nome}: {len(L[k])} — " + "; ".join(L[k][:6])
+                             + (" …" if len(L[k]) > 6 else ""))
+    return sorted(str(p) for p in (saida / "documentos").iterdir()), notas, ver
 
 
 def main():

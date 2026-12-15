@@ -38,6 +38,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from ferramentas.comum import pasta_trabalho  # noqa: E402
 from ferramentas.modelo.camadas import R, fundir, prisma, teto_sob_anel  # noqa: E402
 from ferramentas.modelo.divisor_modulos import dividir, juntas as juntas_divisor, parametros as parametros_divisor  # noqa: E402
+from ferramentas.modelo.divisor_modulos import junta_livre, zonas_juncao  # noqa: E402
 from ferramentas.modelo.estrutura_dc import emoldurar, membro, ret  # noqa: E402
 from ferramentas.modelo import pergola, telhado as telhado_avista, telhado_estrutura  # noqa: E402
 
@@ -184,6 +185,26 @@ def cobertura_avista(T, z_e, z_vig, hv, vt, pn_esp, Cc, encostos=()):
             "telhados": [], "pendente_pct": round(T["t"] * 100, 2), "painel_espessura": pn_esp}
 
 
+def juntas_placas(a, b, H, E):
+    """The vertical joints of the OSB boards over a whole wall [a, b] (method §2: boards laid flat in courses, the 1st
+    from one end, the 2nd from the other…): positions along the wall."""
+    osb = E.get("placas_osb", {})
+    pc_, pa_ = osb.get("comprimento", 2.5), osb.get("largura", 1.25)
+    js = set()
+    for i in range(max(1, math.ceil(H / pa_ - 1e-6))):
+        n = 1
+        while n * pc_ < b - a - 0.005:
+            js.add(round(a + pc_ * n if i % 2 == 0 else b - pc_ * n, 4))
+            n += 1
+    return sorted(js)
+
+
+def _pecas_verticais(W, Hf, cls, E, c0, c1, js):
+    """Studs, corner posts… of a plain module of length W with the OSB joints js (module u)."""
+    ms = emoldurar(0.0, W, Hf, [], cls, E, c0, c1, juntas_osb=[u for u in js if 0.02 < u < W - 0.02])
+    return sum(1 for m in ms if m["tipo"].startswith("Montante"))
+
+
 def construir(cfg, S, E, planta):
     L, D = planta["contorno"][1], planta["contorno"][3]
     ws = planta["paredes"]
@@ -319,6 +340,11 @@ def construir(cfg, S, E, planta):
                 if perto > 0.35 or min(w["s1"], q["b"]) - max(w["s0"], q["a"]) > 0.40:
                     continue  # not end to end (alongside it)
                 sg = q["lado_exterior"]
+                fo = q["f1"] if sg > 0 else q["f0"]            # the exterior frame's outer face
+                if (w["fc"] - fo) * sg > 0.005:
+                    # drawn beyond the outer face (Torres Vedras 2026-12-15: the room wall carrying on the façade's
+                    # step line, its face on that line): it stays where the drawing has it
+                    continue
                 fi = q["f0"] if sg > 0 else q["f1"]            # the exterior frame's inner face
                 w["f0"], w["f1"] = sorted((fi, fi + sg * w["t"]))
                 w["fc"] = (w["f0"] + w["f1"]) / 2
@@ -651,6 +677,38 @@ def construir(cfg, S, E, planta):
             for aviso in res["avisos"]:
                 print("divisor:", aviso)
                 avisos_div.append(aviso)  # the configurator tells the client (an opening moved)
+            # a joint between two plain modules moved onto a joint of the OSB boards when that takes a stud off
+            # (user 2026-12-15, Vila Real P02.1 0,67 + P02.2 2,21: "se aumentasses o P02.2 e diminuísses o P02.1
+            # poupávamos vigas, correto?" — the board joint 1,2 cm from the module end had its own stud)
+            Pd = P_div[w["exterior"]]
+            js_w = juntas_placas(w["a"], w["b"], H, E)
+            zs = zonas_juncao({"juncoes": juncoes_de(w)}, Pd)
+            ms_ = res["modulos"]
+            for i in range(len(ms_) - 1):
+                A_, B_ = ms_[i], ms_[i + 1]
+                if A_["vaos"] or B_["vaos"] or A_["obra"] or B_["obra"]:
+                    continue
+                cA = i == 0 and (w["id"], "a") in cantos
+                cB = i + 1 == len(ms_) - 1 and (w["id"], "b") in cantos
+
+                def custo_(j):
+                    return (_pecas_verticais(j - A_["s0"], Hf, cls, E, cA, False, [x - A_["s0"] for x in js_w]) +
+                            _pecas_verticais(B_["s1"] - j, Hf, cls, E, False, cB, [x - j for x in js_w]))
+                atual, melhor = custo_(A_["s1"]), None
+                for j in js_w:
+                    if not (A_["s0"] + Pd["min"] - 1e-6 <= j <= B_["s1"] - Pd["min"] + 1e-6):
+                        continue
+                    if j - A_["s0"] > Pd["max"] + 1e-6 or B_["s1"] - j > Pd["max"] + 1e-6 or not junta_livre(j, zs):
+                        continue
+                    c_ = custo_(j)
+                    if c_ < atual and (melhor is None or c_ < melhor[0]):
+                        melhor = (c_, j)
+                if melhor:
+                    print(f"divisor: {w['id']} junta {A_['s1']:.3f} -> {melhor[1]:.3f} (junta OSB): "
+                          f"{atual} -> {melhor[0]} montantes")
+                    A_["s1"] = B_["s0"] = melhor[1]
+                    A_["comprimento"] = round(A_["s1"] - A_["s0"], 4)
+                    B_["comprimento"] = round(B_["s1"] - B_["s0"], 4)
             pts = juntas_divisor(res)
             em_obra[w["id"]] = [m["obra"] for m in res["modulos"]]
         else:
@@ -972,9 +1030,11 @@ def construir(cfg, S, E, planta):
                         altas.append((s, e_, y, hm_))
                     n_madres += 1
                     s = e_
+                feitos_ = set()  # a lamelada split on a wall (> 13,5 m): one prumo where its two pieces meet
                 for xv, ya, yb in vigas:  # prumos on the lameladas (gutter madres: on the gutter packing)
-                    if not (x0_ - 0.01 <= xv <= x1_ + 0.01 and ya <= y <= yb) or h < 0.01:
+                    if not (x0_ - 0.01 <= xv <= x1_ + 0.01 and ya <= y <= yb) or h < 0.01 or round(xv, 3) in feitos_:
                         continue
+                    feitos_.add(round(xv, 3))
                     if any(abs(a["g"] - y) < 0.01 and a["x0"] - 0.01 <= xv <= a["x1"] + 0.01 for a in aguas):
                         continue
                     hp_ = h - max([hh - hm for s_a, e_a, y_a, hh in altas if abs(y_a - y) < 1e-6 and s_a - 0.01 <= xv <= e_a + 0.01] or [0.0])

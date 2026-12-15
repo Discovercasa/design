@@ -81,7 +81,22 @@ studs below (each marked there).
   vertical joints (any course, exterior or interior) with no stud under them; (c) clear gaps outside 0,40–0,50 (forced cases
   named); (d) 11×7,5 pieces not showing the 7,5 face in elevation — user 2026-12-14 "VERIFICAÇÃO ANTES DE GERAR AS FOLHAS" —
   confirmed — Gerador. **(e) «módulos sobrepostos em planta»** (two modules overlapping in plan) — added 2026-12-15 —
-  generator rule — ours, shown to the user — Gerador.
+  generator rule — ours, shown to the user — Gerador. **(f) drawing walls with no module** and **(g) modules on no drawing
+  wall** — added 2026-12-15 (L80), same status; all the lists (a–g) are shown on the web page.
+- **The module plan is exactly the drawing's walls** — user 2026-12-15 (extends L79) «está uma parede em falta» — confirmed —
+  Gerador (checks f, g; L80). A stretch of an **exterior wall that runs past the outline into the house is an interior wall**
+  (Vila Real: the I.S. courtyard's side wall ran 0,6 m on to the bedroom wall and was lost): it gets its own modules.
+  An interior wall carrying on an exterior wall's line is pulled into that wall's band only when it is drawn inside it;
+  drawn beyond the outer face (its face on the façade line) it stays where drawn — Torres Vedras 2026-12-15: check f)
+  found it moved 14 cm (ours, generator `alinhar_continuacoes`).
+- **A joint between two plain modules goes ON a vertical OSB board joint when that saves a stud** — ours, from the user's P02
+  question 2026-12-15 «No módulo P02.2 o comprimento é 2,21 e o módulo P02.1 o comprimento é 0,67 … se aumentasses o P02.2 e
+  diminuísses o P02.1 poupávamos vigas, correto ?» — assumed (ours) — Gerador `casa_planta` (`juntas_placas`, after the
+  divider). The board grid runs over the whole wall with a stud on every board joint (rule of 2026-12-14, §8); a board joint
+  at a module joint sits on the two end studs, so no extra stud. Answer given: a longer P02.2 alone saves nothing (the board
+  joint 0,60 from the corner still needs its stud); P02.1 = 0,60 / P02.2 = 2,275 saves one. Vila Real: P02, P09, P11, P23 one
+  stud less each. **Supersedes the "plain module = whole bays (2,21)" habit** where they conflict: whole bays no longer matter,
+  the studs being equidistant 0,40–0,50 (2026-12-14).
 - **Wall junctions in the module plan** (generator, 2026-12-15, from the user's circled conflicts on Vila Real ARQ.8, L78) —
   generator rule — ours, shown to the user — Gerador:
   - An interior wall that **continues an exterior wall's line from its corner** stands on the exterior corner module's end:

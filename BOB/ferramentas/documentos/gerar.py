@@ -162,7 +162,85 @@ def verificacao_modulos(casa):
             ox, oy = min(p1[1], p2[1]) - max(p1[0], p2[0]), min(p1[3], p2[3]) - max(p1[2], p2[2])
             if ox > 0.002 and oy > 0.002:
                 e.append(f"{n1} e {n2}: {fmt(ox * 100, 1)} x {fmt(oy * 100, 1)} cm")
-    return {"a": a, "b": b, "c": c, "d": d, "e": e, "interior": interior}
+    f, g = fiel_ao_desenho(casa)
+    return {"a": a, "b": b, "c": c, "d": d, "e": e, "f": f, "g": g, "interior": interior}
+
+
+def _troços(pontos, ok, passo):
+    """Runs of consecutive points failing `ok`: [(first, last)]."""
+    res, ini = [], None
+    for i, t in enumerate(pontos):
+        if not ok(t):
+            ini = t if ini is None else ini
+        elif ini is not None:
+            res.append((ini, pontos[i - 1]))
+            ini = None
+    if ini is not None:
+        res.append((ini, pontos[-1]))
+    return [(a, b + passo) for a, b in res]
+
+
+def fiel_ao_desenho(casa, passo=0.05):
+    """f) stretches of the drawing's walls with no module on them; g) stretches of modules on no wall of the drawing
+    (user 2026-12-15: a room wall missing at the I.S. courtyard, the courtyard closed with a wall the plan does not
+    have — «isso é impensável de acontecer»). Only for houses read from a drawing (config "paredes_desenho")."""
+    ds = casa.cfg.get("paredes_desenho") or []
+    if not ds:
+        return [], []
+    pg = [(m.rotulo, m.pegada()) for m in casa.modulos]
+    cont = casa.cfg.get("fundacao", {}).get("contorno") or []
+
+    def dentro_cont(x, y):
+        r = False
+        for i in range(len(cont)):
+            (x0, y0), (x1, y1) = cont[i - 1], cont[i]
+            if (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0):
+                r = not r
+        return r
+
+    def num_modulo(x, y, t=0.03):
+        return any(p[0] - t <= x <= p[1] + t and p[2] - t <= y <= p[3] + t for _n, p in pg)
+
+    f = []
+    for w in ds:
+        (x0, y0), (x1, y1) = w["de"], w["ate"]
+        ex = abs(y1 - y0) < 1e-6
+        a, b = (min(x0, x1), max(x0, x1)) if ex else (min(y0, y1), max(y0, y1))
+        c = y0 if ex else x0
+        n = max(1, int((b - a) / passo))
+        ts = [a + (k + 0.5) * (b - a) / n for k in range(n)]
+        for t0, t1 in _troços(ts, lambda t: num_modulo(*((t, c) if ex else (c, t))), (b - a) / n):
+            nas_pontas = t0 - a < 0.35 or b - t1 < 0.35
+            if t1 - t0 < 0.20 or (nas_pontas and t1 - t0 < 0.35):
+                continue  # a wall drawn on to the other wall's outer face, a jamb read a few cm long
+            mx, my = ((t0 + t1) / 2, c) if ex else (c, (t0 + t1) / 2)
+            onde = "" if dentro_cont(mx, my) else " (fora da casa: muro? confirmar)"
+            f.append(f"parede {w['id']} do desenho: {fmt(t1 - t0, 2)} m sem módulo ({'x' if ex else 'y'} de "
+                     f"{fmt(t0, 2)} a {fmt(t1, 2)}){onde}")
+
+    def numa_parede(x, y):
+        for w in ds:
+            (x0, y0), (x1, y1) = w["de"], w["ate"]
+            folga = w["esp"] / 2 + 0.15
+            if abs(y1 - y0) < 1e-6:
+                if abs(y - y0) <= folga and min(x0, x1) - 0.3 <= x <= max(x0, x1) + 0.3:
+                    return True
+            elif abs(x - x0) <= folga and min(y0, y1) - 0.3 <= y <= max(y0, y1) + 0.3:
+                return True
+        return False
+
+    g = []
+    for nome, (x0, x1, y0, y1) in pg:
+        ex = (x1 - x0) >= (y1 - y0)
+        a, b = (x0, x1) if ex else (y0, y1)
+        c = (y0 + y1) / 2 if ex else (x0 + x1) / 2
+        n = max(1, int((b - a) / passo))
+        ts = [a + (k + 0.5) * (b - a) / n for k in range(n)]
+        for t0, t1 in _troços(ts, lambda t: numa_parede(*((t, c) if ex else (c, t))), (b - a) / n):
+            if t1 - t0 >= 0.30:
+                g.append(f"{nome}: {fmt(t1 - t0, 2)} m sem parede no desenho ({'x' if ex else 'y'} de {fmt(t0, 2)} a "
+                         f"{fmt(t1, 2)})")
+    return f, g
 
 
 def base_modulos(casa):
@@ -339,10 +417,13 @@ def doc_modulos(casa, info, caminho):
     print("Verificação dos módulos (listas que têm de estar vazias):")
     for chave, nome in (("a", "a) módulos (não amarelos) com mais de 2,55 m"), ("b", "b) juntas de OSB sem montante"),
                         ("c", "c) vãos livres fora de 0,40-0,50"), ("d", "d) peças 11x7,5 sem a face de 7,5 em alçado"),
-                        ("e", "e) módulos sobrepostos em planta")):
+                        ("e", "e) módulos sobrepostos em planta"),
+                        ("f", "f) paredes do desenho sem módulo"), ("g", "g) módulos sem parede no desenho")):
         print(f"  {nome}: {len(V[chave])}" + "".join(f"\n    {x}" for x in V[chave][:40]))
     if V["interior"]:
         print(f"  (interiores: {len(V['interior'])} peças 7,5x11 com a face de 11 em alçado — parede de 7,5, a confirmar)")
+    import json  # the lists for the web page (de_desenhos.gerar shows them as warnings)
+    print("LISTAS_JSON " + json.dumps({k: v for k, v in V.items()}, ensure_ascii=False))
     amarelos = [m for m in casa.modulos if m.em_obra]
     leg_planta = [("ret", PRETO, "Módulos exteriores (Mn a azul)"), ("ret", VERDE, "Módulos interiores (Mn a verde)"),
                   ("ret", AMARELO_DC, "Construído em obra: o vão + ombreiras não cabe num módulo de 2,55 m"),
@@ -560,7 +641,8 @@ def doc_cobertura(casa, info, caminho):
             pg.tracejar(pts, 0.9, 60, 0.1, cores[c])
             a, b, *_ = caixa_planta(l["pecas"][0])
             eixos.append(((a + b) / 2, a, b))
-        eixos.sort()
+        # a lamelada split on a wall (> 13,5 m) is two pieces on one axis: one dimension each
+        eixos = sorted({(round(c_, 3), round(a_, 3), round(b_, 3)) for c_, a_, b_ in eixos})
         for t in telh:  # ridge
             yc = t["y_cume"]
             pg.linha(V.p(x0, yc)[0], V.p(0, yc)[1], V.p(x1, yc)[0], V.p(0, yc)[1], 0.15, CINZA, (3, 1.5))

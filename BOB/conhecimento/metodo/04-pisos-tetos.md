@@ -79,6 +79,12 @@
   nominal, 8,28 / 10,78 inner, cut to fit) — D2503 sheet 1 (revision C "Cobertura - Vigas de 16x8 para 20x10"; labels still
   "16x8", TV #11) — company document (one house) — JSON `estrutura.lameladas`; cfg `cobertura.estrutura` "lameladas"
   (from a plan the builder does not choose glulam by span itself). They bear on the interior modules they cross (§4).
+- **Lameladas are at most 13,5 m long** — user 2026-12-15 «As lameladas o comprimento máximo é de 13,5 metros portanto não
+  vamos conseguir manter inteiras» — confirmed — JSON `estrutura.lameladas.comprimento_max` 13,5; Gerador. A ceiling zone
+  whose lameladas would pass 13,5 m is **split on an interior wall across it — the one nearest the ridge (else nearest the
+  middle) — both pieces ≤ 13,5**; where no interior wall spans it, an **ATENÇÃO** note. Vila Real ARQ.8: 13,88 → 5,75 + 8,12
+  over the wall under the ridge. **Ours, to confirm (§15)**: the two pieces butt-jointed over the wall axis, each bearing half
+  the wall top; how they join (steel plate, side-by-side overlap, a joint off the wall) is open.
 - **One beam system for the whole house once any span passes 8 m** — [cfgr] `para_construtor.py` (`LIMITE_VIGAS` 8,0;
   the U 11,60 × 18,50: lameladas 6,35 over the middle too) — assumed (ours; [TV] every span > 8 m, so D2503 does not show a
   mix) — to ask (cost). Exposed roofs choose per rectangle instead — X2.

@@ -292,4 +292,10 @@ circled (`discovercasa.md`).
   everything), and the builder could not make two bodies in one strip, so it closed the courtyard. Rules: the drawing's roof
   plan fixes number of águas, fall direction, ridge position and slope % (§7); the plan's outline is never changed (§2);
   each piece of a strip falls away from the ridge. Fix: Gerador reads the roof plan, warns "confirmar" only when there is
-  none; the builder makes several bodies per strip. Open: lamelada length (§15).
+  none; the builder makes several bodies per strip. (Lamelada length: answered, max 13,5 m, §6 / L80 note.)
+- **L80** (Gerador de documentos, 2026-12-15; Vila Real ARQ.8 module plan; user «está uma parede em falta») A 0,6 m wall was
+  missing: the I.S. courtyard's side wall, an exterior wall that ran 0,6 m past the outline on to the bedroom wall, had no
+  modules. Cause: exterior walls only became sides of the outline, so a stretch continuing into the house was lost. Rule: the
+  module plan is exactly the drawing's walls; an exterior stretch past the outline is an interior wall (§2). Fix: Gerador
+  keeps it as an interior wall and checks (f) drawing walls with no module, (g) modules on no drawing wall, so it cannot pass
+  silently again (lists on the web page).

@@ -92,6 +92,17 @@ Why Claude learns the method; "vamos passo a passo" — an overall idea, then an
    over the sheet's thick lines at any turn/scale, ridge from marks); courtyards stay open when the drawing gives the roof;
    without a readable roof plan (Torres Vedras) the generator warns "confirmar" and uses the method. Result: lameladas,
    639 pieces, 17 ring-beam clashes (accepted), 0 out of place. Details: `sistema-construtivo.md`, registo-conversas-2026-4.md.
+   **Fifth round, "Vila Real" ARQ.8 (user 2026-12-15, later):** "está uma parede em falta, continua com erros aprimora mais de
+   forma a não falhar nada, se for necessário revê os scripts todo" — a bedroom corner was open to the corridor: the
+   drawing's courtyard side wall (exterior) runs 0,6 m past the courtyard corner into the house and the generator kept
+   exterior walls as outline sides only. Fixed: any stretch of an exterior wall running past the outline into the house
+   becomes an interior wall (`de_desenhos.planta_para_casa`, `_fora_do_contorno`). New checks on every generation
+   (`gerar.py` `verificacao_modulos`): f) drawing walls with no module (gaps > 0,20 m), g) modules on no drawing wall
+   (> 0,30 m); lists a, b, d, e, f, g now reach the web page as ATENÇÃO notes (Vila Real e=f=g=0). Module joints are moved
+   onto OSB board joints when that takes a stud off (Vila Real P02, P09, P11, P23: 437 → 433 members). Lameladas split at
+   13,5 m (user fact, `sistema-construtivo.md`). **The user asked how the pipeline works (DWFx dropped → which script does
+   what) "de forma a eu também poder dar insights ou guiar-te"** — he wants to guide the generator: keep the explanation
+   current (a short pipeline map is worth adding to the Gerador docs; ours). Details: registo-conversas-2026-4.md.
    **Client page (2026-11-11, Ribamar, the first real house):** the page built straight from the automatic reading was
    rejected ("péssimo", walls looked like pillars, the garage ramp buried by the terrain) — the user wants a page "digno de
    apresentar a um cliente" with a maquette view AND an ultra-realistic view. Now: a clean house description (`casa.json`:

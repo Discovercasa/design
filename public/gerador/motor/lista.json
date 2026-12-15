@@ -34,6 +34,7 @@
  "ferramentas/documentos/pdf.py",
  "ferramentas/documentos/test_cobertura_desenho.py",
  "ferramentas/documentos/test_de_desenhos.py",
+ "ferramentas/documentos/test_planta_fiel.py",
  "ferramentas/configurador/__init__.py",
  "ferramentas/configurador/auditar_cobertura.py",
  "ferramentas/configurador/formas.py",
