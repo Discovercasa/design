@@ -598,6 +598,26 @@ def verificacao(cfg, planta, S0):
     return {"verificacao": r, "pecas": pecas, "contorno": G.get("contorno_estrutura") or cfg["fundacao"]["contorno"]}
 
 
+FALHA = "POSSÍVEL FALHA"
+# list (gerar.py verificacao_modulos), what it is, what may be wrong when it is not empty
+LISTAS_FALHAS = (
+    ("f", "paredes do desenho sem módulo", "a planta dos módulos pode não ter uma parede que o desenho tem (parede mal "
+     "lida, cortada num encontro ou fora do sítio)"),
+    ("g", "módulos sem parede no desenho", "pode haver uma parede que o desenho não tem (zona fechada a mais ou parede "
+     "fora do sítio)"),
+    ("e", "módulos sobrepostos em planta", "dois módulos ocupam o mesmo sítio (encontro de paredes mal resolvido)"),
+    ("a", "módulos com mais de 2,55 m", "acima do comprimento máximo de um módulo"),
+    ("b", "juntas de OSB sem montante", "a junta das placas fica sem montante por baixo"),
+    ("d", "peças 11x7,5 sem a face de 7,5 em alçado", "peça rodada em relação à regra"),
+)
+
+
+def notas_falhas(L):
+    """One page note per non-empty check list: what it checks, what may be wrong, the first items."""
+    return [f"{FALHA} {k}) {nome} ({len(L[k])}): {porque} — confirmar: " + "; ".join(L[k][:6])
+            + (" …" if len(L[k]) > 6 else "") for k, nome, porque in LISTAS_FALHAS if L.get(k)]
+
+
 def gerar(casa, saida, escolhas=None):
     """Writes planta_paredes.json, config.json and the documents (documentos/) to `saida`; returns (files, notes, checks)."""
     E = dict(ESCOLHAS, **(escolhas or {}))
@@ -620,17 +640,14 @@ def gerar(casa, saida, escolhas=None):
         porque = "\n".join(x for x in ((r.stderr or "").strip()[-1200:], (r.stdout or "").strip()[-600:]) if x)
         raise RuntimeError(f"gerar.py falhou: {porque or f'código {r.returncode}, sem mensagem'}")
     ver = verificacao(cfg, planta, S)
-    # the lists that must be empty (gerar.py): on the page as warnings, never silent (user 2026-12-15)
+    # the lists that must be empty (gerar.py): a non-empty one is a POSSIBLE FAULT in what it checks, said on the page,
+    # and the documents are generated anyway (user 2026-12-15: «deves indicar que há falhas possíveis nos parâmetros
+    # que cada lista analisa e gerar na mesma os documentos»)
     linha = next((l for l in (r.stdout or "").splitlines() if l.startswith("LISTAS_JSON ")), None)
     if linha:
         L = json.loads(linha[len("LISTAS_JSON "):])
         ver["listas"] = L
-        for k, nome in (("f", "paredes do desenho sem módulo"), ("g", "módulos sem parede no desenho"),
-                        ("e", "módulos sobrepostos em planta"), ("a", "módulos com mais de 2,55 m"),
-                        ("b", "juntas de OSB sem montante"), ("d", "peças 11x7,5 sem a face de 7,5 em alçado")):
-            if L.get(k):
-                notas.insert(0, f"ATENÇÃO {k}) {nome}: {len(L[k])} — " + "; ".join(L[k][:6])
-                             + (" …" if len(L[k]) > 6 else ""))
+        notas[:0] = notas_falhas(L)
     return sorted(str(p) for p in (saida / "documentos").iterdir()), notas, ver
 
 

@@ -141,9 +141,12 @@ rule by rule, in `metodo-construtivo.md`; the user's words in `registo-conversas
   **Lamelada maximum length 13,5 m (user 2026-12-15, "As lameladas o comprimento máximo é de 13,5 metros portanto não vamos
   conseguir manter inteiras")**: glulam beams are made at most 13,5 m long; longer spans are split. JSON
   `estrutura.lameladas.comprimento_max` 13.5. Vila Real ARQ.8: 13,88 m → split over the interior wall under the ridge
-  (P17 line, y = 5,87) into 5,75 + 8,12 m, butt-jointed over the wall's axis (each piece bears half the wall top) — OURS,
-  to confirm; how the pieces connect (steel plate? side-by-side overlap?) is OPEN (ask). The courtyard strip stays whole
-  (12,38 m).
+  (P17 line, y = 5,87) into 5,75 + 8,12 m, butt-jointed over the wall's axis (each piece bears half the wall top)
+  (superseded 2026-12-15, see registo). **Joint decided 2026-12-15 (user: "sobrepostas lado a lado as lameladas")**: the two
+  pieces lap SIDE BY SIDE over the wall and are bolted. Generator: each piece runs 0,15 past the wall axis (lap 0,30
+  centred on the wall — OURS, to confirm), the far piece one lamelada width (0,10) over; JSON
+  `estrutura.lameladas.sobreposicao_junta` 0.30; Vila Real pieces 5,91 + 8,27 m. Open: lap length, bolts (number, diameter).
+  The courtyard strip stays whole (12,38 m).
   **Fifth round fixes (2026-12-15)**: (1) an exterior wall's stretch running past the outline into the house becomes an
   interior wall (the 0,6 m beside the Vila Real bedroom had been lost; `de_desenhos.planta_para_casa`, `_fora_do_contorno`);
   (2) new checks per generation (`gerar.py` `verificacao_modulos`, ATENÇÃO notes on the page): f) drawing walls with no

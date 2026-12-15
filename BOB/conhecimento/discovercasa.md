@@ -103,6 +103,29 @@ Why Claude learns the method; "vamos passo a passo" — an overall idea, then an
    13,5 m (user fact, `sistema-construtivo.md`). **The user asked how the pipeline works (DWFx dropped → which script does
    what) "de forma a eu também poder dar insights ou guiar-te"** — he wants to guide the generator: keep the explanation
    current (a short pipeline map is worth adding to the Gerador docs; ours). Details: registo-conversas-2026-4.md.
+   **Decision, check lists (user 2026-12-15):** "Quando as listas f e g não estão a zero deves indicar que há falhas
+   possíveis nos parâmetros que cada lista analisa e gerar na mesma os documentos" — when f (drawing walls with no module)
+   or g (modules on no drawing wall), and likewise the other must-be-empty lists a, b, d, e, are not empty, the page says
+   there are POSSIBLE FAULTS in what each list checks and the documents are generated anyway (never blocked). Done
+   2026-12-15: each non-empty list becomes a note «POSSÍVEL FALHA x) <what the list is> (n): <what may be wrong> —
+   confirmar: <first items>», shown in a red box «Possíveis falhas: os documentos foram gerados na mesma, confirma estes
+   pontos antes de os usar»; status «Documentos prontos — com N possíveis falhas a confirmar». Code:
+   `de_desenhos.notas_falhas`, `LISTAS_FALHAS`; page `gerador.js` mostrarDocs. Also fixed: list items lost accents on the
+   Windows command line (ASCII JSON now). Ours, not done: print the possible faults on the Módulos PDF too (whoever gets the
+   PDF without the page would not see them). ~~Open: how the two lamelada pieces join over the interior wall~~ **Closed
+   2026-12-15 (user: "sobrepostas lado a lado as lameladas")**: option b — the two pieces lap side by side over the wall and
+   are bolted. Generator: each piece runs 0,15 past the wall axis (lap 0,30 centred on the wall — OURS, to confirm), the far
+   piece one lamelada width (0,10) over; JSON `estrutura.lameladas.sobreposicao_junta` 0.30; Vila Real pieces 5,91 + 8,27 m
+   (were 5,75 + 8,12 butt-jointed). **New pending:** lap length and bolts (number, diameter) to confirm. Details:
+   registo-conversas-2026-4.md.
+   **Roadmap of documents per project (user 2026-12-15):** now Módulos, Cobertura, Listagem de material; NEXT (announced for
+   every project, "irão ser os próximos documentos que vamos gerar para cada obra"; on standby until he sends the Torres
+   Vedras examples): (1) **Mapa de quantidades** with ÁREA TETO - GESSO CARTONADO AT1, ÁREA PAREDES - GESSO CARTONADO, ÁREA
+   TETO - GESSO CARTONADO HIDRÓFUGO, ÁREA PAREDES - GESSO CARTONADO HIDRÓFUGO, ÁREA PAREDES - GESSO CARTONADO IGNÍFUGO, ÁREA
+   PAREDES - CERÂMICO, ÁREA CHÃO - DECK, and Montantes para teto e calhas de suspensão; (2) **Mapa de eletricidade**. He also
+   announced a Torres Vedras Cobertura document to upgrade the one we generate ("podes dar upgrade no documento que geramos
+   atualmente"). PENDING: the three files did not reach the computer (not in Downloads, Desktop or the Torres Vedras folder);
+   the user was asked to send them again.
    **Client page (2026-11-11, Ribamar, the first real house):** the page built straight from the automatic reading was
    rejected ("péssimo", walls looked like pillars, the garage ramp buried by the terrain) — the user wants a page "digno de
    apresentar a um cliente" with a maquette view AND an ultra-realistic view. Now: a clean house description (`casa.json`:

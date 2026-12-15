@@ -15,7 +15,11 @@ he answers (`metodo-construtivo.md`). Condensed 2026-10-28 (history in git).
   generation compares the output with the drawing in both directions (the missing 0,6 m wall beside the bedroom was found
   that way). (3) Lameladas max 13,5 m (his): Vila Real's 13,88 m split over the interior wall under the ridge (5,75 + 8,12);
   ours: butt joint over the wall axis — ask how he joins them (steel plate / overlap), and prefer a joint where the beam
-  bears on a wall, never at mid-span. Status: told in chat 2026-12-15; the lamelada joint detail awaits his answer.
+  bears on a wall, never at mid-span. Status: told in chat 2026-12-15; the lamelada joint DECIDED 2026-12-15 (his words:
+  "sobrepostas lado a lado as lameladas" = option b, side by side, bolted; generator laps 0,30 centred on the wall, Vila Real
+  5,91 + 8,27 m; ours to confirm: lap length, bolts number/diameter). The f/g item:
+  DECIDED 2026-12-15 (his words) — non-empty lists f/g (and a, b, d, e) → warn «POSSÍVEL FALHA …», generate the documents
+  anyway, never block (implemented, `notas_falhas`). Ours, not done: print the possible faults on the Módulos PDF too.
 - **2026-12-15** — **Roof geometry (number of slopes, direction, % ) is a drawing fact, not a method choice.** The generator
   applied "uma água" to Vila Real ARQ.8 whose roof plan shows two slopes at 8 % with a ridge on the P07/P08 line, and filled
   the I.S. courtyard in → user: "impensável". Now read from the roof plan (`cobertura_desenho.py`); the method only fills in

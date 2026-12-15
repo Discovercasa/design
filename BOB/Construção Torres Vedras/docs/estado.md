@@ -84,6 +84,10 @@ gutters; document generator first run) · v6.5 to rebuild (beams inside).
 - The membranes in the site photos: HOLZ TECHNIC ("TRASPIR HOUSE 95", EN 13859-1/2) on the walls and rothoblaas on the
   top band — data sheet, why two (#18); the pipe stubs through the top band and the narrow "ladders" of battens (#4, #9).
 - The battens' 35 cm — centres or clear.
+- **Pending files (user 2026-12-15):** three TV documents announced — a Cobertura document (to upgrade the sheet we
+  generate), a mapa de quantidades (areas: teto gesso cartonado AT1, paredes gesso cartonado / hidrófugo / ignífugo, teto
+  hidrófugo, paredes cerâmico, chão deck, montantes para teto e calhas de suspensão) and a mapa de eletricidade; the files
+  did not reach the computer, the user was asked to send them again. The two maps stay on standby (roadmap, `discovercasa.md`).
 - The downpipes: how TV's bottom outlet (photo) reached its downpipes outside the cladding (optional); their foot —
   where the water goes (#9). The chapéus: what goes under them (reminder above), a drip / vent gap at the cavity top
   (#13).

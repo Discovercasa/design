@@ -467,6 +467,9 @@ def construir(cfg, S, E, planta):
     # the ceiling beams of a hidden roof: they end at the modules' inner face (apoio_vigas), so the exterior modules keep
     # whole studs — the pockets of continuar() only arise for beams that would run through a wall
     lams = []
+    juntas_lam = cfg["cobertura"].get("juntas_lameladas", []) if lam else []
+    lap_lam = (lam or {}).get("sobreposicao_junta", 0.30)
+    par_lam = {}  # lapped piece x -> its partner's x (one prumo where both carry a madre)
     if anel and not lam:
         lams = [(round(xv, 4), ya, yb) for _, _, xv, ya, yb in vigas_220()]
     if lam:
@@ -490,7 +493,22 @@ def construir(cfg, S, E, planta):
                     x_l = round(f0_ + wl / 2, 4)
                 if f1_ is not None and x_l + wl / 2 > f1_:
                     x_l = round(f1_ - wl / 2, 4)
-                lams.append((x_l, apoio_vigas(ys_, zona[2], True), apoio_vigas(ys_, zona[3], False)))
+                ya_, yb_ = apoio_vigas(ys_, zona[2], True), apoio_vigas(ys_, zona[3], False)
+                # a lamelada split on an interior wall (> 13,5 m): the two pieces lap side by side over the wall,
+                # bolted (user 2026-12-15 «sobrepostas lado a lado as lameladas»); the far piece moves one width over
+                for jx0, jx1, jy in juntas_lam:
+                    if not jx0 - 1e-6 <= x_l <= jx1 + 1e-6:
+                        continue
+                    if abs(zona[3] - jy) < 1e-4:
+                        yb_ = round(jy + lap_lam / 2, 4)
+                    elif abs(zona[2] - jy) < 1e-4:
+                        ya_ = round(jy - lap_lam / 2, 4)
+                        x_par = x_l
+                        x_l = round(x_l + wl, 4)
+                        if f1_ is not None and x_l + wl / 2 > f1_ + 1e-6:
+                            x_l = round(x_par - wl, 4)
+                        par_lam[round(x_l, 3)] = round(x_par, 3)
+                lams.append((x_l, ya_, yb_))
     continuos, juntas_w = {}, {}
 
     def continuar(ms, W, H, Hf, m0, w, k):
@@ -1032,9 +1050,10 @@ def construir(cfg, S, E, planta):
                     s = e_
                 feitos_ = set()  # a lamelada split on a wall (> 13,5 m): one prumo where its two pieces meet
                 for xv, ya, yb in vigas:  # prumos on the lameladas (gutter madres: on the gutter packing)
-                    if not (x0_ - 0.01 <= xv <= x1_ + 0.01 and ya <= y <= yb) or h < 0.01 or round(xv, 3) in feitos_:
+                    k_ = par_lam.get(round(xv, 3), round(xv, 3))
+                    if not (x0_ - 0.01 <= xv <= x1_ + 0.01 and ya <= y <= yb) or h < 0.01 or k_ in feitos_:
                         continue
-                    feitos_.add(round(xv, 3))
+                    feitos_.add(k_)
                     if any(abs(a["g"] - y) < 0.01 and a["x0"] - 0.01 <= xv <= a["x1"] + 0.01 for a in aguas):
                         continue
                     hp_ = h - max([hh - hm for s_a, e_a, y_a, hh in altas if abs(y_a - y) < 1e-6 and s_a - 0.01 <= xv <= e_a + 0.01] or [0.0])

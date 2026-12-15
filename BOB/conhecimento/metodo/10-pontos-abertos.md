@@ -249,9 +249,10 @@ Each point is a Ribamar fact against a rule; the rule stands until he answers. A
 ### Ours, not to ask (the engine's / the engineer's)
 - **(answered 2026-12-15: max 13,5 m → split on the wall under the ridge, §6)** Lamelada length at Vila Real ARQ.8: with
   the drawn two águas the lameladas span ≈ 13,88 m along the slope.
-- **Lamelada joint over the interior wall** (ours, to confirm, 2026-12-15): the two pieces (Vila Real 5,75 + 8,12) butt over
-  the wall axis, each bearing half the wall top — how do they join: steel plate, overlap side by side, or a joint off the
-  wall? (§6; JSON `estrutura.lameladas.comprimento_max`).
+- **(answered 2026-12-15: «sobrepostas lado a lado as lameladas» — side by side, lapped over the wall and bolted, §6)**
+  Lamelada joint over the interior wall (Vila Real 5,91 + 8,27).
+- **Lamelada lap length and bolts** (ours, to confirm, 2026-12-15): lap 0,30 centred on the wall (JSON
+  `estrutura.lameladas.sobreposicao_junta`); bolts: number and diameter (e.g. 2 × M12) (§6).
 - The header's section (≥ the beams' depth), end posts and size per span (§6, §13, X4); the encosto header 220×100 (X7).
 - The réguas de suspensão for drops up to ≈ 0,34 (§6).
 - Name the opening that raises the modules in the converter's note, drop "a confirmar", offer an alternative; the plan path

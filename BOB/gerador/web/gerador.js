@@ -128,7 +128,13 @@ function mostrarDocs({ ficheiros, notas, avisos }) {
     a.innerHTML = `<span class="g-doc-nome">${esc(nome)}</span><span class="g-doc-meta">${(bytes.length / 1024).toFixed(0)} kB</span><span class="btn pequeno">Descarregar</span>`;
     box.appendChild(a);
   });
-  $("notas").innerHTML = [...(avisos || []), ...(notas || [])].map((t) => `<li>${t.replace(/</g, "&lt;")}</li>`).join("");
+  // a non-empty check list is a possible fault: shown apart, the documents are made anyway (user 2026-12-15)
+  const todas = [...(avisos || []), ...(notas || [])];
+  const falhas = todas.filter((t) => t.startsWith("POSSÍVEL FALHA"));
+  $("falhas-lista").innerHTML = falhas.map((t) => `<li>${esc(t.replace(/^POSSÍVEL FALHA\s*/, ""))}</li>`).join("");
+  $("falhas").hidden = !falhas.length;
+  if (falhas.length) $("gerar-estado").innerHTML = `<span class="ok">Documentos prontos</span> — com ${falhas.length} ${falhas.length === 1 ? "possível falha" : "possíveis falhas"} a confirmar (em baixo).`;
+  $("notas").innerHTML = todas.filter((t) => !falhas.includes(t)).map((t) => `<li>${esc(t)}</li>`).join("");
   $("passo-docs").hidden = false;
 }
 

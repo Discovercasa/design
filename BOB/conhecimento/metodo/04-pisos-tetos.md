@@ -82,9 +82,13 @@
 - **Lameladas are at most 13,5 m long** — user 2026-12-15 «As lameladas o comprimento máximo é de 13,5 metros portanto não
   vamos conseguir manter inteiras» — confirmed — JSON `estrutura.lameladas.comprimento_max` 13,5; Gerador. A ceiling zone
   whose lameladas would pass 13,5 m is **split on an interior wall across it — the one nearest the ridge (else nearest the
-  middle) — both pieces ≤ 13,5**; where no interior wall spans it, an **ATENÇÃO** note. Vila Real ARQ.8: 13,88 → 5,75 + 8,12
-  over the wall under the ridge. **Ours, to confirm (§15)**: the two pieces butt-jointed over the wall axis, each bearing half
-  the wall top; how they join (steel plate, side-by-side overlap, a joint off the wall) is open.
+  middle) — both pieces ≤ 13,5**; where no interior wall spans it, an **ATENÇÃO** note. Vila Real ARQ.8: 13,88 → 5,91 + 8,27
+  over the wall under the ridge. **The two pieces lap side by side over the interior wall and are bolted together** — user
+  2026-12-15 «sobrepostas lado a lado as lameladas» — confirmed (our options were a) butt joint + steel plate, b) side by
+  side, bolted; the user chose b); JSON `estrutura.lameladas.sobreposicao_junta` 0.30); each piece bears on the full width of
+  the wall top (7,5). Gerador: each piece runs 0,15 past the wall axis (lap 0,30 centred on the wall — ours, to confirm), the
+  far piece one lamelada width (0,10) over, so the bays on that side shift 0,10 (spacing still ≤ 0,92); one prumo where both
+  pieces carry a madre. Lap length and bolts (number, diameter, e.g. 2 × M12 — ours): open (§15).
 - **One beam system for the whole house once any span passes 8 m** — [cfgr] `para_construtor.py` (`LIMITE_VIGAS` 8,0;
   the U 11,60 × 18,50: lameladas 6,35 over the middle too) — assumed (ours; [TV] every span > 8 m, so D2503 does not show a
   mix) — to ask (cost). Exposed roofs choose per rectangle instead — X2.

@@ -351,7 +351,8 @@ def converter(casa, S):
                      cobertura_escondida(casa, cont, prof, notas, S))
         if cobertura.get("estrutura") == "lameladas":
             cobertura["vigas_teto"] = partir_lameladas(cobertura["vigas_teto"], casa.get("paredes_interiores", []),
-                                                       cobertura.get("cumeeira_y"), notas, S)
+                                                       cobertura.get("cumeeira_y"), notas, S,
+                                                       juntas=cobertura.setdefault("juntas_lameladas", []))
 
     ac = casa.get("acabamentos", {})
     camadas = {"exterior": {"opcao_visivel": ac.get("exterior", "A")},
@@ -389,13 +390,16 @@ def converter(casa, S):
     return _config(casa, cont, paredes, por_parede, cobertura, camadas, ac, notas)
 
 
-def partir_lameladas(zonas, interiores, yr, notas, S=None, esp_ext=0.11):
+def partir_lameladas(zonas, interiores, yr, notas, S=None, esp_ext=0.11, juntas=None):
     """Glulam beams no longer than the longest made (user 2026-12-15: «As lameladas o comprimento máximo é de 13,5
     metros»): a zone whose beams would pass it is split on an interior wall across it — the one nearest the ridge (it
     stands under the ridge's load), else nearest the middle; both pieces within the maximum. Where no interior wall
     spans the zone, a note (to confirm a joint/support). esp_ext: the beams bear from the frame's inner face (Vila
-    Real: 14,10 deep -> 13,88 long)."""
-    cmax = ((S or {}).get("estrutura", {}).get("lameladas", {}) or {}).get("comprimento_max", 13.5)
+    Real: 14,10 deep -> 13,88 long). The two pieces lap side by side over the wall, bolted (user 2026-12-15:
+    «sobrepostas lado a lado as lameladas»), each running sobreposicao_junta/2 past the wall's axis: `juntas` gets
+    [x0, x1, y] of each joint (casa_planta builds the laps)."""
+    L_ = ((S or {}).get("estrutura", {}).get("lameladas", {}) or {})
+    cmax, lap = L_.get("comprimento_max", 13.5), L_.get("sobreposicao_junta", 0.30)
     paredes = []
     for w in interiores:
         (x0, y0), (x1, y1) = w["de"], w["ate"]
@@ -414,7 +418,7 @@ def partir_lameladas(zonas, interiores, yr, notas, S=None, esp_ext=0.11):
             xa, xb = max(a, x0), min(b, x1)
             if xb - xa < 0.3 or not y0 + 1.0 < c < y1 - 1.0:
                 continue
-            if (c - y0) - esp_ext > cmax or (y1 - c) - esp_ext > cmax:
+            if (c - y0) - esp_ext + lap / 2 > cmax or (y1 - c) - esp_ext + lap / 2 > cmax:
                 continue
             cand.append((abs(c - alvo), -(xb - xa), xa, xb, c))
         if not cand:
@@ -431,8 +435,11 @@ def partir_lameladas(zonas, interiores, yr, notas, S=None, esp_ext=0.11):
         if xb < x1 - 0.05:
             fila.append([round(xb, 4), x1, y0, y1])
         res += [[round(xa, 4), round(xb, 4), y0, round(c, 4)], [round(xa, 4), round(xb, 4), round(c, 4), y1]]
+        if juntas is not None:
+            juntas.append([round(xa, 4), round(xb, 4), round(c, 4)])
         notas.append(f"lameladas de {(y1 - y0) - 2 * esp_ext:.2f} m > {cmax:.1f} m: partidas sobre a parede interior "
-                     f"em y = {c:.2f} (x {xa:.2f}-{xb:.2f})")
+                     f"em y = {c:.2f} (x {xa:.2f}-{xb:.2f}), sobrepostas lado a lado {lap:.2f} m sobre a parede "
+                     f"e aparafusadas ({(c - y0) - esp_ext + lap / 2:.2f} + {(y1 - c) - esp_ext + lap / 2:.2f} m)")
     res.sort(key=lambda z: (z[0], z[2]))
     return res
 

@@ -140,6 +140,9 @@ body:has(#passo-docs:not([hidden])) .g-passos li[data-passo] .g-marco { backgrou
 .g-doc-meta { font-size: 0.8125rem; color: var(--tinta-3); font-variant-numeric: tabular-nums; }
 ul.notas { margin: 0; padding-left: 18px; font-size: 0.875rem; color: var(--tinta-2); display: grid; gap: 4px; }
 ul.notas:empty { display: none; }
+.falhas { border: 1px solid color-mix(in oklch, var(--erro) 40%, transparent); background: var(--erro-suave); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; }
+.falhas-titulo { margin: 0 0 6px; color: var(--erro); font-weight: 500; font-size: 0.9375rem; }
+.falhas ul { margin: 0; padding-left: 18px; font-size: 0.875rem; display: grid; gap: 4px; }
 
 /* como funciona */
 .g-como { border: 1px solid var(--linha); border-radius: var(--r2); background: var(--superficie); }

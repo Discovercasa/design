@@ -423,7 +423,7 @@ def doc_modulos(casa, info, caminho):
     if V["interior"]:
         print(f"  (interiores: {len(V['interior'])} peças 7,5x11 com a face de 11 em alçado — parede de 7,5, a confirmar)")
     import json  # the lists for the web page (de_desenhos.gerar shows them as warnings)
-    print("LISTAS_JSON " + json.dumps({k: v for k, v in V.items()}, ensure_ascii=False))
+    print("LISTAS_JSON " + json.dumps({k: v for k, v in V.items()}))  # ASCII: survives any console code page (Windows cp1252)
     amarelos = [m for m in casa.modulos if m.em_obra]
     leg_planta = [("ret", PRETO, "Módulos exteriores (Mn a azul)"), ("ret", VERDE, "Módulos interiores (Mn a verde)"),
                   ("ret", AMARELO_DC, "Construído em obra: o vão + ombreiras não cabe num módulo de 2,55 m"),

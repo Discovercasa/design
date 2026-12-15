@@ -84,7 +84,9 @@ studs below (each marked there).
   generator rule — ours, shown to the user — Gerador. **(f) drawing walls with no module** and **(g) modules on no drawing
   wall** — added 2026-12-15 (L80), same status; all the lists (a–g) are shown on the web page.
 - **The module plan is exactly the drawing's walls** — user 2026-12-15 (extends L79) «está uma parede em falta» — confirmed —
-  Gerador (checks f, g; L80). A stretch of an **exterior wall that runs past the outline into the house is an interior wall**
+  Gerador (checks f, g; L80). A non-empty check list is a **possible fault, shown on the page; the documents are made
+  anyway** — user 2026-12-15 «deves indicar que há falhas possíveis nos parâmetros que cada lista analisa e gerar na
+  mesma os documentos» — confirmed. A stretch of an **exterior wall that runs past the outline into the house is an interior wall**
   (Vila Real: the I.S. courtyard's side wall ran 0,6 m on to the bedroom wall and was lost): it gets its own modules.
   An interior wall carrying on an exterior wall's line is pulled into that wall's band only when it is drawn inside it;
   drawn beyond the outer face (its face on the façade line) it stays where drawn — Torres Vedras 2026-12-15: check f)

@@ -90,6 +90,15 @@ class TestLameladas(unittest.TestCase):
                                                        {"de": [0.0, 9.0], "ate": [6.0, 9.0]}], 5.68, notas)
         self.assertEqual(z, [[0.0, 6.0, 0.0, 5.87], [0.0, 6.0, 5.87, 14.1]])
 
+    def test_juntas_sobrepostas(self):
+        # user 2026-12-15 «sobrepostas lado a lado as lameladas»: the joint is handed on for the lap (0,30 over the wall)
+        notas, juntas = [], []
+        partir_lameladas([[0.0, 6.0, 0.0, 14.1]], [{"de": [0.0, 5.87], "ate": [6.0, 5.87]}], 5.68, notas,
+                         juntas=juntas)
+        self.assertEqual(juntas, [[0.0, 6.0, 5.87]])
+        self.assertIn("sobrepostas lado a lado 0.30 m", notas[0])
+        self.assertIn("(5.91 + 8.27 m)", notas[0])
+
     def test_sem_parede_avisa(self):
         notas = []
         z = partir_lameladas([[0.0, 6.0, 0.0, 14.1]], [], 5.68, notas)
@@ -105,6 +114,20 @@ class TestPlacas(unittest.TestCase):
         # courses from alternate ends over the whole wall (method §2): 5,601 m, 3 courses
         js = juntas_placas(0.0, 5.601, 2.853, {"placas_osb": {"comprimento": 2.5, "largura": 1.25}})
         self.assertEqual(js, [0.601, 2.5, 3.101, 5.0])
+
+
+class TestFalhas(unittest.TestCase):
+    def test_lista_cheia_e_possivel_falha(self):
+        # user 2026-12-15: say which check may have failed and what it checks; documents are made anyway
+        n = DD.notas_falhas({"f": ["parede P02 do desenho: 2,37 m sem módulo"], "g": [], "c": ["x"] * 9,
+                             "e": [f"M{i}" for i in range(8)]})
+        self.assertEqual(len(n), 2)
+        self.assertTrue(n[0].startswith("POSSÍVEL FALHA f) paredes do desenho sem módulo (1): a planta dos módulos"))
+        self.assertIn("confirmar: parede P02", n[0])
+        self.assertTrue(n[1].startswith("POSSÍVEL FALHA e)") and n[1].endswith(" …"))
+
+    def test_listas_vazias_nada(self):
+        self.assertEqual(DD.notas_falhas({"a": [], "f": [], "g": []}), [])
 
 
 if __name__ == "__main__":
