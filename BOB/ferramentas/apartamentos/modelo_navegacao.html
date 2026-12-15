@@ -475,38 +475,54 @@ async function iniciar(L) {
           };
           const divDe = (p) => divs.find((d) => dentro(d, p.x, p.z)) || divs.reduce((a, d) => {
             const q = Math.hypot(d.p360[0] - p.x, d.p360[1] - p.z); return !a || q < a[0] ? [q, d] : a; }, null)?.[1];
-          const envs = {}, copias = {};
-          const envDe = async (d) => {            // the photo at 1024 px: enough for a reflection, light on phones
-            if (d.id in envs) return envs[d.id];
-            const foto = await texturaPano(A.var + '_' + d.id, d.pano);
-            if (!foto) return (envs[d.id] = null);
-            const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 512;
-            cv.getContext('2d').drawImage(foto.image, 0, 0, 1024, 512);
-            const eq = new THREE.CanvasTexture(cv); eq.colorSpace = THREE.SRGBColorSpace; eq.flipY = false;
-            eq.mapping = THREE.EquirectangularReflectionMapping;
-            const env = pmrem.fromEquirectangular(eq).texture; eq.dispose();
-            return (envs[d.id] = env);
-          };
+          const copias = {};
+          // the room's photo turned back into the scene's light (envDaDivisao), box-projected into the room as the sheen:
+          // the photo as it was, tone-mapped twice, needed a hand factor per kind (0,85; mirrors 1,35; plants 1,6) and still
+          // drew the brushed-brass pendant and candlesticks dark and striped where the photos show them warm (T3, 2026-12-15)
+          const envDe = (d) => envDaDivisao(A.var + '_' + d.id, d, A);
           gl.scene.updateMatrixWorld(true);
-          const caixa = new THREE.Box3(), c = new THREE.Vector3(), malhas = [];
+          const malhas = [];
           gl.scene.traverse((o) => { if (o.isMesh && [].concat(o.material).some((m) => vivos.has(m))) malhas.push(o); });
+          const copia = async (m, d) => {
+            const k = m.uuid + '_' + d.id;
+            if (!(k in copias)) {
+              const env = await envDe(d);
+              if (!env) return (copias[k] = m);
+              const n = m.clone(); n.envMap = env;
+              n.envMapIntensity = Math.pow(2, -(d.exp ?? L.exp));   // the room's own exposure undone (T3 bathrooms −0,25)
+              n.envMapRotation.set(0, rumoBrilho(d), 0); caixaViva(n, d, A); copias[k] = n;
+            }
+            return copias[k];
+          };
+          // each triangle to the room it stands in: the export joins a material's pieces across the whole flat, and one
+          // room per mesh (by its centre) put the WC taps in the corridor's box, where they reflected black (T3, 2026-12-15)
+          const a0 = new V3(), a1 = new V3(), a2 = new V3();
           for (const o of malhas) {
-            caixa.setFromObject(o).getCenter(c);
-            const d = divDe(c), env = d ? await envDe(d) : null;
-            if (!env) continue;
-            const troca = (m) => {
-              if (!vivos.has(m)) return m;
-              const k = m.uuid + '_' + d.id;
-              if (!copias[k]) {
-                const n = m.clone(); n.envMap = env;
-                const espelho = (m.metalness ?? 0) > 0.5 && (m.roughness ?? 1) < 0.1;   // the photo is already tone-mapped:
-                // a mirror at 0.85 read grey-blue (T2 hall, 2026-12-11)
-                n.envMapIntensity = (m.userData.fino ? 1.6 : espelho ? 1.35 : 0.85) * Math.pow(2, -(d.exp ?? L.exp)); copias[k] = n;
-                // (the room's own exposure: the T3 bathroom mirrors went dark at −0,25, 2026-12-14)
-              }
-              return copias[k];
+            const g = o.geometry, pos = g.attributes.position, mats = [].concat(o.material);
+            const idx = g.index ? g.index.array : Uint32Array.from({ length: pos.count }, (_, i) => i);
+            const grupos = g.groups.length ? g.groups : [{ start: 0, count: idx.length, materialIndex: 0 }];
+            const novoIdx = [], novasMats = [], novosGrupos = [], ondeMat = new Map();
+            const juntar = (m, tris) => {
+              if (!ondeMat.has(m)) { ondeMat.set(m, novasMats.length); novasMats.push(m); }
+              novosGrupos.push({ start: novoIdx.length, count: tris.length, materialIndex: ondeMat.get(m) });
+              for (const i of tris) novoIdx.push(i);
             };
-            o.material = Array.isArray(o.material) ? o.material.map(troca) : troca(o.material);
+            for (const gr of grupos) {
+              const m = mats[gr.materialIndex || 0], fim = Math.min(gr.start + gr.count, idx.length);
+              if (!vivos.has(m)) { juntar(m, idx.subarray(gr.start, fim)); continue; }
+              const porSala = new Map();
+              for (let t = gr.start; t + 2 < fim; t += 3) {
+                a0.fromBufferAttribute(pos, idx[t]).add(a1.fromBufferAttribute(pos, idx[t + 1]))
+                  .add(a2.fromBufferAttribute(pos, idx[t + 2])).multiplyScalar(1 / 3).applyMatrix4(o.matrixWorld);
+                const d = divDe(a0);
+                if (!porSala.has(d)) porSala.set(d, []);
+                porSala.get(d).push(idx[t], idx[t + 1], idx[t + 2]);
+              }
+              for (const [d, tris] of porSala) juntar(d ? await copia(m, d) : m, tris);
+            }
+            g.setIndex(novoIdx); g.clearGroups();
+            for (const q of novosGrupos) g.addGroup(q.start, q.count, q.materialIndex);
+            o.material = novasMats;
           }
         }
       }
@@ -599,8 +615,11 @@ async function iniciar(L) {
   // Box-projected: each reflected ray is cut by the room's box (its plan contour x floor to ceiling, in the apartment's frame)
   // and looked up from the photo's own eye, so the window lands in the worktop under it and the walls in the floor (an
   // endless photo put the wall above the window in the T3 worktop)
+  // Low surfaces reflect less (uBrOcc: from x m up over y m, never under z): one photo taken at eye height does not know the
+  // sofa, chairs and table a TV unit or a base cabinet sees; reflected in full they read +12-19 levels lighter than their
+  // photos, while the upper cabinets and the column side match only with all of it (T3, 2026-12-15)
   const UBR = { uBrM: { value: new THREE.Matrix4() }, uBrMin: { value: new V3() }, uBrMax: { value: new V3(1, 1, 1) },
-    uBrC: { value: new V3() } };
+    uBrC: { value: new V3() }, uBrOcc: { value: new V3(0.1, 1.0, 0.2) } };
   function brilhar(n, br) {
     const [rug, f0, coat, rugCoat] = br;
     n.onBeforeCompile = (s) => {
@@ -610,7 +629,7 @@ async function iniciar(L) {
         .replace('#include <envmap_vertex>', '#include <envmap_vertex>\n#ifdef USE_ENVMAP\n\tvBrP = worldPosition.xyz;\n' +
           '\tvBrN = inverseTransformDirection( transformedNormal, viewMatrix );\n#endif');
       s.fragmentShader = s.fragmentShader.replace('void main() {',
-        '#include <cube_uv_reflection_fragment>\nuniform vec4 uBr;\nuniform mat4 uBrM;\nuniform vec3 uBrMin, uBrMax, uBrC;\n' +
+        '#include <cube_uv_reflection_fragment>\nuniform vec4 uBr;\nuniform mat4 uBrM;\nuniform vec3 uBrMin, uBrMax, uBrC, uBrOcc;\n' +
         'varying vec3 vBrP;\nvarying vec3 vBrN;\nvoid main() {')
         .replace('#include <envmap_fragment>', `#if defined( USE_ENVMAP ) && defined( ENVMAP_TYPE_CUBE_UV )
 	{
@@ -622,6 +641,8 @@ async function iniciar(L) {
 		vec3 Rb = envMapRotation * normalize( Pl + Rl * max( min( min( tf.x, tf.y ), tf.z ), 0.0 ) - uBrC );
 		float Fb = uBr.y + ( max( 1.0 - uBr.x, uBr.y ) - uBr.y ) * p5;
 		float Fc = uBr.z * ( 0.04 + ( max( 1.0 - uBr.w, 0.04 ) - 0.04 ) * p5 );
+		float occ = clamp( ( Pl.y - uBrOcc.x ) / uBrOcc.y, uBrOcc.z, 1.0 );
+		Fb *= occ; Fc *= occ;
 		vec3 eb = textureCubeUV( envMap, Rb, uBr.x ).rgb * reflectivity;
 		vec3 ec = textureCubeUV( envMap, Rb, uBr.w ).rgb * reflectivity;
 		outgoingLight = ( outgoingLight * ( 1.0 - Fb ) + eb * Fb ) * ( 1.0 - Fc ) + ec * Fc;
@@ -633,8 +654,8 @@ async function iniciar(L) {
   // The photo back to the scene's light before it is reflected: it went through the white balance and AgX (and the
   // Medium High Contrast look), which the page applies again to everything it draws; reflected as it is, the photo got
   // both twice and greyed the walnut (T3 TV unit 124,80,51 -> 132,97,76 against the photo's 117,77,47, 2026-12-15).
-  // Undone here: AgX step by step backwards (Blender's curve, AGX_CURVA), then the white balance's inverse. Clipped whites come
-  // back as the brightest the curve holds (lamps, the sky): bright highlights, as in Cycles.
+  // Undone here: AgX step by step backwards (Blender's curve, AGX_CURVA), then the white balance's inverse; the brightest
+  // capped at TETO_BRILHO.
   const MAT_AGX = {   // three r186 tonemapping_pars_fragment, as columns
     s2r: [[0.6274, 0.0691, 0.0164], [0.3293, 0.9195, 0.0880], [0.0433, 0.0113, 0.8956]],
     r2s: [[1.6605, -0.1246, -0.0182], [-0.5876, 1.1329, -0.1006], [-0.0728, -0.0083, 1.1187]],
@@ -669,7 +690,7 @@ async function iniciar(L) {
     for (let p = 0; p < px.length; p += 4) {
       let v = colsVezes(MAT_AGX.s2r, [lin[px[p]], lin[px[p + 1]], lin[px[p + 2]]]);
       v = colsVezes(outInv, v.map((x) => Math.pow(Math.max(x, 0), 1 / 2.2)));
-      v = v.map((y) => Math.pow(2, curvaInv(y, tab) * (MAX - MIN) + MIN));
+      v = v.map((y) => Math.min(Math.pow(2, curvaInv(y, tab) * (MAX - MIN) + MIN), TETO_BRILHO));
       v = colsVezes(MAT_AGX.r2s, colsVezes(insInv, v));
       if (wbInv) v = colsVezes(wbInv, v);
       o[p] = Math.max(v[0], 0); o[p + 1] = Math.max(v[1], 0); o[p + 2] = Math.max(v[2], 0); o[p + 3] = 1;
@@ -692,19 +713,40 @@ async function iniciar(L) {
     const env = pmrem.fromEquirectangular(eq).texture; eq.dispose();
     return (envsSala[chave] = env);
   }
+  function caixaSala(d, A) {                     // the room's box in the apartment's frame (plan contour x floor to ceiling)
+    const xs = (d.contorno || []).map((q) => q[0]), zs = (d.contorno || []).map((q) => q[1]);
+    if (!xs.length) return [new V3(-50, -50, -50), new V3(50, 50, 50), new V3(d.p360[0], D.olho, d.p360[1])];
+    return [new V3(Math.min(...xs) - 0.02, -0.02, Math.min(...zs) - 0.02),
+      new V3(Math.max(...xs) + 0.02, (A.H || 2.6) + 0.02, Math.max(...zs) + 0.02), new V3(d.p360[0], D.olho, d.p360[1])];
+  }
+  // in the apartment's frame, turned as the window photo (the sphere's u is half a turn from three's equirectangular lookup)
+  const rumoBrilho = (d) => Math.atan2(Math.sin(d.rumo || 0), -Math.cos(d.rumo || 0)) + ROT_BRILHO;
+  const ENV_CAIXA = THREE.ShaderChunk.envmap_physical_pars_fragment
+    .replace('vec3 getIBLIrradiance(', 'uniform mat4 uBrM;\nuniform vec3 uBrMin, uBrMax, uBrC;\nvarying vec3 vBrP;\n' +
+      'vec3 brCaixa( vec3 r ) {\n\tvec3 Pl = ( uBrM * vec4( vBrP, 1.0 ) ).xyz, Rl = normalize( mat3( uBrM ) * r ) + vec3( 1e-5 );\n' +
+      '\tvec3 tf = max( ( uBrMax - Pl ) / Rl, ( uBrMin - Pl ) / Rl );\n' +
+      '\treturn normalize( Pl + Rl * max( min( min( tf.x, tf.y ), tf.z ), 0.0 ) - uBrC );\n}\nvec3 getIBLIrradiance(')
+    .replace('envMapRotation * worldNormal', 'envMapRotation * normalize( mat3( uBrM ) * worldNormal )')
+    .replace('textureCubeUV( envMap, envMapRotation * reflectVec, roughness )', 'textureCubeUV( envMap, envMapRotation * brCaixa( reflectVec ), roughness )');
+  function caixaViva(n, d, A) {                   // a live material (metal, mirror, glass, plant) reflects its own room's box
+    const [mn, mx, c] = caixaSala(d, A), u = { uBrM: UBR.uBrM, uBrMin: { value: mn }, uBrMax: { value: mx }, uBrC: { value: c } };
+    n.onBeforeCompile = (s) => {
+      Object.assign(s.uniforms, u);
+      s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vBrP;\nvoid main() {')
+        .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n#ifdef USE_ENVMAP\n\tvBrP = worldPosition.xyz;\n#endif');
+      s.fragmentShader = s.fragmentShader.replace('#include <envmap_physical_pars_fragment>', ENV_CAIXA);
+    };
+    n.customProgramCacheKey = () => 'caixa1';
+  }
   async function brilhoEm(A, d, g) {
-    const ms = A.brilhos && A.brilhos[A.var];
-    if (!ms || !ms.length || !d.pano || !g) return;
+    const ms = (A.brilhos && A.brilhos[A.var]) || [];
+    if (!d.pano || !g) return;
+    g.updateMatrixWorld(); UBR.uBrM.value.copy(g.matrixWorld).invert();   // the live metals' boxes need it too
+    if (!ms.length) return;
     const chave = A.var + '_' + d.id, env = await envDaDivisao(chave, d, A);
     if (!env || janelaDe !== chave) return;
-    // in the apartment's frame, turned as the window photo (the sphere's u is half a turn from three's equirectangular lookup)
-    const rotY = Math.atan2(Math.sin(d.rumo), -Math.cos(d.rumo)) + ROT_BRILHO;
-    const xs = (d.contorno || []).map((q) => q[0]), zs = (d.contorno || []).map((q) => q[1]);
-    if (xs.length) {
-      UBR.uBrMin.value.set(Math.min(...xs) - 0.02, -0.02, Math.min(...zs) - 0.02);
-      UBR.uBrMax.value.set(Math.max(...xs) + 0.02, (A.H || 2.6) + 0.02, Math.max(...zs) + 0.02);
-    } else { UBR.uBrMin.value.set(-50, -50, -50); UBR.uBrMax.value.set(50, 50, 50); }
-    UBR.uBrC.value.set(d.p360[0], D.olho, d.p360[1]);
+    const rotY = rumoBrilho(d), [mn, mx, c] = caixaSala(d, A);
+    UBR.uBrMin.value.copy(mn); UBR.uBrMax.value.copy(mx); UBR.uBrC.value.copy(c);
     g.updateMatrixWorld(); UBR.uBrM.value.copy(g.matrixWorld).invert();
     const base = A.expLuz ? A.expLuz[A.var] : 0, k = Math.pow(2, -(d.exp !== undefined ? d.exp : base || 0));
     for (const m of ms) {
@@ -714,6 +756,9 @@ async function iniciar(L) {
     }
   }
   let ROT_BRILHO = -Math.PI;
+  // AgX's top is flat: display 0,95 is linear ~5, 0,99 already ~12, so a lit lampshade (246/230/215) came back as a lamp
+  // and, blurred over a rough reflection, lit the walnut TV unit +30 levels over its photo (2026-12-15). Capped here.
+  let TETO_BRILHO = 2.0;
   const texPano = {};
   let fadePano = null, panoPedido = 0;
   async function texturaPano(id, tipo) {           // decoded once; the photo is already AgX and sRGB (no tone mapping)
@@ -1171,7 +1216,7 @@ async function iniciar(L) {
       }
     }
   });
-  window.__nav = { brilhoEm: (...a) => brilhoEm(...a), rotBrilho: (v) => { ROT_BRILHO = v; janelaDe = null; },  irPredio, irApt, ir360, andar, passo, D, cam, ctl, APT, R, cena, mq: () => mq, pinos: () => pinos, estado: () => estado };
+  window.__nav = { brilhoEm: (...a) => brilhoEm(...a), rotBrilho: (v) => { ROT_BRILHO = v; janelaDe = null; }, tetoBrilho: (v) => { TETO_BRILHO = v; for (const k in envsSala) delete envsSala[k]; }, occBrilho: (x, y, z) => UBR.uBrOcc.value.set(x, y, z),  irPredio, irApt, ir360, andar, passo, D, cam, ctl, APT, R, cena, mq: () => mq, pinos: () => pinos, estado: () => estado };
   window.__pronto = true;
 }
 try { await iniciar(await modulos()); } catch (e) { console.error(e); $('#carregar').textContent = 'Este browser não consegue abrir o modelo 3D.'; }

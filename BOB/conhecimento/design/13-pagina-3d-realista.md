@@ -277,6 +277,15 @@ Measured with the page's own pixels (`__nav.R`, mean sRGB of matching regions, p
   Fresnel reflection of the room's own 360° photo, box-projected into the room's box (plan contour × floor to ceiling, looked
   up from the photo's eye: the window lands in the worktop under it). The photo is first turned back into the scene's light
   (Blender's AgX curve and the white balance undone), otherwise it went through both twice and greyed the walnut.
+  Measured against the photos: the kitchen upper fronts 111/69/43 vs 110/68/37 (102/58/33 without), the column side
+  136/96/67 vs 134/95,65. Two corrections from the same check: **low surfaces reflect less** (from 0,1 m up over 1 m, never
+  under 0,2: one photo at eye height does not know the sofa and table a TV unit or base cabinet sees; in full they read
+  +12–19 levels lighter), and the inverted photo is **capped at 2** (AgX's flat top turns a lit shade into a lamp).
+- **Metals, mirrors, glass and plants reflect the same linear, box-projected photo of their own room** — split per triangle,
+  because the export joins a material's pieces across the flat: one room per mesh (by its centre) put the WC brass taps in
+  the corridor's box, where they reflected black. Before, the photo was used as it was, with hand factors (0,85; mirrors 1,35;
+  plants 1,6): the brushed-brass pendant and candlesticks read dark and striped, the WC fittings black. Now brass reads warm
+  as in the photos and the T3 bathrooms are within 1–4 levels of them (whole frame).
 
 ## 12. Target UI of the 3D visit and surroundings for single houses (user 2026-12-11) [REC]
 Source: two reels the user sent (verbatim in `registo-conversas-2026-4.md`, 2026-12-11; the videos stay on the PC).
