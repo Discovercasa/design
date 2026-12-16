@@ -304,6 +304,47 @@ Measured with the page's own pixels (`__nav.R`, mean sRGB of matching regions, p
 - **Daylight voile is drawn in the photos' white** (#f6f3ee, opacity 0,9): since the procedural voile is baked into the
   colour atlas, the old «map × 1,12» drew the T2 curtains as grey sheets (185–193 vs the photos' 243–253).
 
+### Black lines on the edges of furniture, walls and windows (T2, user 2026-12-15) [TEC]
+The user saw black lines «nas arestas dos objetos e das paredes e janelas» of the T2 3D. Picking the odd pixel (hide half
+the materials, then the colour map, then the light map) found three causes, now fixed after the export by two tools
+(both keep the original as `<f>.orig.*` and always start from it):
+- **Faces smaller than a texel of the colour atlas** (piping, cushion seams, bevels: 69 989 T2 faces) got no texel of
+  their own and drew the atlas background, black. `atlas_ilhas.py <glb>` paints each such face over its texel footprint
+  with the colour of the nearest baked corners of the same material in 3D (KDTree), then fills what is left of the
+  background from the islands beside it. A material black on most of its faces is left alone. The GLB keeps its
+  original date: `pagina_navegacao.py` embeds a light map only if it is no older than its GLB − 600 s, and a
+  re-saved GLB dropped the whole light map (the T2 read flat grey).
+- **Light-map texels inside a neighbouring piece** (a cushion inside the next one, a frame against a wall) bake black
+  and bilinear filtering pulls them onto the visible side as a dark line. `preencher_luz.py <x_lm.jpg>` (Blender; reads
+  the GLB beside it) rasterises the faces on the map (`luz_buracos.cobertura`: the empty map between islands is never
+  touched) and refills the black texels (≤ 10/255) within 2 texels of a lit one or in a black patch thinner than
+  7 texels, from the lit texels around them (push-pull, `luz_buracos.preencher`); then the dark specks a JPEG and the
+  denoiser leave (grey closing 5 × 5, 1,6 ×).
+- **Faces with no lit texel at all** (the 18 mm edge of the hall wardrobe side, packed in the map beside other dark
+  strips: a 1-pixel black line down the whole wardrobe) take the light of the nearest lit corner of the same material
+  in 3D (`atlas_ilhas.pintar` on the light map).
+- What must stay black, stays: metals, mirrors, glass and lamps (Metallic > 0,5, transmission, emission: no diffuse
+  light, their islands guarded), and a piece black as a whole (the matte black shower head: filling it from its
+  neighbours in the map turned it grey, 74–98 against 48–53 baked). A first version that filled every black texel did
+  exactly that: **fill only near light, never a whole island**.
+- The same rules now run inside `exportar_web.py` on the raw bake, before the JPEG (checked 2026-12-16 on a CPU test
+  of the T1, 8 samples: K normal, both counts logged — `luz: N texels pretos junto a texels com luz preenchidos; M faces
+  sem luz nenhuma pintadas do 3D` — and the same black-light gate as before). `--alisar` stays a step after the export.
+
+### T3 final against its photos (2026-12-16) [TEC]
+Light map at 1024 samples, both passes above: the nine rooms within ±6 levels of their photos (whole frame). Three
+things still read wrong next to the photos, found by picking the odd pixel:
+- **Lamp shades at dusk** drawn as a fixed glow (colour × 1,6) read grey-white, 193/187/175 against the photos'
+  245/232/220: when the lamps are the only light (`exposicao` > 1) the page now draws them × 12 in a warmer tone
+  (1 / 0,66 / 0,34), measured on the four T3 rooms with a shade (bedrooms within 2–8, living room 13). Daylight
+  scenes (T2, T1) keep the old glow.
+- **Brushed brass came with anisotropy** (KHR_materials_anisotropy) but tangents from a baked unwrap: the living-room
+  pendant bar read as black and gold stripes 2 px apart, the rain shower head white with black dots. Metals are drawn
+  isotropic (stripes: deviation 34 → 5 levels along the bar).
+- **Blotches on the corridor door frames** (plain lacquer, `AR_lacado`): the light bake's noise on narrow islands in a
+  dim corridor, already in the raw bake (not the passes). `preencher_luz.py --alisar <regex>` smooths the light inside
+  that material's faces only (normalised box blur that takes no texel of another piece).
+
 ## 12. Target UI of the 3D visit and surroundings for single houses (user 2026-12-11) [REC]
 Source: two reels the user sent (verbatim in `registo-conversas-2026-4.md`, 2026-12-11; the videos stay on the PC).
 - **UI target**: the user likes the flow and loves the UI of a dark, glassy house-tour page (reel «Claude killed boring house

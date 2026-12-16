@@ -1025,3 +1025,13 @@ he answers (`metodo-construtivo.md`). Condensed 2026-10-28 (history in git).
   matched room by room. Now corrected per room on the page (measured exposure steps). Better for every new project: one
   scene for both, or re-render the photos from the bake scene. Status: **in use** (T2 steps; T1 to measure on its final).
 
+- **2026-12-16** — **Fill a light map's black texels only near light, never a whole island; paint faces with no light from
+  their own material in 3D.** The T2 black lines on edges had three causes: colour-atlas faces smaller than a texel (they
+  drew the atlas background), light-map texels inside the next piece (pulled onto the visible side by filtering), and thin
+  faces with no lit texel at all (a 1-pixel black line down the hall wardrobe). A first fix that refilled every black texel
+  from its neighbours in the map also turned the matte black shower head grey: in a packed map the neighbours are other
+  pieces. Now: near light or a thin strip → from the map around it; no light at all → the nearest lit corner of the same
+  material in 3D; a material black on most faces, metals, glass and lamps → left as baked; the empty map → never touched.
+  Why it matters: «linhas pretas nas arestas» is what makes a 3D read dirty next to its photos. Better: run both passes on
+  every export (`atlas_ilhas.py`, `preencher_luz.py`, now also inside `exportar_web.py`) and check one black-by-design piece
+  after. Status: **in use** (T2 and T3 final, 2026-12-16).

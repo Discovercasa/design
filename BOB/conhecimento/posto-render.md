@@ -42,6 +42,14 @@ Alloc», a C++ exception 171 s into the T3 export). The runner (`_trabalho/posto
 command again after 15 min, up to 4 times: failed = exit code ≠ 0, `K nan`, `Failed OpenEXR write` or `Malloc returns
 null`; the log says `FALHOU … (tentativa n/4)`, then `FEITO` or `DESISTO`. Big bakes are best left for the night.
 
+**Switched off mid-run (2026-12-16).** The T1 final of `log_web12` died at 00:27 with exit code 1073807364
+(0x40010004: the process was ended by Windows — the PC was switched off at night), and the runner went with it, so no
+retry. Check with `tailscale status` (`offline, last seen …`) before reading the log. Relaunched the next evening
+(`comandos_web6.json`, `lote_t1.cmd` → `log_web13.txt`). **C: was down to 0,2 GB free**: ~4,5 GB of it were
+`blender_a*` folders in `C:\Users\PC\AppData\Local\Temp` left by the exports of 11–15/12 (before TEMP moved to D:);
+the user said «Sim, apaga» and the 24 `blender_a*` folders (4,5 GB, none of a running Blender) were deleted the
+same evening: C: free 10,0 → 14,4 GB (it had already climbed from 0,2 GB by itself). Keep TEMP on D: for every run.
+
 **Disk budget.** Client pages: tools ~2 GB; per house the drawings, the open data (OSM ~25 MB, terrain ~10 MB), the
 Blender scene and the renders/panoramas/page ~1–2 GB → 200 GB is plenty. Unreal 5: engine ~60 GB, each project
 10–50 GB plus tens of GB of derived-data cache → a first Unreal test fits; the NVMe when projects grow.

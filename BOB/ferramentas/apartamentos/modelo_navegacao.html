@@ -401,7 +401,10 @@ async function iniciar(L) {
             if (/papel_arroz|abajur|difusor|opalin|cupula|lanterna/i.test(m.name || '')) {   // lamp shades: lit from inside, they
               // glow in the photos; baked as opaque they came out striped black (user 2026-12-11: «o candeeiro … não está clean»)
               // the rice paper's map carries its wire ribs: drawn glowing they read as black scratches (T1 hall, 2026-12-11)
-              const g = new THREE.MeshBasicMaterial({ map: /papel_arroz|lanterna/i.test(m.name || '') ? null : m.map, color: new THREE.Color(1.0, 0.86, 0.68).multiplyScalar(1.6 * Math.pow(2, -L.exp)),
+              // at dusk (lamps the only light, T3) they read grey-white, 193/187/175 against the photos' 245/232/220: brighter
+              // and warmer there, measured against the four T3 rooms with a shade (q1-q3 within 2-8, the living room 13)
+              const tom = L.exp > 1 ? new THREE.Color(1.0, 0.66, 0.34).multiplyScalar(12) : new THREE.Color(1.0, 0.86, 0.68).multiplyScalar(1.6);
+              const g = new THREE.MeshBasicMaterial({ map: /papel_arroz|lanterna/i.test(m.name || '') ? null : m.map, color: tom.multiplyScalar(Math.pow(2, -L.exp)),
                 side: THREE.DoubleSide, name: m.name });
               g.userData.cozida = true; return g;
             }
@@ -446,6 +449,9 @@ async function iniciar(L) {
             // photo, the T3 frames read grey where the photos show them white (2026-12-15)
             if (m.transmission > 0 || (m.transparent && m.opacity < 0.99) || brilho || (m.metalness ?? 0) > 0.75) {
               m.envMapIntensity = 0.55 * Math.pow(2, -L.exp);
+              // brushed brass comes with anisotropy (KHR_materials_anisotropy) but its tangents follow a baked unwrap, not
+              // the brushing: the T3 pendant bar read as black and gold stripes, 2 px apart (2026-12-16) — drawn isotropic
+              if (m.anisotropy) m.anisotropy = 0;
               if ((m.metalness ?? 0) > 0.75) metais.push(m);   // reflect the apartment's own room (its 360° photo)
               if (porVertice) { m.vertexColors = false; m.needsUpdate = true; }   // COLOR_0 is the light, not a tint: a
               // metal's diffuse light is 0, so the brass of the T3 pendant read black (2026-12-14)

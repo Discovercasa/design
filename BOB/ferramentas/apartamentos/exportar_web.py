@@ -41,6 +41,8 @@ import bmesh
 import bpy
 from mathutils import Vector
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # atlas_ilhas, luz_buracos beside it
+
 ARGV = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 SAIDA = os.path.abspath(ARGV[0])
 opc = lambda n, d=None: ARGV[ARGV.index(n) + 1] if n in ARGV else d
@@ -512,6 +514,8 @@ if alvo:
         bpy.ops.object.mode_set(mode="OBJECT")
     ATLAS = {k: bpy.data.images.new(f"atlas_{NOME}" + ("" if k == "det" else "_liso"), N, N, alpha=False)
              for k, N in TAM.items()}
+    for atlas in ATLAS.values():                   # a colour no material has: what the bake leaves of it is empty
+        atlas.generated_color = (1.0, 0.0, 1.0, 1.0)
     for m in cozer:
         t = m.node_tree.nodes.new("ShaderNodeTexImage")
         t.image = ATLAS["liso" if eliso[m] else "det"]
@@ -526,8 +530,32 @@ if alvo:
     CENA.cycles.samples = 4
     CENA.render.bake.margin = 6
     ativo(alvo)
-    bpy.ops.object.bake(type="DIFFUSE", pass_filter={"COLOR"}, margin=6, use_clear=True, target="IMAGE_TEXTURES")
+    bpy.ops.object.bake(type="DIFFUSE", pass_filter={"COLOR"}, margin=6, use_clear=False, target="IMAGE_TEXTURES")
     sem_coords(alvo)
+    # faces smaller than a texel (bevels, piping, rims) got no texel and would sample the empty atlas as black lines
+    # and triangles along the edges (T2, 2026-12-15): painted with their neighbours' colour, the rest of the empty
+    # atlas filled from the islands (atlas_ilhas.py)
+    def pintar_atlas():                          # a function: its names stay out of the module
+        import numpy as np
+        from atlas_ilhas import pintar, triangulos
+        faces_atlas = triangulos(alvo, {m: ("liso" if eliso[m] else "det") for m in cozer}, uv_nome="bake")
+        for k, atlas in ATLAS.items():
+            w, h = atlas.size
+            px = np.empty(w * h * 4, dtype=np.float32)
+            atlas.pixels.foreach_get(px)
+            px = px.reshape(h, w, 4)
+            fundo = (px[..., 0] > 0.99) & (px[..., 1] < 0.01) & (px[..., 2] > 0.99)
+            if k in faces_atlas:
+                feitas, pint, n = pintar(px, fundo, *faces_atlas[k], escuro=None)
+            else:
+                from luz_buracos import preencher
+                feitas, pint, n = 0, 0, preencher(px, fundo)
+            px[..., 3] = 1
+            atlas.pixels.foreach_set(px.ravel())
+            atlas.update()
+            log(f"atlas {k}: {feitas} faces abaixo de um texel pintadas ({pint} texels), {n} texels vazios preenchidos")
+            del px
+    pintar_atlas()
     for k, atlas in ATLAS.items():
         caminho = os.path.splitext(SAIDA)[0] + ("_atlas.jpg" if k == "det" else "_atlas_liso.jpg")
         atlas.filepath_raw = caminho
@@ -862,6 +890,43 @@ def cozer_luz(obs):
     ativo(obs)
     bpy.ops.object.bake(type="DIFFUSE", pass_filter={"DIRECT", "INDIRECT"}, uv_layer="lm", margin=8,
                         margin_type="EXTEND", use_clear=True, target="IMAGE_TEXTURES")
+    # texels whose centre lies inside a neighbouring piece (cushion against cushion, a frame set into the wall) bake
+    # black and read as black specks and lines along the edges (T2, 2026-12-15): the ones near light or in a thin black
+    # strip are refilled from the lit texels around them, a face with no lit texel at all takes the light of the nearest
+    # lit corner of its material in 3D; metals, glass and lamps (no diffuse light) and a material black on most of its
+    # faces (a matte black shower head) stay as baked; the empty map is never touched (luz_buracos.py, atlas_ilhas.py)
+    from luz_buracos import buracos_cru, caixas, cobertura, preencher
+    from atlas_ilhas import pintar, triangulos
+    cru = np.empty(N * N * 4, dtype=np.float32)
+    img.pixels.foreach_get(cru)
+    cru = cru.reshape(N, N, 4)
+    quais = {}
+    for o in obs:
+        for sl in o.material_slots:
+            m = sl.material
+            b = principled(m) if m else None
+            if m is not None:
+                quais[m] = "sd" if b is not None and (valor(b, "Metallic", 0) > 0.5
+                                                       or valor(b, "Transmission Weight", 0) > 0.1
+                                                       or valor(b, "Emission Strength", 0) > 0.01) else "pecas"
+    t_lm = triangulos(obs, quais, uv_nome="lm")
+    guarda = caixas(t_lm["sd"][0], N, N) if "sd" in t_lm else np.zeros((N, N), dtype=bool)
+    cobre = cobertura(np.concatenate([t_lm[k][0] for k in t_lm]), N, N)
+    escuro, furos = buracos_cru(cru, cobre=cobre)
+    furos &= ~guarda
+    preencher(cru, furos, cobre & ~escuro & ~guarda)
+    preto = cobre & ~guarda & escuro & ~furos
+    lum = cru[..., :3].mean(axis=2)
+    ref = float(np.percentile(lum[lum > 0], 99.7)) if (lum > 0).any() else 1.0
+    del lum
+    feitas = pint = 0
+    if "pecas" in t_lm and preto.any():
+        feitas, pint, _ = pintar(cru, preto, *t_lm["pecas"], escuro=3e-3 * ref, fonte=cobre & ~guarda & ~preto)
+    img.pixels.foreach_set(cru.ravel())
+    img.update()
+    del cru, guarda, cobre, preto
+    log(f"luz: {int(furos.sum())} texels pretos junto a texels com luz preenchidos; {feitas} faces sem luz nenhuma "
+        f"pintadas do 3D ({pint} texels)")
     px = _sem_ruido(img, N)
     if px is None:
         px = np.array(img.pixels[:], dtype=np.float32).reshape(N, N, 4)[..., :3]
@@ -870,7 +935,7 @@ def cozer_luz(obs):
     log("tampas junto ao teto preenchidas:", _tampas(obs, px, N), "triângulos")
     K = float(np.percentile(px, 99.7)) or 1.0
     pretos = {}                                  # the gate: a diffuse material whose light came out black (faces turned
-    lum = px.mean(axis=2) / K                    # down, buried in a wall, a sub-pixel island), by AREA, sampled at each
+                                                 # down, buried in a wall, a sub-pixel island), by AREA, sampled at each
     for o in obs:                                # face's UV centre (its corners sit on the island's edge)
         uv = o.data.uv_layers.get("lm")
         if uv is None or not o.data.polygons:
@@ -888,7 +953,7 @@ def cozer_luz(obs):
         cen = np.stack([np.bincount(pid, co[:, 0], n), np.bincount(pid, co[:, 1], n)], axis=1) / np.maximum(tot, 1)[:, None]
         ix = np.clip((cen[:, 0] * N).astype(int), 0, N - 1)
         iy = np.clip((cen[:, 1] * N).astype(int), 0, N - 1)
-        escuro = lum[iy, ix] < 0.002
+        escuro_f = escuro[iy, ix]                # black in the raw bake (the contact lines refilled since)
         for k, sl in enumerate(o.material_slots):
             m = sl.material
             b = principled(m) if m else None
@@ -898,7 +963,7 @@ def cozer_luz(obs):
             sel = mi == k
             if sel.any():
                 t = pretos.setdefault(m.name, [0.0, 0.0])
-                t[0] += float(ar[sel & escuro].sum()); t[1] += float(ar[sel].sum())
+                t[0] += float(ar[sel & escuro_f].sum()); t[1] += float(ar[sel].sum())
     # whole pieces only (> 90 % of the area): floors under rugs, beds and wardrobes are rightly dark in part
     maus = sorted(((a / b, n) for n, (a, b) in pretos.items() if b > 1e-4 and a / b > 0.9), reverse=True)
     log("LUZ PRETA em", len(maus), "materiais:", ", ".join(f"{n} {f:.0%}" for f, n in maus[:25]))

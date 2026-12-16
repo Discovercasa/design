@@ -484,3 +484,33 @@ filed. Oldest first. Kept by the agent `guardiao-detalhes`. Grep all logs for th
   - Quantities map conventions (codes AT1/AT2/AP1/AP2/AP3/AP4/AC1/MT/CS, per-room finish, totals) and ceiling profile rule 0,50: see the files above. The standard `tetos.perfis.espacamento` was 0,40 (assumed) and is now 0,50 from this evidence (JSON edited by the caller, commit d91c6b7). TV model with the new rule: 321,37 m of profiles vs 321,35 m real; CS 342 vs 347.
   - Electrical plan conventions (per-room «MAPA DE QUANTIDADES POR COMPARTIMENTO», legend, notes 1–4): filed in the TV `desenhos.md`. Possible naming issue: every socket is called «Tomada RJ45» (RJ45 is a data connector).
   - Tools (commit d91c6b7): room names read from the plan drawing; new documents `<obra>_Mapa_Quantidades.pdf` (2 sheets) and `<obra>_Mapa_Eletricidade.pdf` (v1: per-room counts by a standard PROPOSED from C2503, JSON `mapa_eletricidade`, to be confirmed by the user; point positions not drawn yet). Vila Real: SALA/COZINHA is one open room, taken whole as hydrophobic (AT2/AP2), kitchen zone to confirm.
+
+### 2026-12-15 — «deixa-me ver o estado atual dos 360 e das vistas 360» [Senhora da Hora, 3D vs 360°]
+> deixa-me ver o estado atual dos 360 e das vistas 360 para perceber o que se está a passar
+- Context: reply to our question whether to re-render the T2/T1 360° photos from the whole apartment's scene (their photos
+  come from per-room library scenes, the 3D from the whole apartment). Sent: each room's 360° photo next to the 3D from the
+  same point (T3 quick test with today's fixes, T2 final, T1 current files).
+- Filed in: this log (decision pending on the re-render).
+
+### 2026-12-15 — «o T1 parece-me bem, o T2 continua com algumas linhas pretas…» [Senhora da Hora, 3D vs 360°]
+> o T1 parece-me bem, o T2 continua com algumas linhas pretas nas arestas dos objetos e das paredes e janelas, o T3 lá está estou a espera do 3D final porque das imagens que mandaste parece estar todo manchado todo sujo nem sei explicar bem
+- Context: verdict on the 11 side-by-side images (T3 quick test, T2 final, T1 files of 11/12). T1 approved as it looks;
+  T2: black lines along the edges of objects, walls and windows; T3: the quick test reads stained and dirty (its light
+  is the low-quality test bake; the final was running).
+- Filed in: this log; the T2 edge lines (three causes, two after-export passes) → `conhecimento/design/13-pagina-3d-realista.md`
+  §11 «Black lines on the edges…»; insight 2026-12-16 in `conhecimento/insights.md`.
+
+### 2026-12-16 — «continue where you left off» [Senhora da Hora, 3D vs 360°]
+> continue where you left off
+- Context: the session resumed ~22 h later. The browser pane had closed, so the 9-room T3 capture was redone. The new T3
+  pictures were sent (whole-frame difference to the photos within ±6 levels in all 9 rooms; lamp shades, brass pendant and
+  rain head, corridor frames fixed). The home PC had been switched off at 00:27 during the T1 final (log_web12, code
+  1073807364), so the T1 final was relaunched (log_web13).
+- Filed in: `conhecimento/posto-render.md` («Switched off mid-run»).
+
+### 2026-12-16 — «Sim, apaga» [Render station]
+> Sim, apaga
+- Context: the user's answer to our question whether to delete the leftover Blender temp folders (`blender_a*`, ~4,5 GB)
+  on the home PC's C: drive (0,2 GB free when measured). Done: 24 folders deleted, none of a running Blender; C: free
+  10,0 → 14,4 GB.
+- Filed in: `conhecimento/posto-render.md` («Switched off mid-run»).
