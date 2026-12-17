@@ -18,7 +18,8 @@ see §4–§5 sources).
   **not confirmed by the user yet** — `sistema_construtivo.json` `mapa_eletricidade._doc` says the same.
 - 2026-12-17 (user request, §3): the map's sheet now draws every counted point on the plan in the C2503 style (commit
   93ec650). Positions are a **proposal from the standard**, to confirm with the electrical project (a note on the
-  sheet says so). CAM, ES and PAT are in the legend but not placed (no rule yet).
+  sheet says so). CAM, ES and PAT were in the legend but not placed (no rule yet; ~~superseded 2026-12-17, see
+  registo~~: the user fixed a rule in the standard the same day, commit 794abd9, §2 «ITED items»).
 - Open questions to the user: §7.
 
 ## 2. Company standard per room (JSON `mapa_eletricidade.regras`; first rule whose name matches wins)
@@ -63,7 +64,24 @@ House level (same source and status):
   (TV: yes) — `mapa_eletricidade.notas`.
 - C2503 legend: socket heights 30 / 60 / 110 / 160 / 180 / 200 cm and boxes at 60 / 110 cm; symbols VP, ATI, quadro
   elétrico, AC pre-installation, ES (entrada subterrânea), PCVE (EV charging point), CAM, PAT. Since 2026-12-17 the
-  legend is on the map sheet (all items) — CAM, ES, PAT not placed.
+  legend is on the map sheet (all items) — CAM, ES, PAT placed by the rule below (from commit 794abd9).
+- **ITED items CAM, ES, PAT — fixed rule in the standard (user 2026-12-17: «Regra fixa no padrão», §3), changeable
+  per house** (`mapa_eletricidade.gerais` one each per house: «CAM (caixa de acesso multioperador)», «ES (entrada
+  subterrânea, tubo 1xØ50)», «PAT (passagem aérea de topo, tubo 1xØ40)»; rule and defaults in `mapa_eletricidade.ited`).
+  The rule is read from how the company's C2503 plan draws them (measured by Claude; CAM is only in the C2503 legend,
+  not drawn there) — status: the user's fixed rule, positions are our reading of C2503, to confirm per house:
+  - ES: from the ATI straight out through the nearest exterior wall, 1,5 m beyond its outside face (shortened to stay on
+    the sheet), ending at the CAM (C2503: «ES / 1XØ50», long-dashed conduit).
+  - CAM: at the outer end of the ES (on site: at the lot boundary — to confirm per house).
+  - PAT: from the ATI to the middle of the far wall of the largest room, not the kitchen worktop wall because of the
+    hood duct (C2503: «PAT / 1XØ40», dashed conduit across the sala) — where the antennas go, to confirm per house.
+  - Per-house change (user 2026-12-17: «mas depois pode estar sujeita a alterações se assim foi decidi ou indicado»):
+    the house's `config.json` `camadas` → `mapa_eletricidade`: `ited` {`cam`: {`em`: [x, y]}, `pat`: {`ate`: [x, y]},
+    `es`: {`fora_m`: m}} (model metres), or `gerais` {item: null} to leave one out. Tested.
+  - Regulatory note (research 2026-12-17): ITED 4 manual §3.3.1.4 has the CAM as an alternative to the CVM, on walls
+    inside or outside, with a lock when it has public-road access — source a trade-association page (apcmc.pt) citing
+    the manual; the ITED 4 text itself was not read [U]. Forum posts (not authoritative) say the CAM / CVM feed must be
+    underground.
 - Plan drawing rules (user request 2026-12-17, §3; `gerar.py` «Mapa de eletricidade»; positions proposed, to confirm
   with the electrical project): style as C2503 — walls hatched at 45° between dark outlines, windows thin lines, doors
   with leaf and arc. Focos ⊗ on the grid above, joined per room by grey dotted circuit lines; switches at the doors;
@@ -85,6 +103,9 @@ House level (same source and status):
   encontras todas as informações que quero ter no nosso mapa de eltricidade e a imagem da planta quero que esteja
   exatamente no mesmo estilo que essa do PDF está» — the map shows each element placed and identified on the plan, in
   the C2503 style, with the C2503 legend items as the information the map carries (§1, §2).
+- 2026-12-17 (to our question how to decide CAM, ES and PAT, per house or a fixed rule): «Regra fixa no padrão» / «mas
+  depois pode estar sujeita a alterações se assim foi decidi ou indicado» — a fixed rule in the standard, a house may
+  change it when decided or indicated (§2 «ITED items»).
 
 ## 4. RTIEBT — Regras Técnicas das Instalações Elétricas de Baixa Tensão
 Portaria 949-A/2006 (https://diariodarepublica.pt/dr/detalhe/portaria/949-a-2006-303262), amended by Portaria 252/2015
@@ -138,7 +159,10 @@ Official manual: https://www.atec.pt/images/Manual-ITED4-vfinal-atec.pdf (PDF, n
   2026-12-17 (colour per height, appliance labels; see `Construção Torres Vedras/docs/desenhos.md`) and applied on the
   map sheet — still proposed, not confirmed.
 - Plan positions (focos grid, switches at doors, sockets along walls, appliance order on the worktop) are our proposal:
-  confirm with the electrical project. CAM, ES, PAT: when does a house get them (rule)?
+  confirm with the electrical project.
+- ~~CAM, ES, PAT: when does a house get them (rule)?~~ Answered 2026-12-17: «Regra fixa no padrão», changeable per
+  house when decided or indicated (§2 «ITED items»). Still to confirm per house (perguntas-por-obra Q24): the CAM
+  position at the lot boundary, and the PAT antenna place.
 
 - From the first check (Vila Real, 2026-12-17), to ask: the open sala/cozinha's fixed counts come from a larger
   room (TV) and do not scale with area (36,4 m² gets 18 sockets, 12 switch positions) — scale by m²? · escritório takes

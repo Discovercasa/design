@@ -293,6 +293,17 @@ faz-me essas perguntas", and on a missing answer "senão vai com o default de 2,
   2026-10-29 (pergola, garage / annex: `sistema-construtivo.md` §3d); the deck level checked against the timber's clearance (TV
   deck 117,48 vs floor 117,50 — TV #5; ≥ 150 mm). Feeds: §1; §0a; L35. Answer → `docs/estado.md`.
 
+## H. Electricity
+
+**Q24 · CAM e antenas (PAT)** — always (electricity map)
+> 24. Onde ficam a CAM (limite do lote) e as antenas (PAT)? (default: CAM na ponta da ES, 1,5 m fora da parede exterior mais perto do ATI; PAT até à parede mais afastada da maior divisão)
+- Default: the fixed rule of the standard (user 2026-12-17: «Regra fixa no padrão», «mas depois pode estar sujeita a
+  alterações se assim foi decidi ou indicado»): ES from the ATI straight out through the nearest exterior wall, CAM at
+  its outer end; PAT from the ATI to the middle of the far wall of the largest room (not the kitchen worktop wall).
+  The rule is not asked; only the two positions are confirmed per house.
+- Feeds: `conhecimento/eletricidade.md` §2 «ITED items». Answer → cfg `camadas.mapa_eletricidade.ited` (`cam.em`,
+  `pat.ate`, `es.fora_m`) or `gerais` {item: null}; `docs/estado.md`.
+
 ## Rules — do not ask every time
 Fixed by the user as the method (rulebook sections in brackets); say them only if the drawings contradict them, as "o
 nosso método é …, confirmas?":

@@ -695,3 +695,20 @@ filed. Oldest first. Kept by the agent `guardiao-detalhes`. Grep all logs for th
 - Context: the user's answer to our offer to leave a watcher that starts the T1 final by itself once the home PC's
   graphics card is back. Decision: no watcher; the user will tell us when the card works.
 - Filed in: this log.
+
+### 2026-12-17 — CAM, ES and PAT: fixed rule in the standard, changeable per house [geral · eletricidade]
+> Regra fixa no padrão
+
+> mas depois pode estar sujeita a alterações se assim foi decidi ou indicado
+- Context: our question «Como queres decidir a CAM, a ES e a PAT: pergunto em cada obra, ou fica uma regra fixa no
+  padrão?» (these three C2503 legend items were in the legend but never placed on the electricity plan). Decision: a
+  fixed rule in the standard (not asked house by house), which a house may override when decided or indicated.
+  Done in commit 794abd9 (`ferramentas/modelo/sistema_construtivo.json` `mapa_eletricidade`: `gerais` has one CAM, one
+  ES, one PAT per house; new block `ited` with the rule and defaults; per-house change in `config.json` `camadas` →
+  `mapa_eletricidade`: `ited` {`cam`.`em` [x, y], `pat`.`ate` [x, y], `es`.`fora_m`} in model metres, or `gerais`
+  {item: null} to leave one out; tested). The rule is as the company's Torres Vedras C2503 plan draws it (measured by
+  Claude: «ES / 1XØ50» a long-dashed conduit from the ATI straight out of the house; «PAT / 1XØ40» a dashed conduit
+  from the ATI across the sala to its far wall; CAM only in the legend, not drawn).
+- Filed in: `conhecimento/eletricidade.md` → §1 (status), §2 (ES / CAM / PAT rule, per-house change), §3 (the user's
+  words), §7 (open item closed; per-house confirmations kept); `conhecimento/perguntas-por-obra.md` → new Q24 (CAM
+  and PAT positions).
