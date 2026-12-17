@@ -257,7 +257,8 @@ faz-me essas perguntas", and on a missing answer "senão vai com o default de 2,
 - Updated 2026-12-17 (user: "o pladur hidrófugo é utilizado nas paredes das cozinhas onde tem instalações hidráulicas e
   nas casas de banho"): the default "H1 in the cozinha" is now **only the kitchen walls with plumbing** (ceiling and
   other walls normal). Ask: **which kitchen walls have plumbing** (the engine reads the worktop with sink / hob from the
-  drawing; confirm it, or every kitchen wall goes AP2); bathroom walls ceramic (AP4) over the hydrophobic board.
+  drawing; confirm it, or every kitchen wall goes AP2); bathroom walls ceramic (AP4) over the hydrophobic board
+  (**confirmed 2026-12-17**, «Sim, hidrófuga»: no longer to ask).
   **Lavandaria and garagem answered 2026-12-17** ("Para já mantem só nas casas de banho e na cozinha nas paredes com
   àgua apenas"): normal board AT1 + AP1 (C2503's AT2 + AP2 superseded; "para já", may change later).
   **Kitchen ceiling confirmed 2026-12-17** ("Sim, AT1"): normal board, no longer to ask.

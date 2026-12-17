@@ -1035,3 +1035,9 @@ he answers (`metodo-construtivo.md`). Condensed 2026-10-28 (history in git).
   Why it matters: «linhas pretas nas arestas» is what makes a 3D read dirty next to its photos. Better: run both passes on
   every export (`atlas_ilhas.py`, `preencher_luz.py`, now also inside `exportar_web.py`) and check one black-by-design piece
   after. Status: **in use** (T2 and T3 final, 2026-12-16).
+- **2026-12-17** — **The Listagem de material and the budget count hydrophobic board as normal board.** Both have ONE
+  line, PLADUR-13 «Placa de gesso cartonado 13 mm (Pladur N; H1 e F nas zonas próprias)», linked to one Hub product, so
+  the hydrophobic board (Vila Real: walls AP2 + AP4 = 55,02 m², ceiling AT2 9,80 m²) is bought and priced as normal board.
+  Why it matters: hydrophobic board costs more and must not be mixed up on site in the wet rooms. Suggest: split the line
+  (normal / hydrophobic, fire-resistant too if wanted), each with its own Hub product. The quantities map already has the
+  total «HIDRÓFUGO PAREDES» = AP2 + AP4 (engine commit c65b419). Status: **open**, not yet told, not decided.

@@ -211,7 +211,14 @@ The [TV] pergola above stays a project fact; these are the product's rules, buil
   ficam todas em hidrófugo, ou só nas paredes com água?»); (superseded 2026-12-17: C2503's lavandaria / garagem AT2 + AP2).**
   **Kitchen ceiling: normal board AT1, not hydrophobic — user 2026-12-17 «Sim, AT1» (confirmed; answer to «O teto da
   cozinha fica em gesso cartonado normal (AT1), ou também em hidrófugo?»; superseded: C2503's kitchen AT2); engine
-  96b1cc6.** Our reading, to confirm (§15): bathroom walls = hydrophobic board under the ceramic (AP4).
+  96b1cc6.**
+  **Bathroom walls: ceramic (AP4) on hydrophobic gypsum board, ceiling AT2 — user 2026-12-17 «Sim, hidrófuga» (confirmed;
+  answer to «As paredes das casas de banho levam placa hidrófuga por baixo do cerâmico, ou outra base (por exemplo,
+  placa cimentícia)?»).** Purchase consequence: the hydrophobic wall board to buy = AP2 + AP4 (kitchen plumbing walls +
+  bathroom walls). The quantities map keeps AP4 per bathroom (C2503 convention) and adds a TOTAL line «HIDRÓFUGO PAREDES»
+  = AP2 + AP4 (JSON `mapa_quantidades.placa_hidrofuga_paredes`; engine c65b419); Vila Real 55,02 m². Open (ours, §15): the
+  Listagem / budget has one board line PLADUR-13 (one Hub product) for normal and hydrophobic board alike, so the
+  hydrophobic board is counted and priced as normal.
 - Opening reveals inside: lined to the finish — the inside remate (§3; Pladur N 13 assumed, JSON
   `caixilharia.remates.material_interior`); H1 or tiles in wet rooms, the shutter box's access free — general practice —
   **PO Q23**.

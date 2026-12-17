@@ -587,3 +587,18 @@ filed. Oldest first. Kept by the agent `guardiao-detalhes`. Grep all logs for th
   already did this (commit 96b1cc6); JSON `mapa_quantidades._doc` now cites «Sim, AT1». Rulebook v8.33:
   `metodo/07-paredes-exterior-interior.md` §9, `metodo/10-pontos-abertos.md` §15 (b) closed. Still open (ours): bathroom
   walls hydrophobic board under the ceramic (AP4); which kitchen walls have water (read from the worktop).
+
+### 2026-12-17 — Bathroom walls: ceramic on hydrophobic gypsum board, confirmed [Vila Real · Gerador de documentos (mapa de quantidades)]
+> Sim, hidrófuga
+- Context: the user's answer to our question «As paredes das casas de banho levam placa hidrófuga por baixo do cerâmico,
+  ou outra base (por exemplo, placa cimentícia)?» (choices «Sim, hidrófuga» / «Não, outra base»), following the entry
+  above. Confirms our reading (a): bathroom walls = ceramic (AP4) on hydrophobic gypsum board; bathroom ceiling AT2
+  (hydrophobic) as before.
+- Filed in: `conhecimento/sistema-construtivo.md` → §4 «Finish per room type» (reading (a) marked confirmed, both
+  lines); `conhecimento/perguntas-por-obra.md` → Q19 (bathroom board confirmed, dropped from what to ask);
+  `conhecimento/insights.md` → open suggestion: split the PLADUR-13 line (normal / hydrophobic) in the Listagem and the
+  budget. Engine (commit c65b419): the quantities map keeps C2503's convention (AP4 per bathroom) and adds a TOTAL line
+  «HIDRÓFUGO PAREDES» = AP2 + AP4 (JSON `mapa_quantidades.placa_hidrofuga_paredes` = ["AP2","AP4"]) plus a note; Vila
+  Real: AP2 11,38 + AP4 43,63 → hydrophobic wall board 55,02 m², hydrophobic ceiling AT2 9,80 m². Rulebook v8.34:
+  `metodo/07-paredes-exterior-interior.md` §9, `metodo/10-pontos-abertos.md` §15 (c) closed. Still open (ours): which
+  kitchen walls have water (read from the worktop).

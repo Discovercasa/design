@@ -286,9 +286,14 @@ Each point is a Ribamar fact against a rule; the rule stands until the user answ
   só nas casas de banho e na cozinha nas paredes com àgua apenas» — lavandaria / garagem normal board AT1 + AP1, "para já"
   (§9 in 07, engine 52c956e); ~~(b) kitchen ceiling AT1 (not hydrophobic — the user said walls)~~ CLOSED 2026-12-17: user
   «Sim, AT1» (answer to «O teto da cozinha fica em gesso cartonado normal (AT1), ou também em hidrófugo?»; §9 in 07);
-  (c) bathroom walls = hydrophobic board
-  under the ceramic (AP4), ceiling AT2 as C2503; (d) worktop read from the drawing — when none is read, the kitchen walls
-  are all AP2 and flagged.
+  ~~(c) bathroom walls = hydrophobic board under the ceramic (AP4), ceiling AT2 as C2503~~ CLOSED 2026-12-17: user
+  «Sim, hidrófuga» (answer to «As paredes das casas de banho levam placa hidrófuga por baixo do cerâmico, ou outra base
+  (por exemplo, placa cimentícia)?»; §9 in 07, engine c65b419); (d) worktop read from the drawing — when none is read,
+  the kitchen walls are all AP2 and flagged.
+- **Listagem / budget: split the board line into normal / hydrophobic** (ours, suggested, not decided) — PLADUR-13 is one
+  Hub product today, so the hydrophobic board (AP2 + AP4 + the AT2 ceilings; Vila Real wall board 55,02 m²) is counted and
+  priced as normal board. To ask: a separate hydrophobic product / code in the Hub and a separate Listagem line (§9 in 07,
+  §11 in 08).
 - **Electricity per room — a PROPOSED standard, to be confirmed by the user** (from C2503 plan and its map): focos by ceiling
   area (m² per foco by room type), fixed sockets / switches per room type, one roller-shutter switch per window with
   estore, I.S. with a separate mechanical-ventilation switch and a towel-rail socket, kitchen 2 boxes (oven and hob),

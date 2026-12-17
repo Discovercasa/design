@@ -53,4 +53,6 @@ attached block's wall flush with its neighbours (§7, §8, §11, §15; L70).
 
 **v8.20 (moved here from the index in v8.33)**: **Version 8.20, 2026-12-15** — answered: the bottom plate runs across door openings, the beam the modules sit on (§2, §3; Casa CL superseded); wall-junction rules of the module plan and pre-sheet check (e) (§2); L78 (Vila Real ARQ.8 junction conflicts). Still open: 11×7,5 in 75 walls (§15).
 
+**v8.21 (moved here from the index in v8.34)**: **Version 8.21, 2026-12-15** — the drawing's roof plan fixes the number of águas, their direction, ridge and slope % (the one-água default only without a roof plan, then "confirmar") (§7); never change the plan's outline (§2); ridge madres 0,115 on prumos, no lamelada in an exterior band (§7); interior wall end stops at the exterior module's inner face within 0,35 m (§2); L79 (Vila Real roof plan ignored, courtyard filled in); open: lamelada length (§15).
+
 **v8.14 (moved here from the index in v8.17)**: **Version 8.14, 2026-11-07** — the raise applies to houses from a plan only; houses from the engineer's module drawings (`estrutura_dc.py`, Sobral) keep the drawings' module height and heads ≈ 3 cm lower — confirmed exception (user "Sim, ficam"; §3, X1(b)).

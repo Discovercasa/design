@@ -632,7 +632,7 @@ escolher a cobertura que quiser. Mesma lógica das garagens para anexos." (detai
      AP1, paredes_hidraulicas AP2; LAVANDARIA|GARAGEM AT2 + AP2 (superseded 2026-12-17, see registo: now AT1 + AP1); the rest AT1 + AP1 (pantry / ironing / technical
      rooms no longer hydrophobic — that was our own extension). Vila Real: worktop with sink and hob on the 4,55 m wall
      next to the lavandaria → SALA/COZINHA AT1 36,40 m², AP1 51,04 m², AP2 11,38 m²; house AT2 + AP2 145,81 → 58,37 m².
-     OUR readings, to confirm: (a) bathrooms = hydrophobic ceiling and walls, walls finished in ceramic (AP4, as C2503);
+     OUR readings: (a) bathrooms = hydrophobic ceiling and walls, walls finished in ceramic (AP4, as C2503) — confirmed 2026-12-17 «Sim, hidrófuga» (see below);
      (b) only kitchen WALLS, not its ceiling (user said "paredes") — confirmed 2026-12-17 «Sim, AT1»; (c) ~~lavandaria and garagem kept AT2 + AP2 as C2503~~
      (closed 2026-12-17, see below).
    - **Lavandaria and garagem (user 2026-12-17)**: asked «Lavandaria e garagem ficam todas em hidrófugo, ou só nas
@@ -645,7 +645,12 @@ escolher a cobertura que quiser. Mesma lógica das garagens para anexos." (detai
    - **Kitchen ceiling (user 2026-12-17)**: asked «O teto da cozinha fica em gesso cartonado normal (AT1), ou também em
      hidrófugo?», the user answered "Sim, AT1": reading (b) is **confirmed**, the kitchen ceiling is normal board AT1
      (C2503's AT2 superseded, see registo). Still open (ours): (a) bathroom walls hydrophobic board under the ceramic
-     (AP4); which kitchen walls have water (read from the worktop).
+     (AP4) (closed 2026-12-17, see next); which kitchen walls have water (read from the worktop).
+   - **Bathroom walls (user 2026-12-17)**: asked «As paredes das casas de banho levam placa hidrófuga por baixo do
+     cerâmico, ou outra base (por exemplo, placa cimentícia)?», the user answered "Sim, hidrófuga": reading (a) is
+     **confirmed**, ceramic (AP4) on hydrophobic gypsum board; ceiling AT2 hydrophobic. Quantities map (engine commit
+     c65b419): AP4 per bathroom as C2503, plus a TOTAL «HIDRÓFUGO PAREDES» = AP2 + AP4 (Vila Real 11,38 + 43,63 =
+     55,02 m²; AT2 9,80 m²). Only still open: which kitchen walls have water (read from the worktop).
 
 ## 5. Floors and ceilings
 - **Floor finish per room** (confirmed 2026-10-22): "a pessoa pode aplicar pavimento que desejar na divisão que desejar e
