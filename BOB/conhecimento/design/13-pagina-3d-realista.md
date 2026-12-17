@@ -345,6 +345,17 @@ things still read wrong next to the photos, found by picking the odd pixel:
   dim corridor, already in the raw bake (not the passes). `preencher_luz.py --alisar <regex>` smooths the light inside
   that material's faces only (normalised box blur that takes no texel of another piece).
 
+### T1 with the approved files (2026-12-17) [TEC]
+The T1 final at 1024 samples died twice on the home PC (switched off at night), so the page keeps the T1 of 11/12 (8192 px,
+the version the user approved) with both passes run after the export: `atlas_ilhas.py` painted 12 901 faces under a
+texel, `preencher_luz.py` refilled the holes and painted 23 178 unlit faces from 3D. Same frame before/after: 100–1 040
+pixels per room 30+ levels lighter (the worktop seams, the slatted-wall edges), none darker, mean +0,1–0,3. The whole
+frame then read 8–19 levels darker than the photos in every room; per-room steps measured on the page (`AJUSTE_3D`: sala,
+cozinha, hall +0,4 EV, quarto +0,3, wc +0,2) bring it within the T3 band (−5…+1). Still off: the vase on the TV unit
+reads as the scan's white with black marks (terracotta in the photo): these 11/12 files predate the exporter fix of
+2026-12-15 (a tinted scan is baked, not sent as its bare image) — it comes right with the T1 final; re-measure the T1
+steps on that export.
+
 ## 12. Target UI of the 3D visit and surroundings for single houses (user 2026-12-11) [REC]
 Source: two reels the user sent (verbatim in `registo-conversas-2026-4.md`, 2026-12-11; the videos stay on the PC).
 - **UI target**: the user likes the flow and loves the UI of a dark, glassy house-tour page (reel «Claude killed boring house

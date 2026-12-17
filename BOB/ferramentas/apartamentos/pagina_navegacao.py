@@ -196,7 +196,11 @@ LEVE = False      # --leve: the 2048-wide copies of the 360° photos (a page sma
 # so a room can read darker or lighter as a whole than its photo. Measured on the page, 3D vs photo from the same point
 # (T2 final 2026-12-15: bedroom 1 −20 levels on walls, ceiling and bed alike, hall −10). Bedroom 1 at +1 EV: walls 230 vs
 # 229, ceiling 227 vs 227, bed 235 vs 233 — its room scene simply had twice the light; hall at +0,3: walls 218 vs 218
-AJUSTE_3D = {("t2", "q1"): 1.0, ("t2", "hall"): 0.3}
+# T1 (files of 11/12, the version the user approved, 2026-12-17): the whole frame read 8–19 levels darker than the
+# photos in every room (sala −13, cozinha −15, hall −13, quarto −9, wc −8); measured at 0 / 0,2 / 0,4 EV on the page:
+# sala, cozinha and hall within −5…+1 at 0,4, quarto at 0,3, wc at 0,2 (−4…+2)
+AJUSTE_3D = {("t2", "q1"): 1.0, ("t2", "hall"): 0.3,
+             ("t1", "sala"): 0.4, ("t1", "coz"): 0.4, ("t1", "hall"): 0.4, ("t1", "q1"): 0.3, ("t1", "wc"): 0.2}
 
 
 def main(proj, saida=None):

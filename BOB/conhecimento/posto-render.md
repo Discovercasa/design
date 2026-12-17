@@ -49,6 +49,9 @@ retry. Check with `tailscale status` (`offline, last seen …`) before reading t
 `blender_a*` folders in `C:\Users\PC\AppData\Local\Temp` left by the exports of 11–15/12 (before TEMP moved to D:);
 the user said «Sim, apaga» and the 24 `blender_a*` folders (4,5 GB, none of a running Blender) were deleted the
 same evening: C: free 10,0 → 14,4 GB (it had already climbed from 0,2 GB by itself). Keep TEMP on D: for every run.
+The relaunched T1 (`log_web13`, started 23:45) died the same way: the PC went offline at about 00:20 again. **The PC is
+switched off around midnight**: start a long export in the late afternoon (it took ~1,5 h at 1024 samples for the T3 on
+the RTX 2060) or ask the user to leave the PC on for the night.
 
 **Disk budget.** Client pages: tools ~2 GB; per house the drawings, the open data (OSM ~25 MB, terrain ~10 MB), the
 Blender scene and the renders/panoramas/page ~1–2 GB → 200 GB is plenty. Unreal 5: engine ~60 GB, each project
