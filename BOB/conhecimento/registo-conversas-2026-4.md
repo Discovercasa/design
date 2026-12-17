@@ -514,3 +514,12 @@ filed. Oldest first. Kept by the agent `guardiao-detalhes`. Grep all logs for th
   on the home PC's C: drive (0,2 GB free when measured). Done: 24 folders deleted, none of a running Blender; C: free
   10,0 → 14,4 GB.
 - Filed in: `conhecimento/posto-render.md` («Switched off mid-run»).
+
+### 2026-12-17 — «Espera pelo T1 final» [Senhora da Hora, hub upload]
+> Espera pelo T1 final
+- Context: the user's answer to our question whether to upload the page to the hub now (with the T1 of 11/12 plus the
+  black-line passes and the per-room exposure steps) or wait for the T1 final export (the vase on the TV unit is only
+  right with the new exporter). Decision: wait. The home PC came back on 17/12 at 14:06 and the T1 final started
+  automatically at 14:08 (log_web14); after it: fetch, rebuild, re-check the 5 T1 rooms against the photos, show the
+  user, then upload replacing doc 123.
+- Filed in: this log.
