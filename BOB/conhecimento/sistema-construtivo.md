@@ -616,7 +616,7 @@ escolher a cobertura que quiser. Mesma lógica das garagens para anexos." (detai
    ⚠ (ours) On an exterior wall the OSB 15 is the airtight / vapour layer: battens, boxes and fixings through it sealed.
    - **Finish per room type, as in the company quantities map C2503 (Torres Vedras, measured 2026-12-15)**: codes AT1
      ceiling gypsum board, AT2 ceiling hydrophobic, AP1 walls gypsum board, AP2 walls hydrophobic, AP3 walls
-     fire-resistant, AP4 walls ceramic, AC1 floor deck. I.S. → AT2 + AP4; garagem, lavandaria, cozinha → AT2 + AP2;
+     fire-resistant, AP4 walls ceramic, AC1 floor deck. I.S. → AT2 + AP4; garagem, lavandaria, cozinha → AT2 + AP2 (garagem, lavandaria superseded 2026-12-17: AT1 + AP1; cozinha see below);
      sala, quartos, hall → AT1 + AP1; AP3 (6,25 m²) only in the sala, by the heat source; closet counted with quarto 1.
      Wall area = perimeter × 2,50, no deduction for openings (except the sala). TV totals: AT1 97,27; AT2 54,62; AP1
      226,31; AP2 99,65; AP3 6,25; AP4 47,81; AC1 45,92 m²; perimeter 148,50 m. In an open sala/cozinha the whole room
@@ -629,12 +629,19 @@ escolher a cobertura que quiser. Mesma lógica das garagens para anexos." (detai
      hob — in the band; dimension lines ignored); in a COZINHA the worktop's whole wall takes AP2, the other walls AP1,
      the ceiling AT1 (C2503 had the kitchen AT2 + AP2); no worktop read → every kitchen wall AP2 + note to confirm. Map
      sheet 1 draws the plumbing wall in green. JSON `mapa_quantidades.regras`: I.S. AT2 + AP4; COZINHA teto AT1, paredes
-     AP1, paredes_hidraulicas AP2; LAVANDARIA|GARAGEM AT2 + AP2; the rest AT1 + AP1 (pantry / ironing / technical
+     AP1, paredes_hidraulicas AP2; LAVANDARIA|GARAGEM AT2 + AP2 (superseded 2026-12-17, see registo: now AT1 + AP1); the rest AT1 + AP1 (pantry / ironing / technical
      rooms no longer hydrophobic — that was our own extension). Vila Real: worktop with sink and hob on the 4,55 m wall
      next to the lavandaria → SALA/COZINHA AT1 36,40 m², AP1 51,04 m², AP2 11,38 m²; house AT2 + AP2 145,81 → 58,37 m².
      OUR readings, to confirm: (a) bathrooms = hydrophobic ceiling and walls, walls finished in ceramic (AP4, as C2503);
-     (b) only kitchen WALLS, not its ceiling (user said "paredes"); (c) lavandaria and garagem kept AT2 + AP2 as C2503 —
-     not mentioned by the user (a lavandaria has plumbing; a garagem may not).
+     (b) only kitchen WALLS, not its ceiling (user said "paredes"); (c) ~~lavandaria and garagem kept AT2 + AP2 as C2503~~
+     (closed 2026-12-17, see below).
+   - **Lavandaria and garagem (user 2026-12-17)**: asked «Lavandaria e garagem ficam todas em hidrófugo, ou só nas
+     paredes com água?», the user answered "Para já mantem só nas casas de banho e na cozinha nas paredes com àgua
+     apenas". So hydrophobic board ONLY in the bathrooms and on the kitchen walls with water; lavandaria and garagem are
+     normal board **AT1 + AP1** (C2503's AT2 + AP2 for them superseded 2026-12-17, see registo). "Para já" = for now, may
+     change later. Engine commit 52c956e: `regras` I.S. AT2 + AP4; COZINHA AT1 / AP1 / paredes_hidraulicas AP2; the rest
+     AT1 + AP1. Vila Real: AT1 103,30, AT2 9,80, AP1 281,12, AP2 11,38, AP4 43,63 m²; hydrophobic AT2 + AP2 = 21,18 m²
+     (was 58,37 earlier on 2026-12-17, 145,81 before). Still open (ours): (a) and (b) above.
 
 ## 5. Floors and ceilings
 - **Floor finish per room** (confirmed 2026-10-22): "a pessoa pode aplicar pavimento que desejar na divisão que desejar e

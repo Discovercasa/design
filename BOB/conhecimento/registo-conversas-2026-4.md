@@ -562,3 +562,17 @@ filed. Oldest first. Kept by the agent `guardiao-detalhes`. Grep all logs for th
   walls AP1, ceiling AT1; no worktop read → every kitchen wall AP2 + note to confirm. Vila Real: SALA/COZINHA AT1 36,40
   m², AP1 51,04 m², AP2 11,38 m²; whole-house AT2 + AP2 down from 145,81 to 58,37 m². Rulebook v8.31: `metodo/07-paredes-exterior-interior.md`
   §9 (the rule) and `metodo/10-pontos-abertos.md` §15 (lavandaria / garagem, kitchen ceiling, bathroom board: to ask).
+
+### 2026-12-17 — Hydrophobic Pladur: lavandaria and garagem normal board, "para já" [Vila Real · Gerador de documentos (mapa de quantidades)]
+> Para já mantem só nas casas de banho e na cozinha nas paredes com àgua apenas
+- Context: the user's answer to our question «Lavandaria e garagem ficam todas em hidrófugo, ou só nas paredes com água?»
+  (choices «Manter AT2 + AP2» / «Só paredes com água»), following the entry above. "Para já" = for now: may change later.
+- Filed in: `conhecimento/sistema-construtivo.md` → §4 «Finish per room type» (reading (c) closed: lavandaria and garagem
+  AT1 + AP1; C2503's AT2 + AP2 for them marked superseded);
+  `conhecimento/perguntas-por-obra.md` → Q19 (lavandaria / garagem answered: normal board; still ask which kitchen walls
+  have water). Engine (commit 52c956e): JSON `mapa_quantidades.regras` I.S. AT2 + AP4; COZINHA AT1 / AP1 /
+  paredes_hidraulicas AP2; everything else AT1 + AP1. Map note: «Hidrófugo só nas casas de banho e nas paredes da cozinha
+  com instalações hidráulicas (utilizador 2026-12-17); lavandaria e garagem em gesso cartonado normal.» Vila Real totals:
+  AT1 103,30, AT2 9,80, AP1 281,12, AP2 11,38, AP4 43,63 m²; hydrophobic AT2 + AP2 = 21,18 m² (58,37 earlier today,
+  145,81 before). Still open (our readings): kitchen ceiling AT1; bathroom walls hydrophobic board under the ceramic. Rulebook
+  v8.32: `metodo/07-paredes-exterior-interior.md` §9, `metodo/10-pontos-abertos.md` §15 (a) closed.

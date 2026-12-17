@@ -204,11 +204,13 @@ The [TV] pergola above stays a project fact; these are the product's rules, buil
   wall with sink / hob) AP2, the other walls AP1, ceiling AT1; in an open sala/cozinha only that wall is hydrophobic.
   Engine: `de_desenhos.bancadas_do_desenho` reads the worktop from the drawing (stroke 0,50–0,70 m in front of a wall
   face, ≥ 1 m, appliance edges in the band); no worktop read → every kitchen wall AP2, flagged to confirm. JSON
-  `mapa_quantidades.regras`: I.S. AT2 + AP4; COZINHA AT1 / AP1 / `paredes_hidraulicas` AP2; LAVANDARIA|GARAGEM AT2 + AP2;
-  rest AT1 + AP1 (engine commit 96b1cc6). Vila Real: AP2 11,38 m² (4,55 m worktop wall), AP1 51,04, AT1 36,40;
-  hydrophobic AT2 + AP2 145,81 → 58,37 m². Our readings, to confirm (§15): bathroom walls = hydrophobic board under the
-  ceramic (AP4); kitchen ceiling not hydrophobic (the user said walls); lavandaria / garagem keep AT2 + AP2 as C2503
-  (not mentioned by the user).
+  `mapa_quantidades.regras`: I.S. AT2 + AP4; COZINHA AT1 / AP1 / `paredes_hidraulicas` AP2; rest AT1 + AP1 (engine
+  commits 96b1cc6, 52c956e). Vila Real: AP2 11,38 m² (4,55 m worktop wall), AP1 51,04, AT1 36,40; hydrophobic
+  AT2 + AP2 145,81 → 58,37 → 21,18 m². **Lavandaria / garagem: normal board AT1 + AP1 — user 2026-12-17 «Para já mantem
+  só nas casas de banho e na cozinha nas paredes com àgua apenas» (confirmed, "para já"; answer to «Lavandaria e garagem
+  ficam todas em hidrófugo, ou só nas paredes com água?»); (superseded 2026-12-17: C2503's lavandaria / garagem AT2 + AP2).**
+  Our readings, to confirm (§15): bathroom walls = hydrophobic board under the ceramic (AP4); kitchen ceiling not
+  hydrophobic (the user said walls).
 - Opening reveals inside: lined to the finish — the inside remate (§3; Pladur N 13 assumed, JSON
   `caixilharia.remates.material_interior`); H1 or tiles in wet rooms, the shutter box's access free — general practice —
   **PO Q23**.

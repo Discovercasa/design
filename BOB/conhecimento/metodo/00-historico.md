@@ -49,4 +49,6 @@ and step 7): panel colour RAL 8004 (Munditelha and the hidden 5-ondas; Sobral's 
 same), downpipes two per gutter / one on a small one (replaces "one per 37 m²"), pergola top ≤ the ground floor's top, an
 attached block's wall flush with its neighbours (§7, §8, §11, §15; L70).
 
+**v8.28 (moved here from the index in v8.32)**: **Version 8.28, 2026-12-15** — from the company's Torres Vedras quantities map C2503 and electrical plan: ceiling profiles in rows 0,50 apart starting at each room's wall (was 0,40 assumed), suspension strips 0,16 m per profile per beam, margin ≈ 5 % (§6); interior finish by room AT1/AT2/AP1–AP4, wall area = perimeter × pé direito (§9); L82 (one profile grid for the whole house lost rows); open: profile bar length, kitchen zone in an open sala/cozinha, the proposed electricity-per-room standard (§15).
+
 **v8.14 (moved here from the index in v8.17)**: **Version 8.14, 2026-11-07** — the raise applies to houses from a plan only; houses from the engineer's module drawings (`estrutura_dc.py`, Sobral) keep the drawings' module height and heads ≈ 3 cm lower — confirmed exception (user "Sim, ficam"; §3, X1(b)).
