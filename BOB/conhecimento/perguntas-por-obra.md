@@ -244,16 +244,21 @@ faz-me essas perguntas", and on a missing answer "senão vai com o default de 2,
 - Feeds: §8 (A, B, C); L15, L22. Answer → cfg `camadas.exterior.opcao_visivel`, `camadas.exterior.opcoes`.
 
 **Q19 · Acabamentos interiores** — always
-> 19. Interiores em Pladur (normal, hidrófugo nas zonas húmidas, ignífugo junto a fontes de calor), ou há paredes ou tetos em madeira ou cerâmica? (default: Pladur em tudo, H1 nas casas de banho e cozinha)
+> 19. Interiores em Pladur (normal, hidrófugo nas zonas húmidas, ignífugo junto a fontes de calor), ou há paredes ou tetos em madeira ou cerâmica? (default: Pladur em tudo, H1 nas casas de banho e nas paredes da cozinha com instalações hidráulicas)
 - Default: Pladur 12,5 N, H1 in wet rooms, F near heat; wood on battens ("slatted against slatted if it it vertical
   wood"), ceramic on request; the inner face of exterior walls too ("o nosso acabamento padrão nessas faces interiores é
   gesso cartonado"). The interior finish list is promised ("Mias tarde vou ter fornecer …") — name the products then.
 - Feeds: §9; §6. Answer → cfg `camadas.interior.acabamento`, `tetos.acabamento`.
 - Added 2026-12-15 (quantities map, TV C2503): ask which wall gets **AP3 fire-resistant** (the heat source; TV 6,25 m²
   in the sala), whether the floor has a **deck (AC1)**, and in an **open sala/cozinha** where the kitchen (hydrophobic)
-  zone ends (v1 takes the whole room as AT2/AP2). Per-house electrical questions (electricity map, v1 proposed
+  zone ends (v1 took the whole room as AT2/AP2 — superseded 2026-12-17, see the update below). Per-house electrical questions (electricity map, v1 proposed
   standard): **photovoltaic pre-installation** (TV note 3: none), **garage gate** wiring (TV note 4: yes), estore
   windows (TV note 2), mechanical ventilation switch in the I.S. (TV note 1).
+- Updated 2026-12-17 (user: "o pladur hidrófugo é utilizado nas paredes das cozinhas onde tem instalações hidráulicas e
+  nas casas de banho"): the default "H1 in the cozinha" is now **only the kitchen walls with plumbing** (ceiling and
+  other walls normal). Ask: **which kitchen walls have plumbing** (the engine reads the worktop with sink / hob from the
+  drawing; confirm it, or every kitchen wall goes AP2); whether the **lavandaria and garagem** are hydrophobic (kept
+  AT2 + AP2 as C2503; the user did not say); bathroom walls ceramic (AP4) over the hydrophobic board.
 
 **Q20 · Pavimentos** — always
 > 20. Pavimento vinílico em toda a casa, ou cerâmico nalgumas divisões (cozinha, casas de banho)? (default: vinílico em toda a casa)

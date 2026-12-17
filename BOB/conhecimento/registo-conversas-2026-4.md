@@ -547,3 +547,18 @@ filed. Oldest first. Kept by the agent `guardiao-detalhes`. Grep all logs for th
   Orçamentação prices TETO-PERFIL from the bars bought × 3 m: Vila Real 91 bars = 273 m, was ≈ 247 m). Still open (ours):
   union piece's Hub material (no price yet), 0,30 m shortest end piece, 5 % margin on the bars. Rulebook v8.30:
   `metodo/04-pisos-tetos.md` §6 and `metodo/10-pontos-abertos.md` §15 (joint method closed).
+
+### 2026-12-17 — Hydrophobic Pladur: kitchen walls with plumbing and bathrooms [Vila Real · Gerador de documentos (mapa de quantidades)]
+> o pladur hidrófugo é utilizado nas paredes das cozinhas onde tem instalações hidráulicas e nas casas de banho
+- Context: the user's answer to our question «Na sala/cozinha de Vila Real, o hidrófugo vai em tudo ou só na cozinha?»
+  (choices «Toda em hidrófugo» / «Só a cozinha»). Why we asked: the quantities map took Vila Real's open SALA/COZINHA
+  wholly as hydrophobic (AT2 + AP2), following the Torres Vedras company map C2503 (cozinha, lavandaria, garagem AT2 +
+  AP2; I.S. AT2 + AP4).
+- Filed in: `conhecimento/sistema-construtivo.md` → §4 «Finish per room type» (hydrophobic rule: kitchen walls with
+  plumbing + bathrooms; engine built from it, commit 96b1cc6; OUR readings to confirm listed there);
+  `conhecimento/perguntas-por-obra.md` → Q19 (added questions: which kitchen walls have plumbing; lavandaria / garagem).
+  Engine (commit 96b1cc6): worktop read from the drawing (stroke 0,50–0,70 m in front of a wall face, ≥ 1 m, with
+  appliance edges such as sink / hob; dimension lines ignored); in a COZINHA the worktop's whole wall takes AP2, other
+  walls AP1, ceiling AT1; no worktop read → every kitchen wall AP2 + note to confirm. Vila Real: SALA/COZINHA AT1 36,40
+  m², AP1 51,04 m², AP2 11,38 m²; whole-house AT2 + AP2 down from 145,81 to 58,37 m². Rulebook v8.31: `metodo/07-paredes-exterior-interior.md`
+  §9 (the rule) and `metodo/10-pontos-abertos.md` §15 (lavandaria / garagem, kitchen ceiling, bathroom board: to ask).

@@ -192,10 +192,23 @@ The [TV] pergola above stays a project fact; these are the product's rules, buil
   OSB 15 is the airtight / vapour-control layer → battens, boxes and adhesive leave it sealed (tape every penetration);
   ceramics on Pladur H1 in wet rooms — general practice.
 - **Interior finish by room (quantities map C2503, Torres Vedras)**: I.S. → ceiling hydrophobic gypsum (AT2) + ceramic
-  walls (AP4); kitchen, laundry, garage → hydrophobic ceiling and walls (AT2 / AP2); living room, bedrooms, hall →
+  walls (AP4); ~~kitchen~~ (superseded 2026-12-17: see the next rule) laundry, garage → hydrophobic ceiling and walls
+  (AT2 / AP2); living room, bedrooms, hall →
   standard gypsum (AT1 / AP1); fire-resistant walls (AP3) only by a heat source (stove / fireplace), per house. Wall area
   for the quantities map = room perimeter × pé direito, openings not deducted (C2503: 36,38 = 14,55 × 2,50) — company
-  document — JSON `mapa_quantidades` (`regras`, by room name). Open sala/cozinha: see §15 (whole room taken as hydrophobic).
+  document — JSON `mapa_quantidades` (`regras`, by room name). Open sala/cozinha: see §15 (whole room taken as hydrophobic —
+  superseded 2026-12-17 by the rule below).
+- **Hydrophobic Pladur: only kitchen walls with plumbing, and the bathrooms** — user 2026-12-17 «o pladur hidrófugo é
+  utilizado nas paredes das cozinhas onde tem instalações hidráulicas e nas casas de banho» (answer to «na sala/cozinha
+  de Vila Real, o hidrófugo vai em tudo ou só na cozinha?») — confirmed. Kitchen: the walls with plumbing (the worktop
+  wall with sink / hob) AP2, the other walls AP1, ceiling AT1; in an open sala/cozinha only that wall is hydrophobic.
+  Engine: `de_desenhos.bancadas_do_desenho` reads the worktop from the drawing (stroke 0,50–0,70 m in front of a wall
+  face, ≥ 1 m, appliance edges in the band); no worktop read → every kitchen wall AP2, flagged to confirm. JSON
+  `mapa_quantidades.regras`: I.S. AT2 + AP4; COZINHA AT1 / AP1 / `paredes_hidraulicas` AP2; LAVANDARIA|GARAGEM AT2 + AP2;
+  rest AT1 + AP1 (engine commit 96b1cc6). Vila Real: AP2 11,38 m² (4,55 m worktop wall), AP1 51,04, AT1 36,40;
+  hydrophobic AT2 + AP2 145,81 → 58,37 m². Our readings, to confirm (§15): bathroom walls = hydrophobic board under the
+  ceramic (AP4); kitchen ceiling not hydrophobic (the user said walls); lavandaria / garagem keep AT2 + AP2 as C2503
+  (not mentioned by the user).
 - Opening reveals inside: lined to the finish — the inside remate (§3; Pladur N 13 assumed, JSON
   `caixilharia.remates.material_interior`); H1 or tiles in wet rooms, the shutter box's access free — general practice —
   **PO Q23**.

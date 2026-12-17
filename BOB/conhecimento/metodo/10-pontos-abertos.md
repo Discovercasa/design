@@ -280,8 +280,12 @@ Each point is a Ribamar fact against a rule; the rule stands until the user answ
   (`peca_min_m`); (c) margin 5 % on the bars (`margem_mt`, from C2503's +6 on 112 rows) — to ask (§6, §11). New open
   item: the union piece's model / Hub material and price to link (code TETO-UNIAO, Listagem line «Peças de união de
   perfis de teto»).
-- **Kitchen zone in an open sala/cozinha** (Vila Real): the whole room is taken as hydrophobic (AT2 / AP2) meanwhile — ours
-  — to ask (§9).
+- ~~**Kitchen zone in an open sala/cozinha** (Vila Real): whole room hydrophobic~~ CLOSED 2026-12-17: user «o pladur
+  hidrófugo é utilizado nas paredes das cozinhas onde tem instalações hidráulicas e nas casas de banho» (§9 in 07). Still
+  open, ours, to confirm: (a) lavandaria / garagem kept AT2 + AP2 as C2503 (a lavandaria has plumbing; the user did not
+  mention them); (b) kitchen ceiling AT1 (not hydrophobic — the user said walls); (c) bathroom walls = hydrophobic board
+  under the ceramic (AP4), ceiling AT2 as C2503; (d) worktop read from the drawing — when none is read, the kitchen walls
+  are all AP2 and flagged.
 - **Electricity per room — a PROPOSED standard, to be confirmed by the user** (from C2503 plan and its map): focos by ceiling
   area (m² per foco by room type), fixed sockets / switches per room type, one roller-shutter switch per window with
   estore, I.S. with a separate mechanical-ventilation switch and a towel-rail socket, kitchen 2 boxes (oven and hob),

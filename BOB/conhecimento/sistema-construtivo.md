@@ -621,6 +621,20 @@ escolher a cobertura que quiser. Mesma lógica das garagens para anexos." (detai
      Wall area = perimeter × 2,50, no deduction for openings (except the sala). TV totals: AT1 97,27; AT2 54,62; AP1
      226,31; AP2 99,65; AP3 6,25; AP4 47,81; AC1 45,92 m²; perimeter 148,50 m. In an open sala/cozinha the whole room
      is taken hydrophobic in the Vila Real v1 (kitchen zone to confirm). Consistent with the H1 / F rule above.
+     (superseded 2026-12-17, see registo: the "whole open room hydrophobic" v1 and "cozinha → AT2 + AP2" are replaced by
+     the rule below.)
+   - **Where hydrophobic goes (user 2026-12-17)**: "o pladur hidrófugo é utilizado nas paredes das cozinhas onde tem
+     instalações hidráulicas e nas casas de banho". Engine (commit 96b1cc6): the worktop is read from the drawing
+     (`de_desenhos.bancadas_do_desenho`: stroke 0,50–0,70 m in front of a wall face, ≥ 1 m, appliance edges — sink,
+     hob — in the band; dimension lines ignored); in a COZINHA the worktop's whole wall takes AP2, the other walls AP1,
+     the ceiling AT1 (C2503 had the kitchen AT2 + AP2); no worktop read → every kitchen wall AP2 + note to confirm. Map
+     sheet 1 draws the plumbing wall in green. JSON `mapa_quantidades.regras`: I.S. AT2 + AP4; COZINHA teto AT1, paredes
+     AP1, paredes_hidraulicas AP2; LAVANDARIA|GARAGEM AT2 + AP2; the rest AT1 + AP1 (pantry / ironing / technical
+     rooms no longer hydrophobic — that was our own extension). Vila Real: worktop with sink and hob on the 4,55 m wall
+     next to the lavandaria → SALA/COZINHA AT1 36,40 m², AP1 51,04 m², AP2 11,38 m²; house AT2 + AP2 145,81 → 58,37 m².
+     OUR readings, to confirm: (a) bathrooms = hydrophobic ceiling and walls, walls finished in ceramic (AP4, as C2503);
+     (b) only kitchen WALLS, not its ceiling (user said "paredes"); (c) lavandaria and garagem kept AT2 + AP2 as C2503 —
+     not mentioned by the user (a lavandaria has plumbing; a garagem may not).
 
 ## 5. Floors and ceilings
 - **Floor finish per room** (confirmed 2026-10-22): "a pessoa pode aplicar pavimento que desejar na divisão que desejar e
