@@ -142,8 +142,14 @@
   the quantities map has a 3rd sheet with the cutting (bar patterns, pieces per room, joints on the plan). Vila Real:
   235,65 m → 86 bars + 5 margin = 91, 45 joints (theoretical minimum 79 would need more joints). Torres Vedras check:
   321,37 m → 110 + 6 = 116 bars; C2503's 112 + 6 "units" are rows, not bars (a 3,38 m row needs more than one bar).
-  OUR assumptions (to confirm): shortest end piece at a joint 0,30 m (3,10 m → 2,80 + 0,30); sides alternate; joint
-  method (union piece or overlap) unknown — an overlap would use extra length (§15).
+  OUR assumptions (to confirm): shortest end piece at a joint 0,30 m (3,10 m → 2,80 + 0,30); sides alternate (§15).
+  **Joint method CONFIRMED** — user 2026-12-17 «Com peça de união» (answer to «Como emendam dois perfis de teto na
+  mesma fiada?», choices «Com peça de união» / «Sobrepostos»): two profiles of one row are joined end to end with a union
+  piece (empalme), no overlap, so a joint uses no extra length; one union piece per joint — confirmed — JSON
+  `tetos.perfis.uniao`, quantities map «UNIÕES MT», Listagem line «Peças de união de perfis de teto» (code TETO-UNIAO, not
+  yet linked to a Hub material/price; engine commit 0c84bbe); Vila Real 45 union pieces. The Orçamentação prices the
+  profiles from the 3 m bars bought (cutting plan + 5 %) × 3 m.
+  (superseded 2026-12-17: joint method unknown, an overlap would use extra length.)
 - **Suspension strips (calhas / réguas de suspensão, CS): one per profile at every ceiling beam it crosses, 0,16 m each**
   (C2503: «CS EM METROS LINEARES» = units × 0,16); margin on the profiles ≈ 5 % (C2503: +6 on 112) — company document —
   JSON `mapa_quantidades` (`cs_peca_m` 0,16, `margem_mt` 0,05).

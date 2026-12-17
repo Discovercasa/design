@@ -535,3 +535,15 @@ filed. Oldest first. Kept by the agent `guardiao-detalhes`. Grep all logs for th
   same, third map sheet with the cutting) and OUR assumptions to confirm (end piece min 0,30 m; alternating sides; joints
   as "emendas", joint method unknown). Rulebook v8.29: `metodo/04-pisos-tetos.md` §6 (the rule) and
   `metodo/10-pontos-abertos.md` §15 (bar length closed; joint method, 0,30 m minimum, 5 % margin open). Engine: commit 2443724.
+
+### 2026-12-17 — Ceiling profile joints: union piece [Torres Vedras · Gerador de documentos (mapa de quantidades)]
+> Com peça de união
+- Context: the user's answer to our question «Como emendam dois perfis de teto na mesma fiada?» (choices «Com peça de
+  união» / «Sobrepostos»). Why we asked: the 3 m bar cutting plan (entry above) has joints; an overlap would use extra
+  length.
+- Filed in: `conhecimento/sistema-construtivo.md` → ceilings, «Profile bars are 3 m» (joint method closed: union piece,
+  no overlap, no extra length; engine built from it, commit 0c84bbe: map sheet 2 «UNIÕES MT», sheet 3 «Emenda com peça
+  de união», Listagem line «Peças de união de perfis de teto» (Vila Real 45), code TETO-UNIAO, `tetos.perfis.uniao`;
+  Orçamentação prices TETO-PERFIL from the bars bought × 3 m: Vila Real 91 bars = 273 m, was ≈ 247 m). Still open (ours):
+  union piece's Hub material (no price yet), 0,30 m shortest end piece, 5 % margin on the bars. Rulebook v8.30:
+  `metodo/04-pisos-tetos.md` §6 and `metodo/10-pontos-abertos.md` §15 (joint method closed).

@@ -6,6 +6,8 @@ How DiscoverCasa builds a house, ordered like the work on site. Kept by the agen
 version, how to use the book, the section map and the legend; the rules are in `conhecimento/metodo/`, one file per topic,
 text unchanged, § numbers and rule IDs kept ("rulebook §7", "metodo-construtivo.md §13" resolve through the map below).
 
+**Version 8.30, 2026-12-17** — ceiling profile joint method CONFIRMED (user «Com peça de união», not «Sobrepostos»): profiles of one row are joined end to end with a union piece (empalme), no overlap, no extra length, one piece per joint; engine: «UNIÕES MT», Listagem «Peças de união de perfis de teto» (TETO-UNIAO, not yet linked to a Hub material/price), JSON `tetos.perfis.uniao`; Vila Real 45 union pieces; Orçamentação prices the 3 m bars bought (cutting + 5 %) × 3 m (§6 in 04); still open: 0,30 m minimum piece, 5 % margin, the union piece's Hub material (§15 in 10).
+
 **Version 8.29, 2026-12-17** — ceiling profiles (MT) are bought in 3 m bars (user «Barras de 3 m»): rows = whole bars + rest, joints alternate sides, house offcuts packed, 5 % margin on bars, 3rd sheet with the cutting; Vila Real 91 bars, Torres Vedras check 116 (§6 in 04); open: joint method, 0,30 m minimum piece, 5 % margin (§15 in 10).
 
 **Version 8.28, 2026-12-15** — from the company's Torres Vedras quantities map C2503 and electrical plan: ceiling profiles in rows 0,50 apart starting at each room's wall (was 0,40 assumed), suspension strips 0,16 m per profile per beam, margin ≈ 5 % (§6); interior finish by room AT1/AT2/AP1–AP4, wall area = perimeter × pé direito (§9); L82 (one profile grid for the whole house lost rows); open: profile bar length, kitchen zone in an open sala/cozinha, the proposed electricity-per-room standard (§15).

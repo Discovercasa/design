@@ -675,7 +675,16 @@ escolher a cobertura que quiser. Mesma lógica das garagens para anexos." (detai
     `sistema_construtivo.json` `tetos.perfis` (`unidade` "barra 3 m", `comprimento_unidade_m` 3.0, `peca_min_m` 0.30).
     **Our assumptions, to confirm with the user**: shortest end piece at a joint 0,30 m (a shorter rest takes length from
     the last whole bar: 3,10 m → 2,80 + 0,30); neighbouring rows alternate the side of the short piece so joints do not
-    line up; joints counted as "emendas" (how profiles are joined — union piece or overlap — is not known).
+    line up; the 0,30 m shortest end piece and the 5 % margin on the bars are still ours, to confirm.
+    **Joint method — ANSWERED 2026-12-17 (user: «Com peça de união»)**: the profiles of one row are joined with a union
+    piece (peça de união), not overlapped, so a joint uses no extra profile length. Built from it (commit 0c84bbe): the
+    cutting plan's joints are counted as union pieces — quantities map sheet 2 total «UNIÕES MT», sheet 3 legend
+    «Emenda com peça de união»; the Listagem de material has a line «Peças de união de perfis de teto» (one per joint;
+    Vila Real 45) with product code TETO-UNIAO (`ferramentas/documentos/codigos.py`, `orcamentacao/ligacoes.json`; NOT yet
+    linked to a Hub material, so no price in the Orçamentação yet); `sistema_construtivo.json` `tetos.perfis.uniao`.
+    The Orçamentação now prices the profiles (TETO-PERFIL) from the 3 m bars bought (cutting plan + 5 %) × 3 m, like the
+    perimeter angle, instead of metres + 5 % (Vila Real: 91 bars = 273 m instead of 235,65 × 1,05 ≈ 247 m). Open (ours):
+    the union piece's model/product (Hub material to link).
   - **Hidden roof on 22×7,5 — the ceiling below the ring** (confirmed 2026-10-21): "Sim como já te tinha explicado nos
     chats anteriores os tetos falsos ficam presos as vigas de 22x7,5 através dos perfis de teto e das calhas de suspensão
     que até cheguei a mandar foto delas" (model suspension 0,1185 under the beams, `tetos.suspensao.folga`).

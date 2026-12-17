@@ -275,9 +275,11 @@ Each point is a Ribamar fact against a rule; the rule stands until the user answ
 ### Quantities map and electricity (2026-12-15, from C2503 — Torres Vedras)
 - **Profile bar length bought** — ANSWERED 2026-12-17: user «Barras de 3 m» (3 m / 4 m); rule in §6 (04). C2503's "units"
   are rows, not bars.
-- **Profile bars, still open (ours, to confirm)** — (a) joint method between two pieces of a row (union piece or overlap;
-  an overlap uses extra length); (b) shortest end piece at a joint 0,30 m (`peca_min_m`); (c) margin 5 % on the bars
-  (`margem_mt`, from C2503's +6 on 112 rows) — to ask (§6, §11).
+- **Profile bars, still open (ours, to confirm)** — (a) ~~joint method between two pieces of a row~~ CLOSED 2026-12-17: user
+  «Com peça de união» (union piece, no overlap, one per joint; §6 in 04); (b) shortest end piece at a joint 0,30 m
+  (`peca_min_m`); (c) margin 5 % on the bars (`margem_mt`, from C2503's +6 on 112 rows) — to ask (§6, §11). New open
+  item: the union piece's model / Hub material and price to link (code TETO-UNIAO, Listagem line «Peças de união de
+  perfis de teto»).
 - **Kitchen zone in an open sala/cozinha** (Vila Real): the whole room is taken as hydrophobic (AT2 / AP2) meanwhile — ours
   — to ask (§9).
 - **Electricity per room — a PROPOSED standard, to be confirmed by the user** (from C2503 plan and its map): focos by ceiling
