@@ -356,6 +356,13 @@ reads as the scan's white with black marks (terracotta in the photo): these 11/1
 2026-12-15 (a tinted scan is baked, not sent as its bare image) — it comes right with the T1 final; re-measure the T1
 steps on that export.
 
+**T1 final (same evening).** Exported on the RTX 2060 at 1024 samples, 8192 px (light 2 994 s, vertex light 306 s, whole
+run 58 min, K 13,68, GLB 17,4 MiB), with the black-line passes inside the exporter: «LUZ PRETA» down to 13 materials
+(only pieces rightly in the dark or under others: the LVT under the bed, picture mounts, book pages, appliance frames).
+The vase on the TV unit is terracotta, the slat edges and worktop seams have no black lines. At the steps set for the
+11/12 files the frame read 2–8 levels lighter than the photos; the new steps (sala +0,2 EV, cozinha +0,25, hall +0,15,
+quarto +0,15, wc 0) put every room within −3…+1. These files replace the 11/12 ones (kept in `_trabalho/t1_passes_1112/`).
+
 ## 12. Target UI of the 3D visit and surroundings for single houses (user 2026-12-11) [REC]
 Source: two reels the user sent (verbatim in `registo-conversas-2026-4.md`, 2026-12-11; the videos stay on the PC).
 - **UI target**: the user likes the flow and loves the UI of a dark, glassy house-tour page (reel «Claude killed boring house
