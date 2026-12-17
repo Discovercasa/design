@@ -743,3 +743,15 @@ filed. Oldest first. Kept by the agent `guardiao-detalhes`. Grep all logs for th
 - Context: at 19:50 the home PC (booted 19:33) saw its RTX 2060 again; the T1 final was relaunched on it at 19:51
   (`log_web15`), with the exporter now saving the raw bake to disk right after baking.
 - Filed in: `conhecimento/posto-render.md` («Graphics card gone»).
+
+### 2026-12-17 — «vais carregar a página toda com os novos 3d certo?» / «ok podes dar upload» [Senhora da Hora, hub upload]
+> vais carregar a página toda com os novos 3d certo?
+
+> ok podes dar upload
+- Context: approval to upload the whole page (building, T3/T2/T1 final 3Ds, every 360° photo; 147 MiB) in place of
+  doc 123. The one-time-key function gave the signed link, but Supabase refused the file: «413 EntityTooLarge» — the
+  Design organisation is on the Free plan, whose project-wide limit is 50 MB per file (the bucket limit lifted on 10/12
+  does not override it). Function switched off again (410 behind JWT) and the key deleted; doc 123 unchanged (10/12).
+  Options put to the user: Pro plan (500 GB per file, 250 GB egress), split the page in parts joined by the hub, or a
+  page under 50 MB with lighter textures.
+- Filed in: `conhecimento/design/13-pagina-3d-realista.md` (performance targets).

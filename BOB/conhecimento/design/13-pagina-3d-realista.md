@@ -61,7 +61,7 @@ Lessons behind it: `11-licoes.md` L1–L3, L10–L16; what was done and the numb
   can reset a value you set by hand (a mode change re-applies them).
 
 ## 6. Budgets and builds [TEC]
-- Desktop page < 30 MiB (the Remote Control upload limit; the hub's 50 MB per-file limit on `documentos` was lifted 2026-12-10); a phone version with lighter maps.
+- Desktop page < 30 MiB (the Remote Control upload limit; the `documentos` bucket's own limit was lifted 2026-12-10, but the Supabase **Free plan caps every file at 50 MB project-wide** — the 147 MiB page of 2026-12-17 was refused, «413 EntityTooLarge»; Free also has 10 GB/month egress); a phone version with lighter maps.
 - Re-encode lossy textures **from the original scan** every time, never from the previous output (L12).
 - Outside textures 512–1024, small and scanned objects 512 for non-colour maps, floors and walls 2048 colour; decimate
   big scans (plants, trees).
