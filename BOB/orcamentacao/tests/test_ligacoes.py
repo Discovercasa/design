@@ -64,6 +64,7 @@ class TestCodigos(unittest.TestCase):
         self.assertEqual(codigo("7", "Vidros", ""), "RESUMO")
         self.assertEqual(codigo("7i", "Janela de correr", ""), "CAIXILHARIA")
         self.assertEqual(codigo("6", "Caleira de laró", ""), "CALEIRA-LARO")
+        self.assertEqual(codigo("5", "Peças de união de perfis de teto", ""), "TETO-UNIAO")
         self.assertEqual(codigo("6", "Produto que não existe", ""), "")
 
     def test_torres_vedras_tudo_com_codigo(self):

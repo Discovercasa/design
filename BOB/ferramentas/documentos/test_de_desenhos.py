@@ -256,6 +256,10 @@ class TestMapaQuantidades(unittest.TestCase):
                     self.assertNotEqual(f1[4], f2[4])
         linha = next(l for l in G.linhas_material(c) if l[1] == S["tetos"]["perfis"]["nome"])
         self.assertEqual((linha[7], linha[8]), (pp["compra"], "barra 3 m"))
+        # one union piece per joint (user 2026-12-17 «Com peça de união»): no overlap, so no extra length
+        uniao = next(l for l in G.linhas_material(c) if l[1] == S["tetos"]["perfis"]["uniao"]["nome"])
+        self.assertEqual(pp["emendas"], sum(len(f[4]) - 1 for f in fiadas))
+        self.assertEqual((uniao[3], uniao[7], uniao[8]), (pp["emendas"], pp["emendas"], "un"))
 
 
 if __name__ == "__main__":

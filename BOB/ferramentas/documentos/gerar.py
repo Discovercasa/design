@@ -1613,6 +1613,12 @@ def linhas_material(casa):
             # bars from the cutting plan (offcuts used again) plus the map's margin, not length / 3 (user 2026-12-17)
             pp = plano_perfis(casa)
             t = dict(t, compra=pp["compra"], un=pp["unidade"])
+            out.append((cap, desc, t["produto"], t["n"], t["comp"], t["area"], t["vol"], t["compra"], t["un"]))
+            if pp["emendas"] and pp["uniao"]:  # one union piece per joint (user 2026-12-17 «Com peça de união»)
+                u_ = pp["uniao"]
+                out.append((cap, u_.get("nome", "Peças de união de perfis de teto"), u_.get("produto", ""), pp["emendas"],
+                            0.0, 0.0, 0.0, pp["emendas"], "un"))
+            continue
         out.append((cap, desc, t["produto"], t["n"], t["comp"], t["area"], t["vol"], t["compra"], t["un"] if t["compra"] != "" else ""))
     return out
 
@@ -1840,7 +1846,8 @@ def plano_perfis(casa):
     (whole bars, then the rest - corte.pecas_fiada; neighbouring rows alternate the end the short piece goes, so their
     joints do not line up) and the cutting plan of the whole house (the rests packed into bars, offcuts used in any
     room - corte.barras_corte). {"barra", "unidade", "salas": {room id: [(along x, across, start, end, pieces)]},
-    "inteiras", "barras" (plan of the rests), "n" (bars), "margem", "compra", "emendas", "metros", "sobra"}."""
+    "inteiras", "barras" (plan of the rests), "n" (bars), "margem", "compra", "emendas" (= union pieces: the profiles of a
+    row are joined with a union piece, no overlap - user 2026-12-17), "metros", "sobra", "peca_min", "uniao"}."""
     P = casa.S.get("tetos", {}).get("perfis", {})
     MQ = casa.S.get("mapa_quantidades", {})
     barra, pmin = float(P.get("comprimento_unidade_m") or 3.0), float(P.get("peca_min_m", 0.3))
@@ -1877,7 +1884,7 @@ def plano_perfis(casa):
     margem = math.ceil(n * MQ.get("margem_mt", 0.05) - 1e-9)
     return {"barra": barra, "unidade": f"barra {fmt(barra, 1)} m", "salas": salas, "inteiras": inteiras, "barras": plano,
             "n": n, "margem": margem, "compra": n + margem, "emendas": emendas, "metros": metros,
-            "sobra": sum(w for _st, _p, w in plano), "peca_min": pmin}
+            "sobra": sum(w for _st, _p, w in plano), "peca_min": pmin, "uniao": P.get("uniao") or {}}
 
 
 def doc_quantidades(casa, info, caminho):
@@ -1953,7 +1960,7 @@ def doc_quantidades(casa, info, caminho):
                    ["PERÍMETRO", fmt_m(s_["perim"])]]
         ls += ["#TOTAL", ["MT", f"{mt_n} FIADAS"], ["MT EM METROS LINEARES", fmt_m(mt_m)],
                [f"MT EM BARRAS DE {bt} M", f"{pp['n']} UNID."], ["MARGEM MT", f"+{pp['margem']} UNID."],
-               ["MT A COMPRAR", f"{pp['compra']} BARRAS"], ["EMENDAS MT", f"{pp['emendas']} UNID."],
+               ["MT A COMPRAR", f"{pp['compra']} BARRAS"], ["UNIÕES MT", f"{pp['emendas']} UNID."],
                ["CS", f"{cs_n} UNID."], ["CS EM METROS LINEARES", fmt_m(cs_n * cs_peca)], ["PERÍMETRO", fmt_m(perim)]]
         quadro(pg, "QUADRO DE QUANTIDADES", ls)
 
@@ -1985,7 +1992,7 @@ def doc_quantidades(casa, info, caminho):
                             pg.linha(x_ - 0.9, y_, x_ + 0.9, y_, 0.25, PRETO)
                     u += q
         planta(pg, lambda s_: [(s_["nome"], True),
-                               (f"{s_['mt_n']} fiadas, {sum(len(f[4]) - 1 for f in pp['salas'].get(s_['id'], []))} emendas", False)])
+                               (f"{s_['mt_n']} fiadas, {sum(len(f[4]) - 1 for f in pp['salas'].get(s_['id'], []))} uniões", False)])
         # the bars: whole ones, then one row per cutting pattern (how many bars, their pieces, the offcut)
         x0, y = 255.0, 284.0
         pg.texto(x0, y, f"CORTE DAS BARRAS DE {bt} M", 2.4, PRETO, negrito=True)
@@ -2016,7 +2023,7 @@ def doc_quantidades(casa, info, caminho):
             y -= 4.0
         for t_ in (f"{pp['n']} barras de {bt} m ({pp['inteiras']} inteiras + {len(pp['barras'])} cortadas), "
                    f"sobra {fmt(pp['sobra'], 1)} m",
-                   f"+ margem {pp['margem']} = {pp['compra']} barras a comprar; {pp['emendas']} emendas"):
+                   f"+ margem {pp['margem']} = {pp['compra']} barras a comprar; {pp['emendas']} peças de união"):
             pg.texto(x0, y, t_, 1.8, ESCURO_DC, negrito=True)
             y -= 3.0
         # each room's rows and their pieces (for cutting on site)
@@ -2034,12 +2041,13 @@ def doc_quantidades(casa, info, caminho):
 
     leg3 = [("linha", AZUL_MT, f"Barra inteira ({fmt(pp['barra'], 2)} m)"),
             ("linha", COR_CORTE, "Peça cortada de uma barra"),
-            ("linha", PRETO, "Emenda (união de perfis)")]
+            ("linha", PRETO, "Emenda com peça de união")]
     notas3 = [f"Perfis de teto em barras de {bt} m (utilizador 2026-12-17). Cada fiada leva barras inteiras e o resto; "
               "as fiadas vizinhas trocam o lado da peça curta, para as emendas não ficarem alinhadas.",
               f"Peça mínima {fmt(pp['peca_min'])} m (para a união): um resto mais curto tira comprimento à última barra "
               "inteira — pressuposto, a confirmar.",
-              "As sobras de uma divisão servem as outras: o total de barras é o plano de corte da casa toda."]
+              "As sobras de uma divisão servem as outras: o total de barras é o plano de corte da casa toda.",
+              "Emendas com peça de união, sem sobreposição (utilizador 2026-12-17): uma peça por emenda."]
     D.add(f"Mapa de quantidades - Corte dos montantes de teto (barras de {bt} m)", e, leg3, des3, notas3)
     return D.gravar(caminho)
 

@@ -256,11 +256,17 @@
    "hub": "9c2b896e-d5fe-49f8-9a0f-55b1ef51cf74",
    "unidade": "ml",
    "quantidade": {
-    "base": "comprimento",
-    "fator": 1.05
+    "base": "compra",
+    "fator": 3
    },
    "estado": "INFERRED",
-   "nota": "Metros de perfil TC-47, + 5 %."
+   "nota": "Barras de 3 m compradas (plano de corte da casa + 5 %, utilizador 2026-12-17) x 3 m; era metros de perfil + 5 %."
+  },
+  "TETO-UNIAO": {
+   "produto": "Peça de união de perfil de teto",
+   "hub": null,
+   "estado": "INFERRED",
+   "nota": "Uma peça por emenda de perfis na mesma fiada (utilizador 2026-12-17: com peça de união); ainda não ligada a um material do Hub."
   },
   "TETO-CANTONEIRA": {
    "produto": "Cantoneira perimetral 30x30 do teto",
