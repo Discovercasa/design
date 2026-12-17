@@ -72,6 +72,10 @@ without a card: save the raw bake to a file right after baking so the finishing 
 PC if need be), and test the OIDN step there first. The office GTX 1050 Ti is no substitute for this job: about 6×
 slower than the RTX 2060 (≈ 6–7 h for this bake) and its 4 GB are half taken by the desktop apps (the T1 bake used
 ~3,5 GB on the 2060). The user will check the home card in person (2026-12-17).
+The card was seen again after the 19:33 boot the same evening and the T1 final was relaunched on it at 19:51
+(`lote_t1c.cmd` → `log_web15.txt`). Since then `exportar_web.py` saves the raw bake right after baking, as
+`<nome>_lm_cru.npy` (RGB float16, ~400 MB for 8192 px) in TEMP (`D:\BOB-posto\tmp` on the station); there is no
+resume option yet: write one (load it, skip the bake, same `lm` UVs) the first time a run dies after its bake.
 
 **Disk budget.** Client pages: tools ~2 GB; per house the drawings, the open data (OSM ~25 MB, terrain ~10 MB), the
 Blender scene and the renders/panoramas/page ~1–2 GB → 200 GB is plenty. Unreal 5: engine ~60 GB, each project

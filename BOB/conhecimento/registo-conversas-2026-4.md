@@ -737,3 +737,9 @@ filed. Oldest first. Kept by the agent `guardiao-detalhes`. Grep all logs for th
   words), §7 (escritório question closed; value questions closed); `conhecimento/insights.md` → electricity entry
   (the two suggestions declined); `ferramentas/modelo/sistema_construtivo.json` → `mapa_eletricidade._doc` (updated by
   the caller).
+
+### 2026-12-17 — «continue where you left off» [Render station, Senhora da Hora T1]
+> continue where you left off
+- Context: at 19:50 the home PC (booted 19:33) saw its RTX 2060 again; the T1 final was relaunched on it at 19:51
+  (`log_web15`), with the exporter now saving the raw bake to disk right after baking.
+- Filed in: `conhecimento/posto-render.md` («Graphics card gone»).

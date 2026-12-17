@@ -900,6 +900,13 @@ def cozer_luz(obs):
     cru = np.empty(N * N * 4, dtype=np.float32)
     img.pixels.foreach_get(cru)
     cru = cru.reshape(N, N, 4)
+    try:                                         # the raw bake on disk at once (2026-12-17: with no graphics card the
+        import tempfile                          # OIDN step crashed Blender and a 2,7 h bake, only in memory, was lost)
+        f_cru = os.path.join(tempfile.gettempdir(), f"{NOME}_lm_cru.npy")
+        np.save(f_cru, cru[..., :3].astype(np.float16))
+        log("luz crua gravada:", f_cru)
+    except Exception as e:  # noqa: BLE001
+        log("luz crua não gravada:", e)
     quais = {}
     for o in obs:
         for sl in o.material_slots:
