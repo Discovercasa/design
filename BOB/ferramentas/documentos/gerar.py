@@ -1962,8 +1962,8 @@ def doc_quantidades(casa, info, caminho):
                          "paredes com instalações hidráulicas.")
     if any(s_["cod_paredes"] == "AP4" for s_ in salas):
         notas.append("Casas de banho: gesso cartonado hidrófugo no teto (AT2) e nas paredes, revestidas a cerâmico (AP4).")
-    if any(re.search(r"LAVANDARIA|GARAGEM", s_["nome"].upper()) for s_ in salas):
-        notas.append("Lavandaria / garagem: AT2 + AP2 como o mapa C2503 — a confirmar.")
+    notas.append("Hidrófugo só nas casas de banho e nas paredes da cozinha com instalações hidráulicas (utilizador "
+                 "2026-12-17); lavandaria e garagem em gesso cartonado normal.")
     if sem_nome:
         notas.append(f"Sem nome no desenho: {', '.join(sem_nome)} — acabamento normal (AT1 / AP1), a confirmar.")
 
