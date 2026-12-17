@@ -654,3 +654,19 @@ filed. Oldest first. Kept by the agent `guardiao-detalhes`. Grep all logs for th
   shutdowns are made from the Start menu. Suggested: let the CPU run finish, leave the PC on tonight, then check the
   card's seating and power cable / the power supply.
 - Filed in: `conhecimento/posto-render.md` («Graphics card gone»).
+
+### 2026-12-17 — Electricity map: show the distribution of every element on the plan, in the C2503 style [Torres Vedras · Gerador de documentos (mapa de eletricidade)]
+> imagina eu no documento de eltricidade quero que mostres a distribuição de todos os elementos e os identifiques na planta tal como nesse PDF que te enviei anexado nas legendas encontras todas as informações que quero ter no nosso mapa de eltricidade e a imagem da planta quero que esteja exatamente no mesmo estilo que essa do PDF está
+- Context: sent with the company's C2503 «Esquema elétrico» PDF attached. Asks that the «Mapa de eletricidade» sheet
+  draws every counted point on the plan, identified, in the same drawing style, and that the C2503 legend items are the
+  information the map must carry. Done in commit 93ec650 (`ferramentas/documentos/gerar.py`): walls hatched at 45°
+  between dark outlines, windows thin lines, doors with leaf and arc; focos on a grid per room joined by grey dotted
+  circuit lines; switches at the doors; sockets coloured by height; kitchen appliances along the worktop, labelled; AC
+  boxes with a socket at 200; telecom boxes Cx/Px/Fx beside the 30 cm sockets with dashed Ø25 conduits from the ATI;
+  exterior wall lights with dotted circuits to the outside-door switches; VP, Quadro and ATI at the entrance; legend
+  strip with the NOTAs and every C2503 legend item. CAM, ES and PAT are in the legend but not placed (no rule yet).
+  Tested on the Vila Real house: every room's placed points equal its table.
+- Filed in: `conhecimento/eletricidade.md` → §1 (status: positions are a proposal), §2 (focos rule changed to a grid;
+  plan drawing rules), §3 (the user's words), §7 (open: positions to confirm; socket-height question answered by the
+  C2503 legend); `Construção Torres Vedras/docs/desenhos.md` → C2503 (legend colours per height, style elements,
+  measured by Claude from the PDF).

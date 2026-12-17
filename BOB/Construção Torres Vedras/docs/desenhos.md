@@ -125,6 +125,15 @@ lameladas cut to fit each house — "cortamos para "encaixar""); the downpipes a
   each room's sockets, labelled: lavandaria by M.L.R., M.L.L., TQ; kitchen by forno, placa, micro-ondas, exaustor,
   frigorífico. House-level items: «(p/TE)» 2, «(p/BC)» 1, «saliente (alpendre)» 2. Our standard names power sockets
   «Tomada» (`conhecimento/eletricidade.md` §2).
+- **Esquema elétrico — plan style and legend colours** (measured by Claude from the PDF, for the map sheet requested
+  2026-12-17): walls hatched at 45° between dark outlines; windows thin lines; doors with leaf and arc; focos ⊗ joined
+  by grey dotted circuit lines. Socket colour per height: 30 cm yellow (#FFBF00), 60 olive (#959500), 110 orange
+  (#FF7F00), 160 dark red (#B80000), 180 magenta (#B800B8), 200 purple (#5C00B8); T.E. estanque at 110; saliente at 30.
+  Exterior wall lights cyan (#00DDA5); circuits to the outside-door switches magenta dotted. Boxes: embebidas 60 and 110.
+  Telecom: Cx coaxial, Px par de cobre (RJ45), Fx fibra óptica, dashed Ø25 conduits from the ATI. Legend also has CAM
+  (caixa de acesso multioperador), ES (entrada subterrânea), PAT (passagem aérea de topo), AC, PCVE, VP, Quadro elétrico,
+  comutador de escada simples/duplo, interruptor simples/duplo/ventilação mecânica/estore. Colours are values read
+  by Claude from the drawing, not from a company standard.
 
 ## Other sheets
 - `20241024.PL_LA_muros-F05.1_MUROS.dwfx`: "MURO PARA ARRUAMENTO 34.91m" (plan + elevation, 1:200);

@@ -16,10 +16,16 @@ see §4–§5 sources).
 ## 1. Status (2026-12-17)
 - The per-room standard in §2 is **proposed by us from the company's Torres Vedras plan C2503** (2026-12-15) and is
   **not confirmed by the user yet** — `sistema_construtivo.json` `mapa_eletricidade._doc` says the same.
+- 2026-12-17 (user request, §3): the map's sheet now draws every counted point on the plan in the C2503 style (commit
+  93ec650). Positions are a **proposal from the standard**, to confirm with the electrical project (a note on the
+  sheet says so). CAM, ES and PAT are in the legend but not placed (no rule yet).
 - Open questions to the user: §7.
 
 ## 2. Company standard per room (JSON `mapa_eletricidade.regras`; first rule whose name matches wins)
-Focos = room ceiling area ÷ "m² per foco" (rounded, at least 1). Source of every row: C2503 «MAPA DE QUANTIDADES POR
+Focos = a grid over the room: round(W / √m²-per-foco) × round(D / √m²-per-foco), W × D the room's sides, at least 1
+(changed 2026-12-17 with the plan drawing, commit 93ec650; before: round(area ÷ m² per foco); ~~old rule~~ superseded
+2026-12-17, see registo — counts can differ by one or two per room, so older totals, e.g. Vila Real 2026-12-17 first
+check, may change). Source of every row: C2503 «MAPA DE QUANTIDADES POR
 COMPARTIMENTO» (Torres Vedras, measured 2026-12-15, `Construção Torres Vedras/docs/desenhos.md` § C2503) — status
 proposed — applied in `mapa_eletricidade.regras`.
 
@@ -55,8 +61,18 @@ House level (same source and status):
 - Notes on every map (C2503 notes 1–4): mechanical ventilation in the I.S. on its own switch; electrical installation
   at windows with estore; photovoltaic pre-installation per house (TV: none); gates (garage / entrance) per house
   (TV: yes) — `mapa_eletricidade.notas`.
-- C2503 legend (not in the tools yet): socket heights 30 / 60 / 160 / 180 / 200 cm and switch boxes at 110 cm;
-  symbols VP, ATI, quadro elétrico, AC pre-installation, ES (entrada subterrânea), PCVE (EV charging point).
+- C2503 legend: socket heights 30 / 60 / 110 / 160 / 180 / 200 cm and boxes at 60 / 110 cm; symbols VP, ATI, quadro
+  elétrico, AC pre-installation, ES (entrada subterrânea), PCVE (EV charging point), CAM, PAT. Since 2026-12-17 the
+  legend is on the map sheet (all items) — CAM, ES, PAT not placed.
+- Plan drawing rules (user request 2026-12-17, §3; `gerar.py` «Mapa de eletricidade»; positions proposed, to confirm
+  with the electrical project): style as C2503 — walls hatched at 45° between dark outlines, windows thin lines, doors
+  with leaf and arc. Focos ⊗ on the grid above, joined per room by grey dotted circuit lines; switches at the doors;
+  sockets coloured by height (30 yellow, 60 olive, 110 orange, 160 dark red, 180 magenta, 200 purple; T.E. estanque
+  110; saliente 30). Kitchen appliances along the worktop, labelled: frigorífico socket 30; forno box 110 +
+  micro-ondas socket 160; placa box 60 + exaustor socket 200; M.L.L. 60; worktop sockets 110. AC box with a socket at
+  200. Telecom boxes Cx / Px / Fx beside the 30 cm sockets, dashed Ø25 conduits from the ATI. Exterior wall lights
+  (cyan) on the facades, magenta dotted circuits to the outside-door switches. VP, Quadro and ATI at the entrance.
+  Rule of the sheet: every room's placed points must equal its table (tested on Vila Real).
 
 ## 3. The user's words on electricity
 - Lighting (2026-11-12, client pages / 3D): «nós costumamos ter o esquemas elétricos das casas mas na falta deses esquemas adaptas
@@ -64,6 +80,11 @@ House level (same source and status):
 - 2026-12-15: the quantities map and the electricity map «irão ser os próximos documentos que vamos gerar para cada
   obra»; 2026-12-17 Vila Real started from C2503.
 - 2026-12-17: a dedicated agent for the electricity page — «Sim podes criar».
+- 2026-12-17 (sent with the C2503 «Esquema elétrico» PDF): «imagina eu no documento de eltricidade quero que mostres a
+  distribuição de todos os elementos e os identifiques na planta tal como nesse PDF que te enviei anexado nas legendas
+  encontras todas as informações que quero ter no nosso mapa de eltricidade e a imagem da planta quero que esteja
+  exatamente no mesmo estilo que essa do PDF está» — the map shows each element placed and identified on the plan, in
+  the C2503 style, with the C2503 legend items as the information the map carries (§1, §2).
 
 ## 4. RTIEBT — Regras Técnicas das Instalações Elétricas de Baixa Tensão
 Portaria 949-A/2006 (https://diariodarepublica.pt/dr/detalhe/portaria/949-a-2006-303262), amended by Portaria 252/2015
@@ -113,7 +134,11 @@ Official manual: https://www.atec.pt/images/Manual-ITED4-vfinal-atec.pdf (PDF, n
 - Per house: photovoltaic pre-installation; gates; AC pre-installation; EV charging point (PCVE) in houses with a
   garage or parking — DL 93/2025 + Portaria 128/2026/1 (in force 2026-03-27) require ≥ 3 680 VA per point in new
   buildings with parking; single-family houses not explicitly addressed [L/U].
-- The C2503 socket heights (30/60/160/180/200 cm): which item at which height?
+- ~~The C2503 socket heights (30/60/160/180/200 cm): which item at which height?~~ Read from the C2503 plan and legend
+  2026-12-17 (colour per height, appliance labels; see `Construção Torres Vedras/docs/desenhos.md`) and applied on the
+  map sheet — still proposed, not confirmed.
+- Plan positions (focos grid, switches at doors, sockets along walls, appliance order on the worktop) are our proposal:
+  confirm with the electrical project. CAM, ES, PAT: when does a house get them (rule)?
 
 - From the first check (Vila Real, 2026-12-17), to ask: the open sala/cozinha's fixed counts come from a larger
   room (TV) and do not scale with area (36,4 m² gets 18 sockets, 12 switch positions) — scale by m²? · escritório takes
