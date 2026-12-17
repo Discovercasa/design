@@ -209,8 +209,9 @@ The [TV] pergola above stays a project fact; these are the product's rules, buil
   AT2 + AP2 145,81 → 58,37 → 21,18 m². **Lavandaria / garagem: normal board AT1 + AP1 — user 2026-12-17 «Para já mantem
   só nas casas de banho e na cozinha nas paredes com àgua apenas» (confirmed, "para já"; answer to «Lavandaria e garagem
   ficam todas em hidrófugo, ou só nas paredes com água?»); (superseded 2026-12-17: C2503's lavandaria / garagem AT2 + AP2).**
-  Our readings, to confirm (§15): bathroom walls = hydrophobic board under the ceramic (AP4); kitchen ceiling not
-  hydrophobic (the user said walls).
+  **Kitchen ceiling: normal board AT1, not hydrophobic — user 2026-12-17 «Sim, AT1» (confirmed; answer to «O teto da
+  cozinha fica em gesso cartonado normal (AT1), ou também em hidrófugo?»; superseded: C2503's kitchen AT2); engine
+  96b1cc6.** Our reading, to confirm (§15): bathroom walls = hydrophobic board under the ceramic (AP4).
 - Opening reveals inside: lined to the finish — the inside remate (§3; Pladur N 13 assumed, JSON
   `caixilharia.remates.material_interior`); H1 or tiles in wet rooms, the shutter box's access free — general practice —
   **PO Q23**.

@@ -260,6 +260,7 @@ faz-me essas perguntas", and on a missing answer "senão vai com o default de 2,
   drawing; confirm it, or every kitchen wall goes AP2); bathroom walls ceramic (AP4) over the hydrophobic board.
   **Lavandaria and garagem answered 2026-12-17** ("Para já mantem só nas casas de banho e na cozinha nas paredes com
   àgua apenas"): normal board AT1 + AP1 (C2503's AT2 + AP2 superseded; "para já", may change later).
+  **Kitchen ceiling confirmed 2026-12-17** ("Sim, AT1"): normal board, no longer to ask.
 
 **Q20 · Pavimentos** — always
 > 20. Pavimento vinílico em toda a casa, ou cerâmico nalgumas divisões (cozinha, casas de banho)? (default: vinílico em toda a casa)

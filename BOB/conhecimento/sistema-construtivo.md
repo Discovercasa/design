@@ -633,7 +633,7 @@ escolher a cobertura que quiser. Mesma lógica das garagens para anexos." (detai
      rooms no longer hydrophobic — that was our own extension). Vila Real: worktop with sink and hob on the 4,55 m wall
      next to the lavandaria → SALA/COZINHA AT1 36,40 m², AP1 51,04 m², AP2 11,38 m²; house AT2 + AP2 145,81 → 58,37 m².
      OUR readings, to confirm: (a) bathrooms = hydrophobic ceiling and walls, walls finished in ceramic (AP4, as C2503);
-     (b) only kitchen WALLS, not its ceiling (user said "paredes"); (c) ~~lavandaria and garagem kept AT2 + AP2 as C2503~~
+     (b) only kitchen WALLS, not its ceiling (user said "paredes") — confirmed 2026-12-17 «Sim, AT1»; (c) ~~lavandaria and garagem kept AT2 + AP2 as C2503~~
      (closed 2026-12-17, see below).
    - **Lavandaria and garagem (user 2026-12-17)**: asked «Lavandaria e garagem ficam todas em hidrófugo, ou só nas
      paredes com água?», the user answered "Para já mantem só nas casas de banho e na cozinha nas paredes com àgua
@@ -642,6 +642,10 @@ escolher a cobertura que quiser. Mesma lógica das garagens para anexos." (detai
      change later. Engine commit 52c956e: `regras` I.S. AT2 + AP4; COZINHA AT1 / AP1 / paredes_hidraulicas AP2; the rest
      AT1 + AP1. Vila Real: AT1 103,30, AT2 9,80, AP1 281,12, AP2 11,38, AP4 43,63 m²; hydrophobic AT2 + AP2 = 21,18 m²
      (was 58,37 earlier on 2026-12-17, 145,81 before). Still open (ours): (a) and (b) above.
+   - **Kitchen ceiling (user 2026-12-17)**: asked «O teto da cozinha fica em gesso cartonado normal (AT1), ou também em
+     hidrófugo?», the user answered "Sim, AT1": reading (b) is **confirmed**, the kitchen ceiling is normal board AT1
+     (C2503's AT2 superseded, see registo). Still open (ours): (a) bathroom walls hydrophobic board under the ceramic
+     (AP4); which kitchen walls have water (read from the worktop).
 
 ## 5. Floors and ceilings
 - **Floor finish per room** (confirmed 2026-10-22): "a pessoa pode aplicar pavimento que desejar na divisão que desejar e

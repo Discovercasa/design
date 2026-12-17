@@ -284,7 +284,9 @@ Each point is a Ribamar fact against a rule; the rule stands until the user answ
   hidrófugo é utilizado nas paredes das cozinhas onde tem instalações hidráulicas e nas casas de banho» (§9 in 07). Still
   open, ours, to confirm: ~~(a) lavandaria / garagem kept AT2 + AP2 as C2503~~ CLOSED 2026-12-17: user «Para já mantem
   só nas casas de banho e na cozinha nas paredes com àgua apenas» — lavandaria / garagem normal board AT1 + AP1, "para já"
-  (§9 in 07, engine 52c956e); (b) kitchen ceiling AT1 (not hydrophobic — the user said walls); (c) bathroom walls = hydrophobic board
+  (§9 in 07, engine 52c956e); ~~(b) kitchen ceiling AT1 (not hydrophobic — the user said walls)~~ CLOSED 2026-12-17: user
+  «Sim, AT1» (answer to «O teto da cozinha fica em gesso cartonado normal (AT1), ou também em hidrófugo?»; §9 in 07);
+  (c) bathroom walls = hydrophobic board
   under the ceramic (AP4), ceiling AT2 as C2503; (d) worktop read from the drawing — when none is read, the kitchen walls
   are all AP2 and flagged.
 - **Electricity per room — a PROPOSED standard, to be confirmed by the user** (from C2503 plan and its map): focos by ceiling

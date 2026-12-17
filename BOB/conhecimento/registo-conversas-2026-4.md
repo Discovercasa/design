@@ -576,3 +576,14 @@ filed. Oldest first. Kept by the agent `guardiao-detalhes`. Grep all logs for th
   AT1 103,30, AT2 9,80, AP1 281,12, AP2 11,38, AP4 43,63 m²; hydrophobic AT2 + AP2 = 21,18 m² (58,37 earlier today,
   145,81 before). Still open (our readings): kitchen ceiling AT1; bathroom walls hydrophobic board under the ceramic. Rulebook
   v8.32: `metodo/07-paredes-exterior-interior.md` §9, `metodo/10-pontos-abertos.md` §15 (a) closed.
+
+### 2026-12-17 — Kitchen ceiling: normal gypsum board (AT1), confirmed [Vila Real · Gerador de documentos (mapa de quantidades)]
+> Sim, AT1
+- Context: the user's answer to our question «O teto da cozinha fica em gesso cartonado normal (AT1), ou também em
+  hidrófugo?» (choices «Sim, AT1» / «Não, hidrófugo»), following the entry above. Confirms our earlier reading "kitchen
+  ceiling AT1, to confirm"; the company map C2503 (Torres Vedras) had the kitchen ceiling AT2.
+- Filed in: `conhecimento/sistema-construtivo.md` → §4 «Finish per room type» (reading (b) kitchen ceiling AT1 marked
+  confirmed); `conhecimento/perguntas-por-obra.md` → Q19 (kitchen ceiling confirmed, nothing more to ask on it). Engine
+  already did this (commit 96b1cc6); JSON `mapa_quantidades._doc` now cites «Sim, AT1». Rulebook v8.33:
+  `metodo/07-paredes-exterior-interior.md` §9, `metodo/10-pontos-abertos.md` §15 (b) closed. Still open (ours): bathroom
+  walls hydrophobic board under the ceramic (AP4); which kitchen walls have water (read from the worktop).
