@@ -625,6 +625,21 @@ filed. Oldest first. Kept by the agent `guardiao-detalhes`. Grep all logs for th
   with the same name can overwrite them); `CLAUDE.md` map row added; `guardiao-detalhes.md` rule «The repo is private»
   corrected to PUBLIC. Rulebook update v8.35 by `mestre-construtor` (`metodo/`).
 
+### 2026-12-17 — «Tomada RJ45» = network outlet; research before asking [Vila Real · Torres Vedras · eletricidade]
+> Tomada RJ45 são tomadas de rede mas basta pesquisares no browser e descobres
+- Context: answers our question «As «Tomada RJ45» do C2503 são tomadas de energia? Separo «Tomada» (energia) de «Tomada
+  RJ45» (dados)?». The second half is feedback on how to work: general technical facts, and what the company's own
+  documents already say, are to be researched (web browser, local PDFs) before asking; ask only about company decisions.
+- Filed in: `conhecimento/eletricidade.md` → §2 and §7 (RJ45 = data outlet, confirmed; C2503 calls its power sockets
+  «Tomada RJ45», a naming error in the company document; the network outlet in C2503 is the symbol «Px. Caixa de
+  aparelhagem p/ tomada dupla de par de cobre», not counted in its table; the open question closed); engine commit
+  7b64940 (JSON `mapa_eletricidade`: power sockets named «Tomada», «Tomada (p/AC)», «Tomada (p/ toalheiro elétrico)»; one
+  «Tomada RJ45» added per «Tomada coaxial» in salas, quartos/escritório and cozinha — ITED 4 §4.2.2 mixed outlet,
+  likely; the cozinha rule gets one coaxial + one RJ45, C2503 had none; the map's room labels show «Tomadas» and
+  «Telecomunicações» apart; Vila Real totals: 39 Tomada, 4 Tomada (p/AC), 2 Tomada (p/ toalheiro), 6 Tomada RJ45, 6
+  coaxial, 2 fibre); `Construção Torres Vedras/docs/desenhos.md` → C2503 (⚠ line answered; appliance labels and
+  house-level socket items); `conhecimento/discovercasa.md` → Working with the user (research-first rule).
+
 ### 2026-12-17 — «ok, avisa quando acabar» / «já acabou o T1?» / «O PC de casa foi abaixo ?» / «porque é que nao vê a placa gráfica?» [Render station]
 > ok, avisa quando acabar
 

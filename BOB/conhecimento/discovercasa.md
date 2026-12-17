@@ -468,7 +468,11 @@ Agreed from the user-supplied "HIERARQUIA_E_ROADMAP_INTEGRADO_DISCOVERCASA" docu
 - He pushes back with evidence when our concern looks disproven ("não estou a perceber o teu ponto … está absolutamente
   correto", with the PDF) → state a concern with the concrete case where it fails, naming both documents and numbers.
 
-**How to ask him**
+**How to ask the user**
+- **Research first, ask only company decisions** (2026-12-17, on whether C2503's «Tomada RJ45» are power sockets: «Tomada
+  RJ45 são tomadas de rede mas basta pesquisares no browser e descobres») → general technical facts (terms, regulations,
+  standards) are looked up in the browser, and what the company's own documents say is read in the local PDFs, before
+  asking; ask only what is a DiscoverCasa decision or is not in any document.
 - Grep the log and the docs before asking; quote his earlier words and ask only the new part — re-asking irritates him
   ("Sim como já te tinha explicado nos chats anteriores …", "lá está eu expliquei em cima", 2026-10-21); read the whole
   message before taking a numbered answer alone.

@@ -117,8 +117,14 @@ lameladas cut to fit each house — "cortamos para "encaixar""); the downpipes a
   heights 30/60/160/180/200 cm and box at 110 cm; symbols VP, ATI, quadro elétrico, AC pre-installation, ES entrada
   subterrânea, PCVE. NOTA 1 mechanical ventilation in the I.S. on a separate switch; NOTA 2 provide electrical
   installation at windows with estore; NOTA 3 no photovoltaic pre-installation; NOTA 4 provide electrical installation
-  for the garage gates. ⚠ Every socket is called «Tomada RJ45» (RJ45 is a data connector): probably a naming error in
-  the legend, to confirm.
+  for the garage gates. ~~⚠ Every socket is called «Tomada RJ45» (RJ45 is a data connector): probably a naming error in
+  the legend, to confirm.~~ Answered 2026-12-17 (user: «Tomada RJ45 são tomadas de rede»): a naming error in C2503 —
+  its «Tomada RJ45» are POWER sockets (legend heights 30/60/110/160/180/200 cm, «saliente» and estanque (T.E.) versions;
+  used for AC, heat pump (BC), towel rail, washing machines). The network (data) outlet is the copper-pair symbol «Px.
+  Caixa de aparelhagem p/ tomada dupla de par de cobre», not counted in the table. Appliance sockets are counted inside
+  each room's sockets, labelled: lavandaria by M.L.R., M.L.L., TQ; kitchen by forno, placa, micro-ondas, exaustor,
+  frigorífico. House-level items: «(p/TE)» 2, «(p/BC)» 1, «saliente (alpendre)» 2. Our standard names power sockets
+  «Tomada» (`conhecimento/eletricidade.md` §2).
 
 ## Other sheets
 - `20241024.PL_LA_muros-F05.1_MUROS.dwfx`: "MURO PARA ARRUAMENTO 34.91m" (plan + elevation, 1:200);
