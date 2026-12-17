@@ -712,3 +712,13 @@ filed. Oldest first. Kept by the agent `guardiao-detalhes`. Grep all logs for th
 - Filed in: `conhecimento/eletricidade.md` → §1 (status), §2 (ES / CAM / PAT rule, per-house change), §3 (the user's
   words), §7 (open item closed; per-house confirmations kept); `conhecimento/perguntas-por-obra.md` → new Q24 (CAM
   and PAT positions).
+
+### 2026-12-17 — Socket counts: fixed per room type, not scaled with area [geral · eletricidade]
+> número fixo dependendo da divisão
+- Context: our question «O número de tomadas de cada divisão fica fixo como em Torres Vedras, ou ajusta-se à área?».
+  Decision: the number of sockets (and the other fixed items) is fixed per room type, as the standard already has it
+  (`sistema_construtivo.json` `mapa_eletricidade.regras`, first matching room name); not scaled with area. Focos stay
+  a separate rule (grid by m² per foco), unchanged. The rest of the §2 standard stays a proposal.
+- Filed in: `conhecimento/eletricidade.md` → §1 (status: per-room fixed counts confirmed), §3 (the user's words),
+  §7 (scaling question closed); `ferramentas/modelo/sistema_construtivo.json` → `mapa_eletricidade._doc` (updated
+  by the caller).

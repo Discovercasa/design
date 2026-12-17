@@ -14,8 +14,10 @@ proposed (by us, to confirm) · rule [C] certain / [L] likely / [U] unsure (the 
 see §4–§5 sources).
 
 ## 1. Status (2026-12-17)
-- The per-room standard in §2 is **proposed by us from the company's Torres Vedras plan C2503** (2026-12-15) and is
-  **not confirmed by the user yet** — `sistema_construtivo.json` `mapa_eletricidade._doc` says the same.
+- The per-room standard in §2 is **proposed by us from the company's Torres Vedras plan C2503** (2026-12-15).
+  **Confirmed by the user 2026-12-17 (§3): the number of sockets and other fixed items is fixed per room type, not
+  scaled with area.** The rest of the standard (the room-by-room values themselves, focos grid, positions) stays a
+  proposal until the user confirms it. `sistema_construtivo.json` `mapa_eletricidade._doc` says the same.
 - 2026-12-17 (user request, §3): the map's sheet now draws every counted point on the plan in the C2503 style (commit
   93ec650). Positions are a **proposal from the standard**, to confirm with the electrical project (a note on the
   sheet says so). CAM, ES and PAT were in the legend but not placed (no rule yet; ~~superseded 2026-12-17, see
@@ -28,7 +30,8 @@ Focos = a grid over the room: round(W / √m²-per-foco) × round(D / √m²-per
 2026-12-17, see registo — counts can differ by one or two per room, so older totals, e.g. Vila Real 2026-12-17 first
 check, may change). Source of every row: C2503 «MAPA DE QUANTIDADES POR
 COMPARTIMENTO» (Torres Vedras, measured 2026-12-15, `Construção Torres Vedras/docs/desenhos.md` § C2503) — status
-proposed — applied in `mapa_eletricidade.regras`.
+proposed — applied in `mapa_eletricidade.regras`. The principle «fixed number per room type, not scaled with area» is
+confirmed by the user (2026-12-17, §3); the individual values stay proposed until confirmed.
 
 | Room names (regex) | m² per foco | Fixed items |
 |---|---|---|
@@ -106,6 +109,9 @@ House level (same source and status):
 - 2026-12-17 (to our question how to decide CAM, ES and PAT, per house or a fixed rule): «Regra fixa no padrão» / «mas
   depois pode estar sujeita a alterações se assim foi decidi ou indicado» — a fixed rule in the standard, a house may
   change it when decided or indicated (§2 «ITED items»).
+- 2026-12-17 (to our question whether the sockets of each room stay fixed as in Torres Vedras or adjust to the area):
+  «número fixo dependendo da divisão» — fixed count per room type, not scaled with area (§2; focos keep their own
+  m² grid rule).
 
 ## 4. RTIEBT — Regras Técnicas das Instalações Elétricas de Baixa Tensão
 Portaria 949-A/2006 (https://diariodarepublica.pt/dr/detalhe/portaria/949-a-2006-303262), amended by Portaria 252/2015
@@ -164,8 +170,10 @@ Official manual: https://www.atec.pt/images/Manual-ITED4-vfinal-atec.pdf (PDF, n
   house when decided or indicated (§2 «ITED items»). Still to confirm per house (perguntas-por-obra Q24): the CAM
   position at the lot boundary, and the PAT antenna place.
 
-- From the first check (Vila Real, 2026-12-17), to ask: the open sala/cozinha's fixed counts come from a larger
-  room (TV) and do not scale with area (36,4 m² gets 18 sockets, 12 switch positions) — scale by m²? · escritório takes
+- ~~The open sala/cozinha's fixed counts come from a larger room (TV) and do not scale with area (36,4 m² gets 18
+  sockets, 12 switch positions) — scale by m²?~~ Answered 2026-12-17: «número fixo dependendo da divisão» — no
+  scaling (§3).
+- From the first check (Vila Real, 2026-12-17), still to ask: escritório takes
   the quarto rule (no data outlets) — own rule? · dedicated points (dishwasher, fridge, hood; washing machine, dryer;
   hot-water unit) — count them apart? · roupeiros with no socket · exterior sockets (garden, terrace) · AC system and
   hot-water system per house · where the quadro and the ATI / ZAP go.
