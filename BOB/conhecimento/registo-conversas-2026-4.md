@@ -689,3 +689,9 @@ filed. Oldest first. Kept by the agent `guardiao-detalhes`. Grep all logs for th
   GTX 1050 Ti gives the same result but is ~6× slower than the RTX 2060 and its 4 GB do not fit the bake. Decision:
   wait until the user checks the home card in person; then the T1 final on the RTX 2060 (~1,5 h).
 - Filed in: `conhecimento/posto-render.md` («Graphics card gone»).
+
+### 2026-12-17 — «Não, eu aviso» [Render station]
+> Não, eu aviso
+- Context: the user's answer to our offer to leave a watcher that starts the T1 final by itself once the home PC's
+  graphics card is back. Decision: no watcher; the user will tell us when the card works.
+- Filed in: this log.
