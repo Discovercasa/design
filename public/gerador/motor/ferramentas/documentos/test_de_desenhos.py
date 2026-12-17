@@ -203,5 +203,60 @@ class TestMapaQuantidades(unittest.TestCase):
             self.assertAlmostEqual(filas[0] - y0, off, delta=0.003)  # the boards stop 1 mm short (joint)
 
 
+    def test_pecas_da_fiada(self):
+        # ceiling profiles come in 3 m bars (user 2026-12-17): whole bars, then the rest; a rest under the minimum
+        # takes length from the last whole bar
+        from ferramentas.modelo.corte import pecas_fiada
+        self.assertEqual(pecas_fiada(2.67, 3.0, 0.3), [2.67])
+        self.assertEqual(pecas_fiada(3.38, 3.0, 0.3), [3.0, 0.38])
+        self.assertEqual(pecas_fiada(7.18, 3.0, 0.3), [3.0, 3.0, 1.18])
+        self.assertEqual(pecas_fiada(6.0, 3.0, 0.3), [3.0, 3.0])
+        self.assertEqual(pecas_fiada(3.10, 3.0, 0.3), [2.8, 0.3])
+
+    def test_barras_de_3m(self):
+        # the profiles bought in 3 m bars from the cutting plan of the whole house (offcuts used again), plus the
+        # map's margin; the Listagem buys the same number
+        import contextlib
+        import io
+        import json
+        import math
+        import tempfile
+        from ferramentas.configurador.para_construtor import converter
+        from ferramentas.documentos import gerar as G
+        S = json.loads((Path(DD.__file__).resolve().parents[1] / "modelo" / "sistema_construtivo.json").read_text(encoding="utf-8"))
+        planta = _caixa(interiores=[{"id": "N01", "eixo": "x", "s0": 0.2, "s1": 7.8, "c": 3.73, "espessura": 0.13,
+                                     "exterior": False, "lado_exterior": 0, "aberturas": []}])
+        casa, _ = DD.planta_para_casa(planta)
+        pl, cfg, _n = converter(casa, S)
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "planta_paredes.json").write_text(json.dumps(pl), encoding="utf-8")
+            (Path(d) / "config.json").write_text(json.dumps(cfg), encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()):
+                c = G.Casa(str(Path(d) / "config.json"), reconstruir=True)
+        pp = G.plano_perfis(c)
+        barra = S["tetos"]["perfis"]["comprimento_unidade_m"]
+        self.assertEqual(barra, 3.0)
+        fiadas = [f for fs in pp["salas"].values() for f in fs]
+        self.assertTrue(fiadas)
+        for _h, _c, a_, b_, pcs in fiadas:
+            self.assertAlmostEqual(sum(pcs), b_ - a_, delta=0.011)
+            self.assertTrue(all(q <= barra + 1e-9 for q in pcs), pcs)
+        for st, pcs, w in pp["barras"]:
+            self.assertEqual(st, barra)
+            self.assertLessEqual(sum(pcs), barra + 1e-6)
+        self.assertEqual(pp["n"], pp["inteiras"] + len(pp["barras"]))
+        self.assertGreaterEqual(pp["n"], math.ceil(pp["metros"] / barra - 0.01))
+        self.assertLessEqual(pp["n"], sum(len(f[4]) for f in fiadas))
+        self.assertAlmostEqual(pp["sobra"], len(pp["barras"]) * barra - sum(q for _s, pcs, _w in pp["barras"] for q in pcs), places=6)
+        self.assertEqual(len(G.barras_corte([0.38] * 11, [barra])), 2)  # short rests share bars (11 garage rows of 3,38)
+        self.assertEqual(pp["compra"], pp["n"] + math.ceil(pp["n"] * S["mapa_quantidades"]["margem_mt"]))
+        for fs in pp["salas"].values():  # neighbouring rows: the joints do not line up
+            for f1, f2 in zip(fs, fs[1:]):
+                if len(f1[4]) > 1 and f1[4] != f1[4][::-1]:
+                    self.assertNotEqual(f1[4], f2[4])
+        linha = next(l for l in G.linhas_material(c) if l[1] == S["tetos"]["perfis"]["nome"])
+        self.assertEqual((linha[7], linha[8]), (pp["compra"], "barra 3 m"))
+
+
 if __name__ == "__main__":
     unittest.main()

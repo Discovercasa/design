@@ -61,3 +61,21 @@ def barras_corte(pecas, stocks):
                for b in ffd for st in [min((s_ for s_ in stocks if s_ >= sum(b) - 1e-6), default=smax)]]]
     planos += [_plano_barras(pecas, stocks, k) for k in ("sobra", "uso", "maior")]
     return min(planos, key=lambda pl: (round(sum(w for *_r, w in pl), 6), len(pl)))
+
+
+def pecas_fiada(comprimento, barra, peca_min=0.0):
+    """Pieces of one ceiling-profile row cut from bars (perfis de teto in 3 m bars, user 2026-12-17): whole bars, then
+    the rest; a rest shorter than peca_min takes length from the last whole bar, so no end piece is too short to join
+    (3,10 m from 3 m bars with 0,30 minimum: 2,80 + 0,30). Lengths to the cm."""
+    L = round(comprimento, 2)
+    if L <= 0:
+        return []
+    n = int((L + 1e-6) // barra)
+    r = round(L - n * barra, 2)
+    if n == 0:
+        return [L]
+    if r < 0.01:
+        return [barra] * n
+    if r < peca_min:
+        return [barra] * (n - 1) + [round(barra - (peca_min - r), 2), peca_min]
+    return [barra] * n + [r]

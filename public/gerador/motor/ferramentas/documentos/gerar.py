@@ -31,7 +31,7 @@ from ferramentas.documentos.folha import (A4, AMARELO_DC, AZUL, CASTANHO, CINZA,
                                           PRETO, VERDE, VERMELHO, Tabela, Vista, cota_h, cota_v, escala_para, fmt,
                                           folha, logo, seccao)
 from ferramentas.documentos.pdf import PDF, hexcor, largura  # noqa: E402
-from ferramentas.modelo.corte import barras_corte  # noqa: E402,F401  (Cobertura cutting plan)
+from ferramentas.modelo.corte import barras_corte, pecas_fiada  # noqa: E402,F401  (Cobertura, ceiling profiles)
 from ferramentas.documentos.codigos import areas, codigo  # noqa: E402
 from ferramentas.documentos import compra as compra_hub  # noqa: E402
 
@@ -1609,6 +1609,10 @@ def linhas_material(casa):
         if cap == "9":
             continue
         desc = cam if cam not in ("Caixilharia",) else t["colecao"].split(" ", 1)[-1]
+        if cam == (casa.S.get("tetos", {}).get("perfis", {}) or {}).get("nome") and t["compra"] != "":
+            # bars from the cutting plan (offcuts used again) plus the map's margin, not length / 3 (user 2026-12-17)
+            pp = plano_perfis(casa)
+            t = dict(t, compra=pp["compra"], un=pp["unidade"])
         out.append((cap, desc, t["produto"], t["n"], t["comp"], t["area"], t["vol"], t["compra"], t["un"] if t["compra"] != "" else ""))
     return out
 
@@ -1831,10 +1835,55 @@ def salas_quantidades(casa):
     return out, pe
 
 
+def plano_perfis(casa):
+    """The ceiling profiles (MT) from the company's bars (3 m, user 2026-12-17 «Barras de 3 m»): each row's pieces
+    (whole bars, then the rest - corte.pecas_fiada; neighbouring rows alternate the end the short piece goes, so their
+    joints do not line up) and the cutting plan of the whole house (the rests packed into bars, offcuts used in any
+    room - corte.barras_corte). {"barra", "unidade", "salas": {room id: [(along x, across, start, end, pieces)]},
+    "inteiras", "barras" (plan of the rests), "n" (bars), "margem", "compra", "emendas", "metros", "sobra"}."""
+    P = casa.S.get("tetos", {}).get("perfis", {})
+    MQ = casa.S.get("mapa_quantidades", {})
+    barra, pmin = float(P.get("comprimento_unidade_m") or 3.0), float(P.get("peca_min_m", 0.3))
+    por_sala = defaultdict(list)
+    for o in casa.objetos:
+        pr = o["props"]
+        if pr.get("camada") != P.get("nome") or not pr.get("divisao"):
+            continue
+        for pc in o["pecas"]:
+            xs, ys = [q[0] for q in pc["b"]], [q[1] for q in pc["b"]]
+            hor = max(xs) - min(xs) >= max(ys) - min(ys)
+            a_, b_ = (min(xs), max(xs)) if hor else (min(ys), max(ys))
+            c_ = (min(ys) + max(ys)) / 2 if hor else (min(xs) + max(xs)) / 2
+            por_sala[pr["divisao"]].append((hor, c_, a_, b_))
+    salas, resto, inteiras, emendas, metros = {}, [], 0, 0, 0.0
+    for dv, fil in sorted(por_sala.items()):
+        fil.sort(key=lambda f: (not f[0], round(f[1], 3), f[2]))
+        out = []
+        for i, (hor, c_, a_, b_) in enumerate(fil):
+            pcs = pecas_fiada(b_ - a_, barra, pmin)
+            if i % 2 and len(pcs) > 1:
+                pcs = pcs[::-1]
+            out.append((hor, c_, a_, b_, pcs))
+            emendas += max(0, len(pcs) - 1)
+            metros += b_ - a_
+            for q in pcs:
+                if q >= barra - 1e-6:
+                    inteiras += 1
+                else:
+                    resto.append(q)
+        salas[dv] = out
+    plano = barras_corte(resto, [barra]) if resto else []
+    n = inteiras + len(plano)
+    margem = math.ceil(n * MQ.get("margem_mt", 0.05) - 1e-9)
+    return {"barra": barra, "unidade": f"barra {fmt(barra, 1)} m", "salas": salas, "inteiras": inteiras, "barras": plano,
+            "n": n, "margem": margem, "compra": n + margem, "emendas": emendas, "metros": metros,
+            "sobra": sum(w for _st, _p, w in plano), "peca_min": pmin}
+
+
 def doc_quantidades(casa, info, caminho):
     """Mapa de quantidades (company document, as Torres Vedras C2503): sheet 1 the gypsum board / ceramic areas per
     room on the plan and the room table; sheet 2 the ceiling profiles (montantes para teto, MT) and suspension strips
-    (calhas de suspensão, CS) per room."""
+    (calhas de suspensão, CS) per room; sheet 3 the profiles cut from the 3 m bars (plano_perfis), piece by piece."""
     MQ = casa.S.get("mapa_quantidades", {})
     sig = MQ.get("siglas", {})
     salas, pe = salas_quantidades(casa)
@@ -1879,7 +1928,8 @@ def doc_quantidades(casa, info, caminho):
     mt_n = sum(s_["mt_n"] for s_ in salas)
     mt_m = sum(s_["mt_m"] for s_ in salas)
     cs_n = sum(s_["cs_n"] for s_ in salas)
-    margem = math.ceil(mt_n * MQ.get("margem_mt", 0.05))
+    pp = plano_perfis(casa)
+    bt = fmt(pp["barra"], 1)
 
     def des2(pg):
         for s_ in salas:
@@ -1894,25 +1944,103 @@ def doc_quantidades(casa, info, caminho):
             for r_ in s_["calhas"]:
                 cx, cy = V.p(sum(q[0] for q in r_) / 4, sum(q[1] for q in r_) / 4)
                 pg.ret(cx - 0.35, cy - 0.35, 0.7, 0.7, esp=0.05, cor=LARANJA, preench=LARANJA)
-        planta(pg, lambda s_: [(s_["nome"], True), (f"MT: {s_['mt_n']} un. ({fmt_m(s_['mt_m'])})", False),
+        planta(pg, lambda s_: [(s_["nome"], True), (f"MT: {s_['mt_n']} fiadas ({fmt_m(s_['mt_m'])})", False),
                                (f"CS: {s_['cs_n']} un.", False)])
         ls = []
         for s_ in salas:
-            ls += [f"#{s_['nome']}", ["MT", f"{s_['mt_n']} UNID."], ["MT EM METROS LINEARES", fmt_m(s_["mt_m"])],
+            ls += [f"#{s_['nome']}", ["MT", f"{s_['mt_n']} FIADAS"], ["MT EM METROS LINEARES", fmt_m(s_["mt_m"])],
                    ["CS", f"{s_['cs_n']} UNID."], ["CS EM METROS LINEARES", fmt_m(s_["cs_n"] * cs_peca)],
                    ["PERÍMETRO", fmt_m(s_["perim"])]]
-        ls += ["#TOTAL", ["MT", f"{mt_n} UNID."], ["MARGEM MT", f"+{margem} UNID."], ["CS", f"{cs_n} UNID."],
-               ["MT EM METROS LINEARES", fmt_m(mt_m)], ["CS EM METROS LINEARES", fmt_m(cs_n * cs_peca)],
-               ["PERÍMETRO", fmt_m(perim)]]
+        ls += ["#TOTAL", ["MT", f"{mt_n} FIADAS"], ["MT EM METROS LINEARES", fmt_m(mt_m)],
+               [f"MT EM BARRAS DE {bt} M", f"{pp['n']} UNID."], ["MARGEM MT", f"+{pp['margem']} UNID."],
+               ["MT A COMPRAR", f"{pp['compra']} BARRAS"], ["EMENDAS MT", f"{pp['emendas']} UNID."],
+               ["CS", f"{cs_n} UNID."], ["CS EM METROS LINEARES", fmt_m(cs_n * cs_peca)], ["PERÍMETRO", fmt_m(perim)]]
         quadro(pg, "QUADRO DE QUANTIDADES", ls)
 
     esp = casa.S.get("tetos", {}).get("perfis", {}).get("espacamento", 0.5)
     leg2 = [("linha", AZUL_MT, f"MT  {sig.get('MT', 'MONTANTES PARA TETO')} (a {fmt_m(esp)})"),
             ("ret", LARANJA, f"CS  {sig.get('CS', 'CALHAS DE SUSPENSÃO')} (uma por montante em cada viga, {fmt_m(cs_peca)})")]
-    notas2 = ["MT: uma fiada por linha de montantes, do canto à parede (unidades = fiadas, como o mapa C2503).",
-              f"Margem MT {MQ.get('margem_mt', 0.05) * 100:.0f} % (C2503: +6 em 112).",
+    notas2 = ["MT: uma fiada por linha de montantes, de parede a parede (o mapa C2503 conta as unidades assim).",
+              f"Compra em barras de {bt} m pelo plano de corte da folha 3 (sobras aproveitadas); margem "
+              f"{MQ.get('margem_mt', 0.05) * 100:.0f} % sobre as barras (C2503: +6 em 112).",
               "Cantoneira perimetral 30x30 ao longo do PERÍMETRO de cada divisão."]
     D.add("Mapa de quantidades - Montantes de teto e calhas de suspensão", e, leg2, des2, notas2)
+
+    # ---------------------------------------------------------------- sheet 3: cutting the profiles from the bars
+    COR_CORTE = (0.15, 0.6, 0.3)
+
+    def des3(pg):
+        for s_ in salas:  # each row piece by piece, a tick at every joint
+            for hor, c_, a_, b_, pcs in pp["salas"].get(s_["id"], []):
+                u = a_
+                for k, q in enumerate(pcs):
+                    p0 = (u, c_) if hor else (c_, u)
+                    p1 = (u + q, c_) if hor else (c_, u + q)
+                    pg.linha(*V.p(*p0), *V.p(*p1), 0.35, AZUL_MT if q >= pp["barra"] - 1e-6 else COR_CORTE)
+                    if k:
+                        x_, y_ = V.p(*p0)
+                        if hor:
+                            pg.linha(x_, y_ - 0.9, x_, y_ + 0.9, 0.25, PRETO)
+                        else:
+                            pg.linha(x_ - 0.9, y_, x_ + 0.9, y_, 0.25, PRETO)
+                    u += q
+        planta(pg, lambda s_: [(s_["nome"], True),
+                               (f"{s_['mt_n']} fiadas, {sum(len(f[4]) - 1 for f in pp['salas'].get(s_['id'], []))} emendas", False)])
+        # the bars: whole ones, then one row per cutting pattern (how many bars, their pieces, the offcut)
+        x0, y = 255.0, 284.0
+        pg.texto(x0, y, f"CORTE DAS BARRAS DE {bt} M", 2.4, PRETO, negrito=True)
+        y -= 6.0
+        kb = 54.0 / pp["barra"]
+        grupos = defaultdict(int)
+        for st, pcs, _w in pp["barras"]:
+            grupos[tuple(pcs)] += 1
+        linhas_b = ([((pp["barra"],), pp["inteiras"])] if pp["inteiras"] else []) + \
+            sorted(grupos.items(), key=lambda kv: (-kv[1], kv[0]))
+        mostrar = linhas_b[:22]
+        for pcs, n in mostrar:
+            pg.texto(x0, y, f"{n} x", 1.9, PRETO, negrito=True)
+            xb = x0 + 9
+            pg.ret(xb, y - 0.7, pp["barra"] * kb, 2.6, esp=0.15, cor=CINZA)
+            for q in pcs:
+                cor_ = AZUL_MT if q >= pp["barra"] - 1e-6 else COR_CORTE
+                pg.ret(xb, y - 0.7, q * kb, 2.6, esp=0.2, cor=cor_, preench=clarear(cor_, 0.75))
+                if q * kb > 5.0:
+                    pg.texto(xb + q * kb / 2, y, fmt(q), 1.5, cor_, alinh="c")
+                xb += q * kb
+            sob = pp["barra"] - sum(pcs)
+            if sob > 0.005:
+                pg.texto(x0 + 9 + pp["barra"] * kb + 1.2, y, f"sobra {fmt(sob)}", 1.5, CINZA)
+            y -= 4.0
+        if len(linhas_b) > len(mostrar):
+            pg.texto(x0, y, f"… e mais {len(linhas_b) - len(mostrar)} combinações", 1.7, CINZA)
+            y -= 4.0
+        for t_ in (f"{pp['n']} barras de {bt} m ({pp['inteiras']} inteiras + {len(pp['barras'])} cortadas), "
+                   f"sobra {fmt(pp['sobra'], 1)} m",
+                   f"+ margem {pp['margem']} = {pp['compra']} barras a comprar; {pp['emendas']} emendas"):
+            pg.texto(x0, y, t_, 1.8, ESCURO_DC, negrito=True)
+            y -= 3.0
+        # each room's rows and their pieces (for cutting on site)
+        ls = []
+        for s_ in salas:
+            g = defaultdict(int)
+            for _h, _c, a_, b_, pcs in pp["salas"].get(s_["id"], []):
+                g[(round(b_ - a_, 2), tuple(sorted(pcs, reverse=True)))] += 1
+            if g:
+                ls.append(f"#{s_['nome']}")
+                ls += [[f"{n} x {fmt(L)} m", " + ".join(fmt(q) for q in pcs)]
+                       for (L, pcs), n in sorted(g.items(), key=lambda kv: (-kv[0][0], kv[0][1]))]
+        Tabela("PEÇAS POR DIVISÃO (fiadas x comprimento: peças)", [("", 30, "e"), ("", 65, "e")], ls,
+               tam=1.6, alt=2.6).desenhar(pg, x0, y - 3.0, 14)
+
+    leg3 = [("linha", AZUL_MT, f"Barra inteira ({fmt(pp['barra'], 2)} m)"),
+            ("linha", COR_CORTE, "Peça cortada de uma barra"),
+            ("linha", PRETO, "Emenda (união de perfis)")]
+    notas3 = [f"Perfis de teto em barras de {bt} m (utilizador 2026-12-17). Cada fiada leva barras inteiras e o resto; "
+              "as fiadas vizinhas trocam o lado da peça curta, para as emendas não ficarem alinhadas.",
+              f"Peça mínima {fmt(pp['peca_min'])} m (para a união): um resto mais curto tira comprimento à última barra "
+              "inteira — pressuposto, a confirmar.",
+              "As sobras de uma divisão servem as outras: o total de barras é o plano de corte da casa toda."]
+    D.add(f"Mapa de quantidades - Corte dos montantes de teto (barras de {bt} m)", e, leg3, des3, notas3)
     return D.gravar(caminho)
 
 
