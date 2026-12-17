@@ -262,5 +262,60 @@ class TestMapaQuantidades(unittest.TestCase):
         self.assertEqual((uniao[3], uniao[7], uniao[8]), (pp["emendas"], pp["emendas"], "un"))
 
 
+    def test_bancada_do_desenho(self):
+        # the kitchen's wall with plumbing (user 2026-12-17): a worktop front 0,60 in front of a wall face with a sink
+        # and a hob drawn in the band (Vila Real ARQ.8); a dimension line 0,60 off another wall, with its extension
+        # lines, is no worktop. Sheet mm at 1:100, y down (x = X / 10, y = 20 - Y / 10).
+        def tr(*pts):
+            return {"stroke": "#BABABA", "subs": [([(x * 10, (20 - y) * 10) for x, y in pts], False)]}
+
+        def caixa(x0, x1, y0, y1):
+            return tr((x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0))
+        paredes = [{"id": "P1", "eixo": "x", "c": 5.0, "s0": 0.0, "s1": 6.0, "espessura": 0.2},
+                   {"id": "P2", "eixo": "y", "c": 8.0, "s0": 0.0, "s1": 5.0, "espessura": 0.2}]
+        paths = [tr((1.0, 4.3), (3.0, 4.3)), tr((3.0, 4.3), (4.0, 4.3)),  # the worktop front, two strokes in line
+                 caixa(2.0, 2.4, 4.4, 4.8), caixa(3.0, 3.6, 4.35, 4.85),   # sink, hob
+                 tr((7.3, 1.0), (7.3, 4.0)), tr((7.9, 1.0), (7.25, 1.0)), tr((7.9, 4.0), (7.25, 4.0))]  # dimension
+        bs = DD.bancadas_do_desenho(paths, [0.1, 0.0, 0.0, 0.0, -0.1, 20.0], paredes)
+        self.assertEqual(len(bs), 1, bs)
+        self.assertEqual((bs[0]["de"], bs[0]["ate"]), ([1.0, 4.9], [4.0, 4.9]))
+        self.assertEqual(bs[0]["dentro"], [2.5, 4.6])
+
+    def test_cozinha_hidrofugo_na_bancada(self):
+        # hydrophobic board on the kitchen's walls with plumbing only (the worktop's wall), the rest normal board, the
+        # ceiling normal (user 2026-12-17); no worktop read: every wall hydrophobic, to confirm
+        import contextlib
+        import io
+        import json
+        import tempfile
+        from ferramentas.configurador.para_construtor import converter
+        from ferramentas.documentos import gerar as G
+        S = json.loads((Path(DD.__file__).resolve().parents[1] / "modelo" / "sistema_construtivo.json").read_text(encoding="utf-8"))
+        planta = _caixa(interiores=[{"id": "N01", "eixo": "x", "s0": 0.2, "s1": 7.8, "c": 3.73, "espessura": 0.13,
+                                     "exterior": False, "lado_exterior": 0, "aberturas": []}])
+        planta["divisoes"] = [{"nome": "SALA/COZINHA", "area": 25.0, "ponto": [4.0, 2.0]},
+                              {"nome": "I.S.", "area": 15.0, "ponto": [4.0, 4.8]}]
+        casa, _ = DD.planta_para_casa(planta)
+        pl, cfg, _n = converter(casa, S)
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "planta_paredes.json").write_text(json.dumps(pl), encoding="utf-8")
+            (Path(d) / "config.json").write_text(json.dumps(cfg), encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()):
+                c = G.Casa(str(Path(d) / "config.json"), reconstruir=True)
+        pe = c.cfg["niveis"]["pe_direito"] if "niveis" in c.cfg else 2.5
+        coz = next(s_ for s_ in G.salas_quantidades(c)[0] if "COZINHA" in s_["nome"])
+        self.assertTrue(coz["sem_bancada"])
+        self.assertEqual(set(coz["paredes_cod"]), {"AP2"})
+        x0, x1, y0, _y1 = coz["caixa"]
+        c.cfg["bancadas"] = [{"de": [x0 + 0.3, y0 - 0.04], "ate": [x1 - 0.3, y0 - 0.04], "dentro": [(x0 + x1) / 2, y0 + 0.3]}]
+        salas, pe = G.salas_quantidades(c)
+        coz = next(s_ for s_ in salas if "COZINHA" in s_["nome"])
+        self.assertEqual(coz["cod_teto"], "AT1")
+        self.assertAlmostEqual(coz["paredes_cod"]["AP2"], (x1 - x0) * pe, places=3)  # the whole wall, not the worktop
+        self.assertAlmostEqual(coz["paredes_cod"]["AP1"], (coz["perim"] - (x1 - x0)) * pe, places=3)
+        ise = next(s_ for s_ in salas if s_["nome"] == "I.S.")
+        self.assertEqual((ise["cod_teto"], set(ise["paredes_cod"])), ("AT2", {"AP4"}))
+
+
 if __name__ == "__main__":
     unittest.main()

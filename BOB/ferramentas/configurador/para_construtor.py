@@ -124,6 +124,9 @@ def rodar(casa):
         d["ponto"] = r(d["ponto"])
     for d in novo.get("divisoes", []):  # the rooms' names read from the drawing: a point inside each
         d["ponto"] = r(d["ponto"])
+    for d in novo.get("bancadas", []):  # the worktops read from the drawing (quantities map: walls with plumbing)
+        for k in ("de", "ate", "dentro"):
+            d[k] = r(d[k])
     dz = novo.get("cobertura", {}).get("desenho")
     if dz:  # the drawing's roof turns with the house
         for a in dz["aguas"]:
@@ -690,6 +693,8 @@ def _config(casa, cont, paredes, por_parede, cobertura, camadas, ac, notas):
         cfg["paredes_desenho"] = casa["paredes_desenho"]
     if casa.get("divisoes"):  # the rooms' names (drawing): the quantities map's finishes per room
         cfg["divisoes"] = casa["divisoes"]
+    if casa.get("bancadas"):  # the worktops (drawing): the kitchen's walls with plumbing
+        cfg["bancadas"] = casa["bancadas"]
     for w in paredes:
         w.pop("_lado", None)
     planta = {"origem": "configurador", "contorno": [0.0, X, 0.0, Y], "paredes": paredes}

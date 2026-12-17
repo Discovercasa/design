@@ -217,6 +217,10 @@ def candidatos(caminho, tempo_max=240.0):
                 c["planta"]["divisoes"] = divisoes_do_desenho(d, c["folha"], af)
             except (ValueError, KeyError, IndexError):
                 pass
+            try:  # the worktops (the quantities map: a kitchen's walls with plumbing take hydrophobic board)
+                c["planta"]["bancadas"] = bancadas_do_desenho(d.paths(c["folha"], curvas=True), af, c["planta"]["paredes"])
+            except (ValueError, KeyError, IndexError):
+                pass
     return out
 
 
@@ -477,6 +481,60 @@ def divisoes_do_desenho(d, folha, af):
     return out
 
 
+def bancadas_do_desenho(paths, af, paredes, prof=(0.50, 0.70), comp_min=1.0):
+    """The worktops drawn against walls (the kitchen's walls with plumbing: user 2026-12-17 «o pladur hidrófugo é
+    utilizado nas paredes das cozinhas onde tem instalações hidráulicas e nas casas de banho»): a stroke parallel to a
+    wall face 0,50-0,70 m in front of it (the worktop's front, ≥ 1 m, strokes in line joined) with appliances drawn in
+    the band between (sink, hob: short strokes both ways - a dimension line has none). Vila Real ARQ.8: the worktop
+    0,60 deep along the 4,46 m kitchen wall, sink 0,42 x 0,40 and hob 0,60 x 0,52 in it. Wardrobes and bathroom
+    counters are found too: the map keeps only those in a kitchen. At the plan's metres (af as divisoes_do_desenho):
+    [{"de", "ate": the wall face along the worktop, "dentro": a point in the band}]."""
+    a, b, c, d, e, f = af
+    H, V = [], []  # strokes along x (x0, x1, y) and along y (y0, y1, x)
+    for p in paths:
+        for sp, _cl in p["subs"]:
+            for (X0, Y0), (X1, Y1) in zip(sp, sp[1:]):
+                u0, v0 = a * X0 + b * Y0 + c, d * X0 + e * Y0 + f
+                u1, v1 = a * X1 + b * Y1 + c, d * X1 + e * Y1 + f
+                if abs(v1 - v0) < 0.02 and abs(u1 - u0) >= 0.25:
+                    H.append((min(u0, u1), max(u0, u1), (v0 + v1) / 2))
+                elif abs(u1 - u0) < 0.02 and abs(v1 - v0) >= 0.25:
+                    V.append((min(v0, v1), max(v0, v1), (u0 + u1) / 2))
+    out = []
+    for w in paredes:
+        par, perp = (H, V) if w["eixo"] == "x" else (V, H)
+        for lado in (-1, 1):
+            face = w["c"] + lado * w["espessura"] / 2
+            fr = [(s0, s1, (k - face) * lado) for s0, s1, k in par
+                  if prof[0] <= (k - face) * lado <= prof[1] and s1 > w["s0"] and s0 < w["s1"]]
+            for dl in sorted({round(x[2], 2) for x in fr}):
+                runs = []
+                for s0, s1, _k in sorted(x for x in fr if abs(x[2] - dl) <= 0.03):
+                    if runs and s0 <= runs[-1][1] + 0.05:
+                        runs[-1][1] = max(runs[-1][1], s1)
+                    else:
+                        runs.append([s0, s1])
+                for s0, s1 in runs:
+                    if s1 - s0 < comp_min:
+                        continue
+                    pa = [x for x in par if 0.02 < (x[2] - face) * lado < dl - 0.02 and 0.25 <= x[1] - x[0] <= 0.95
+                          and x[0] >= s0 - 0.02 and x[1] <= s1 + 0.02]
+                    pp = [x for x in perp if x[1] - x[0] <= dl - 0.02 and s0 < x[2] < s1
+                          and min((x[0] - face) * lado, (x[1] - face) * lado) > 0.01
+                          and max((x[0] - face) * lado, (x[1] - face) * lado) < dl - 0.01]
+                    if len(pa) < 2 or len(pp) < 2:
+                        continue
+                    s0, s1 = max(s0, w["s0"]), min(s1, w["s1"])
+                    m = (s0 + s1) / 2
+                    if w["eixo"] == "x":
+                        de, ate, dentro = [s0, face], [s1, face], [m, face + lado * dl / 2]
+                    else:
+                        de, ate, dentro = [face, s0], [face, s1], [face + lado * dl / 2, m]
+                    out.append({"de": [round(v, 3) for v in de], "ate": [round(v, 3) for v in ate],
+                                "dentro": [round(v, 3) for v in dentro]})
+    return out
+
+
 def planta_para_casa(doc, escolhas=None):
     """The walls document -> a configured house ("discovercasa-configurador/1")."""
     E = dict(ESCOLHAS, **(escolhas or {}))
@@ -603,6 +661,11 @@ def planta_para_casa(doc, escolhas=None):
     divs = [v for v in divs if _dentro_poligono(v["ponto"][0], v["ponto"][1], cont)]
     if divs:
         casa["divisoes"] = divs
+    banc = [{k: [round(v[k][0] - ox, 3), round(v[k][1] - oy, 3)] for k in ("de", "ate", "dentro")}
+            for v in doc.get("bancadas", [])]
+    banc = [v for v in banc if _dentro_poligono(v["dentro"][0], v["dentro"][1], cont)]
+    if banc:
+        casa["bancadas"] = banc
     return casa, avisos
 
 

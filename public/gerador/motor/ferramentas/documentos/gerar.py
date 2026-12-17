@@ -1780,6 +1780,36 @@ def _quadro(pg, titulo, linhas_, xs=(255, 304), cols=(25, 21)):
         Tabela("", tb.colunas, linhas_, tam=1.8, alt=3.1).desenhar(pg, xs[1], 284, 14, i)
 
 
+def paredes_hidraulicas(bancadas, rects, tol=0.25):
+    """A room's walls with plumbing: for each worktop of the drawing (config `bancadas`, de_desenhos.bancadas_do_desenho)
+    whose band lies in the room, the room's whole side along that wall (its ceiling boards' edges on the line, joined):
+    [((x0, y0), (x1, y1))]."""
+    out = []
+    for b in bancadas:
+        if not _em(*b["dentro"], rects):
+            continue
+        (x0, y0), (x1, y1) = b["de"], b["ate"]
+        hor = abs(y1 - y0) < abs(x1 - x0)
+        c = (y0 + y1) / 2 if hor else (x0 + x1) / 2
+        segs = []
+        for r_ in rects:
+            xs, ys = [q[0] for q in r_], [q[1] for q in r_]
+            lo, hi, k0, k1 = (min(xs), max(xs), min(ys), max(ys)) if hor else (min(ys), max(ys), min(xs), max(xs))
+            if min(abs(k0 - c), abs(k1 - c)) <= tol:
+                segs.append((lo, hi, k0 if abs(k0 - c) <= abs(k1 - c) else k1))
+        runs = []
+        for lo, hi, k in sorted(segs):
+            if runs and lo <= runs[-1][1] + 0.05:
+                runs[-1][1] = max(runs[-1][1], hi)
+            else:
+                runs.append([lo, hi, k])
+        for lo, hi, k in runs:
+            seg = ((lo, k), (hi, k)) if hor else ((k, lo), (k, hi))
+            if seg not in out:
+                out.append(seg)
+    return out
+
+
 def salas_quantidades(casa):
     """Per room of the layers (camadas.py `divisao`): its name(s) from the drawing (config `divisoes`: a point inside
     each room), the finish codes (JSON `mapa_quantidades.regras`), ceiling area, perimeter (the perimeter angle), wall
@@ -1821,6 +1851,19 @@ def salas_quantidades(casa):
         r = next((r for r in regras if re.search(r["nomes"], s_["nome"].upper())), regras[-1])
         s_["cod_teto"], s_["cod_paredes"] = r["teto"], r["paredes"]
         s_["paredes"] = s_["perim"] * pe
+        s_["paredes_cod"] = {r["paredes"]: s_["perim"] * pe}
+        s_["hidraulicas"], s_["sem_bancada"] = [], False
+        if r.get("paredes_hidraulicas"):
+            # hydrophobic board only on the kitchen's walls with plumbing (user 2026-12-17): the worktop's wall read from
+            # the drawing; none read: every wall (as the company's map C2503 had the whole kitchen), to confirm
+            segs = paredes_hidraulicas(casa.cfg.get("bancadas", []), s_["rects"])
+            lh = min(sum(math.dist(a_, b_) for a_, b_ in segs), s_["perim"])
+            if segs:
+                s_["hidraulicas"] = segs
+                s_["paredes_cod"] = {r["paredes"]: (s_["perim"] - lh) * pe, r["paredes_hidraulicas"]: lh * pe}
+            else:
+                s_["paredes_cod"] = {r["paredes_hidraulicas"]: s_["perim"] * pe}
+                s_["sem_bancada"] = True
         xs = [q[0] for r_ in s_["rects"] for q in r_]
         ys = [q[1] for r_ in s_["rects"] for q in r_]
         s_["caixa"] = (min(xs), max(xs), min(ys), max(ys))
@@ -1903,13 +1946,24 @@ def doc_quantidades(casa, info, caminho):
     tot = {}
     for s_ in salas:
         tot[s_["cod_teto"]] = tot.get(s_["cod_teto"], 0.0) + s_["teto"]
-        tot[s_["cod_paredes"]] = tot.get(s_["cod_paredes"], 0.0) + s_["paredes"]
+        for c_, a_ in s_["paredes_cod"].items():
+            tot[c_] = tot.get(c_, 0.0) + a_
     perim = sum(s_["perim"] for s_ in salas)
     sem_nome = [s_["id"] for s_ in salas if not s_["com_nome"]]
     notas = [f"Áreas de parede = perímetro × pé direito ({fmt_m(pe)}), vãos não descontados (como o mapa C2503).",
              "AP3 (gesso cartonado ignífugo): só junto a salamandra / lareira — indicar por obra."]
-    if any("COZINHA" in s_["nome"].upper() and "SALA" in s_["nome"].upper() for s_ in salas):
-        notas.append("Sala e cozinha numa só divisão: toda em hidrófugo (AT2 / AP2) — confirmar a zona da cozinha.")
+    for s_ in salas:  # the kitchens: hydrophobic board only on the walls with plumbing (user 2026-12-17)
+        if s_["hidraulicas"]:
+            lh = sum(math.dist(a_, b_) for a_, b_ in s_["hidraulicas"])
+            notas.append(f"{s_['nome']}: hidrófugo só nas paredes com instalações hidráulicas — {fmt_m(lh)} da parede da "
+                         f"bancada (lava-loiça) lida no desenho; restantes paredes {s_['cod_paredes']}, teto {s_['cod_teto']}.")
+        elif s_["sem_bancada"]:
+            notas.append(f"{s_['nome']}: bancada não encontrada no desenho — todas as paredes em hidrófugo; indicar as "
+                         "paredes com instalações hidráulicas.")
+    if any(s_["cod_paredes"] == "AP4" for s_ in salas):
+        notas.append("Casas de banho: gesso cartonado hidrófugo no teto (AT2) e nas paredes, revestidas a cerâmico (AP4).")
+    if any(re.search(r"LAVANDARIA|GARAGEM", s_["nome"].upper()) for s_ in salas):
+        notas.append("Lavandaria / garagem: AT2 + AP2 como o mapa C2503 — a confirmar.")
     if sem_nome:
         notas.append(f"Sem nome no desenho: {', '.join(sem_nome)} — acabamento normal (AT1 / AP1), a confirmar.")
 
@@ -1918,18 +1972,25 @@ def doc_quantidades(casa, info, caminho):
 
     quadro = _quadro
 
+    COR_HID = (0.1, 0.6, 0.35)
+
     def des1(pg):
-        planta(pg, lambda s_: [(s_["nome"], True), (f"{s_['cod_teto']}: {fmt_m(s_['teto'], ' m²')}", False),
-                               (f"{s_['cod_paredes']}: {fmt_m(s_['paredes'], ' m²')}", False),
-                               (f"PERÍMETRO: {fmt_m(s_['perim'])}", False)])
+        planta(pg, lambda s_: [(s_["nome"], True), (f"{s_['cod_teto']}: {fmt_m(s_['teto'], ' m²')}", False)] +
+               [(f"{c_}: {fmt_m(a_, ' m²')}", False) for c_, a_ in s_["paredes_cod"].items()] +
+               [(f"PERÍMETRO: {fmt_m(s_['perim'])}", False)])
+        for s_ in salas:  # the walls with plumbing (hydrophobic board)
+            for a_, b_ in s_["hidraulicas"]:
+                pg.linha(*V.p(*a_), *V.p(*b_), 1.2, COR_HID)
         ls = []
         for s_ in salas:
-            ls += [f"#{s_['nome']}", [s_["cod_teto"], fmt_m(s_["teto"], " m²")], [s_["cod_paredes"], fmt_m(s_["paredes"], " m²")],
-                   ["PERÍMETRO", fmt_m(s_["perim"])]]
+            ls += [f"#{s_['nome']}", [s_["cod_teto"], fmt_m(s_["teto"], " m²")]] + \
+                  [[c_, fmt_m(a_, " m²")] for c_, a_ in s_["paredes_cod"].items()] + [["PERÍMETRO", fmt_m(s_["perim"])]]
         ls += ["#TOTAL"] + [[c, fmt_m(tot[c], " m²")] for c in sig if c in tot] + [["PERÍMETRO", fmt_m(perim)]]
         quadro(pg, "QUADRO DE ÁREAS", ls)
 
     leg1 = [("texto", PRETO, f"{c}  {t}") for c, t in sig.items() if c.startswith(("AT", "AP", "AC"))]
+    if any(s_["hidraulicas"] for s_ in salas):
+        leg1.append(("linha", COR_HID, "Parede com instalações hidráulicas (cozinha): gesso cartonado hidrófugo"))
     D.add("Mapa de quantidades - Áreas", e, leg1, des1, notas)
 
     mt_n = sum(s_["mt_n"] for s_ in salas)
