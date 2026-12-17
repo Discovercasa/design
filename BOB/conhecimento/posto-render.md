@@ -63,6 +63,15 @@ bus), so it is hardware (seating, the PCIe power cable, the power supply or the 
 CPU without an error (the log still says `GPU OPTIX`): the T1 final (`log_web14`) baked on 24 threads. Check
 `Get-PnpDevice -Class Display` before a long job. Fix: with the PC off and unplugged, reseat the card and both ends of
 its power cable; if it is still missing, try another PCIe cable, then test the power supply or the card.
+The CPU bake was faster than feared: the T1 light map (8192 px, 1024 samples) was baked in about 2 h 40 min on the
+Ryzen (whole run 9734 s, atlas included), but Blender then crashed (`EXCEPTION_ACCESS_VIOLATION`, exit 3221225477) in the
+OIDN step (`_sem_ruido`: a compositor render), after warnings that no proper OpenGL context could be made («missing
+WGL_ARB_extensions_string»): **without a graphics card `exportar_web.py` cannot finish**, and the baked light, only in
+memory, was lost. The runner's retry (same crash after another ~2,7 h) was stopped. Before relaunching on a machine
+without a card: save the raw bake to a file right after baking so the finishing steps can be rerun from it (on another
+PC if need be), and test the OIDN step there first. The office GTX 1050 Ti is no substitute for this job: about 6×
+slower than the RTX 2060 (≈ 6–7 h for this bake) and its 4 GB are half taken by the desktop apps (the T1 bake used
+~3,5 GB on the 2060). The user will check the home card in person (2026-12-17).
 
 **Disk budget.** Client pages: tools ~2 GB; per house the drawings, the open data (OSM ~25 MB, terrain ~10 MB), the
 Blender scene and the renders/panoramas/page ~1–2 GB → 200 GB is plenty. Unreal 5: engine ~60 GB, each project

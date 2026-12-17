@@ -670,3 +670,22 @@ filed. Oldest first. Kept by the agent `guardiao-detalhes`. Grep all logs for th
   plan drawing rules), §3 (the user's words), §7 (open: positions to confirm; socket-height question answered by the
   C2503 legend); `Construção Torres Vedras/docs/desenhos.md` → C2503 (legend colours per height, style elements,
   measured by Claude from the PDF).
+
+### 2026-12-17 — «Deixa acabar» [Render station]
+> Deixa acabar
+- Context: the user's answer to our question whether to let the T1 final finish on the CPU (graphics card missing since
+  the 14:01 boot) or restart the PC to try to get the card back. Decision: let it finish on the CPU; check the card
+  afterwards.
+- Filed in: this log.
+
+### 2026-12-17 — «how much longer ?» / «e se usasses a placa deste PC da empresa? o resultado é o mesmo ?» / «vamos esperar então até eu chegar a casa e perceber o que se passa com a placa gráfica de casa» [Render station]
+> how much longer ?
+
+> e se usasses a placa deste PC da empresa? o resultado é o mesmo ?
+
+> vamos esperar então até eu chegar a casa e perceber o que se passa com a placa gráfica de casa
+- Context: the T1 final baked its light on the home PC's CPU in ~2 h 40 min, then Blender crashed in the OIDN step,
+  which needs a graphics card (OpenGL); the bake was lost and the automatic retry was stopped. Our answer: the office
+  GTX 1050 Ti gives the same result but is ~6× slower than the RTX 2060 and its 4 GB do not fit the bake. Decision:
+  wait until the user checks the home card in person; then the T1 final on the RTX 2060 (~1,5 h).
+- Filed in: `conhecimento/posto-render.md` («Graphics card gone»).
