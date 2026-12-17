@@ -1930,6 +1930,18 @@ def plano_perfis(casa):
             "sobra": sum(w for _st, _p, w in plano), "peca_min": pmin, "uniao": P.get("uniao") or {}}
 
 
+def totais_quantidades(salas, MQ):
+    """The house's area per finish code ({code: m²}) and the hydrophobic wall board to buy (m²): the codes laid on
+    hydrophobic board (JSON `mapa_quantidades.placa_hidrofuga_paredes`: AP2, and AP4 - the bathrooms' ceramic goes on
+    hydrophobic board, user 2026-12-17)."""
+    tot = {}
+    for s_ in salas:
+        tot[s_["cod_teto"]] = tot.get(s_["cod_teto"], 0.0) + s_["teto"]
+        for c_, a_ in s_["paredes_cod"].items():
+            tot[c_] = tot.get(c_, 0.0) + a_
+    return tot, sum(tot.get(c_, 0.0) for c_ in MQ.get("placa_hidrofuga_paredes", []))
+
+
 def doc_quantidades(casa, info, caminho):
     """Mapa de quantidades (company document, as Torres Vedras C2503): sheet 1 the gypsum board / ceramic areas per
     room on the plan and the room table; sheet 2 the ceiling profiles (montantes para teto, MT) and suspension strips
@@ -1943,11 +1955,7 @@ def doc_quantidades(casa, info, caminho):
     V, e = vista_caixa(casa, 12, 14, 238, 270)
     cs_peca = MQ.get("cs_peca_m", 0.16)
     AZUL_MT, LARANJA = (0.0, 0.44, 0.58), (1.0, 0.5, 0.0)
-    tot = {}
-    for s_ in salas:
-        tot[s_["cod_teto"]] = tot.get(s_["cod_teto"], 0.0) + s_["teto"]
-        for c_, a_ in s_["paredes_cod"].items():
-            tot[c_] = tot.get(c_, 0.0) + a_
+    tot, hid_par = totais_quantidades(salas, MQ)
     perim = sum(s_["perim"] for s_ in salas)
     sem_nome = [s_["id"] for s_ in salas if not s_["com_nome"]]
     notas = [f"Áreas de parede = perímetro × pé direito ({fmt_m(pe)}), vãos não descontados (como o mapa C2503).",
@@ -1961,7 +1969,8 @@ def doc_quantidades(casa, info, caminho):
             notas.append(f"{s_['nome']}: bancada não encontrada no desenho — todas as paredes em hidrófugo; indicar as "
                          "paredes com instalações hidráulicas.")
     if any(s_["cod_paredes"] == "AP4" for s_ in salas):
-        notas.append("Casas de banho: gesso cartonado hidrófugo no teto (AT2) e nas paredes, revestidas a cerâmico (AP4).")
+        notas.append("Casas de banho: gesso cartonado hidrófugo no teto (AT2) e nas paredes, sob o cerâmico (AP4) "
+                     f"(utilizador 2026-12-17). Placa hidrófuga de parede = AP2 + AP4 = {fmt_m(hid_par, ' m²')}.")
     notas.append("Hidrófugo só nas casas de banho e nas paredes da cozinha com instalações hidráulicas (utilizador "
                  "2026-12-17); lavandaria e garagem em gesso cartonado normal.")
     if sem_nome:
@@ -1986,6 +1995,8 @@ def doc_quantidades(casa, info, caminho):
             ls += [f"#{s_['nome']}", [s_["cod_teto"], fmt_m(s_["teto"], " m²")]] + \
                   [[c_, fmt_m(a_, " m²")] for c_, a_ in s_["paredes_cod"].items()] + [["PERÍMETRO", fmt_m(s_["perim"])]]
         ls += ["#TOTAL"] + [[c, fmt_m(tot[c], " m²")] for c in sig if c in tot] + [["PERÍMETRO", fmt_m(perim)]]
+        if hid_par > tot.get("AP2", 0.0) + 1e-6:  # the bathrooms' ceramic on hydrophobic board
+            ls += [["HIDRÓFUGO PAREDES", fmt_m(hid_par, " m²")]]
         quadro(pg, "QUADRO DE ÁREAS", ls)
 
     leg1 = [("texto", PRETO, f"{c}  {t}") for c, t in sig.items() if c.startswith(("AT", "AP", "AC"))]

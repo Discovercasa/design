@@ -315,6 +315,10 @@ class TestMapaQuantidades(unittest.TestCase):
         self.assertAlmostEqual(coz["paredes_cod"]["AP1"], (coz["perim"] - (x1 - x0)) * pe, places=3)
         ise = next(s_ for s_ in salas if s_["nome"] == "I.S.")
         self.assertEqual((ise["cod_teto"], set(ise["paredes_cod"])), ("AT2", {"AP4"}))
+        # the bathrooms' ceramic goes on hydrophobic board (user 2026-12-17): the hydrophobic wall board = AP2 + AP4
+        tot, hid = G.totais_quantidades(salas, S["mapa_quantidades"])
+        self.assertAlmostEqual(hid, tot["AP2"] + tot["AP4"], places=6)
+        self.assertAlmostEqual(tot["AP4"], ise["paredes_cod"]["AP4"], places=6)
         # lavandaria and garagem normal board, for now (user 2026-12-17: only bathrooms and the kitchen's walls with water)
         for nome in ("LAVANDARIA", "GARAGEM", "DESPENSA"):
             r = next(r for r in S["mapa_quantidades"]["regras"] if __import__("re").search(r["nomes"], nome))
