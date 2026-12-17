@@ -291,8 +291,10 @@ class TestMapaQuantidades(unittest.TestCase):
         from ferramentas.configurador.para_construtor import converter
         from ferramentas.documentos import gerar as G
         S = json.loads((Path(DD.__file__).resolve().parents[1] / "modelo" / "sistema_construtivo.json").read_text(encoding="utf-8"))
-        planta = _caixa(interiores=[{"id": "N01", "eixo": "x", "s0": 0.2, "s1": 7.8, "c": 3.73, "espessura": 0.13,
-                                     "exterior": False, "lado_exterior": 0, "aberturas": []}])
+        planta = _caixa([{"s0": 1.0, "s1": 2.0, "tipo": "janela", "altura": 1.4, "peitoril": 0.9}],
+                        interiores=[{"id": "N01", "eixo": "x", "s0": 0.2, "s1": 7.8, "c": 3.73, "espessura": 0.13,
+                                     "exterior": False, "lado_exterior": 0,
+                                     "aberturas": [{"s0": 5.0, "s1": 5.8, "tipo": "porta"}]}])
         planta["divisoes"] = [{"nome": "SALA/COZINHA", "area": 25.0, "ponto": [4.0, 2.0]},
                               {"nome": "I.S.", "area": 15.0, "ponto": [4.0, 4.8]}]
         casa, _ = DD.planta_para_casa(planta)
@@ -319,6 +321,20 @@ class TestMapaQuantidades(unittest.TestCase):
         tot, hid = G.totais_quantidades(salas, S["mapa_quantidades"])
         self.assertAlmostEqual(hid, tot["AP2"] + tot["AP4"], places=6)
         self.assertAlmostEqual(tot["AP4"], ise["paredes_cod"]["AP4"], places=6)
+        # the area really used, without the doors and windows (user 2026-12-17): the window (1,00 x 1,40, its rough
+        # opening a little larger) in the worktop's wall comes off AP2; the interior door (rough 0,87 x 2,03) off the
+        # kitchen's AP1 and the I.S.'s AP4
+        pi = S["estrutura"]["porta_interior"]
+        porta = pi["largura"] * pi["altura"]
+        janela = coz["vaos"]["AP2"]
+        self.assertTrue(1.4 <= janela <= 1.4 * 1.25, janela)
+        self.assertAlmostEqual(coz["vaos"]["AP1"], porta, delta=0.05)
+        self.assertAlmostEqual(ise["vaos"]["AP4"], porta, delta=0.05)
+        for s_ in (coz, ise):
+            for c_, a_ in s_["paredes_cod"].items():
+                self.assertAlmostEqual(s_["paredes_liq"][c_], a_ - s_["vaos"][c_], places=6)
+        liq, hid_liq = G.totais_sem_vaos(salas, S["mapa_quantidades"])
+        self.assertAlmostEqual(hid_liq, hid - janela - porta, places=6)
         # lavandaria and garagem normal board, for now (user 2026-12-17: only bathrooms and the kitchen's walls with water)
         for nome in ("LAVANDARIA", "GARAGEM", "DESPENSA"):
             r = next(r for r in S["mapa_quantidades"]["regras"] if __import__("re").search(r["nomes"], nome))
