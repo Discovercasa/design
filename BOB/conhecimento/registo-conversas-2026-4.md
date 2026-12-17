@@ -624,3 +624,18 @@ filed. Oldest first. Kept by the agent `guardiao-detalhes`. Grep all logs for th
   text; it rebuilds the model first because model files live in a work folder named after the obra and another house
   with the same name can overwrite them); `CLAUDE.md` map row added; `guardiao-detalhes.md` rule «The repo is private»
   corrected to PUBLIC. Rulebook update v8.35 by `mestre-construtor` (`metodo/`).
+
+### 2026-12-17 — «ok, avisa quando acabar» / «já acabou o T1?» / «O PC de casa foi abaixo ?» / «porque é que nao vê a placa gráfica?» [Render station]
+> ok, avisa quando acabar
+
+> já acabou o T1?
+
+> O PC de casa foi abaixo ?
+
+> porque é que nao vê a placa gráfica?
+- Context: the T1 final had not ended at 16:05. The home PC was up (since 14:01) but Windows no longer sees the
+  graphics card (all its functions missing from the PCI bus since that boot; last seen 16/12 16:57, after two sudden
+  power losses and a GPU fault that day), so Blender baked the T1 on the CPU (estimate 19:00–22:00). The night
+  shutdowns are made from the Start menu. Suggested: let the CPU run finish, leave the PC on tonight, then check the
+  card's seating and power cable / the power supply.
+- Filed in: `conhecimento/posto-render.md` («Graphics card gone»).

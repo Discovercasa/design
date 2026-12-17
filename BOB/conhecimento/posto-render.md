@@ -53,6 +53,17 @@ The relaunched T1 (`log_web13`, started 23:45) died the same way: the PC went of
 switched off around midnight**: start a long export in the late afternoon (it took ~1,5 h at 1024 samples for the T3 on
 the RTX 2060) or ask the user to leave the PC on for the night.
 
+**Graphics card gone (2026-12-17).** The night shutdowns (14/12 00:38, 15/12 01:36, 16/12 00:27, 17/12 00:16) were made
+from the Start menu by the PC's user (System event 1074), not power cuts. On 16/12 there were two sudden power losses
+(Kernel-Power 41 with bugcheck 0, i.e. no blue screen: ~12:33 and ~16:41) and a GPU fault (`nvlddmkm` event 153,
+16:53); the card was last seen at the 16:57 boot. Since the 17/12 14:01 boot Windows does not see the card at all:
+all five of its functions (GPU, HDMI audio, USB 3.1, USB-C, HD audio controller) are `CM_PROB_PHANTOM` (not on the PCI
+bus), so it is hardware (seating, the PCIe power cable, the power supply or the card), not the driver. The Ryzen 9
+5900X has no integrated graphics: without the card the monitor shows nothing while the PC runs. Blender fell back to the
+CPU without an error (the log still says `GPU OPTIX`): the T1 final (`log_web14`) baked on 24 threads. Check
+`Get-PnpDevice -Class Display` before a long job. Fix: with the PC off and unplugged, reseat the card and both ends of
+its power cable; if it is still missing, try another PCIe cable, then test the power supply or the card.
+
 **Disk budget.** Client pages: tools ~2 GB; per house the drawings, the open data (OSM ~25 MB, terrain ~10 MB), the
 Blender scene and the renders/panoramas/page ~1–2 GB → 200 GB is plenty. Unreal 5: engine ~60 GB, each project
 10–50 GB plus tens of GB of derived-data cache → a first Unreal test fits; the NVMe when projects grow.
