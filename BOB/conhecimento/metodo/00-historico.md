@@ -55,4 +55,6 @@ attached block's wall flush with its neighbours (§7, §8, §11, §15; L70).
 
 **v8.21 (moved here from the index in v8.34)**: **Version 8.21, 2026-12-15** — the drawing's roof plan fixes the number of águas, their direction, ridge and slope % (the one-água default only without a roof plan, then "confirmar") (§7); never change the plan's outline (§2); ridge madres 0,115 on prumos, no lamelada in an exterior band (§7); interior wall end stops at the exterior module's inner face within 0,35 m (§2); L79 (Vila Real roof plan ignored, courtyard filled in); open: lamelada length (§15).
 
+**v8.22 (moved here from the index in v8.35)**: **Version 8.22, 2026-12-15** — lameladas at most 13,5 m, a longer zone split on the interior wall nearest the ridge (§6); a plain-module joint goes on an OSB board joint when that saves a stud (§2); the module plan is exactly the drawing's walls, pre-sheet checks f/g (§2); L80 (Vila Real: the missing 0,6 m wall). (Joint answered in v8.23: side-by-side bolted lap.)
+
 **v8.14 (moved here from the index in v8.17)**: **Version 8.14, 2026-11-07** — the raise applies to houses from a plan only; houses from the engineer's module drawings (`estrutura_dc.py`, Sobral) keep the drawings' module height and heads ≈ 3 cm lower — confirmed exception (user "Sim, ficam"; §3, X1(b)).

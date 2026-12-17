@@ -370,6 +370,13 @@ he answers (`metodo-construtivo.md`). Condensed 2026-10-28 (history in git).
   lamelada. Cutting-plan code now in `ferramentas/modelo/corte.py` (shared by documents and configurator). Follows the
   user's way: do not rework past projects, compare with the data generated before and optimise the project in hand.
   Status: **done in the generator 2026-12-15**.
+- **2026-12-17** — **A generic «electrical-engineer» agent from a public GitHub repo is not usable as is; we built our own
+  `eletricista`.** Review: role-only (no data), US basis (NEC, ASHRAE), nothing on RTIEBT, ITED or the DiscoverCasa
+  points per room → it would give confident answers on the wrong rulebook. Our agent carries the company standard
+  (`conhecimento/eletricidade.md`: points per room proposed from C2503, the user's words, RTIEBT and ITED minimums with
+  confidence marks, open questions) and a tool that prints the map's data (`ferramentas/documentos/resumo_eletricidade.py`,
+  which rebuilds the model first so another house of the same name cannot feed it). Asked «Crio um agente de eletricidade
+  nosso, com as RTIEBT, o ITED e o padrão DiscoverCasa?» → the user: «Sim podes criar». Status: **done 2026-12-17**.
 
 ## Recorded, not yet told (raise when it fits)
 - **2026-12-10** — Review / correction step in the Gerador before generating documents. Why: the user says reading the plans

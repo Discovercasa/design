@@ -1,6 +1,12 @@
 # Método DiscoverCasa — produtos, consumíveis e vãos/limites usados (§11, §12, §13) (parte de conhecimento/metodo-construtivo.md, v8.3)
 
 ## 11. Products, brands, purchase units and waste
+- **Wall board (Pladur): order area ≠ area used** — user 2026-12-17 «há um valor de encomenda … retirando os vãos
+  (janelas e portas) passar a ser menor ou seja o valor que realmente vamos gastar na construção» — confirmed. Order
+  value (encomenda) = perimeter × pé direito, openings not deducted (C2503); used value = less doors and windows
+  («<code> SEM VÃOS», engine ebe18b0; Vila Real hydrophobic 55,02 → 44,87 m²). The gap between the two is the openings,
+  NOT waste: do not read it as a waste margin, and do not add a waste % to the order value as if it were the net area
+  (rule and numbers in §9 in 07) — JSON `mapa_quantidades` (both values shown); Listagem: see §15 in 10.
 - Structural and site timber: casquinha branca (*Picea abies*), solid; glulam where exposed, at a porch or past 8 m —
   draft, 3_Vigamento, D2503 — company document — JSON `materiais`; purchase lengths not computed.
 - **Glulam lameladas 20×10** (grade not given; GL24h in our checks): **cut to fit each house** (§4) — [TV] from stock 13,5

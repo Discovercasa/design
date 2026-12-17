@@ -119,10 +119,12 @@ Why Claude learns the method; "vamos passo a passo" — an overall idea, then an
    (were 5,75 + 8,12 butt-jointed). **New pending:** lap length and bolts (number, diameter) to confirm. Details:
    registo-conversas-2026-4.md.
    **Roadmap of documents per project (user 2026-12-15):** now Módulos, Cobertura, Listagem de material; NEXT (announced for
-   every project, "irão ser os próximos documentos que vamos gerar para cada obra"; on standby until he sends the Torres
+   every project, "irão ser os próximos documentos que vamos gerar para cada obra"; on standby until the user sends the Torres
    Vedras examples): (1) **Mapa de quantidades** with ÁREA TETO - GESSO CARTONADO AT1, ÁREA PAREDES - GESSO CARTONADO, ÁREA
    TETO - GESSO CARTONADO HIDRÓFUGO, ÁREA PAREDES - GESSO CARTONADO HIDRÓFUGO, ÁREA PAREDES - GESSO CARTONADO IGNÍFUGO, ÁREA
-   PAREDES - CERÂMICO, ÁREA CHÃO - DECK, and Montantes para teto e calhas de suspensão; (2) **Mapa de eletricidade**. He also
+   PAREDES - CERÂMICO, ÁREA CHÃO - DECK, and Montantes para teto e calhas de suspensão; (2) **Mapa de eletricidade** (2026-12-17: the user said «Sim podes criar» to our own
+   electricity agent: `eletricista`, `.claude/agents/eletricista.md`, standard `conhecimento/eletricidade.md`, tool
+   `ferramentas/documentos/resumo_eletricidade.py`). The user also
    announced a Torres Vedras Cobertura document to upgrade the one we generate ("podes dar upgrade no documento que geramos
    atualmente"). PENDING: the three files did not reach the computer (not in Downloads, Desktop or the Torres Vedras folder);
    the user was asked to send them again.

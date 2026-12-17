@@ -651,6 +651,14 @@ escolher a cobertura que quiser. Mesma lógica das garagens para anexos." (detai
      **confirmed**, ceramic (AP4) on hydrophobic gypsum board; ceiling AT2 hydrophobic. Quantities map (engine commit
      c65b419): AP4 per bathroom as C2503, plus a TOTAL «HIDRÓFUGO PAREDES» = AP2 + AP4 (Vila Real 11,38 + 43,63 =
      55,02 m²; AT2 9,80 m²). Only still open: which kitchen walls have water (read from the worktop).
+   - **Wall board: order value vs value really used (user 2026-12-17)**: «há um valor de encomenda […] mas retirando os
+     vãos (janelas e portas) passar a ser menor ou seja o valor que realmente vamos gastar na construção». Two values:
+     the **order value** (encomenda) = perimeter × pé direito, openings NOT deducted (as C2503) — what is bought; and the
+     value **really used** = the same less the doors and windows. Engine (commit ebe18b0): each room's wall codes also
+     show «<code> SEM VÃOS» (order area less the model's rough openings, finished floor to pé direito; an interior wall's
+     opening comes off the rooms on both sides; a kitchen opening on the worktop's wall comes off AP2), totals per code and
+     «HIDRÓFUGO SEM VÃOS»; opening reveals (remates) not included. Vila Real: AP1 281,12 → 226,59; AP2 11,38 → 7,74;
+     AP4 43,63 → 37,13; hydrophobic wall board 55,02 → 44,87 m². Order from the first value, cost and use from the second.
 
 ## 5. Floors and ceilings
 - **Floor finish per room** (confirmed 2026-10-22): "a pessoa pode aplicar pavimento que desejar na divisão que desejar e

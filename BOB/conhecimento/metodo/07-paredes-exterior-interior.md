@@ -219,6 +219,17 @@ The [TV] pergola above stays a project fact; these are the product's rules, buil
   = AP2 + AP4 (JSON `mapa_quantidades.placa_hidrofuga_paredes`; engine c65b419); Vila Real 55,02 m². Open (ours, §15): the
   Listagem / budget has one board line PLADUR-13 (one Hub product) for normal and hydrophobic board alike, so the
   hydrophobic board is counted and priced as normal.
+- **Wall board: ORDER area vs area USED (openings off)** — user 2026-12-17 «Ok o valor de metros quadrados de hidrófugo
+  parece-me bem mas quero que percebas uma coisa há um valor de encomenda que parece ser esse mas retirando os vãos
+  (janelas e portas) passar a ser menor ou seja o valor que realmente vamos gastar na construção» — confirmed. Every
+  wall board area has two values: the **order value (encomenda)** = room perimeter × pé direito, openings NOT deducted
+  (C2503 convention) = what is bought; and the **value really used in construction** = the same minus the doors and
+  windows. The difference order − used is the openings, NOT waste (waste is a separate margin, §11 in 08). Engine
+  ebe18b0: the quantities map shows for each wall code «<code> SEM VÃOS» = order area less the model's rough openings
+  (finished floor to pé direito; an interior wall's opening comes off both rooms; a kitchen opening in the worktop wall
+  comes off AP2) and totals, incl. «HIDRÓFUGO SEM VÃOS»; opening reveals (remates) not included. Vila Real: AP1 281,12 →
+  226,59; AP2 11,38 → 7,74; AP4 43,63 → 37,13; hydrophobic wall board 55,02 → 44,87 m². Applied: JSON
+  `mapa_quantidades` (the «SEM VÃOS» lines), quantities map document (`ferramentas/documentos/gerar.py`).
 - Opening reveals inside: lined to the finish — the inside remate (§3; Pladur N 13 assumed, JSON
   `caixilharia.remates.material_interior`); H1 or tiles in wet rooms, the shutter box's access free — general practice —
   **PO Q23**.

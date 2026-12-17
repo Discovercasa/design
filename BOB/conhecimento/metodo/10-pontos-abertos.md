@@ -294,6 +294,11 @@ Each point is a Ribamar fact against a rule; the rule stands until the user answ
   Hub product today, so the hydrophobic board (AP2 + AP4 + the AT2 ceilings; Vila Real wall board 55,02 m²) is counted and
   priced as normal board. To ask: a separate hydrophobic product / code in the Hub and a separate Listagem line (§9 in 07,
   §11 in 08).
+- **Wall board: order vs used area — what the Listagem orders, and the opening reveals** (ours, to ask; after the user's
+  2026-12-17 rule that the order value ignores openings and the used value deducts them, §9 in 07): (a) do the opening
+  reveals (remates, Pladur N 13 assumed) take board, and should they be added to the «SEM VÃOS» value (engine ebe18b0
+  leaves them out)? (b) should the Listagem / budget order follow the ORDER value (perimeter × pé direito, as C2503) or
+  the USED value («SEM VÃOS») + a waste margin — today the user only confirmed that both values are shown (§11 in 08).
 - **Electricity per room — a PROPOSED standard, to be confirmed by the user** (from C2503 plan and its map): focos by ceiling
   area (m² per foco by room type), fixed sockets / switches per room type, one roller-shutter switch per window with
   estore, I.S. with a separate mechanical-ventilation switch and a towel-rail socket, kitchen 2 boxes (oven and hob),

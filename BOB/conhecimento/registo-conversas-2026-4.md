@@ -602,3 +602,25 @@ filed. Oldest first. Kept by the agent `guardiao-detalhes`. Grep all logs for th
   Real: AP2 11,38 + AP4 43,63 → hydrophobic wall board 55,02 m², hydrophobic ceiling AT2 9,80 m². Rulebook v8.34:
   `metodo/07-paredes-exterior-interior.md` §9, `metodo/10-pontos-abertos.md` §15 (c) closed. Still open (ours): which
   kitchen walls have water (read from the worktop).
+
+### 2026-12-17 — Wall board: order value vs value really used; yes to our own electricity agent [Vila Real · Gerador de documentos (mapa de quantidades)]
+> Ok o valor de metros quadrados de hidrófugo parece-me bem mas quero que percebas uma coisa há um valor de encomenda que parece ser esse mas retirando os vãos (janelas e portas) passar a ser menor ou seja o valor que realmente vamos gastar na construção
+> Sim podes criar
+- Context: one message, two parts. Part 1 answers our report of the hydrophobic wall board total (AP2 + AP4 = 55,02 m²
+  in Vila Real, entry above). Part 2 answers «Crio um agente de eletricidade nosso, com as RTIEBT, o ITED e o padrão
+  DiscoverCasa?», asked after we reviewed a generic US «electrical-engineer» agent from a public GitHub repo (role only,
+  NEC / ASHRAE, not useful as is).
+- Filed in: `conhecimento/sistema-construtivo.md` → §4 «Finish per room type» (order value vs value really used: the
+  order value = perimeter × pé direito with the openings not deducted, as C2503 — what is bought; the value really used
+  in construction = less the doors and windows); `conhecimento/discovercasa.md` → document roadmap (pointer to the
+  agent and standard below); `conhecimento/insights.md` → the generic agent review and why we built our own. Engine
+  commit ebe18b0: each room's wall codes also show «<code> SEM VÃOS» (order area less the model's rough openings, from
+  finished floor to pé direito; an interior wall's opening comes off the rooms on both sides; a kitchen opening on the
+  worktop's wall comes off AP2), totals per code and «HIDRÓFUGO SEM VÃOS»; opening reveals (remates) not included. Vila
+  Real: AP1 281,12 → 226,59; AP2 11,38 → 7,74 (a 2,70 × 1,36 window over the worktop); AP4 43,63 → 37,13; hydrophobic
+  wall board 55,02 → 44,87 m². New agent `eletricista` (`.claude/agents/eletricista.md`) with its standard
+  `conhecimento/eletricidade.md` (company points per room proposed from C2503, the user's words, RTIEBT and ITED minimums
+  with confidence marks, open questions) and tool `ferramentas/documentos/resumo_eletricidade.py` (the map's data as
+  text; it rebuilds the model first because model files live in a work folder named after the obra and another house
+  with the same name can overwrite them); `CLAUDE.md` map row added; `guardiao-detalhes.md` rule «The repo is private»
+  corrected to PUBLIC. Rulebook update v8.35 by `mestre-construtor` (`metodo/`).
