@@ -25,16 +25,27 @@ proposed — applied in `mapa_eletricidade.regras`.
 
 | Room names (regex) | m² per foco | Fixed items |
 |---|---|---|
-| I.S. / IS / WC / BANH / SANIT / DUCHE | 3,0 | Ponto de luz na parede (interior) 1; Interruptor duplo (p/ext) 1; Interruptor simples 1; Tomada RJ45 1; Tomada RJ45 (p/ toalheiro elétrico) 1 |
-| SALA…COZINHA (open room) | 4,2 | Pontos de luz no teto 3; Interruptor simples 1; Comutador de escada 3; Comutador de escada duplo 8; Caixa de aparelhagem (p/forno e placa) 2; Tomada RJ45 18; Tomada RJ45 (p/AC) 1; Tomada coaxial 3; Tomada de fibra óptica 2 |
-| COZINHA | 4,0 | Comutador de escada 2; Caixa de aparelhagem (p/forno e placa) 2; Tomada RJ45 10 |
-| SALA / ESTAR / JANTAR | 4,2 | Pontos de luz no teto 2; Comutador de escada 2; Comutador de escada duplo 4; Tomada RJ45 8; Tomada RJ45 (p/AC) 1; Tomada coaxial 2; Tomada de fibra óptica 1 |
-| QUARTO / SUITE / ESCRIT(ório) | 2,3 | Comutador de escada duplo 2; Tomada RJ45 4; Tomada RJ45 (p/AC) 1; Tomada coaxial 1 |
-| LAVANDARIA / ENGOMAR / DESPENSA / TÉCNICA | 5,0 | Interruptor simples 1; Tomada RJ45 5 |
-| GARAGEM | 8,7 | Comutador de escada 1; Comutador de escada duplo 1; Tomada RJ45 2; PCVE 1 |
-| HALL / ENTRADA / CIRCULAÇÃO / CORREDOR / VESTÍBULO | 1,5 | Comutador de escada 2; Tomada RJ45 1 |
+| I.S. / IS / WC / BANH / SANIT / DUCHE | 3,0 | Ponto de luz na parede (interior) 1; Interruptor duplo (p/ext) 1; Interruptor simples 1; Tomada 1; Tomada (p/ toalheiro elétrico) 1 |
+| SALA…COZINHA (open room) | 4,2 | Pontos de luz no teto 3; Interruptor simples 1; Comutador de escada 3; Comutador de escada duplo 8; Caixa de aparelhagem (p/forno e placa) 2; Tomada 18; Tomada (p/AC) 1; Tomada coaxial 3; Tomada RJ45 3; Tomada de fibra óptica 2 |
+| COZINHA | 4,0 | Comutador de escada 2; Caixa de aparelhagem (p/forno e placa) 2; Tomada 10; Tomada coaxial 1; Tomada RJ45 1 |
+| SALA / ESTAR / JANTAR | 4,2 | Pontos de luz no teto 2; Comutador de escada 2; Comutador de escada duplo 4; Tomada 8; Tomada (p/AC) 1; Tomada coaxial 2; Tomada RJ45 2; Tomada de fibra óptica 1 |
+| QUARTO / SUITE / ESCRIT(ório) | 2,3 | Comutador de escada duplo 2; Tomada 4; Tomada (p/AC) 1; Tomada coaxial 1; Tomada RJ45 1 |
+| LAVANDARIA / ENGOMAR / DESPENSA / TÉCNICA | 5,0 | Interruptor simples 1; Tomada 5 |
+| GARAGEM | 8,7 | Comutador de escada 1; Comutador de escada duplo 1; Tomada 2; PCVE 1 |
+| HALL / ENTRADA / CIRCULAÇÃO / CORREDOR / VESTÍBULO | 1,5 | Comutador de escada 2; Tomada 1 |
 | ROUPEIRO / CLOSET / ARRUMOS | 3,0 | Interruptor simples 1 |
-| any other room | 3,0 | Interruptor simples 1; Tomada RJ45 2 |
+| any other room | 3,0 | Interruptor simples 1; Tomada 2 |
+
+Sockets (user 2026-12-17: «Tomada RJ45 são tomadas de rede»): «Tomada» = power socket, «Tomada RJ45» = network
+(data) outlet — confirmed. C2503 calls its POWER sockets «Tomada RJ45» (a naming error in the company document: its
+legend gives them heights 30 / 60 / 110 / 160 / 180 / 200 cm, «saliente» and estanque (T.E.) versions, and uses them for
+AC, heat pump, towel rail, washing machines); its network outlet is the copper-pair symbol «Px. Caixa de aparelhagem p/
+tomada dupla de par de cobre», not counted in its table. The rules above use «Tomada» for power and add «Tomada RJ45» =
+«Tomada coaxial» in salas, quartos / escritório and cozinha (ITED §4.2.2 mixed outlet, §5; the cozinha rule takes one
+of each, C2503 had none) — status: rule (ITED [L]), applied in `mapa_eletricidade.regras`.
+C2503 counts the appliance sockets inside each room's sockets (lavandaria 5 by M.L.R., M.L.L., TQ; kitchen by FORNO,
+PLACA, MICROONDAS, EXAUSTOR, FRIGORÍFICO) and lists at house level «Tomada RJ45 (p/TE)» 2, «(p/BC)» 1 (bomba de calor)
+and «saliente (alpendre)» 2 — company document, not in the tools yet.
 
 House level (same source and status):
 - Interruptor para estore: one per window with a roller shutter in the room (from the model) — `mapa_eletricidade.estore`.
@@ -97,8 +108,8 @@ Official manual: https://www.atec.pt/images/Manual-ITED4-vfinal-atec.pdf (PDF, n
 
 ## 7. Open questions (to the user)
 - Is §2 the company standard as it is, or what changes (per room type)? (proposed from C2503 2026-12-15).
-- «Tomada RJ45» is a data connector: in C2503 every socket is called that. Power sockets «Tomada» and data outlets
-  «Tomada RJ45»? The ITED check (§5) needs to tell them apart.
+- ~~«Tomada RJ45» is a data connector: in C2503 every socket is called that. Power sockets «Tomada» and data outlets
+  «Tomada RJ45»?~~ Answered 2026-12-17: «Tomada RJ45 são tomadas de rede» — power sockets are «Tomada» (§2).
 - Per house: photovoltaic pre-installation; gates; AC pre-installation; EV charging point (PCVE) in houses with a
   garage or parking — DL 93/2025 + Portaria 128/2026/1 (in force 2026-03-27) require ≥ 3 680 VA per point in new
   buildings with parking; single-family houses not explicitly addressed [L/U].
@@ -116,7 +127,7 @@ Official manual: https://www.atec.pt/images/Manual-ITED4-vfinal-atec.pdf (PDF, n
   the bathroom layout (§4); a 2,50 × 2,40 sliding door from the sala to the garden is counted as a window, so no
   exterior light by it (§2 ⚠); the open room's 18 sockets need ≥ 3 socket circuits (§4, 8 points per circuit) and the
   house will likely pass 10,35 kVA (electrician's project, §6). Proposed JSON changes (rename «Tomada RJ45» → «Tomada»
-  for power, escritório rule, dedicated points, sockets per m², floor-level openings counting as doors for exterior
+  for power — done 2026-12-17, escritório rule, dedicated points, sockets per m², floor-level openings counting as doors for exterior
   lights, I.S. volume note) wait for the user's answers. The tool now lists each room's openings (size, sill, to the
   floor) so the next check sees them.
 

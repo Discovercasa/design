@@ -53,8 +53,8 @@ covered by the map (per-house items): … · Questions for the user (one line ea
 would be asked) · Proposed JSON / generator changes: … · Standard updated: sections touched.
 
 ## Rules
-- English prose; Portuguese item names exactly as the company writes them («Tomada RJ45», «Comutador de
-  escada duplo»…); absolute dates; refer to the user neutrally ("the user").
+- English prose; Portuguese item names exactly as the company writes them («Tomada» = power socket, «Tomada RJ45» =
+  network outlet, «Comutador de escada duplo»…); absolute dates; refer to the user neutrally ("the user").
 - The repo is PUBLIC (Discovercasa/design): never write personal names, addresses, NIF, phone numbers or
   client data; client drawings stay on the PC.
 - Do not commit — the caller does.

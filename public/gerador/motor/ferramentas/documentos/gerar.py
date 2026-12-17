@@ -2267,14 +2267,19 @@ def doc_eletricidade(casa, info, caminho):
         for k, v in it.items():
             tot[k] = tot.get(k, 0) + v
 
-    def n_de(it, *pref):
-        return sum(v for k, v in it.items() if k.startswith(pref))
+    TELECOM = ("Tomada RJ45", "Tomada coaxial", "Tomada de fibra")  # network / TV / fibre outlets (ITED)
+
+    def n_de(it, *pref, fora=()):
+        return sum(v for k, v in it.items() if k.startswith(pref) and not k.startswith(fora))
 
     def des(pg):
+        # «Tomadas» = power sockets (and appliance boxes); «Telecomunicações» = RJ45 + coaxial + fibre (user
+        # 2026-12-17: «Tomada RJ45 são tomadas de rede»)
         _rotulos_salas(pg, casa, V, salas, lambda s_: [
             (s_["nome"], True), (f"Focos: {s_['eletrico']['Focos']}", False),
-            (f"Tomadas: {n_de(s_['eletrico'], 'Tomada', 'Caixa de aparelhagem')}", False),
-            (f"Interruptores: {n_de(s_['eletrico'], 'Interruptor', 'Comutador')}", False)])
+            (f"Tomadas: {n_de(s_['eletrico'], 'Tomada', 'Caixa de aparelhagem', fora=TELECOM)}", False)] +
+            ([(f"Telecomunicações: {n_de(s_['eletrico'], *TELECOM)}", False)] if n_de(s_['eletrico'], *TELECOM) else []) +
+            [(f"Interruptores: {n_de(s_['eletrico'], 'Interruptor', 'Comutador')}", False)])
         ls = []
         for s_ in salas:
             ls += [f"#{s_['nome']}"] + [[k, str(v)] for k, v in s_["eletrico"].items()]
