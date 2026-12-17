@@ -70,4 +70,5 @@ Pending / open questions: … · Model changes needed: … · Rulebook changes (
   absolute dates.
 - `CLAUDE.md` files hold pointers only: put details in the documents above.
 - Read only what you need (Grep first). Never open `*.dwfx`, `*.blend`, `*.glb`, `*_geometria.json`.
-- The repo is private (client data): never send its content anywhere. Do not commit — the caller does.
+- The repo is PUBLIC (Discovercasa/design): never write personal names, addresses, NIF, phone numbers or client
+  data; client drawings stay on the PC. Do not commit — the caller does.

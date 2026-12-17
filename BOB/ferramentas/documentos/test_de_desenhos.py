@@ -335,6 +335,15 @@ class TestMapaQuantidades(unittest.TestCase):
                 self.assertAlmostEqual(s_["paredes_liq"][c_], a_ - s_["vaos"][c_], places=6)
         liq, hid_liq = G.totais_sem_vaos(salas, S["mapa_quantidades"])
         self.assertAlmostEqual(hid_liq, hid - janela - porta, places=6)
+        # the electrical points per room as text for the agent eletricista (the Mapa de Eletricidade's data)
+        from ferramentas.documentos import resumo_eletricidade as RE
+        r = RE.resumo(c)
+        self.assertEqual({s_["nome"] for s_ in r["salas"]}, {"SALA/COZINHA", "I.S."})
+        self.assertTrue(all(s_["pontos"].get("Focos", 0) >= 1 for s_ in r["salas"]))
+        self.assertIn("SALA/COZINHA", RE.texto(r))
+        vc = next(s_ for s_ in r["salas"] if s_["nome"] == "SALA/COZINHA")["vaos"]
+        self.assertTrue(any(v["exterior"] and not v["ao_chao"] and abs(v["peitoril"] - 0.9) < 0.15 for v in vc), vc)
+        self.assertTrue(any(not v["exterior"] and v["ao_chao"] for v in vc), vc)  # the interior door
         # lavandaria and garagem normal board, for now (user 2026-12-17: only bathrooms and the kitchen's walls with water)
         for nome in ("LAVANDARIA", "GARAGEM", "DESPENSA"):
             r = next(r for r in S["mapa_quantidades"]["regras"] if __import__("re").search(r["nomes"], nome))

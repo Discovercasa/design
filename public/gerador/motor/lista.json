@@ -33,6 +33,7 @@
  "ferramentas/documentos/listagem_modulos.py",
  "ferramentas/documentos/modulos_pdf.py",
  "ferramentas/documentos/pdf.py",
+ "ferramentas/documentos/resumo_eletricidade.py",
  "ferramentas/documentos/test_cobertura_desenho.py",
  "ferramentas/documentos/test_de_desenhos.py",
  "ferramentas/documentos/test_planta_fiel.py",
