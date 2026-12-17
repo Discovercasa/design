@@ -273,8 +273,11 @@ Each point is a Ribamar fact against a rule; the rule stands until the user answ
   a per-house `beirado_max` (cfg). (Done 2026-10-28: the parapet roof-side finish follows the façade option —
   `camadas.camadas_platibanda`, L52.)
 ### Quantities map and electricity (2026-12-15, from C2503 — Torres Vedras)
-- **Profile bar length bought** — C2503 counts 50 units for 17 rows of 7,19 m in the sala but 1 unit per 3,68 m row in the
-  bedrooms: 3 m or 4 m bars? — to ask (§6, §11).
+- **Profile bar length bought** — ANSWERED 2026-12-17: user «Barras de 3 m» (3 m / 4 m); rule in §6 (04). C2503's "units"
+  are rows, not bars.
+- **Profile bars, still open (ours, to confirm)** — (a) joint method between two pieces of a row (union piece or overlap;
+  an overlap uses extra length); (b) shortest end piece at a joint 0,30 m (`peca_min_m`); (c) margin 5 % on the bars
+  (`margem_mt`, from C2503's +6 on 112 rows) — to ask (§6, §11).
 - **Kitchen zone in an open sala/cozinha** (Vila Real): the whole room is taken as hydrophobic (AT2 / AP2) meanwhile — ours
   — to ask (§9).
 - **Electricity per room — a PROPOSED standard, to be confirmed by the user** (from C2503 plan and its map): focos by ceiling

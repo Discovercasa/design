@@ -132,8 +132,18 @@
   every 0,50 to the far wall; one profile per row run across the room (the grid starts at each room's own wall, never one
   grid for the whole house; the 5 cm wall margin only at real walls, not on a thin strip between two rectangles of a room)
   — C2503 quantities map of Torres Vedras (measured 2026-12-15: garage 11 rows, bedrooms 7 and 8, bathrooms 5, hall 5) —
-  company document (steel: confirmed 2026-10-09; ≈ 47×17 and bar length assumed) — JSON `tetos.perfis` (`espacamento`
+  company document (steel: confirmed 2026-10-09; ≈ 47×17) — JSON `tetos.perfis` (`espacamento`
   0,50). (superseded 2026-12-15: 0,40 assumed.) L82.
+- **Perfis de teto (MT) are bought in 3 m bars** (same as the 30×30 angle) — user 2026-12-17 «Barras de 3 m» (answer to
+  3 m / 4 m) — confirmed — JSON `tetos.perfis` (`unidade` "barra 3 m", `comprimento_unidade_m` 3,0, `peca_min_m` 0,30),
+  `gerar.py plano_perfis`, `corte.py pecas_fiada`, `mapa_quantidades.margem_mt`. Each row = whole 3 m bars + the rest;
+  neighbouring rows alternate the side of the short piece so the joints do not line up; the rests of the whole house are
+  packed into bars (offcuts used in any room, `barras_corte`); margin 5 % on the bars; the Listagem buys the same number;
+  the quantities map has a 3rd sheet with the cutting (bar patterns, pieces per room, joints on the plan). Vila Real:
+  235,65 m → 86 bars + 5 margin = 91, 45 joints (theoretical minimum 79 would need more joints). Torres Vedras check:
+  321,37 m → 110 + 6 = 116 bars; C2503's 112 + 6 "units" are rows, not bars (a 3,38 m row needs more than one bar).
+  OUR assumptions (to confirm): shortest end piece at a joint 0,30 m (3,10 m → 2,80 + 0,30); sides alternate; joint
+  method (union piece or overlap) unknown — an overlap would use extra length (§15).
 - **Suspension strips (calhas / réguas de suspensão, CS): one per profile at every ceiling beam it crosses, 0,16 m each**
   (C2503: «CS EM METROS LINEARES» = units × 0,16); margin on the profiles ≈ 5 % (C2503: +6 on 112) — company document —
   JSON `mapa_quantidades` (`cs_peca_m` 0,16, `margem_mt` 0,05).

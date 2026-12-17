@@ -523,3 +523,15 @@ filed. Oldest first. Kept by the agent `guardiao-detalhes`. Grep all logs for th
   automatically at 14:08 (log_web14); after it: fetch, rebuild, re-check the 5 T1 rooms against the photos, show the
   user, then upload replacing doc 123.
 - Filed in: this log.
+
+### 2026-12-17 — Ceiling profile bars: 3 m [Torres Vedras · Gerador de documentos (mapa de quantidades)]
+> Barras de 3 m
+- Context: the user's answer to our question «De que comprimento são as barras de perfis de teto que compram?» (choices
+  «Barras de 3 m» / «Barras de 4 m»). Why we asked: the Torres Vedras quantities map C2503 counts the MT (perfis de
+  teto) as 1 unit per row in the bedrooms/garage (rows 3,38–3,70 m) but 50 units for 17 rows of 7,19 m in the living room.
+- Filed in: `conhecimento/sistema-construtivo.md` → ceilings, «Profile spacing and rows» (open question closed; «Profile
+  bars are 3 m»: same as the cantoneira; C2503 MT units are rows, so C2503 under-counts bars over 3 m); same place: the
+  engine built from it (3 m bars from a cutting plan of the whole house, offcuts reused, 5 % margin, Listagem buys the
+  same, third map sheet with the cutting) and OUR assumptions to confirm (end piece min 0,30 m; alternating sides; joints
+  as "emendas", joint method unknown). Rulebook v8.29: `metodo/04-pisos-tetos.md` §6 (the rule) and
+  `metodo/10-pontos-abertos.md` §15 (bar length closed; joint method, 0,30 m minimum, 5 % margin open). Engine: commit 2443724.

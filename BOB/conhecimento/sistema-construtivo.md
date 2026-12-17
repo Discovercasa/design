@@ -663,8 +663,19 @@ escolher a cobertura que quiser. Mesma lógica das garagens para anexos." (detai
     8, quarto 2 7, hall 5, I.S. 5). **CS (calhas de suspensão) = one per profile at every ceiling beam it crosses**
     (each CS 0,16 m; TV 347 units, 55,52 m). Check: TV model with 0,50 gives 321,37 m of profiles vs 321,35 m in the map
     (MT 112 units + margin 6 = 321,35 m); CS 342 vs 347. Standard `tetos.perfis.espacamento` 0,40 → 0,50 (assumption
-    replaced by evidence). OPEN: bar length bought — the sala/cozinha counts 50 MT units for 17 rows of 7,19 m (≈ 3
-    per row) while the bedrooms count 1 unit per row of 3,68 m: 3 m? 4 m bars? (asked to the user).
+    replaced by evidence). ~~OPEN: bar length bought — the sala/cozinha counts 50 MT units for 17 rows of 7,19 m (≈ 3
+    per row) while the bedrooms count 1 unit per row of 3,68 m: 3 m? 4 m bars?~~ (answered 2026-12-17, see registo)
+  - **Profile bars are 3 m (user 2026-12-17: «Barras de 3 m»)** — the same length as the 30×30 cantoneira bars. So the
+    C2503 MT "UNID." are rows, not bars: a 3,38–3,70 m row needs more than one 3 m bar, and C2503 under-counts bars for
+    rows over 3 m (ours, from the answer). **Engine (2026-12-17, commit 2443724)**: the quantities map buys the profiles
+    as "barra 3 m" from a cutting plan of the whole house: per row, whole 3 m bars + the rest; the rests are packed into
+    bars (offcuts reused in any room); margin 5 % on the bars; the Listagem de material buys the same number; a third
+    sheet of the map shows the bar patterns, each room's pieces and the joints on the plan. Code:
+    `ferramentas/documentos/gerar.py` `plano_perfis`, `ferramentas/modelo/corte.py` `pecas_fiada`,
+    `sistema_construtivo.json` `tetos.perfis` (`unidade` "barra 3 m", `comprimento_unidade_m` 3.0, `peca_min_m` 0.30).
+    **Our assumptions, to confirm with the user**: shortest end piece at a joint 0,30 m (a shorter rest takes length from
+    the last whole bar: 3,10 m → 2,80 + 0,30); neighbouring rows alternate the side of the short piece so joints do not
+    line up; joints counted as "emendas" (how profiles are joined — union piece or overlap — is not known).
   - **Hidden roof on 22×7,5 — the ceiling below the ring** (confirmed 2026-10-21): "Sim como já te tinha explicado nos
     chats anteriores os tetos falsos ficam presos as vigas de 22x7,5 através dos perfis de teto e das calhas de suspensão
     que até cheguei a mandar foto delas" (model suspension 0,1185 under the beams, `tetos.suspensao.folga`).

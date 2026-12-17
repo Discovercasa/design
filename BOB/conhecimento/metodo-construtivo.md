@@ -6,6 +6,8 @@ How DiscoverCasa builds a house, ordered like the work on site. Kept by the agen
 version, how to use the book, the section map and the legend; the rules are in `conhecimento/metodo/`, one file per topic,
 text unchanged, § numbers and rule IDs kept ("rulebook §7", "metodo-construtivo.md §13" resolve through the map below).
 
+**Version 8.29, 2026-12-17** — ceiling profiles (MT) are bought in 3 m bars (user «Barras de 3 m»): rows = whole bars + rest, joints alternate sides, house offcuts packed, 5 % margin on bars, 3rd sheet with the cutting; Vila Real 91 bars, Torres Vedras check 116 (§6 in 04); open: joint method, 0,30 m minimum piece, 5 % margin (§15 in 10).
+
 **Version 8.28, 2026-12-15** — from the company's Torres Vedras quantities map C2503 and electrical plan: ceiling profiles in rows 0,50 apart starting at each room's wall (was 0,40 assumed), suspension strips 0,16 m per profile per beam, margin ≈ 5 % (§6); interior finish by room AT1/AT2/AP1–AP4, wall area = perimeter × pé direito (§9); L82 (one profile grid for the whole house lost rows); open: profile bar length, kitchen zone in an open sala/cozinha, the proposed electricity-per-room standard (§15).
 
 **Version 8.27, 2026-12-15** — lamelada stock bars CONFIRMED: only 8 m and 13,5 m (user «a) só há 8 e 13,5 m»; D2503's 12 m bar = a past project's, not pursued; §6 in 04, §11 in 08, §15 in 10); split rule changed: a zone over 13,5 m is split on the interior wall that buys the least lamelada from the 8 / 13,5 bars, all long zones chosen together (≤ 256 combinations), then nearest the ridge (§6; Vila Real: right zone on y 7,33, 129,5 m / 10 bars / 9,2 m waste vs 143 m / 11 / 22,7); working principle: the current project is the priority, past projects are not reworked but learnt from (§0).
