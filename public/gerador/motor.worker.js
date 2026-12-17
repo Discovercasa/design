@@ -22,17 +22,17 @@ from ferramentas.documentos import de_desenhos as DD
 CANDIDATOS = []
 
 def analisar(caminhos_json):
-    """Every plan found in every file dropped (user 2026-12-10: several documents at once), best first."""
+    """Every plan found in every file dropped (user 2026-12-10: several documents at once), best first. A project in
+    separate files (user 2026-12-17: 10+ files) is read plans first, elevations and sections left out (de_desenhos)."""
     global CANDIDATOS
+    from js import progresso
     caminhos = json.loads(caminhos_json)
-    CANDIDATOS = []
-    for caminho in caminhos:
-        tempo = max(60.0, 240.0 / len(caminhos))
-        for c in DD.candidatos(caminho, tempo_max=tempo):
-            c["ficheiro"] = Path(caminho).name.split("_", 1)[1] if len(caminhos) > 1 else ""
-            c["caminho"] = caminho
-            CANDIDATOS.append(c)
-    CANDIDATOS.sort(key=lambda c: (c["leitor"] != "vermelho", -c["nota"]))
+    motivos = []
+    nome = lambda c: Path(c).name.split("_", 1)[1]
+    aviso = (lambda i, n, c: progresso(f"A ler {nome(c)} ({i} de {n})…")) if len(caminhos) > 1 else None
+    CANDIDATOS = DD.candidatos_de_varios(caminhos, tempo_total=300.0, motivos=motivos, progresso=aviso)
+    for c in CANDIDATOS:
+        c["ficheiro"] = nome(c["caminho"]) if len(caminhos) > 1 else ""
     out = []
     for c in CANDIDATOS:
         ps = c["planta"]["paredes"]
@@ -42,7 +42,11 @@ def analisar(caminhos_json):
                     "vaos": sum(len(p["aberturas"]) for p in ps), "svg": DD.svg_planta(c["planta"], 420),
                     "cobertura": (c["planta"].get("cobertura_desenho") or {}).get("resumo"),
                     "planta": {"contorno": c["planta"]["contorno"], "paredes": ps}})
-    return json.dumps(out, ensure_ascii=False)
+    return json.dumps({"candidatos": out, "obliquas": len([m for m in motivos if m["motivo"] == "obliquas"]),
+                       "abertas": len([m for m in motivos if m["motivo"] == "aberta"]),
+                       "saltados": [nome(m["ficheiro"]) for m in motivos if m["motivo"] == "nao_planta"],
+                       "sem_tempo": [nome(m["ficheiro"]) for m in motivos if m["motivo"] == "sem_tempo"]},
+                      ensure_ascii=False)
 
 def fundo(indice):
     """The drawing's lines under the chosen plan, for the review step (None when the file does not allow it)."""
@@ -67,6 +71,8 @@ def gerar(indice, escolhas_json, paredes_json="null"):
 `);
 }
 
+// the engine says which file it is reading (a project in many files takes minutes)
+self.progresso = (txt) => self.postMessage({ tipo: "progresso", txt });
 const pronto = iniciar();
 
 self.onmessage = async ({ data }) => {
@@ -81,7 +87,7 @@ self.onmessage = async ({ data }) => {
         return c;
       });
       const r = JSON.parse(py.globals.get("analisar")(JSON.stringify(caminhos)));
-      self.postMessage({ tipo: "candidatos", candidatos: r });
+      self.postMessage({ tipo: "candidatos", candidatos: r.candidatos, obliquas: r.obliquas, abertas: r.abertas, saltados: r.saltados, semTempo: r.sem_tempo });
     } else if (data.tipo === "fundo") {
       self.postMessage({ tipo: "fundo", indice: data.indice, fundo: JSON.parse(py.globals.get("fundo")(data.indice)) });
     } else if (data.tipo === "gerar") {

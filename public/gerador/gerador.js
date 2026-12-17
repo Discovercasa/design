@@ -15,7 +15,15 @@ function estado(txt, erro = false, ocupado = false) { $("estado").textContent = 
 
 motor.onmessage = ({ data }) => {
   if (data.tipo === "pronto") { pronto = true; estado("Pronto. Larga a planta de arquitetura."); }
-  else if (data.tipo === "candidatos") mostrarPlantas(data.candidatos);
+  else if (data.tipo === "progresso") estado(data.txt, false, true);
+  else if (data.tipo === "candidatos") {
+    // files left out by name (elevations, sections, roof…) or for lack of time: said, so nothing is hidden
+    const fora = [];
+    if (data.saltados?.length) fora.push(`Não li ${data.saltados.length === 1 ? "1 ficheiro que" : data.saltados.length + " ficheiros que"} pelo nome não ${data.saltados.length === 1 ? "é planta" : "são plantas"} (alçados, cortes, cobertura…): ${data.saltados.join(", ")}.`);
+    if (data.semTempo?.length) fora.push(`Faltou tempo para ler: ${data.semTempo.join(", ")} — larga-os sozinhos se a planta estiver aí.`);
+    avisosFicheiros = [...avisosFicheiros, ...fora];
+    mostrarPlantas(data.candidatos, data.obliquas, data.abertas);
+  }
   else if (data.tipo === "fundo") { if (data.indice === escolhida) fundoRevisao(data.fundo); }
   else if (data.tipo === "documentos") { mostrarDocs(data); mostrarVerificacao(data); }
   else if (data.tipo === "erro") {
@@ -54,10 +62,15 @@ zona.addEventListener("drop", (e) => { e.preventDefault(); zona.classList.remove
 
 const m2 = (v) => v.toFixed(2).replace(".", ",");
 
-function mostrarPlantas(cs) {
+function mostrarPlantas(cs, obliquas = 0, abertas = 0) {
   const extra = avisosFicheiros.length ? " " + avisosFicheiros.join(" ") : "";
   if (!cs.length) {
-    estado("Não encontrei nenhuma planta neste ficheiro. Se for um PDF digitalizado (uma imagem), ainda não o consigo ler: usa o PDF ou o DWFx exportado do programa de desenho. Se for uma planta com paredes oblíquas, ainda não a consigo transformar em casa." + extra, true);
+    // the engine says when it did read a plan but its walls run in more than two directions, or its outline is open
+    estado((obliquas
+      ? "Encontrei a planta, mas tem paredes oblíquas (alas em ângulos diferentes): ainda não a consigo transformar em casa — só plantas com paredes em duas direções perpendiculares."
+      : abertas
+        ? "Encontrei a planta, mas não consegui fechar o contorno exterior da casa (falta-me pelo menos uma fachada, muitas vezes um pano envidraçado): ainda não a consigo transformar em casa. Envia-nos o ficheiro para afinar o leitor."
+        : "Não encontrei nenhuma planta neste ficheiro. Se for um PDF digitalizado (uma imagem), ainda não o consigo ler: usa o PDF ou o DWFx exportado do programa de desenho.") + extra, true);
     return;
   }
   estado(`${cs.length === 1 ? "Encontrei 1 planta" : `Encontrei ${cs.length} plantas`}. A primeira é a mais provável.` + extra);

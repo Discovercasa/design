@@ -8,6 +8,7 @@
 const NS = "http://www.w3.org/2000/svg";
 const COR = { ext: "#c0392b", int: "#e67e22", janela: "#2e86de", porta: "#27ae60", correr: "#8e44ad" };
 const TIPOS = { janela: "Janela", porta: "Porta", correr: "Porta de correr (vidro)" };
+const NOMES = { janela: "janela", porta: "porta", correr: "porta de correr" };
 const PADRAO = { janela: { altura: 1.2, peitoril: 1.0 }, porta: { altura: 2.2 }, correr: { altura: 2.2 } };
 const PORTA_INT = 0.8;
 
@@ -20,7 +21,8 @@ const lerNum = (v) => parseFloat(String(v).replace(",", "."));
 
 export function abrirRevisao(planta, aoMudar) {
   R = { original: copia(planta.paredes), paredes: copia(planta.paredes), D: planta.contorno[3], L: planta.contorno[1],
-        fundo: null, sel: null, modo: null, hist: [], aoMudar, inicio: null };
+        fundo: null, linhas: [], sel: null, modo: null, hist: [], aoMudar, inicio: null, cursor: null,
+        aceites: new Set(), decisoes: [], msg: null };
   R.vb = { x: -150, y: -150, w: R.L * 100 + 300, h: R.D * 100 + 300 };
   $("rv-fundo-estado").textContent = "A preparar o desenho por baixo…";
   desenhar();
@@ -29,12 +31,27 @@ export function abrirRevisao(planta, aoMudar) {
 export function fundoRevisao(fundo) {
   if (!R) return;
   R.fundo = fundo;
+  R.linhas = fundo ? linhasDoFundo(fundo.d) : [];
   $("rv-fundo-estado").textContent = fundo ? "" : "Este ficheiro não deixa mostrar o desenho por baixo: confere com a planta aberta ao lado.";
   desenhar();
 }
 
 export function plantaRevista() { return R ? copia(R.paredes) : null; }
 export function porConfirmar() { return R ? problemas().length : 0; }
+// what the user said about each warning (user 2026-12-17: «confirmar se estão bem ou mal de forma a tu saberes»)
+export function decisoesRevisao() { return R ? copia(R.decisoes) : []; }
+
+// the drawing's lines (the review background, centimetres, y down) as polylines in plan metres
+function linhasDoFundo(d) {
+  const out = [];
+  for (const parte of d.split("M")) {
+    if (!parte) continue;
+    const pts = parte.split("L").map((q) => { const [x, y] = q.trim().split(/\s+/).map(Number); return { x: x / 100, y: R.D - y / 100 }; })
+      .filter((q) => Number.isFinite(q.x) && Number.isFinite(q.y));
+    if (pts.length > 1) out.push(pts);
+  }
+  return out;
+}
 
 // ------------------------------------------------------------------------------------------------ geometry
 function retParede(w) {
@@ -63,19 +80,158 @@ function ponto(ev) {      // screen -> plan metres
 // ------------------------------------------------------------------------------------------------ what to confirm
 function problemas() {
   const out = [];
+  const pôr = (tipo, i, j, txt) => {
+    const w = R.paredes[i], o = w.aberturas[j];
+    const chave = `${tipo}|${w.id}|${o.s0.toFixed(2)}|${o.s1.toFixed(2)}`;
+    if (!R.aceites.has(chave)) out.push({ tipo, w: i, o: j, chave, txt });
+  };
   R.paredes.forEach((w, i) => {
     const ab = [...w.aberturas].sort((a, b) => a.s0 - b.s0);
     w.aberturas.forEach((o) => {
       const j = w.aberturas.indexOf(o), larg = o.s1 - o.s0;
-      if (o.duvida) out.push({ w: i, o: j, txt: `Vão de ${n2(larg)} m na parede ${w.id}: o desenho não diz se é janela ou porta.` });
-      if (o.s0 < w.s0 - 0.005 || o.s1 > w.s1 + 0.005) out.push({ w: i, o: j, txt: `Vão da parede ${w.id} sai fora da parede.` });
-      if (larg < 0.4 || larg > 4.0) out.push({ w: i, o: j, txt: `Vão de ${n2(larg)} m na parede ${w.id}: largura invulgar.` });
-      if (!w.exterior && o.tipo === "janela") out.push({ w: i, o: j, txt: `Janela numa parede interior (${w.id}): o construtor só faz portas no interior.` });
+      if (o.duvida) pôr("duvida", i, j, `Vão de ${n2(larg)} m na parede ${w.id}: lido como ${NOMES[o.tipo] || o.tipo}, mas o desenho não o diz com certeza.`);
+      if (o.s0 < w.s0 - 0.005 || o.s1 > w.s1 + 0.005) pôr("fora", i, j, `Vão da parede ${w.id} sai fora da parede.`);
+      if (larg < 0.4 || larg > 4.0) pôr("largura", i, j, `Vão de ${n2(larg)} m na parede ${w.id}: largura invulgar.`);
+      if (!w.exterior && o.tipo === "janela") pôr("janela_interior", i, j, `Janela numa parede interior (${w.id}): o construtor só faz portas no interior.`);
     });
     for (let k = 1; k < ab.length; k++) if (ab[k].s0 < ab[k - 1].s1 - 0.005)
-      out.push({ w: i, o: w.aberturas.indexOf(ab[k]), txt: `Dois vãos sobrepostos na parede ${w.id}.` });
+      pôr("sobrepostos", i, w.aberturas.indexOf(ab[k]), `Dois vãos sobrepostos na parede ${w.id}.`);
   });
   return out;
+}
+
+// ------------------------------------------------------------------------------------------------ right or wrong
+// «Está certo»: the reading stands and the warning goes. «Está errado»: the drawing under the plan is looked at again
+// (a door's swing, the glazing lines inside the wall) and the reading corrected when it can be; else what to do by hand.
+function certo(p) {
+  const w = R.paredes[p.w], o = w.aberturas[p.o];
+  registar(p, "certo");
+  if (p.tipo === "duvida") {
+    mudar(() => { delete o.duvida; }, `Confirmado: ${NOMES[o.tipo] || o.tipo} de ${n2(o.s1 - o.s0)} m na parede ${w.id}.`);
+  } else if (p.tipo === "janela_interior") {
+    mudar(() => { tornarExterior(w); delete o.duvida; }, `A parede ${w.id} passou a exterior: a janela fica.`);
+  } else {
+    R.aceites.add(p.chave);
+    R.msg = { txt: "Confirmado: fica como está.", desfazer: false };
+    desenhar();
+  }
+}
+
+function errado(p) {
+  const w = R.paredes[p.w], o = w.aberturas[p.o], larg = o.s1 - o.s0;
+  registar(p, "errado");
+  if (p.tipo === "duvida") {
+    const ev = evidencia(w, o);
+    let novo = ev.tipo && ev.tipo !== o.tipo ? ev.tipo : null;
+    // no clue in the drawing: the next likeliest type for its width (1,80 m or wider: a glazed sliding door first),
+    // kept «por confirmar»: each «Está errado» moves on to the next type
+    const palpite = !novo && w.exterior;
+    if (palpite) {
+      const ordem = larg >= 1.8 ? ["correr", "janela", "porta"] : ["janela", "porta"];
+      novo = ordem[(ordem.indexOf(o.tipo) + 1) % ordem.length];
+    }
+    if (!novo) {          // an inside opening that is no door: no opening (the builder makes doors only, inside)
+      mudar(() => { w.aberturas.splice(p.o, 1); R.sel = { w: p.w, o: null }; },
+        `Apaguei o vão de ${n2(larg)} m da parede ${w.id}: no interior só há portas e o desenho não mostra uma aqui.`);
+      return;
+    }
+    mudar(() => {
+      o.tipo = novo; delete o.altura; delete o.peitoril; R.sel = { w: p.w, o: p.o };
+      if (palpite) o.duvida = true; else delete o.duvida;
+    }, palpite ? `Passou a ${NOMES[novo]}: o desenho não tem pistas, por isso continua por confirmar. Se também não for, carrega outra vez em «Está errado» ou escolhe o tipo no painel ao lado.`
+      : `Passou a ${NOMES[novo]} (${ev.porque}). Confere no desenho.`);
+  } else if (p.tipo === "fora") {
+    const s0 = Math.max(o.s0, w.s0 + 0.05), s1 = Math.min(o.s1, w.s1 - 0.05);
+    if (s1 - s0 < 0.4) mudar(() => { w.aberturas.splice(p.o, 1); }, `Apaguei o vão: dentro da parede ${w.id} ficava com menos de 0,40 m.`);
+    else mudar(() => { o.s0 = s0; o.s1 = s1; R.sel = { w: p.w, o: p.o }; }, `Encostei o vão à parede ${w.id}: ficou com ${n2(s1 - s0)} m.`);
+  } else if (p.tipo === "largura") {
+    const corte = larg > 4.0 && w.exterior ? divisao(w, o) : null;
+    if (!w.exterior && larg >= 0.4) {
+      mudar(() => { const m = (o.s0 + o.s1) / 2; o.tipo = "porta"; o.s0 = Math.max(w.s0, m - PORTA_INT / 2); o.s1 = o.s0 + PORTA_INT; R.sel = { w: p.w, o: p.o }; },
+        `Passou a porta interior de ${n2(PORTA_INT)} m (padrão), ao centro do vão. Arrasta-a se estiver noutro sítio.`);
+    } else if (larg < 0.4) mudar(() => { w.aberturas.splice(p.o, 1); }, `Apaguei o vão de ${n2(larg)} m da parede ${w.id}: estreito demais para um vão (era uma falha na leitura).`);
+    else if (corte) {
+      mudar(() => { w.aberturas.splice(p.o, 1, { ...o, s1: corte[0] }, { ...o, s0: corte[1] }); R.sel = { w: p.w, o: null }; },
+        `Dividi o vão em dois onde o desenho mostra um pano de parede (${n2(corte[0] - o.s0)} m e ${n2(o.s1 - corte[1])} m).`);
+    } else {
+      R.sel = { w: p.w, o: p.o };
+      R.msg = { txt: `Não consegui corrigir sozinho: escreve a largura certa do vão no painel ao lado (campo «Largura»).`, desfazer: false };
+      desenhar();
+      $("rv-painel").querySelector(`.rv-vao-linha[data-o="${p.o}"] [data-campo="larg"]`)?.focus();
+    }
+  } else if (p.tipo === "janela_interior") {
+    mudar(() => { const m = (o.s0 + o.s1) / 2; o.tipo = "porta"; o.s0 = m - PORTA_INT / 2; o.s1 = m + PORTA_INT / 2; delete o.duvida; delete o.peitoril; R.sel = { w: p.w, o: p.o }; },
+      `Passou a porta interior de ${n2(PORTA_INT)} m, ao centro do vão.`);
+  } else if (p.tipo === "sobrepostos") {
+    const ab = [...w.aberturas].sort((a, b) => a.s0 - b.s0), k = ab.indexOf(o), ant = ab[k - 1];
+    mudar(() => {
+      if (ant.tipo === o.tipo) { ant.s1 = Math.max(ant.s1, o.s1); w.aberturas.splice(w.aberturas.indexOf(o), 1); }
+      else w.aberturas.splice(w.aberturas.indexOf(ant.s1 - ant.s0 >= larg ? o : ant), 1);
+      R.sel = { w: p.w, o: null };
+    }, ant.tipo === o.tipo ? `Juntei os dois vãos num só.` : `Fiquei com o vão mais largo dos dois.`);
+  }
+}
+
+function registar(p, decisao) {
+  const w = R.paredes[p.w], o = w.aberturas[p.o];
+  R.decisoes.push({ aviso: p.tipo, decisao, parede: w.id, exterior: w.exterior, tipo: o.tipo, largura: Math.round((o.s1 - o.s0) * 100) / 100 });
+}
+
+function tornarExterior(w) {
+  w.exterior = true;
+  if (!w.lado_exterior) { const fim = w.eixo === "x" ? R.D : R.L; w.lado_exterior = w.c > fim / 2 ? 1 : -1; }
+}
+
+// the wall's frame: along (s) and across (c) for a point
+const aoLongo = (w, q) => (w.eixo === "x" ? q.x : q.y);
+const atraves = (w, q) => (w.eixo === "x" ? q.y : q.x);
+
+// what the drawing shows in an opening: a swing (an arc centred on a jamb) is a door, lines along the wall inside its
+// thickness are glazing (a window; a sliding door when 2 m or wider)
+function evidencia(w, o) {
+  const larg = o.s1 - o.s0, t = w.espessura;
+  const jambas = [];
+  for (const s of [o.s0, o.s1]) for (const c of [w.c - t / 2, w.c + t / 2]) jambas.push({ s, c });
+  let vidros = 0;
+  for (const pl of R.linhas) {
+    const ss = pl.map((q) => aoLongo(w, q)), cs = pl.map((q) => atraves(w, q));
+    if (Math.max(...ss) < o.s0 - 0.1 || Math.min(...ss) > o.s1 + 0.1) continue;
+    if (Math.max(...cs) < w.c - larg - 0.3 || Math.min(...cs) > w.c + larg + 0.3) continue;
+    if (pl.length >= 4) {
+      for (const j of jambas) {
+        const r = pl.map((q, k) => Math.hypot(ss[k] - j.s, cs[k] - j.c));
+        const rm = r.reduce((a, b) => a + b, 0) / r.length;
+        if (rm >= 0.35 * larg && rm <= 1.15 * larg && rm >= 0.3 && r.every((v) => Math.abs(v - rm) <= 0.08 * rm))
+          return { tipo: "porta", porque: "o desenho mostra o arco da porta" };
+      }
+    }
+    for (let k = 1; k < pl.length; k++) {
+      const a0 = ss[k - 1], a1 = ss[k], c0 = cs[k - 1], c1 = cs[k];
+      if (Math.abs(c1 - c0) > 0.02 || Math.abs(c0 - w.c) > t / 2 + 0.01) continue;
+      const lo = Math.max(Math.min(a0, a1), o.s0), hi = Math.min(Math.max(a0, a1), o.s1);
+      if (hi - lo >= 0.6 * larg) vidros++;
+    }
+  }
+  if (vidros >= 2) return { tipo: w.exterior ? (larg >= 2.0 ? "correr" : "janela") : null, porque: "o desenho mostra os vidros dentro da parede" };
+  return { tipo: null, porque: "" };
+}
+
+// where a too-wide opening is really two: a piece of wall drawn across the thickness inside it (two lines across the
+// wall 5–60 cm apart); [fim do 1.º, início do 2.º] or null
+function divisao(w, o) {
+  const t = w.espessura, cortes = [];
+  for (const pl of R.linhas) for (let k = 1; k < pl.length; k++) {
+    const a0 = aoLongo(w, pl[k - 1]), a1 = aoLongo(w, pl[k]), c0 = atraves(w, pl[k - 1]), c1 = atraves(w, pl[k]);
+    if (Math.abs(a1 - a0) > 0.02 || Math.abs(c1 - c0) < 0.8 * t) continue;
+    const s = (a0 + a1) / 2;
+    if (s > o.s0 + 0.4 && s < o.s1 - 0.4 && Math.min(c0, c1) <= w.c && Math.max(c0, c1) >= w.c) cortes.push(s);
+  }
+  cortes.sort((a, b) => a - b);
+  for (let k = 1; k < cortes.length; k++) {
+    const d = cortes[k] - cortes[k - 1];
+    if (d >= 0.05 && d <= 0.6) return [cortes[k - 1], cortes[k]];
+  }
+  return null;
 }
 
 // ------------------------------------------------------------------------------------------------ drawing
@@ -100,30 +256,73 @@ function desenhar() {
       svg.appendChild(v);
     });
   });
-  if (R.modo === "parede" && R.inicio && R.fim) {
-    const l = document.createElementNS(NS, "line");
-    l.setAttribute("x1", svgX(R.inicio.x)); l.setAttribute("y1", svgY(R.inicio.y));
-    l.setAttribute("x2", svgX(R.fim.x)); l.setAttribute("y2", svgY(R.fim.y));
-    l.setAttribute("class", "rv-nova");
-    svg.appendChild(l);
-  }
+  svg.classList.toggle("rv-modo-parede", R.modo === "parede");
+  const g = document.createElementNS(NS, "g");
+  g.setAttribute("id", "rv-guia");
+  svg.appendChild(g);
+  guia();
   painel();
   lista();
   R.aoMudar && R.aoMudar();
+}
+
+// the new wall's guide: where the pointer snaps before the first click; the start, the rubber band and its length after
+// (user 2026-12-17: «não se consegue perceber onde está a começar a parede»)
+function guia() {
+  const g = $("rv-guia");
+  if (!g) return;
+  g.replaceChildren();
+  if (R.modo !== "parede") return;
+  const b = $("rv-svg").getBoundingClientRect();         // marks of a fixed size on screen, whatever the zoom
+  const px = Math.min(b.width / R.vb.w, b.height / R.vb.h) || 1;
+  const r = 7 / px, fs = 14 / px;
+  const circ = (q, cls) => {
+    const c = document.createElementNS(NS, "circle");
+    c.setAttribute("cx", svgX(q.x)); c.setAttribute("cy", svgY(q.y)); c.setAttribute("r", r); c.setAttribute("class", cls);
+    g.appendChild(c);
+  };
+  const texto = (q, t) => {
+    const e = document.createElementNS(NS, "text");
+    e.setAttribute("x", svgX(q.x) + r * 1.6); e.setAttribute("y", svgY(q.y) - r * 1.6); e.setAttribute("font-size", fs);
+    e.setAttribute("class", "rv-guia-texto"); e.textContent = t;
+    g.appendChild(e);
+  };
+  if (!R.inicio) {
+    if (!R.cursor) return;
+    circ(R.cursor, "rv-ponto" + (R.cursor.enc ? " rv-encaixa" : ""));
+    texto(R.cursor, R.cursor.enc ? `início · encaixa em ${R.cursor.enc}` : "início");
+    return;
+  }
+  const fim = R.fim || R.inicio;
+  const l = document.createElementNS(NS, "line");
+  l.setAttribute("x1", svgX(R.inicio.x)); l.setAttribute("y1", svgY(R.inicio.y));
+  l.setAttribute("x2", svgX(fim.x)); l.setAttribute("y2", svgY(fim.y));
+  l.setAttribute("class", "rv-nova");
+  g.appendChild(l);
+  circ(R.inicio, "rv-ponto rv-inicio" + (R.inicio.enc ? " rv-encaixa" : ""));
+  circ(fim, "rv-ponto" + (fim.enc ? " rv-encaixa" : ""));
+  const comp = Math.hypot(fim.x - R.inicio.x, fim.y - R.inicio.y);
+  texto(fim, `${n2(comp)} m` + (fim.enc ? ` · encaixa em ${fim.enc}` : ""));
+  const c = $("rv-comp");
+  if (c) c.textContent = `${n2(comp)} m`;
 }
 
 function lista() {
   const ps = problemas();
   $("rv-contagem").textContent = ps.length ? `${ps.length} por confirmar` : "Tudo confirmado";
   $("rv-contagem").className = "selo" + (ps.length ? " mau" : "");
+  const msg = $("rv-msg");
+  msg.hidden = !R.msg;
+  msg.innerHTML = R.msg ? esc(R.msg.txt) + (R.msg.desfazer ? ` <button type="button" class="btn pequeno texto" id="rv-msg-desfazer">Desfazer</button>` : "") : "";
+  $("rv-msg-desfazer")?.addEventListener("click", desfazer);
   const ul = $("rv-confirmar");
-  ul.innerHTML = ps.map((p, k) => `<li><button type="button" class="rv-ir" data-k="${k}">${esc(p.txt)}</button></li>`).join("");
-  ul.querySelectorAll(".rv-ir").forEach((b) => b.addEventListener("click", () => {
-    const p = ps[+b.dataset.k];
-    R.sel = { w: p.w, o: p.o };
-    centrar(R.paredes[p.w]);
-    desenhar();
-  }));
+  ul.innerHTML = ps.map((p, k) => `<li class="rv-item"><button type="button" class="rv-ir" data-k="${k}" title="Mostrar na planta">${esc(p.txt)}</button>
+    <span class="rv-acoes"><button type="button" class="btn pequeno rv-certo" data-k="${k}" title="A leitura está bem: o aviso sai">Está certo</button>
+    <button type="button" class="btn pequeno rv-errado" data-k="${k}" title="A leitura está mal: volto a ver o desenho e corrijo o que conseguir">Está errado</button></span></li>`).join("");
+  const ir = (p) => { R.sel = { w: p.w, o: p.o }; centrar(R.paredes[p.w]); };
+  ul.querySelectorAll(".rv-ir").forEach((b) => b.addEventListener("click", () => { ir(ps[+b.dataset.k]); desenhar(); }));
+  ul.querySelectorAll(".rv-certo").forEach((b) => b.addEventListener("click", () => { ir(ps[+b.dataset.k]); certo(ps[+b.dataset.k]); }));
+  ul.querySelectorAll(".rv-errado").forEach((b) => b.addEventListener("click", () => { ir(ps[+b.dataset.k]); errado(ps[+b.dataset.k]); }));
 }
 
 function centrar(w) {
@@ -138,8 +337,12 @@ function centrar(w) {
 function painel() {
   const box = $("rv-painel");
   if (R.modo === "parede") {
-    box.innerHTML = `<h3>Nova parede interior</h3><p class="ajuda">Clica no início e depois no fim da parede, sobre o desenho.
-      Fica na horizontal ou na vertical. <kbd>Esc</kbd> cancela.</p>`;
+    box.innerHTML = R.inicio
+      ? `<h3>Nova parede interior</h3><p><strong>2.</strong> Clica onde a parede acaba.</p>
+         <p class="ajuda">Comprimento: <strong id="rv-comp">0,00 m</strong>. Fica na horizontal ou na vertical; a ponta encaixa
+         no eixo da parede mais próxima (o ponto fica verde). <kbd>Esc</kbd> cancela.</p>`
+      : `<h3>Nova parede interior</h3><p><strong>1.</strong> Clica onde a parede começa, sobre o desenho.</p>
+         <p class="ajuda">O círculo mostra onde vai começar; fica verde quando encaixa numa parede. <kbd>Esc</kbd> cancela.</p>`;
     return;
   }
   if (!R.sel) {
@@ -222,10 +425,11 @@ function marcarSel() {
   $("rv-painel").querySelectorAll(".rv-vao-linha").forEach((el) => el.classList.toggle("ativo", +el.dataset.o === R.sel.o));
 }
 
-function mudar(f) {
+function mudar(f, msg = null) {
   R.hist.push(copia(R.paredes));
   if (R.hist.length > 100) R.hist.shift();
   f();
+  R.msg = msg ? { txt: msg, desfazer: true } : null;
   arrumar();
   desenhar();
 }
@@ -249,9 +453,9 @@ export function ligarRevisao() {
     if (!R) return;
     const p = ponto(ev);
     if (R.modo === "parede") {
-      if (!R.inicio) { R.inicio = encaixe(p); R.fim = R.inicio; }
+      if (!R.inicio) { R.inicio = encaixe(p); R.fim = R.inicio; R.cursor = null; }
       else {
-        const fim = direito(R.inicio, encaixe(p));
+        const fim = fimDaParede(R.inicio, p);
         R.modo = null; $("rv-nova").classList.remove("ativo");
         novaParede(R.inicio, fim); R.inicio = R.fim = null;
       }
@@ -269,7 +473,11 @@ export function ligarRevisao() {
   });
   svg.addEventListener("pointermove", (ev) => {
     if (!R) return;
-    if (R.modo === "parede" && R.inicio) { R.fim = direito(R.inicio, encaixe(ponto(ev))); desenhar(); return; }
+    if (R.modo === "parede") {
+      if (R.inicio) R.fim = fimDaParede(R.inicio, ponto(ev)); else R.cursor = encaixe(ponto(ev));
+      guia();
+      return;
+    }
     if (!arrasto) return;
     const b = svg.getBoundingClientRect();
     if (arrasto.tipo === "vao") {
@@ -292,6 +500,7 @@ export function ligarRevisao() {
       svg.setAttribute("viewBox", `${R.vb.x} ${R.vb.y} ${R.vb.w} ${R.vb.h}`);
     }
   });
+  svg.addEventListener("pointerleave", () => { if (R && R.modo === "parede" && !R.inicio) { R.cursor = null; guia(); } });
   svg.addEventListener("pointerup", () => {
     if (!R || !arrasto) return;
     if (!arrasto.mexeu) {
@@ -314,7 +523,7 @@ export function ligarRevisao() {
   }, { passive: false });
   document.addEventListener("keydown", (ev) => {
     if (!R || $("passo-rever").hidden || ev.target.matches("input, select, textarea")) return;
-    if (ev.key === "Escape") { R.modo = null; R.inicio = R.fim = null; $("rv-nova").classList.remove("ativo"); desenhar(); }
+    if (ev.key === "Escape") { R.modo = null; R.inicio = R.fim = R.cursor = null; $("rv-nova").classList.remove("ativo"); desenhar(); }
     else if ((ev.key === "Delete" || ev.key === "Backspace") && R.sel) {
       ev.preventDefault();
       mudar(() => {
@@ -327,9 +536,21 @@ export function ligarRevisao() {
   $("rv-desfazer").addEventListener("click", desfazer);
   $("rv-repor").addEventListener("click", () => { if (R) mudar(() => { R.paredes = copia(R.original); R.sel = null; }); });
   $("rv-ajustar").addEventListener("click", () => { if (R) { R.vb = { x: -150, y: -150, w: R.L * 100 + 300, h: R.D * 100 + 300 }; desenhar(); } });
+  $("rv-relatorio").addEventListener("click", () => {
+    if (!R) return;
+    // what the reading got right and wrong, to send back so the reader improves (no names: walls and openings only)
+    const rel = { data: new Date().toISOString().slice(0, 10), paredes_lidas: R.original.length, paredes_finais: R.paredes.length,
+                  vaos_lidos: R.original.reduce((a, w) => a + w.aberturas.length, 0), vaos_finais: R.paredes.reduce((a, w) => a + w.aberturas.length, 0),
+                  decisoes: R.decisoes, leitura: R.original, revista: R.paredes };
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(rel, null, 1)], { type: "application/json" }));
+    a.download = "revisao-da-leitura.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
   $("rv-nova").addEventListener("click", () => {
     if (!R) return;
-    R.modo = R.modo === "parede" ? null : "parede"; R.inicio = R.fim = null; R.sel = null;
+    R.modo = R.modo === "parede" ? null : "parede"; R.inicio = R.fim = R.cursor = null; R.sel = null;
     $("rv-nova").classList.toggle("ativo", R.modo === "parede");
     desenhar();
   });
@@ -337,21 +558,27 @@ export function ligarRevisao() {
 
 function desfazer() {
   if (!R || !R.hist.length) return;
-  R.paredes = R.hist.pop(); R.sel = null; desenhar();
+  R.paredes = R.hist.pop(); R.sel = null; R.msg = null; desenhar();
 }
 
 // a new interior wall: horizontal or vertical, its ends snapped onto the centre line of the walls they meet
-function encaixe(p) {
+function encaixe(p, so = null) {      // so: only walls along that axis ("x" or "y")
   let melhor = null, dm = 0.25;
   for (const w of R.paredes) {
+    if (so && w.eixo !== so) continue;
     const along = w.eixo === "x" ? p.x : p.y, across = w.eixo === "x" ? p.y : p.x;
     if (along < w.s0 - 0.2 || along > w.s1 + 0.2) continue;
     const d = Math.abs(across - w.c);
-    if (d < dm) { dm = d; melhor = w.eixo === "x" ? { x: p.x, y: w.c } : { x: w.c, y: p.y }; }
+    if (d < dm) { dm = d; melhor = w.eixo === "x" ? { x: p.x, y: w.c, enc: w.id } : { x: w.c, y: p.y, enc: w.id }; }
   }
-  return melhor || { x: Math.round(p.x * 100) / 100, y: Math.round(p.y * 100) / 100 };
+  return melhor || { x: Math.round(p.x * 100) / 100, y: Math.round(p.y * 100) / 100, enc: null };
 }
-function direito(a, b) { return Math.abs(b.x - a.x) >= Math.abs(b.y - a.y) ? { x: b.x, y: a.y } : { x: a.x, y: b.y }; }
+// the end: straight (horizontal or vertical) from the start, snapped onto the axis of a wall across its way
+function fimDaParede(a, p) {
+  const horiz = Math.abs(p.x - a.x) >= Math.abs(p.y - a.y);
+  const q = encaixe(horiz ? { x: p.x, y: a.y } : { x: a.x, y: p.y }, horiz ? "y" : "x");
+  return horiz ? { x: q.x, y: a.y, enc: q.enc } : { x: a.x, y: q.y, enc: q.enc };
+}
 function novaParede(a, b) {
   const horiz = Math.abs(b.x - a.x) >= Math.abs(b.y - a.y);
   const s0 = horiz ? Math.min(a.x, b.x) : Math.min(a.y, b.y), s1 = horiz ? Math.max(a.x, b.x) : Math.max(a.y, b.y);

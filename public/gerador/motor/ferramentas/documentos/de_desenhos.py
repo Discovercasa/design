@@ -124,7 +124,63 @@ def _pode_ser_planta(nome):
     return "PLANTA" in n or not NAO_PLANTA.search(n)
 
 
-def candidatos(caminho, tempo_max=240.0):
+# file names of a set dropped together that are no floor plan (an architecture project in separate sheets)
+FICHEIRO_NAO_PLANTA = re.compile(r"ALÇAD|ALCAD|CORTE|SECÇ|SECC|PERFI|PORMEN|ACESSIB|IMPLANT|LOCALIZ|COBERT|ORTOFOTO|"
+                                 r"MAPA|RENDER|PERSPET|MURO", re.I)
+
+
+def ordem_ficheiros(caminhos):
+    """The files of a set dropped together, floor plans first: [(caminho, prioridade)] — 0 named as a plan («planta
+    piso 0», not the roof's), 1 unnamed, 2 named as elevations, sections, details, roof, accessibility or site. An
+    architecture project in separate files (Ribamar 2026-12-17: 13 files) is read plans first."""
+    def prio(c):
+        n = Path(c).name.upper()
+        if FICHEIRO_NAO_PLANTA.search(n):
+            return 2
+        return 0 if re.search(r"PLANTA|[_\-\s]PL[_\-\s.]|PISO|CAVE|R/?C\b|ANDAR", n) else 1
+    return sorted(((c, prio(c)) for c in caminhos), key=lambda t: t[1])
+
+
+def candidatos_de_varios(caminhos, tempo_total=300.0, motivos=None, progresso=None):
+    """candidatos() over several files, best first, each with "caminho": plans first (ordem_ficheiros), the files named
+    as elevations, sections, roof… only when nothing else was dropped, the time shared out among the files left.
+    `motivos` also gets the files left out ({"ficheiro", "motivo": "nao_planta" | "sem_tempo"}); `progresso(i, n,
+    caminho)` is called before each file is read (the generator shows it)."""
+    import time
+    t0 = time.time()
+    ordem = ordem_ficheiros(caminhos)
+    so_outros = all(p == 2 for _, p in ordem)
+    lidos = [(c, p) for c, p in ordem if p < 2 or so_outros]
+    if motivos is not None:
+        motivos += [{"ficheiro": c, "motivo": "nao_planta"} for c, p in ordem if (c, p) not in lidos]
+    out = []
+    for i, (c, _p) in enumerate(lidos):
+        resto = tempo_total - (time.time() - t0)
+        if resto <= 5:
+            if motivos is not None:
+                motivos += [{"ficheiro": c_, "motivo": "sem_tempo"} for c_, _ in lidos[i:]]
+            break
+        if progresso:
+            progresso(i + 1, len(lidos), c)
+        tempo = max(20.0, resto / (len(lidos) - i))
+        try:
+            achados = candidatos(c, tempo_max=tempo, motivos=motivos)
+        except (ValueError, KeyError, IndexError, OSError):
+            continue
+        for cand in achados:
+            cand["caminho"] = c
+            out.append(cand)
+    return sorted(out, key=ordem_candidato)
+
+
+def ordem_candidato(c):
+    """Sort key of the plans offered: a red reading (the licensing convention) first when it reads a house (score 15+:
+    some ten walls with their openings), then by score — a weak red reading (a few red walls of an extension) no longer
+    comes before a full plan read by shape (Gaia 2026-12-17)."""
+    return (not (c["leitor"] == "vermelho" and c["nota"] >= 15.0), -c["nota"])
+
+
+def candidatos(caminho, tempo_max=240.0, motivos=None):
     """The floor plans found in the drawing, best first: [{folha, nome, regiao, escala, nota, planta, leitor}].
 
     Two readers (user 2026-11-11: «cada projeto pode ter cores diferentes ou então simplesmente não usar o vermelho»,
@@ -132,7 +188,8 @@ def candidatos(caminho, tempo_max=240.0):
       - "forma": ferramentas/planta/analisar.py — walls recognised by their shape, any colour, any style (poché,
         hatching, layers, two lines), the scale deduced; plans whose walls follow two perpendicular directions;
       - "vermelho": the licensing convention (walls to build as red face lines), kept for the drawings it reads well.
-    The shape reader runs on the sheets where the red one found nothing, within `tempo_max` seconds."""
+    The shape reader runs on the sheets where the red one found nothing, within `tempo_max` seconds. `motivos`, when
+    given, gets why a plan read was not offered ({"folha", "motivo": "obliquas" | "aberta"}), for the generator to say so."""
     import time
     from ferramentas.planta import analisar as AP
     d = Pdf(caminho) if str(caminho).lower().endswith(".pdf") else Dwfx(caminho)
@@ -140,7 +197,10 @@ def candidatos(caminho, tempo_max=240.0):
     # sheets the file names as elevations, sections, details, site or cover are never offered as the plan (an
     # elevation's facade read as a 16 x 3 m "house", Vila Real 2026-12-10) — unless the name also says PLANTA
     fora = {f for f in range(1, len(d.pages) + 1) if not _pode_ser_planta(info.get(f, {}).get("nome") or "")}
-    out = [c for c in _candidatos_vermelho(caminho, d, info) if c["folha"] not in fora]
+    # a red reading with no door or window is hatching or a terrain, not a house: its sheet goes to the shape reader
+    # (Gaia 2026-12-17: 108 red "walls" and no opening came first and hid the sheet's plan)
+    out = [c for c in _candidatos_vermelho(caminho, d, info)
+           if c["folha"] not in fora and any(p["aberturas"] for p in c["planta"]["paredes"])]
     com_vermelho = {c["folha"] for c in out}
     t0 = time.time()
     # 1. every sheet's views (quick), each with the scale its walls suggest; 2. the views of a house's size at that
@@ -170,6 +230,17 @@ def candidatos(caminho, tempo_max=240.0):
             if not alvo:
                 continue
             lado = max(r[2] - r[0], r[3] - r[1]) * alvo / 1000
+            if 40.0 < lado <= 90.0:
+                # too big for a house: a house drawn inside its plot (terrain, contours, boundary); the house's own
+                # walls are found in it, each likely box read (Ribamar, Caes 2026-12-17: «Não encontrei nenhuma planta»)
+                try:
+                    caixas = AP.casas_na_regiao(paths, r[:4], alvo)
+                except (ValueError, ZeroDivisionError, IndexError, MemoryError):
+                    caixas = []
+                for caixa in caixas:
+                    vistas.append((folha, (*caixa, r[4]), alvo, carimbo))
+                    paths_de[folha] = paths
+                continue
             if 5.0 <= lado <= 40.0:
                 vistas.append((folha, r, alvo, carimbo))
                 paths_de[folha] = paths
@@ -194,6 +265,8 @@ def candidatos(caminho, tempo_max=240.0):
             continue
         e = doc.get("eixos")
         if not e:              # oblique walls: the configurator chain builds square plans only (for now)
+            if motivos is not None and doc["nota"] >= 15:
+                motivos.append({"folha": folha, "nome": info.get(folha, {}).get("nome", ""), "motivo": "obliquas"})
             continue
         planta = {"origem_desenho": {"dwfx": Path(caminho).name, "folha": folha, "regiao": doc["regiao"],
                                      "escala": doc["escala"], "rotacao_graus": e["rotacao_graus"], "leitor": "forma",
@@ -205,10 +278,13 @@ def candidatos(caminho, tempo_max=240.0):
         try:                   # only plans that give a house's closed outline are offered
             contorno_exterior(planta["paredes"])
         except ValueError:
+            # a plan was read but its outside walls do not close (a glazed wall not found: Ribamar 2026-12-17)
+            if motivos is not None and doc["nota"] >= 15:
+                motivos.append({"folha": folha, "nome": info.get(folha, {}).get("nome", ""), "motivo": "aberta"})
             continue
         out.append({"folha": folha, "nome": info.get(folha, {}).get("nome", ""), "regiao": doc["regiao"],
                     "escala": doc["escala"], "nota": doc["nota"], "planta": planta, "leitor": "forma"})
-    out = sorted(out, key=lambda c: (c["leitor"] != "vermelho", -c["nota"]))
+    out = sorted(out, key=ordem_candidato)
     _ler_coberturas(d, info, out)
     for c in out:  # the rooms' names (the quantities map: which finish each room takes)
         af = c["planta"].get("origem_desenho", {}).get("folha_para_planta")

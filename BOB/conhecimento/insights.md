@@ -390,7 +390,19 @@ he answers (`metodo-construtivo.md`). Condensed 2026-10-28 (history in git).
   add) before the documents are made; also an ATENÇÃO list of what was not understood. Detail: `discovercasa.md`
   (Gerador failure "Vila Real", 2026-12-10). Status: **feito** — user 2026-12-10 «sim, acrescenta mas isso continuar sem
   tocar nossos tokens e corre apenas com scripts certo?» (yes: plain JS + the Python engine in the browser, no AI);
-  step 3 «Rever paredes e vãos» (`BOB/gerador/web/revisao.js`).
+  step 3 «Rever paredes e vãos» (`BOB/gerador/web/revisao.js`). **Follow-up 2026-12-17:** the user found the step could
+  not confirm the «por confirmar» items (right → carry on; wrong → analyse again and try to fix); done 2026-12-17:
+  «Está certo» / «Está errado» per item with re-reading of the drawing, «Desfazer», and a «Relatório da revisão»
+  download to send back so the reader improves. Status: done 2026-12-17, to be tested by the user on real houses.
+- **2026-12-17** — **Plan-reader coverage is still open: every fix so far came from a failure on a new house.** The user
+  reports (2026-12-17) it does not work for all plans: sofa and pergola read as walls, walls/openings missed, 10 DWFx
+  sheets of one house unreadable, «Não encontrei nenhuma planta». Fixed 2026-12-17 (see `discovercasa.md`, sixth round).
+  Open: Ribamar (glazed wall facing the deck not found: outline open, now said on screen), Gaia (three stacked views, reader takes plot strips), oblique
+  houses (Caes) not buildable by the chain. Why it matters: "é de extrema importância as plantas serem bem lidas"
+  (2026-12-10). Suggestion: keep a regression set of every plan that ever failed (Vila Real, Ribamar, Gaia, Caes,
+  Fernão Ferro, Torres Vedras, Sobral, the 10-sheet house) with expected wall/opening counts, run it after every reader
+  change (changes tuned on one plan have broken others, e.g. 2026-12-10), and use the «Relatório da revisão» files as
+  new test cases. Status: open, not yet told.
 - **2026-12-01** — NEW PROJECT, «the Senhora da Hora apartments project» (not a DiscoverCasa house build; name for the repo
   still to be agreed, no address in the public repo). Source: the attached volumetry page (rev4, 27.11.2026, made outside the
   repo). Building: existing residential block, ground floor + 6 storeys, about 37 × 19 m (superseded 2026-12-01, see registo: real 33,6 × 18,3 m), cream render, machine room on the

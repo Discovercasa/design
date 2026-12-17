@@ -183,5 +183,74 @@ class TestAnalisar(unittest.TestCase):
         self.assertEqual(sul["lado_exterior"], -1)
 
 
+def com_pergola(paths, n=9):
+    """A pergola against the east wall: its beams (14 cm x 4 m, solid, 40 cm apart) run out from the wall: solid bands
+    that touch the house and look like walls one by one (Fernão Ferro 2026-12-17: read as walls, the house grew by
+    the pergola)."""
+    out = list(paths)
+    for k in range(n):
+        y = 1.2 + 0.4 * k
+        pts = [(10.0, y), (14.0, y), (14.0, y + 0.14), (10.0, y + 0.14)]
+        out.append({"fill": "#808080", "stroke": None, "sw": 0, "subs": [([_sheet(*q) for q in pts] + [_sheet(*pts[0])], True)]})
+    return out
+
+
+def em_triangulos_abertos(paths):
+    """Every filled quadrilateral split into two open 3-point figures, as some DWFx exports draw poché, and no face
+    lines over it (Ribamar 2026-12-17: every black wall was lost)."""
+    out = []
+    for i, p in enumerate(paths):
+        if not p["fill"]:
+            if not any(q["fill"] for q in paths[i + 1:i + 3]):     # a wall's face lines come just before its fill
+                out.append(p)
+            continue
+        subs = []
+        for pts, _cl in p["subs"]:
+            q = pts[:-1] if pts[0] == pts[-1] else pts
+            if len(q) == 4:
+                subs += [([q[0], q[1], q[2]], False), ([q[0], q[2], q[3]], False)]
+            else:
+                subs.append((pts, False))
+        out.append(dict(p, subs=subs))
+    return out
+
+
+def no_lote(paths):
+    """The house inside its plot: a 46 x 40 m boundary, terrain contour lines and a path across it."""
+    out = list(paths)
+
+    def linha(pts, sw=0.18):
+        out.append({"fill": None, "stroke": "#000000", "sw": sw, "subs": [([_sheet(x, y) for x, y in pts], False)]})
+    linha([(-12, -14), (34, -14), (34, 26), (-12, 26), (-12, -14)], 0.35)
+    for k in range(6):
+        linha([(-12 + t, -10 + 6.5 * k + math.sin(t / 3.0) * 1.2) for t in range(0, 47)])
+    linha([(-12, 9.0), (-1.5, 9.0), (-1.5, 4.0)])
+    linha([(-12, 10.2), (-0.3, 10.2), (-0.3, 4.0)])
+    return out
+
+
+class TestLeituraDificil(unittest.TestCase):
+    """Drawings that failed in the generator (2026-12-17), rebuilt with synthetic houses."""
+
+    def test_pergola_encostada_fica_fora(self):
+        # a guard for the stripes filter: the beams stay out and the wall they touch stays in
+        doc = A.analisar(com_pergola(casa("poche")), (OX - 15, OY - 95, OX + 165, OY + 15), ESC)
+        TestAnalisar.verifica(self, doc, "pérgola")
+
+    def test_poche_em_triangulos_abertos(self):
+        TestAnalisar.verifica(self, A.analisar(em_triangulos_abertos(casa("poche")), REGIAO, ESC), "triângulos")
+
+    def test_casa_dentro_do_lote(self):
+        ps = no_lote(casa("poche"))
+        reg = (_sheet(-13, 27)[0], _sheet(-13, 27)[1], _sheet(35, -15)[0], _sheet(35, -15)[1])
+        caixa = A.casa_na_regiao(ps, reg, ESC)
+        self.assertIsNotNone(caixa)
+        x0, y0 = _sheet(0, 8)
+        x1, y1 = _sheet(10, 0)
+        self.assertTrue(caixa[0] <= x0 and caixa[1] <= y0 and caixa[2] >= x1 and caixa[3] >= y1, caixa)
+        self.assertLess(max(caixa[2] - caixa[0], caixa[3] - caixa[1]) * ESC / 1000, 20.0, caixa)
+        TestAnalisar.verifica(self, A.analisar(ps, caixa, ESC), "no lote")
+
+
 if __name__ == "__main__":
     unittest.main()

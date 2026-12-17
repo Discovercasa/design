@@ -763,3 +763,50 @@ filed. Oldest first. Kept by the agent `guardiao-detalhes`. Grep all logs for th
   Supabase plans are per organisation, so the Hub's Pro plan does not reach the Design project. Even on Pro the global
   file limit starts at 50 MB and has to be raised in Storage settings.
 - Filed in: this log.
+
+### 2026-12-17 — Plan reader fails again on other plans; review step cannot confirm items; «Nova parede interior» unclear [Gerador de documentos · Ribamar · Gaia · Caes · Vila Real]
+> Atualmente o leitor não esta a ler algumas plantas outra vez !! Ou melhor plantas diferentes daquelas que ja tenhamos experimentado enquanto outras já lê, o importante a reter é que não está a funcionar para todas as plantas. Pode ser relevante dizer que uma das vezes que não consegiui ler foi numa obra em que anexei 10 ficheiros dwfx visto que a arquitetura dessa obra veio com folhas separadas.
+>
+> Outro problema por exemplo esta planta ele leu mal, primeiro não identificou algumas paredes e vãos, identificou uma parte do sofá como parede, identificou a pérgola como parede. Não está a funcionar a 100 por cento ainda.
+>
+> Dizes 5 coisas por confirmar e elas aparecem em baixo mas tem que dar para confirmar se estão bem ou mal de forma a tu saberes e se tiverem bem prosseguir ou se tiverem mal analisar novamente ver se o script consegue dar fix. A função de nova parede interior o mouse fica em formato de mão e não se consegue perceber onde esta a comerçar a parede ou não ... Não faz sentido.
+- Context: sent with 4 screenshots (not stored in the repo): the error «Não encontrei nenhuma planta neste ficheiro…»; an
+  L-shaped plan with a pergola, the misreadings circled (part of a sofa read as a wall, the pergola read as a wall,
+  walls and openings missed); the review step showing «5 por confirmar». Unprompted report on the Gerador de documentos.
+  One of the failures was a house whose architecture came as separate sheets, 10 DWFx files dropped together.
+- Done 2026-12-17 (the same session; code by the caller):
+  - Reader (`ferramentas/planta/analisar.py`): dark, wall-thin fills closed even when drawn as open 3-4 point triangles (one project's
+    black wall poché was lost; light or wide open fills stay open: closing them hid Vila Real's south facade); repeated parallel bands (deck boards, pergola slats: >= 5 bands each < 46 cm, <= 30 cm
+    apart) removed from the wall mask, keeping the band at each end, and a deck's outer band no longer read as a facade;
+    single-direction 45° hatching accepted as wall texture; free-standing untextured «walls» with no openings that touch
+    no other wall (kitchen island, furniture) dropped; two openings with a short unhatched piece between them in a
+    hatched wall merged (a 4 m sliding door had been read as two windows); a weak reading (score < 40) retried half a
+    pixel off; short oblique pieces dropped instead of failing; a house drawn inside its plot (boundary, contour lines)
+    found by grouping the wall pieces (`casa_na_regiao`; before, such sheets gave «Não encontrei nenhuma planta»).
+  - Several files at once (`ferramentas/documentos/de_desenhos.py`, `candidatos_de_varios` / `ordem_ficheiros`): files
+    named as plans read first; files named elevations, sections, roof, accessibility, site... skipped (said on screen,
+    with their names); 300 s shared among the rest; progress shown («A ler <ficheiro> (2 de 7)…»); files left out for
+    lack of time named.
+  - A red-convention reading with no door or window is no longer offered (it hid the sheet's real plan); a weak red
+    reading (score < 15) no longer comes before a plan read by shape.
+  - A house with walls in more than two directions (Caes: wings at 45°) is reported as «Encontrei a planta, mas tem
+    paredes oblíquas…» instead of «nenhuma planta»: the configurator chain builds square plans only.
+  - Review step (`gerador/web/revisao.js`): each «por confirmar» item has «Está certo» (reading stands, warning goes; a
+    window in an interior wall makes the wall exterior) and «Está errado» (the drawing under the plan is looked at again:
+    door swing arc = door, glazing lines inside the wall = window, or sliding door from 2 m; doubtful type switched to
+    the evidence or the likeliest type for its width; unusual width deleted (< 0,40 m), split where the drawing shows a
+    wall piece, or turned into a standard 0,80 m interior door; overlapping openings merged; an opening outside its wall
+    clamped; otherwise it says what to correct by hand). Each change shows a message with «Desfazer». The answers are
+    kept and a «Relatório da revisão» button downloads them (what the reading got right and wrong, walls and openings
+    only) to send back so the reader improves.
+  - «Nova parede interior»: crosshair cursor (was the hand), a point that follows the pointer and turns green when it
+    snaps to a wall, the start marked after the first click, a rubber band with its length, the end snapped onto a wall
+    across its way, step-by-step text in the side panel.
+  - Still open: Ribamar (glazed living-room wall facing the deck not found, so the outside walls do not close; an earlier
+    "success" closed it only through a paving strip read as a wall; the generator now says «Encontrei a planta, mas não
+    consegui fechar o contorno exterior da casa…» instead of «nenhuma planta»); Gaia (plan sheet has three stacked views Existente / Sobreposição / Proposto of a long plot;
+    the reader takes the plot's walls, strips of 26,7 × 7,9 m, instead of the house); oblique-wall houses (Caes) cannot
+    be built by the configurator chain yet.
+- Filed in: `conhecimento/discovercasa.md` → Gerador de documentos paragraph (sixth round 2026-12-17: the user's
+  requirements, what was done, what is open); `conhecimento/insights.md` → 2026-12-10 review-step entry (follow-up) and
+  a new open entry on reader coverage; no change to `ferramentas/modelo/sistema_construtivo.json`.

@@ -78,6 +78,7 @@
           <button type="button" class="btn pequeno texto" id="rv-desfazer" title="Ctrl+Z">Desfazer</button>
           <button type="button" class="btn pequeno texto" id="rv-repor">Repor a leitura</button>
           <button type="button" class="btn pequeno texto" id="rv-ajustar">Ver tudo</button>
+          <button type="button" class="btn pequeno texto" id="rv-relatorio" title="O que estava certo e errado na leitura, para melhorar o leitor">Relatório da revisão</button>
           <label class="rv-check"><input type="checkbox" id="rv-ver-fundo" checked> Desenho por baixo</label>
           <span class="ajuda pequeno" id="rv-fundo-estado"></span>
         </div>
@@ -88,6 +89,7 @@
           <svg id="rv-svg" role="img" aria-label="Planta lida sobre o desenho"></svg>
           <aside id="rv-painel" class="rv-painel"></aside>
         </div>
+        <p class="rv-msg" id="rv-msg" role="status" hidden></p>
         <ul class="rv-confirmar" id="rv-confirmar"></ul>
       </section>
 

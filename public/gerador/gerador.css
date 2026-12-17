@@ -88,6 +88,14 @@ body:has(#passo-docs:not([hidden])) .g-passos li[data-passo] .g-marco { backgrou
 #rv-svg .rv-sel { stroke: #111; stroke-width: 2.5; vector-effect: non-scaling-stroke; }
 #rv-svg .rv-duvida { stroke: #f1c40f; stroke-width: 3; stroke-dasharray: 5 3; vector-effect: non-scaling-stroke; }
 #rv-svg .rv-nova { stroke: var(--acao); stroke-width: 3; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; }
+/* nova parede: a cross cursor, the snap point and the rubber band (user 2026-12-17: the hand cursor hid where the wall starts) */
+#rv-svg.rv-modo-parede, #rv-svg.rv-modo-parede * { cursor: crosshair; }
+#rv-guia { pointer-events: none; }
+#rv-svg .rv-ponto { fill: #fff; stroke: var(--acao); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+#rv-svg .rv-ponto.rv-inicio { fill: var(--acao); }
+#rv-svg .rv-ponto.rv-encaixa { fill: #27ae60; stroke: #1e8449; }
+#rv-svg .rv-guia-texto { fill: #111; font-weight: 600; paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round;
+  vector-effect: non-scaling-stroke; }
 .rv-leg-duvida { background: transparent !important; outline: 2px dashed #f1c40f; outline-offset: -2px; }
 .rv-painel { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--linha); border-radius: var(--r2); background: var(--lateral);
   max-height: 560px; overflow: auto; font-size: 0.875rem; }
@@ -102,7 +110,13 @@ body:has(#passo-docs:not([hidden])) .g-passos li[data-passo] .g-marco { backgrou
 .rv-vao-topo { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .rv-vao-topo select { flex: 1 1 100%; min-height: 32px; font-size: 0.875rem; }
 .rv-botoes { display: flex; flex-wrap: wrap; gap: 8px; }
-.rv-confirmar { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; max-height: 200px; overflow: auto; }
+.rv-confirmar { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; max-height: 280px; overflow: auto; }
+.rv-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.rv-acoes { display: flex; gap: 6px; }
+.rv-certo { border-color: color-mix(in oklch, var(--ok) 55%, transparent); }
+.rv-errado { border-color: color-mix(in oklch, var(--erro) 55%, transparent); }
+.rv-msg { margin: 0; padding: 8px 12px; border-radius: var(--r1); background: var(--acao-suave); font-size: 0.875rem; }
+.rv-msg[hidden] { display: none; }
 .rv-confirmar:empty { display: none; }
 .rv-ir { all: unset; cursor: pointer; display: block; padding: 6px 10px; border-radius: var(--r1); font-size: 0.875rem; color: var(--tinta);
   background: color-mix(in oklch, #f1c40f 14%, transparent); }
@@ -160,6 +174,7 @@ ul.notas:empty { display: none; }
 }
 @media (max-width: 1000px) {
   .rv-grelha { grid-template-columns: minmax(0, 1fr); }
+  .rv-item { grid-template-columns: minmax(0, 1fr); }
   #rv-svg { height: 420px; }
 }
 @media (max-width: 720px) {

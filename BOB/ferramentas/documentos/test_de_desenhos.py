@@ -97,6 +97,23 @@ class TestRevisao(unittest.TestCase):
             self.assertTrue(any(abs(px - q[0]) < 0.01 and abs(py - q[1]) < 0.01 for q in fim), (px, py, fim))
 
 
+class TestVariosFicheiros(unittest.TestCase):
+    """An architecture project dropped as separate files (user 2026-12-17: 10 files, «não consegui ler»)."""
+
+    def test_plantas_primeiro(self):
+        nomes = ["/e/0_ARq.07.1_-_alcados_e_corte.dwfx", "/e/1_ARq.04.1_-_planta_piso_0.dwfx", "/e/2_ARq.00.1.dwfx",
+                 "/e/3_ARq.06.1_-_planta_cobertura.dwfx", "/e/4_ARq.12.1_-_acessibilidades.dwfx",
+                 "/e/5_ARq.05.1_-_planta_cave.dwfx", "/e/6_ARq.10.1_-_corte.dwfx"]
+        ordem = DD.ordem_ficheiros(nomes)
+        self.assertEqual([c for c, p in ordem if p == 0], [nomes[1], nomes[5]])
+        self.assertEqual([c for c, p in ordem if p == 1], [nomes[2]])
+        self.assertEqual({c for c, p in ordem if p == 2}, {nomes[0], nomes[3], nomes[4], nomes[6]})
+
+    def test_vermelho_fraco_nao_passa_a_frente(self):
+        cs = [{"leitor": "vermelho", "nota": 8.8}, {"leitor": "forma", "nota": 45.8}, {"leitor": "vermelho", "nota": 30.0}]
+        self.assertEqual([c["nota"] for c in sorted(cs, key=DD.ordem_candidato)], [30.0, 45.8, 8.8])
+
+
 class TestCompra(unittest.TestCase):
     def test_osb_entre_as_madeiras(self):
         # the hidden roof's gutter board ("OSB 22") travels with the timber pieces: no crash, not a timber section

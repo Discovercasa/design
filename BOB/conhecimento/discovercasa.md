@@ -118,6 +118,25 @@ Why Claude learns the method; "vamos passo a passo" — an overall idea, then an
    piece one lamelada width (0,10) over; JSON `estrutura.lameladas.sobreposicao_junta` 0.30; Vila Real pieces 5,91 + 8,27 m
    (were 5,75 + 8,12 butt-jointed). **New pending:** lap length and bolts (number, diameter) to confirm. Details:
    registo-conversas-2026-4.md.
+   **Sixth round, plan reader on other houses (user 2026-12-17, see registo-conversas-2026-4.md):** the reader again fails
+   on plans unlike the ones tried ("não está a funcionar para todas as plantas"; one failure was a house whose architecture
+   came as 10 separate DWFx sheets), and on an L-shaped plan with a pergola it missed walls and openings, read part of a
+   sofa and the pergola as walls ("não está a funcionar a 100 por cento ainda"). Requirement: the reader must work for ALL
+   plans (reinforces 2026-12-10). On the review step, the items «por confirmar» must be confirmable as right or wrong: right
+   → carry on; wrong → analyse again and see whether the script can fix it. «Nova parede interior» must show where the wall
+   starts (the hand cursor was unclear). **Done 2026-12-17:** reader (`ferramentas/planta/analisar.py`): dark wall-thin
+   open triangle fills closed, repeated parallel bands (deck boards, pergola slats) removed from the wall mask, 45° hatching, free-standing
+   untextured pieces (island, furniture) dropped, openings split by a short unhatched piece merged, weak reading retried
+   half a pixel off, short oblique pieces dropped, house inside its plot found by grouping wall pieces (`casa_na_regiao`);
+   several files at once (`de_desenhos.py` `candidatos_de_varios` / `ordem_ficheiros`: plans first, elevations/sections/roof/
+   accessibility/site skipped and named, 300 s shared, progress per file, files left out named); red reading without opening
+   not offered; oblique houses (Caes, wings at 45°) say «Encontrei a planta, mas tem paredes oblíquas…» (chain builds square
+   plans only); review (`gerador/web/revisao.js`): «Está certo» / «Está errado» per item (the drawing under the plan is looked
+   at again and the reading corrected, or it says what to fix by hand), «Desfazer», and a «Relatório da revisão» download
+   (walls and openings only) to send back; «Nova parede interior» with crosshair, snap point, start mark, rubber band with
+   length. **Still open:** Ribamar (glazed living-room wall facing the deck not found, the outline does not close: the generator says so), Gaia (three
+   stacked views Existente / Sobreposição / Proposto: the reader takes the plot's strips of 26,7 × 7,9 m instead of the
+   house), oblique houses cannot be built by the configurator chain.
    **Roadmap of documents per project (user 2026-12-15):** now Módulos, Cobertura, Listagem de material; NEXT (announced for
    every project, "irão ser os próximos documentos que vamos gerar para cada obra"; on standby until the user sends the Torres
    Vedras examples): (1) **Mapa de quantidades** with ÁREA TETO - GESSO CARTONADO AT1, ÁREA PAREDES - GESSO CARTONADO, ÁREA

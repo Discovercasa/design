@@ -81,6 +81,35 @@ def _tracejado_unido(subs, folga_mm=0.5):
     return out
 
 
+def _escuro(cor):
+    """Whether a fill colour is dark like wall poché (black, mid grey, a strong colour such as Ribamar's orange timber
+    fills), not a light mask, lawn or paving (Vila Real's #A3AA8D, #BABABA): luminance up to 150 of 255."""
+    c = str(cor or "").lstrip("#")
+    if len(c) == 8:                 # #AARRGGBB
+        c = c[2:]
+    if len(c) == 3:
+        c = "".join(ch * 2 for ch in c)
+    try:
+        r, g, b = (int(c[i:i + 2], 16) for i in (0, 2, 4))
+        return 0.299 * r + 0.587 * g + 0.114 * b <= 150
+    except ValueError:
+        return False
+
+
+def _estreito(pts, largura=0.6):
+    """Whether a small figure (metres) is no wider than a wall across: its narrower side, or its height over the
+    longest edge for a slanted triangle, within `largura`."""
+    xs = [x for x, _ in pts]
+    ys = [y for _, y in pts]
+    if min(max(xs) - min(xs), max(ys) - min(ys)) <= largura:
+        return True
+    a = 0.0
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1]):
+        a += x0 * y1 - x1 * y0
+    lado = max(math.hypot(x1 - x0, y1 - y0) for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1]))
+    return lado > 0 and abs(a) / lado <= largura
+
+
 def primitivas(paths, regiao, escala):
     """Strokes and fills of the region in metres, image frame (x right, y down, origin at the region's corner).
     Returns (tracos [(pts, largura_m, cor)], preenchimentos [(pts, cor)])."""
@@ -92,7 +121,10 @@ def primitivas(paths, regiao, escala):
             if len(sp) < 2 or not any(x0 <= x <= x1 and y0 <= y <= y1 for x, y in sp):
                 continue
             pts = [((x - x0) * k, (y - y0) * k) for x, y in sp]
-            if cl and pts[0] != pts[-1]:
+            # a wall's poché split into open triangles (3–4 points, no wider than a wall, dark) is closed (Ribamar
+            # 2026-12-17: every black wall was dropped and the house read as a few strips); light fills (masks, lawn,
+            # paving split into slivers) and wider ones stay open, as before (Vila Real: closed, they hid the south facade)
+            if (cl or (p.get("fill") and len(pts) <= 4 and _escuro(p["fill"]) and _estreito(pts))) and pts[0] != pts[-1]:
                 pts.append(pts[0])
             if p.get("fill") and len(pts) >= 4:
                 cheios.append((pts, p["fill"]))
@@ -164,22 +196,28 @@ def nucleos_de_parede(tinta, fora_px, solido=None):
         if ESP[0] <= esp <= 0.45 and comp >= max(0.5, 3 * esp):
             c["esp"] = esp
             cands.append(c)
+    # the candidates merged per band width (widths come in steps of 2 px): one union per width, not one per pair — a
+    # site's lawn hatching gives thousands of candidates (Caes 2026-12-17: 8 minutes, now seconds)
+    por_esp = {}
+    for c in cands:
+        u = por_esp.setdefault(c["esp"], {})
+        for y, b in c["linhas"].items():
+            u[y] = u.get(y, 0) | b
     out = {}
     for c in cands:
         # bands of about the same width around it: a pattern (stairs, decking, hatching), not a wall. A wall's core
-        # beside decking has bands on one side only, and of another width.
-        iguais = {}
-        for o in cands:
-            if o is not c and abs(o["esp"] - c["esp"]) <= 0.35 * c["esp"]:
-                for y, b in o["linhas"].items():
-                    iguais[y] = iguais.get(y, 0) | b
+        # beside decking has bands on one side only, and of another width. (Its own pixels are inside `perto`.)
+        uns = [u for e, u in por_esp.items() if abs(e - c["esp"]) <= 0.35 * c["esp"]]
         perto = _dilatar_esparso(c["linhas"], 1, tinta.w)
         anel = _dilatar_esparso(c["linhas"], 4, tinta.w)
         n_anel = n_banda = 0
         for y, b in anel.items():
             r = b & ~perto.get(y, 0)
             n_anel += r.bit_count()
-            n_banda += (r & iguais.get(y, 0)).bit_count()
+            ig = 0
+            for u in uns:
+                ig |= u.get(y, 0)
+            n_banda += (r & ig).bit_count()
         if n_anel and n_banda / n_anel > 0.3:
             continue
         if solido is not None:
@@ -215,7 +253,124 @@ def mascara_paredes(tinta):
         poche = pre.abrir(1)
         poche = poche.menos(poche.abrir(raio))
         S = S.ou(poche)
-    return S
+    return sem_listras(S)
+
+
+LISTRA = (0.46, 0.30, 5)   # m, m, n: bands thinner than 46 cm, at most 30 cm apart, 5 or more side by side: a pattern
+
+
+def sem_listras(S):
+    """The mask without patterns of parallel bands: decking boards, pergola slats and beams, railing posts, louvres,
+    stair treads — five or more bands side by side, each thinner than a wall, each at most 30 cm from the next. A wall
+    is never one of five such bands (Fernão Ferro 2026-12-17: the deck boards touching the living room's wall hid its
+    face, so the wall was lost, and the pergola's slats and beams were read as walls). Rows and columns (any angle up to
+    about 60°, so rotated plans too)."""
+    n, g, k = int(LISTRA[0] / RES), int(LISTRA[1] / RES), LISTRA[2]
+    lst, p_lst = _listras_nas_linhas(S, n, g, k)
+    col, p_col = _listras_nas_colunas(S, n, g, k)
+    tira = [a | b for a, b in zip(lst, col)]
+    if not any(tira):
+        return S
+    out = Mascara(S.w, S.h, [r & ~t for r, t in zip(S.r, tira)])
+    # the bands at a pattern's ends stay (one may be a wall the decking runs beside); sem_pontas_de_listras drops
+    # those read as walls without texture
+    out.pontas = Mascara(S.w, S.h, [a | b for a, b in zip(p_lst, p_col)])
+    return out
+
+
+def _listras_nas_linhas(M, n, g, k):
+    """Per row: the pixels of row runs shorter than n px that lie inside a chain of k or more such runs (not at
+    its ends), each at most g px from the next. A wall beside decking parallel to it is the chain's end, so it stays."""
+    cheia = M.cheia
+    out, pontas = [0] * M.h, [0] * M.h
+    for y, a in enumerate(M.r):
+        if not a:
+            continue
+        e = a
+        for i in range(1, n):
+            e &= a >> i
+            if not e:
+                break
+        d = e
+        if e:
+            for i in range(1, n):
+                d |= e << i
+        T = a & ~d & cheia
+        ini = T & ~(T << 1)
+        if ini.bit_count() < k:
+            continue
+        fim = T & ~(T >> 1)
+        L, R = [T], [T]
+        for _ in range(k - 1):
+            pl = pr = 0
+            for i in range(2, g + 1):
+                pl |= L[-1] << i
+                pr |= R[-1] >> i
+            L.append(M._horizontal(ini & pl, T))
+            R.append(M._horizontal(fim & pr, T))
+        res = 0
+        for j in range(1, k - 1):     # inside the chain: the band at either end may be a wall the pattern touches
+            res |= L[j] & R[k - 1 - j]
+        out[y] = res & cheia
+        pontas[y] = ((R[k - 1] & ~L[1]) | (L[k - 1] & ~R[1])) & cheia
+    return out, pontas
+
+
+def _listras_nas_colunas(M, n, g, k):
+    """_listras_nas_linhas along the columns (bands stacked down the sheet)."""
+    h, r = M.h, M.r
+    e = [0] * h
+    for y in range(h - n + 1):
+        v = r[y]
+        for i in range(1, n):
+            if not v:
+                break
+            v &= r[y + i]
+        e[y] = v
+    T = []
+    for y in range(h):
+        v = 0
+        for i in range(max(0, y - n + 1), y + 1):
+            v |= e[i]
+        T.append(r[y] & ~v)
+    if not any(T):
+        return [0] * h, [0] * h
+    ini = [T[y] & ~(T[y - 1] if y else 0) for y in range(h)]
+    fim = [T[y] & ~(T[y + 1] if y + 1 < h else 0) for y in range(h)]
+    L, R = [T], [T]
+    for _ in range(k - 1):
+        pl, pr = L[-1], R[-1]
+        A = [0] * h
+        for y in range(h):
+            if not ini[y]:
+                A[y] = (A[y - 1] & T[y]) if y else 0
+                continue
+            v = 0
+            for i in range(2, g + 1):
+                if y - i >= 0:
+                    v |= pl[y - i]
+            A[y] = (ini[y] & v) | ((A[y - 1] & T[y]) if y else 0)
+        B = [0] * h
+        for y in range(h - 1, -1, -1):
+            seg = (B[y + 1] & T[y]) if y + 1 < h else 0
+            if not fim[y]:
+                B[y] = seg
+                continue
+            v = 0
+            for i in range(2, g + 1):
+                if y + i < h:
+                    v |= pr[y + i]
+            B[y] = (fim[y] & v) | seg
+        L.append(A)
+        R.append(B)
+    out = [0] * h
+    for y in range(h):
+        v = 0
+        for j in range(1, k - 1):
+            v |= L[j][y] & R[k - 1 - j][y]
+        out[y] = v
+    pontas = [(R[k - 1][y] & ~L[1][y]) | (L[k - 1][y] & ~R[1][y]) for y in range(h)]
+    return out, pontas
 
 
 # ============================================================================ 3. wall faces and walls
@@ -435,7 +590,9 @@ def paredes_de_textura(P, linhas, segs, pecas, cel=0.25):
     """Wall pieces found by their crosshatching: two drawn lines a wall's width apart with lines crossing between them
     in both diagonal directions (and the wall mask there). A wall whose face the mask cannot see — a washbasin, a
     toilet or a counter drawn against it fills the mask on both sides — is still found (Vila Real 2026-12-14: the
-    entrance I.S. walls). Single-direction hatching (decks, paving) is not a wall. [(theta, c_mid, s0, s1, esp)]."""
+    entrance I.S. walls). Single 45° hatching counts too, dense and over at least 0,5 m (Fernão Ferro 2026-12-17: a
+    facade whose face merged with a dimension line and the decking beside it); decks and paving are hatched along
+    their boards, not at 45°, and are too wide to stay in the mask. [(theta, c_mid, s0, s1, esp)]."""
     diag = {}
     for x0, y0, x1, y1 in segs:
         dx, dy = x1 - x0, y1 - y0
@@ -469,8 +626,8 @@ def paredes_de_textura(P, linhas, segs, pecas, cel=0.25):
                         lo, hi = max(a, a2), min(b, b2)
                         if hi - lo < 0.25:
                             continue
-                        for r0, r1 in _cruzado(P, th, (c + c2) / 2, c2 - c, lo, hi, diag, cel):
-                            if r1 - r0 >= 0.2 and P.cheio(th, (c + c2) / 2, c2 - c, r0, r1, 0.6):
+                        for r0, r1, duplo in _cruzado(P, th, (c + c2) / 2, c2 - c, lo, hi, diag, cel):
+                            if r1 - r0 >= (0.2 if duplo else 0.5) and P.cheio(th, (c + c2) / 2, c2 - c, r0, r1, 0.6):
                                 out.append((th, (c + c2) / 2, r0, r1, c2 - c))
     return out
 
@@ -505,18 +662,25 @@ def _cruzado(P, th, c, esp, s0, s1, diag, cel):
                     continue
                 conta = mais if ds * dc > 0 else menos
                 conta[min(nb - 1, int((m - s0) / 0.05))] += 1
-    runs = []
-    for i in range(nb):
-        # each direction seen within 10 cm (hatching lines are a few cm apart)
-        ok = any(mais[max(0, i - 1):i + 2]) and any(menos[max(0, i - 1):i + 2])
-        if not ok:
-            continue
-        a, b = s0 + i * 0.05, min(s1, s0 + (i + 1) * 0.05)
-        if runs and a <= runs[-1][1] + 0.06:
-            runs[-1][1] = b
-        else:
-            runs.append([a, b])
-    return [(a, b) for a, b in runs]
+    out = []
+    for duplo in (True, False):
+        runs = []
+        for i in range(nb):
+            if duplo:   # crosshatching: each direction seen within 10 cm (its lines are a few cm apart)
+                ok = any(mais[max(0, i - 1):i + 2]) and any(menos[max(0, i - 1):i + 2])
+            else:       # single 45° hatching, the commonest wall poché (Fernão Ferro 2026-12-17): one direction, dense
+                ok = any(mais[max(0, i - 2):i + 3]) or any(menos[max(0, i - 2):i + 3])
+            if not ok:
+                continue
+            a, b = s0 + i * 0.05, min(s1, s0 + (i + 1) * 0.05)
+            if runs and a <= runs[-1][1] + 0.06:
+                runs[-1][1] = b
+            else:
+                runs.append([a, b])
+        if duplo and runs:
+            return [(a, b, True) for a, b in runs]
+        out = [(a, b, False) for a, b in runs]
+    return out
 
 
 def juntar(P, pecas):
@@ -943,7 +1107,10 @@ def fora_e_divisoes(P, paredes):
     # the walls, plus the solid ink close to them (a wall piece the faces missed); solid ink farther out — a site
     # drawn around the house: paths, parking hatch, terrain bands — does not wall the outside off (Vila Real
     # 2026-12-10: a patio closed by the site's bands became a 70 m² "room" and the facade walls interior ones)
-    C = C.ou(P.S.e(C.dilatar(int(PERTO_PAREDE / RES))))
+    # (a pattern's end bands — the last deck board — are not: Fernão Ferro 2026-12-17, the decking walled a facade in)
+    pontas = getattr(P.S, "pontas", None)
+    tinta = P.S.menos(pontas) if pontas is not None else P.S
+    C = C.ou(tinta.e(C.dilatar(int(PERTO_PAREDE / RES))))
     livre = C.inverso()
     # the outside is flooded on the walls CLOSED by 1 m: an opening not recognised (an entrance, a glazed wall) does not
     # let it run into the house; the rooms are then taken on the walls as drawn
@@ -1047,10 +1214,11 @@ def analisar(paths, regiao, escala):
     if not pecas:
         return None
     ps = vaos(P, juntar(P, pecas), linhas, tracos, pecas, cheios)
-    ps = _rede_principal(P, estender(P, ps))
+    ps = _rede_principal(P, sem_pontas_de_listras(P, estender(P, ps), segs_))
     if len(ps) < 3:
         return None
     ps = tipos_finais(P, ate_a_parede(P, sem_sobrepor(ps), linhas, tracos, cheios), linhas, tracos, cheios)
+    ps = vaos_sem_parede_entre(P, ps, segs_, linhas)
     fora, divisoes = fora_e_divisoes(P, ps)
     reais = sem_textura_fora(P, ps, _segmentos(tracos, cheios))
     if 3 <= len(reais) < len(ps):
@@ -1205,6 +1373,34 @@ def tipos_finais(P, ps, linhas, tracos, cheios=()):
     return ps
 
 
+def vaos_sem_parede_entre(P, ps, segs, linhas):
+    """Two openings with an unhatched piece of at most 1,5 m between them, in a wall hatched elsewhere, are one: the
+    leaves of a sliding door overlap in the middle and close into a band of the wall's width (Fernão Ferro 2026-12-17:
+    a 4 m sliding door read as two windows with a wall between)."""
+    for w in ps:
+        ab = sorted(w["aberturas"], key=lambda o: o["s0"])
+        if len(ab) < 2:
+            continue
+        tex = _cobertura_textura(P, w, segs)
+
+        def coberto(a, b):
+            return sum(max(0.0, min(b, y) - max(a, x)) for x, y in tex)
+        solido = w["s1"] - w["s0"] - sum(o["s1"] - o["s0"] for o in ab)
+        if solido <= 0 or coberto(w["s0"], w["s1"]) < 0.5 * solido:
+            continue
+        novo = [ab[0]]
+        for o in ab[1:]:
+            q = novo[-1]
+            g = o["s0"] - q["s1"]
+            if 0 < g <= 1.5 and coberto(q["s1"], o["s0"]) < 0.2 * g and o["s1"] - q["s0"] <= VAO[1] + 0.5:
+                tipo = "correr" if _e_correr(linhas, w["th"], w["c"], w["esp"], q["s0"], o["s1"]) else q["tipo"]
+                novo[-1] = {**q, "s1": o["s1"], "tipo": tipo}
+            else:
+                novo.append(o)
+        w["aberturas"] = novo
+    return ps
+
+
 def sem_sobrepor(ps):
     """Two walls in line that overlap (a facade and the thinner inside wall that carries on from it, each read with
     its own thickness): the thinner one starts where the thicker one ends."""
@@ -1225,15 +1421,63 @@ def sem_sobrepor(ps):
     return ps
 
 
+def sem_pontas_de_listras(P, ps, segs):
+    """A pattern's end band (the last deck board, the last slat, kept by sem_listras since a wall beside decking is one)
+    read as a wall is dropped when it has no texture in a drawing whose walls are textured (Fernão Ferro 2026-12-17: the
+    decking's outer edge was read as a facade with windows)."""
+    pontas = getattr(P.S, "pontas", None)
+    if pontas is None or len(ps) < 4:
+        return ps
+    cob = [sum(b - a for a, b in _cobertura_textura(P, w, segs)) / max(w["s1"] - w["s0"], 1e-6) for w in ps]
+    total = sum(w["s1"] - w["s0"] for w in ps)
+    if sum(w["s1"] - w["s0"] for w, c in zip(ps, cob) if c >= 0.5) < 0.5 * total:
+        return ps
+    out = []
+    for w, c in zip(ps, cob):
+        if c < 0.1:
+            n = n_ok = 0
+            s = w["s0"]
+            while s <= w["s1"]:
+                n += 1
+                n_ok += P.em(*P.ponto(w["th"], w["c"], s), pontas)
+                s += 0.05
+            if n and n_ok / n >= 0.3:     # the pattern's end band need not run the whole length (Fernão Ferro: 45 %)
+                continue
+        out.append(w)
+    return out if len(out) >= 3 else ps
+
+
 def sem_textura_fora(P, ps, segs):
     """In a drawing whose walls are textured (hatched), an interior 'wall' with almost no texture is two lines that
     happen to be a wall's width apart: a dimension line beside a counter, a furniture edge (Vila Real 2026-12-10: one
     in the laundry). Left out; untextured drawings are left as they are."""
     cob = [sum(b - a for a, b in _cobertura_textura(P, w, segs)) for w in ps]
-    total = sum(w["s1"] - w["s0"] for w in ps)
-    if not total or sum(cob) < 0.6 * total:
+    # furniture on its own (a kitchen island, a counter, a sofa's back: Fernão Ferro 2026-12-17) in any drawing: an
+    # inside "wall" without texture or openings that touches no other wall at either end
+    ps_ = [w for w, c in zip(ps, cob) if w["exterior"] or w["aberturas"] or c >= 0.25 * (w["s1"] - w["s0"])
+           or any(_toca(P, o, P.ponto(w["th"], w["c"], w["s0"])) for o in ps if o is not w)
+           or any(_toca(P, o, P.ponto(w["th"], w["c"], w["s1"])) for o in ps if o is not w)
+           or w["s1"] - w["s0"] < 0.6]
+    if len(ps_) >= 3:
+        cob = [c for w, c in zip(ps, cob) if w in ps_]
+        ps = ps_
+    # the length that can carry texture: openings (glazing, doors) are never hatched (Fernão Ferro 2026-12-17: its
+    # 4 m glazed walls kept a hatched drawing under the 60 % and a kitchen counter stayed a wall)
+    cheio = [max(w["s1"] - w["s0"] - sum(o["s1"] - o["s0"] for o in w["aberturas"]), 0.05) for w in ps]
+    if not sum(cheio) or sum(cob) < 0.6 * sum(cheio):
         return ps
-    return [w for w, c in zip(ps, cob) if w["exterior"] or c >= 0.25 * (w["s1"] - w["s0"])]
+    return [w for w, c, L in zip(ps, cob, cheio) if w["exterior"] or c >= 0.25 * L]
+
+
+def _toca(P, w, p, folga=0.30):
+    """Whether point p (image metres) is within `folga` of wall w's band."""
+    th = w["th"]
+    ax, ay = p[0] - P.cx, p[1] - P.cy
+    s = ax * math.cos(th) + ay * math.sin(th)
+    c = -ax * math.sin(th) + ay * math.cos(th)
+    ao_longo = max(w["s0"] - s, 0.0, s - w["s1"])
+    atraves = max(abs(c - w["c"]) - w["esp"] / 2, 0.0)
+    return math.hypot(ao_longo, atraves) <= folga
 
 
 def partir_por_lado(P, ps, fora, minimo=0.6):
@@ -1335,7 +1579,9 @@ def _rede_principal(P, ps):
     walls joined to them by an opening (a wall between two doors). Furniture, text and symbols on their own go."""
     if not ps:
         return ps
-    comp = P.S.componentes(area_min=4)
+    # on the mask grown by 2 px: a turned plan's thin walls alias into 1-px breaks at the junctions, which split the
+    # house into parts and dropped a third of its walls depending on how the pixels fell (Ribamar 2026-12-17)
+    comp = P.S.dilatar(2).componentes(area_min=4)
     rotulo = {}
     for i, c in enumerate(comp):
         for y, b in c["linhas"].items():
@@ -1448,10 +1694,18 @@ def em_eixos(doc, tol=math.radians(1.5)):
     a0 = (math.atan2(sy, sx) / 4) % (math.pi / 2)
     if a0 > math.pi / 4:          # turn by the smaller angle (89,9° is -0,1°: the plan keeps its orientation)
         a0 -= math.pi / 2
-    for a, L in angs:
+    tortas = []
+    for i, (a, L) in enumerate(angs):
         d = abs(a - a0) % (math.pi / 2)
         if min(d, math.pi / 2 - d) > tol:
+            tortas.append(i)
+    if tortas:
+        # a short oblique piece without openings (a stair's string, a furniture edge) among square walls is a misreading,
+        # not an oblique wall: left out when such pieces are under 10 % of the length (Ribamar 2026-12-17: 1,46 m at 5°)
+        total = sum(L for _a, L in angs)
+        if any(angs[i][1] >= 2.0 or ps[i]["aberturas"] for i in tortas) or sum(angs[i][1] for i in tortas) > 0.1 * total:
             return None
+        ps = [p for i, p in enumerate(ps) if i not in tortas]
     ca, sa = math.cos(-a0), math.sin(-a0)
 
     def rod(p):
@@ -1637,6 +1891,15 @@ def melhor(paths, regiao, escalas=None, esp_mm=None):
     for e in escalas or escalas_plausiveis(regiao, esp_mm, alvo):
         try:
             d = analisar(paths, regiao, e)
+            if (d and d["nota"] < 40) or (not d and escalas):
+                # a weak reading is tried again half a pixel off: a turned plan's thin walls fall differently on the
+                # pixel grid (Ribamar 2026-12-17: the same view scored 0 to 33 by where the pixels fell); no reading
+                # at all only at a scale the sheet gives (at the guessed ones most scales read nothing)
+                px = RES * 1000.0 / e
+                for dx, dy in ((0.5, 0.0), (0.0, 0.5)):
+                    d2 = analisar(paths, (regiao[0] + dx * px, regiao[1] + dy * px, regiao[2], regiao[3]), e)
+                    if d2 and (not d or d2["nota"] > d["nota"]):
+                        d = d2
         except (ValueError, ZeroDivisionError, IndexError):
             continue
         if not d or d["nota"] <= 0:
@@ -1646,6 +1909,128 @@ def melhor(paths, regiao, escalas=None, esp_mm=None):
         if v > top_v:
             top, top_v = d, v
     return _recortar(paths, regiao, top)
+
+
+LIGA = 2.5                  # m: wall pieces this close are one building (casa_na_regiao)
+
+
+def casa_na_regiao(paths, regiao, escala, lado_max=40.0, margem_m=4.0):
+    """The likeliest house's box in a view drawn with its plot (casas_na_regiao's first), or None."""
+    cs = casas_na_regiao(paths, regiao, escala, lado_max, margem_m)
+    return cs[0] if cs else None
+
+
+def casas_na_regiao(paths, regiao, escala, lado_max=40.0, margem_m=4.0):
+    """The house inside a view drawn with its plot (terrain, contours, boundary, paths, a second building): the view is
+    too big for a house, so the wall pieces (pairs of faces, hatched bands) are found at the sheet's scale and grouped —
+    pieces of the same pair of directions less than 2,5 m apart are one group (across doors and the gaps the faces
+    miss), nearby groups of those directions join it — and the group with most wall, of a house's size, is the house;
+    the group with most pieces (a house's rooms) too, when it is another (Ribamar 2026-12-17: the living room and its
+    deck had more metres of wall than the rooms), so the caller reads both and keeps the better plan.
+    A plot boundary drawn as a heavy line has no faces, so it does not chain the house to the plot (Ribamar, Caes
+    2026-12-17: houses drawn turned inside their plots). Returns the boxes on the sheet plus a margin (4 m: far from
+    the view's centre the faces miss walls, so the house may reach past its group; melhor crops to the walls it
+    reads), best first, [] when none."""
+    k = escala / 1000.0
+    L, H = (regiao[2] - regiao[0]) * k, (regiao[3] - regiao[1]) * k
+    if max(L, H) / RES > 4500:
+        return []
+    tracos, cheios = primitivas(paths, regiao, escala)
+    if not tracos and not cheios:
+        return []
+    S = mascara_paredes(imagem(tracos, cheios, L, H))
+    P = Plano(S, L / 2, H / 2)
+    segs = _segmentos(tracos, cheios)
+    linhas = linhas_retas(segs, P.cx, P.cy)
+    pecas = paredes_de_faces(P, faces(P, linhas))
+    pecas += paredes_de_textura(P, linhas, segs, pecas)
+    pecas = [q for q in pecas if 0.3 <= q[3] - q[2] <= lado_max]
+    if len(pecas) < 4:
+        return []
+
+    def paralelas(t1, t2):          # the same pair of perpendicular directions (a house's walls; a plot's boundary,
+        d = abs(t1 - t2) % (math.pi / 2)     # paths and contours turn every way)
+        return min(d, math.pi / 2 - d) <= math.radians(3)
+    pts = [(P.ponto(q[0], q[1], q[2]), P.ponto(q[0], q[1], q[3])) for q in pecas]
+    pai = list(range(len(pecas)))
+
+    def raiz(i):
+        while pai[i] != i:
+            pai[i] = pai[pai[i]]
+            i = pai[i]
+        return i
+    caixas = [(min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1])) for a, b in pts]
+    ordem = sorted(range(len(pecas)), key=lambda i: caixas[i][0])
+    for n_, i in enumerate(ordem):
+        for j in ordem[n_ + 1:]:
+            if caixas[j][0] > caixas[i][2] + LIGA:
+                break
+            if caixas[j][1] > caixas[i][3] + LIGA or caixas[i][1] > caixas[j][3] + LIGA:
+                continue
+            if paralelas(pecas[i][0], pecas[j][0]) and \
+                    _dist_segmentos(*pts[i], *pts[j]) - (pecas[i][4] + pecas[j][4]) / 2 <= LIGA:
+                pai[raiz(i)] = raiz(j)
+    grupos = {}
+    for i in range(len(pecas)):
+        grupos.setdefault(raiz(i), []).append(i)
+    gs = []
+    for ids in grupos.values():
+        gs.append([min(caixas[i][0] for i in ids), min(caixas[i][1] for i in ids), max(caixas[i][2] for i in ids),
+                   max(caixas[i][3] for i in ids), sum(pecas[i][3] - pecas[i][2] for i in ids), len(ids),
+                   pecas[ids[0]][0]])
+    gs.sort(key=lambda g: -g[4])
+    casa = [g for g in gs if g[5] >= 3 and max(g[2] - g[0], g[3] - g[1]) <= lado_max]
+    tops = casa[:1] + [g for g in sorted(casa, key=lambda g: -g[5])[:1] if casa and g is not casa[0]]
+
+    def crescer(top):
+        # the house's other groups (the faces miss stretches of wall: Ribamar's rooms came as three groups) join it
+        # when they lie wholly within 2 x LIGA of its box and the box stays a house's size; a long site line (a
+        # terrace edge, a garden wall) reaching further away does not join, nor chain the house to the plot
+        x0, y0, x1, y1, v = top[:5]
+        usados = {id(top)}
+        juntou = True
+        while juntou:
+            juntou = False
+            for g in gs:
+                if id(g) in usados or not paralelas(g[6], top[6]):
+                    continue
+                if g[0] < x0 - 2 * LIGA or g[2] > x1 + 2 * LIGA or g[1] < y0 - 2 * LIGA or g[3] > y1 + 2 * LIGA:
+                    continue
+                n0, n1, n2, n3 = min(x0, g[0]), min(y0, g[1]), max(x1, g[2]), max(y1, g[3])
+                if max(n2 - n0, n3 - n1) > lado_max:
+                    continue
+                x0, y0, x1, y1, v = n0, n1, n2, n3, v + g[4]
+                usados.add(id(g))
+                juntou = True
+        if v < 8.0 or max(x1 - x0, y1 - y0) < 4.0:      # under 8 m of wall: no house
+            return None
+        m = margem_m
+        return (regiao[0] + max(0.0, x0 - m) / k, regiao[1] + max(0.0, y0 - m) / k,
+                regiao[0] + min(L, x1 + m) / k, regiao[1] + min(H, y1 + m) / k)
+    out = []
+    for t in tops:
+        c = crescer(t)
+        if c and c not in out:
+            out.append(c)
+    return out
+
+
+def _dist_segmentos(a, b, c, d):
+    """Shortest distance between segments ab and cd (2D)."""
+    def ponto_seg(p, q, r):
+        qx, qy, rx, ry = q[0], q[1], r[0], r[1]
+        dx, dy = rx - qx, ry - qy
+        L2 = dx * dx + dy * dy
+        t = 0.0 if L2 == 0 else max(0.0, min(1.0, ((p[0] - qx) * dx + (p[1] - qy) * dy) / L2))
+        return math.hypot(p[0] - qx - t * dx, p[1] - qy - t * dy)
+
+    def cruzam(p1, p2, p3, p4):
+        def orient(a_, b_, c_):
+            return (b_[0] - a_[0]) * (c_[1] - a_[1]) - (b_[1] - a_[1]) * (c_[0] - a_[0])
+        return (orient(p1, p2, p3) * orient(p1, p2, p4) < 0) and (orient(p3, p4, p1) * orient(p3, p4, p2) < 0)
+    if cruzam(a, b, c, d):
+        return 0.0
+    return min(ponto_seg(a, c, d), ponto_seg(b, c, d), ponto_seg(c, a, b), ponto_seg(d, a, b))
 
 
 def _recortar(paths, regiao, doc, margem_m=1.5):
