@@ -755,3 +755,11 @@ filed. Oldest first. Kept by the agent `guardiao-detalhes`. Grep all logs for th
   Options put to the user: Pro plan (500 GB per file, 250 GB egress), split the page in parts joined by the hub, or a
   page under 50 MB with lighter textures.
 - Filed in: `conhecimento/design/13-pagina-3d-realista.md` (performance targets).
+
+### 2026-12-17 — «o nosso plano da supabase já é pro e o nosso Hub está lá alojado, verifica again» [Hub upload]
+> o nosso plano da supabase já é pro e o nosso Hub está lá alojado, verifica again
+- Context: rechecked — the Design project (`Design`, eu-west-1) belongs to the organisation «Design», whose plan the
+  Supabase API reports as `free` (tier_free). The Hub is another project in another organisation (repo `CLAUDE.md`);
+  Supabase plans are per organisation, so the Hub's Pro plan does not reach the Design project. Even on Pro the global
+  file limit starts at 50 MB and has to be raised in Storage settings.
+- Filed in: this log.
