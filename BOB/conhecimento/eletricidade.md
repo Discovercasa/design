@@ -16,8 +16,9 @@ see §4–§5 sources).
 ## 1. Status (2026-12-17)
 - The per-room standard in §2 is **proposed by us from the company's Torres Vedras plan C2503** (2026-12-15).
   **Confirmed by the user 2026-12-17 (§3): the number of sockets and other fixed items is fixed per room type, not
-  scaled with area.** The rest of the standard (the room-by-room values themselves, focos grid, positions) stays a
-  proposal until the user confirms it. `sistema_construtivo.json` `mapa_eletricidade._doc` says the same.
+  scaled with area.** **Also confirmed 2026-12-17 (§3): the socket counts per room type in §2 are right as they are**
+  (escritório = quarto rule, garagem 2). Still a proposal: focos grid (m² per foco), switch counts, positions on the
+  plan. `sistema_construtivo.json` `mapa_eletricidade._doc` says the same.
 - 2026-12-17 (user request, §3): the map's sheet now draws every counted point on the plan in the C2503 style (commit
   93ec650). Positions are a **proposal from the standard**, to confirm with the electrical project (a note on the
   sheet says so). CAM, ES and PAT were in the legend but not placed (no rule yet; ~~superseded 2026-12-17, see
@@ -31,7 +32,9 @@ Focos = a grid over the room: round(W / √m²-per-foco) × round(D / √m²-per
 check, may change). Source of every row: C2503 «MAPA DE QUANTIDADES POR
 COMPARTIMENTO» (Torres Vedras, measured 2026-12-15, `Construção Torres Vedras/docs/desenhos.md` § C2503) — status
 proposed — applied in `mapa_eletricidade.regras`. The principle «fixed number per room type, not scaled with area» is
-confirmed by the user (2026-12-17, §3); the individual values stay proposed until confirmed.
+confirmed by the user (2026-12-17, §3), and so are the **socket counts** in the table (Tomada, p/AC, coaxial, RJ45,
+fibra, toalheiro: «Estão certos», 2026-12-17). Still proposed: the m² per foco column, the switch / comutador /
+other fixed items, and the positions.
 
 | Room names (regex) | m² per foco | Fixed items |
 |---|---|---|
@@ -112,6 +115,10 @@ House level (same source and status):
 - 2026-12-17 (to our question whether the sockets of each room stay fixed as in Torres Vedras or adjust to the area):
   «número fixo dependendo da divisão» — fixed count per room type, not scaled with area (§2; focos keep their own
   m² grid rule).
+- 2026-12-17 (to our question whether the socket numbers per room are right, or to correct some; shown with our two
+  remarks: escritório may need more sockets by the desk, garagem 2 may be few with a workbench): «Estão certos» — the
+  socket counts per room type in §2 are confirmed as they are; escritório stays on the quarto rule and garagem stays at
+  2 (our two suggestions not taken).
 
 ## 4. RTIEBT — Regras Técnicas das Instalações Elétricas de Baixa Tensão
 Portaria 949-A/2006 (https://diariodarepublica.pt/dr/detalhe/portaria/949-a-2006-303262), amended by Portaria 252/2015
@@ -155,7 +162,8 @@ Official manual: https://www.atec.pt/images/Manual-ITED4-vfinal-atec.pdf (PDF, n
   responsabilidade [L].
 
 ## 7. Open questions (to the user)
-- Is §2 the company standard as it is, or what changes (per room type)? (proposed from C2503 2026-12-15).
+- Is §2 the company standard as it is, or what changes (per room type)? (proposed from C2503 2026-12-15). Socket counts
+  answered 2026-12-17 («Estão certos»); still open: m² per foco, switch / comutador counts, positions.
 - ~~«Tomada RJ45» is a data connector: in C2503 every socket is called that. Power sockets «Tomada» and data outlets
   «Tomada RJ45»?~~ Answered 2026-12-17: «Tomada RJ45 são tomadas de rede» — power sockets are «Tomada» (§2).
 - Per house: photovoltaic pre-installation; gates; AC pre-installation; EV charging point (PCVE) in houses with a
@@ -173,8 +181,9 @@ Official manual: https://www.atec.pt/images/Manual-ITED4-vfinal-atec.pdf (PDF, n
 - ~~The open sala/cozinha's fixed counts come from a larger room (TV) and do not scale with area (36,4 m² gets 18
   sockets, 12 switch positions) — scale by m²?~~ Answered 2026-12-17: «número fixo dependendo da divisão» — no
   scaling (§3).
-- From the first check (Vila Real, 2026-12-17), still to ask: escritório takes
-  the quarto rule (no data outlets) — own rule? · dedicated points (dishwasher, fridge, hood; washing machine, dryer;
+- ~~Escritório takes the quarto rule (4 sockets + 1 RJ45 + 1 coaxial): own rule? Garagem 2 sockets enough?~~ Answered
+  2026-12-17: «Estão certos» — no own escritório rule, garagem stays 2 (§3). The socket values per room type are closed.
+- From the first check (Vila Real, 2026-12-17), still to ask: dedicated points (dishwasher, fridge, hood; washing machine, dryer;
   hot-water unit) — count them apart? · roupeiros with no socket · exterior sockets (garden, terrace) · AC system and
   hot-water system per house · where the quadro and the ATI / ZAP go.
 

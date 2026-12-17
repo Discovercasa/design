@@ -377,6 +377,10 @@ he answers (`metodo-construtivo.md`). Condensed 2026-10-28 (history in git).
   confidence marks, open questions) and a tool that prints the map's data (`ferramentas/documentos/resumo_eletricidade.py`,
   which rebuilds the model first so another house of the same name cannot feed it). Asked «Crio um agente de eletricidade
   nosso, com as RTIEBT, o ITED e o padrão DiscoverCasa?» → the user: «Sim podes criar». Status: **done 2026-12-17**.
+- **2026-12-17** — **Two suggestions on socket counts: more sockets in the escritório (desk), and more than 2 in a
+  garagem (workbench).** Why: the escritório follows the quarto rule (4 sockets) and the garagem has 2, which may be
+  few for a desk or a workbench. Shown with the counts table; the user answered «Estão certos» → status: **declined
+  2026-12-17** (counts stay as in the standard; a house may still change them when decided or indicated, as for CAM/ES/PAT).
 
 ## Recorded, not yet told (raise when it fits)
 - **2026-12-10** — Review / correction step in the Gerador before generating documents. Why: the user says reading the plans

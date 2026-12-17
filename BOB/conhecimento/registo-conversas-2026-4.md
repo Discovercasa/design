@@ -722,3 +722,18 @@ filed. Oldest first. Kept by the agent `guardiao-detalhes`. Grep all logs for th
 - Filed in: `conhecimento/eletricidade.md` → §1 (status: per-room fixed counts confirmed), §3 (the user's words),
   §7 (scaling question closed); `ferramentas/modelo/sistema_construtivo.json` → `mapa_eletricidade._doc` (updated
   by the caller).
+
+### 2026-12-17 — Socket counts per room type: «Estão certos» [geral · eletricidade]
+> Estão certos
+- Context: our question «Os números de tomadas por divisão estão certos, ou queres corrigir alguns?», asked after
+  showing the standard's counts per room type (`sistema_construtivo.json` `mapa_eletricidade.regras`): sala/cozinha 18
+  Tomada + 1 p/AC, 3 coaxial, 3 RJ45, 2 fibra; cozinha 10 + 1 coaxial, 1 RJ45; sala 8 + 1 p/AC, 2 coaxial, 2 RJ45,
+  1 fibra; quarto/escritório 4 + 1 p/AC, 1 coaxial, 1 RJ45; lavandaria/despensa/técnica 5; garagem 2; hall/entrada/
+  circulação 1; I.S. 1 + 1 toalheiro; roupeiro/closet 0; other rooms 2. We had also flagged two points: an escritório
+  may need more sockets by the desk, and a garagem with 2 may be few with a workbench. Decision: the counts are
+  confirmed as they are, escritório stays on the quarto rule and garagem stays at 2 (both suggestions not taken).
+  Still proposed: focos per m², switch counts, positions on the plan.
+- Filed in: `conhecimento/eletricidade.md` → §1 (status), §2 (counts confirmed, what stays proposed), §3 (the user's
+  words), §7 (escritório question closed; value questions closed); `conhecimento/insights.md` → electricity entry
+  (the two suggestions declined); `ferramentas/modelo/sistema_construtivo.json` → `mapa_eletricidade._doc` (updated by
+  the caller).
