@@ -30,8 +30,8 @@ def _limpo(s):
     return s.encode("cp1252", errors="replace").decode("cp1252")
 
 
-def largura(texto, tam, negrito=False):
-    """Width in mm of `texto` at font size `tam` (mm)."""
+def largura(texto, tam, negrito=False, estreito=1.0):
+    """Width in mm of `texto` at font size `tam` (mm); estreito: horizontal scale (0.82 ~ Arial Narrow)."""
     tab = _HB if negrito else _HV
     tot = 0
     for c in _limpo(texto):
@@ -45,7 +45,7 @@ def largura(texto, tam, negrito=False):
             tot += 350
         else:
             tot += 556
-    return tot / 1000 * tam
+    return tot / 1000 * tam * estreito
 
 
 def _esc(s):
@@ -97,14 +97,24 @@ class Pagina:
         self.cmds.append(("poli", [(x1, y1), (x2, y2)], False, esp, cor, None, tracejado))
         self.ops.append("q %s 1 J %s Q" % (self._estilo(esp, cor, tracejado), self._cam([(x1, y1), (x2, y2)], False) + " S"))
 
-    def poli(self, pts, fechar=True, esp=0.18, cor=(0, 0, 0), preench=None, tracejado=None):
+    def poli(self, pts, fechar=True, esp=0.18, cor=(0, 0, 0), preench=None, tracejado=None, ponta=None):
+        """ponta: line cap (1 = round: a dash [0.01, gap] draws dots)."""
         if len(pts) < 2:
             return
         self.cmds.append(("poli", list(pts), fechar, esp, cor, preench, tracejado))
         op = "B" if (preench is not None and cor is not None) else ("f" if preench is not None else "S")
         if not fechar and op != "S":
             op = "S"
-        self.ops.append("q 1 j %s %s %s Q" % (self._estilo(esp, cor, tracejado, preench), self._cam(pts, fechar), op))
+        j = "1 j" + (" %d J" % ponta if ponta is not None else "")
+        self.ops.append("q %s %s %s %s Q" % (j, self._estilo(esp, cor, tracejado, preench), self._cam(pts, fechar), op))
+
+    def segmentos(self, segs, esp=0.1, cor=(0, 0, 0)):
+        """Many separate straight segments [((x1, y1), (x2, y2))] as one path (hatching)."""
+        if not segs:
+            return
+        for a, b in segs:
+            self.cmds.append(("poli", [a, b], False, esp, cor, None, None))
+        self.ops.append("q %s %s S Q" % (self._estilo(esp, cor, None), " ".join(self._cam([a, b], False) for a, b in segs)))
 
     def ret(self, x, y, w, h, **kw):
         self.poli([(x, y), (x + w, y), (x + w, y + h), (x, y + h)], True, **kw)
@@ -129,20 +139,21 @@ class Pagina:
             k += passo
         self.ops.append("q %s W n %s %s Q" % (self._cam(pts, True), self._estilo(esp, cor, None), " ".join(linhas)))
 
-    def texto(self, x, y, s, tam=2.5, cor=(0, 0, 0), negrito=False, alinh="e", ang=0.0):
-        """Text with its baseline at (x, y); alinh e (left) / c (centre) / d (right); ang in degrees."""
+    def texto(self, x, y, s, tam=2.5, cor=(0, 0, 0), negrito=False, alinh="e", ang=0.0, estreito=1.0):
+        """Text with its baseline at (x, y); alinh e (left) / c (centre) / d (right); ang in degrees; estreito: the
+        horizontal scale (0.82 ~ Arial Narrow, as the company's electrical plans)."""
         import math
         s = str(s)
         if not s:
             return
         self.cmds.append(("texto", x, y, s, tam, cor, negrito, alinh, ang))
-        w = largura(s, tam, negrito)
+        w = largura(s, tam, negrito, estreito)
         dxs = {"e": 0.0, "c": -w / 2, "d": -w}[alinh]
         a = math.radians(ang)
         ca, sa = math.cos(a), math.sin(a)
         x0, y0 = x + dxs * ca, y + dxs * sa
-        self.ops.append("q %s %s %s rg BT /%s %s Tf %s %s %s %s %s %s Tm (%s) Tj ET Q" % (
-            _n(cor[0]), _n(cor[1]), _n(cor[2]), "F2" if negrito else "F1", _n(tam * MM),
+        self.ops.append("q %s %s %s rg BT /%s %s Tf %s Tz %s %s %s %s %s %s Tm (%s) Tj ET Q" % (
+            _n(cor[0]), _n(cor[1]), _n(cor[2]), "F2" if negrito else "F1", _n(tam * MM), _n(estreito * 100),
             _n(ca), _n(sa), _n(-sa), _n(ca), _n(x0 * MM), _n(y0 * MM), _esc(s)))
 
     def svg(self, escala=4.0):

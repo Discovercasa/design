@@ -34,6 +34,7 @@ from ferramentas.documentos.pdf import PDF, hexcor, largura  # noqa: E402
 from ferramentas.modelo.corte import barras_corte, pecas_fiada  # noqa: E402,F401  (Cobertura, ceiling profiles)
 from ferramentas.documentos.codigos import areas, codigo  # noqa: E402
 from ferramentas.documentos import compra as compra_hub  # noqa: E402
+from ferramentas.documentos import planta_eletrica as PE  # noqa: E402
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -2189,27 +2190,35 @@ def doc_quantidades(casa, info, caminho):
 
 
 # ============================================================================ MAPA DE ELETRICIDADE
-def aberturas_salas(casa, salas):
-    """Per room id: {"portas", "portas_ext", "janelas", "estores"} from the plan walls (config `planta`) and the
-    roller shutters of the layers (collection 7.3, each matched to the nearest window); and the facade length."""
+def ler_planta(casa):
+    """The plan walls (config `planta`), or None."""
     f = casa.base / str(casa.cfg.get("planta") or "planta_paredes.json")
-    out = {s_["id"]: {"portas": 0, "portas_ext": 0, "janelas": 0, "estores": 0} for s_ in salas}
+    return json.load(open(f, encoding="utf-8")) if f.exists() else None
+
+
+def vaos_planta(casa, salas, pl=None):
+    """The doors and windows of the plan walls (config `planta`): tipo, eixo, c (wall centre line), t, a..b (along the
+    wall, world metres), ext, lado, centro, the rooms on each side (salas) and the roller shutter (collection 7.3, each
+    matched to the nearest window); and the facade length."""
+    pl = pl if pl is not None else ler_planta(casa)
     cont = casa.contorno
     fachada = sum(math.dist(cont[i - 1], cont[i]) for i in range(len(cont))) if cont else 0.0
-    if not f.exists():
-        return out, fachada
-    pl = json.load(open(f, encoding="utf-8"))
+    if not pl:
+        return [], fachada
     vaos = []
     for w in pl.get("paredes", []):
         for ab in w.get("aberturas", []):
-            m = (ab["s0"] + ab["s1"]) / 2
-            if not (w["s0"] - 0.01 <= ab["s0"] and ab["s1"] <= w["s1"] + 0.01):  # along the wall from its start
-                m += w["s0"]
+            a, b = ab["s0"], ab["s1"]
+            if not (w["s0"] - 0.01 <= a and b <= w["s1"] + 0.01):  # along the wall from its start
+                a, b = a + w["s0"], b + w["s0"]
+            m = (a + b) / 2
             d = w["espessura"] / 2 + 0.15
             c = (m, w["c"]) if w["eixo"] == "x" else (w["c"], m)
             lados = [(m, w["c"] - d), (m, w["c"] + d)] if w["eixo"] == "x" else [(w["c"] - d, m), (w["c"] + d, m)]
             ids = [s_["id"] for x, y in lados for s_ in salas if _em(x, y, s_["rects"])]
-            vaos.append({"tipo": ab.get("tipo", ""), "c": c, "ext": bool(w.get("exterior")), "salas": ids, "estore": False})
+            vaos.append({"tipo": ab.get("tipo", ""), "centro": c, "ext": bool(w.get("exterior")), "salas": ids,
+                         "estore": False, "eixo": w["eixo"], "c": w["c"], "t": w["espessura"], "a": a, "b": b,
+                         "lado": w.get("lado_exterior", 0) or 0, "parede": w.get("id")})
     for o in casa.objetos_de("7.3"):  # a shutter -> the nearest window
         pts = [q for pc in o.get("pecas", []) for q in pc.get("b", [])]
         if not pts:
@@ -2217,10 +2226,18 @@ def aberturas_salas(casa, salas):
         cx, cy = sum(q[0] for q in pts) / len(pts), sum(q[1] for q in pts) / len(pts)
         js = [v for v in vaos if v["tipo"] != "porta" and not v["estore"]]
         if js:
-            v = min(js, key=lambda v: math.dist(v["c"], (cx, cy)))
-            if math.dist(v["c"], (cx, cy)) < 1.0:
+            v = min(js, key=lambda v: math.dist(v["centro"], (cx, cy)))
+            if math.dist(v["centro"], (cx, cy)) < 1.0:
                 v["estore"] = True
-    for v in vaos:
+    return vaos, fachada
+
+
+def aberturas_salas(casa, salas, vaos=None):
+    """Per room id: {"portas", "portas_ext", "janelas", "estores"} from the plan walls' openings (vaos_planta); and the
+    facade length."""
+    out = {s_["id"]: {"portas": 0, "portas_ext": 0, "janelas": 0, "estores": 0} for s_ in salas}
+    vs, fachada = vaos_planta(casa, salas)
+    for v in (vs if vaos is None else vaos):
         for i in v["salas"]:
             o = out[i]
             if v["tipo"] == "porta":
@@ -2233,7 +2250,8 @@ def aberturas_salas(casa, salas):
 
 
 def pontos_eletricos(casa):
-    """(rooms with their electrical points, exterior points, general points) by the JSON `mapa_eletricidade`."""
+    """(rooms with their electrical points, exterior points, general points) by the JSON `mapa_eletricidade`; the
+    focos on a regular grid of each ceiling (planta_eletrica.grelha_focos: the drawing and the tables agree)."""
     E = casa.S.get("mapa_eletricidade") or {}
     salas, _pe = salas_quantidades(casa)
     if not E or not salas:
@@ -2241,7 +2259,9 @@ def pontos_eletricos(casa):
     abt, fachada = aberturas_salas(casa, salas)
     for s_ in salas:
         r = next((r for r in E["regras"] if re.search(r["nomes"], s_["nome"].upper())), E["regras"][-1])
-        it = {"Focos": max(1, round(s_["teto"] / r["focos_m2"]))}
+        s_["focos_m2"] = r["focos_m2"]
+        s_["focos_pts"] = PE.grelha_focos(s_, r["focos_m2"])
+        it = {"Focos": len(s_["focos_pts"])}
         it.update(r.get("fixos", {}))
         if abt[s_["id"]]["estores"]:
             it[E.get("estore", "Interruptor para estore")] = abt[s_["id"]]["estores"]
@@ -2252,49 +2272,85 @@ def pontos_eletricos(casa):
     return salas, ({ex.get("item", "Ponto de luz na parede (exterior)"): n_ext} if n_ext else {}), dict(E.get("gerais", {}))
 
 
+def _tabela_eletrica(pg, x, y_topo, y_min, larg, linhas_, inicio=0, titulo=None):
+    """A narrow-font quantities table as C2503's (room headings bold, item and quantity, thin rules), from row inicio
+    down to y_min: the next row index."""
+    if titulo:
+        pg.texto(x, y_topo, titulo, 2.0, PRETO, negrito=True, estreito=PE.EST)
+        pg.linha(x, y_topo - 1.3, x + larg, y_topo - 1.3, 0.25, PRETO)
+        y_topo -= 4.2
+    y, i = y_topo, inicio
+    while i < len(linhas_) and y > y_min:
+        ln = linhas_[i]
+        if isinstance(ln, str):
+            if y - 2.7 < y_min:
+                break
+            y -= 0.5
+            pg.texto(x + 0.4, y, ln, 1.75, PRETO, negrito=True, estreito=PE.EST)
+            y -= 2.75
+            i += 1
+            continue
+        pg.texto(x + 0.4, y, ln[0], 1.65, PE.TEXTO, estreito=PE.EST)
+        pg.texto(x + larg - 0.4, y, ln[1], 1.65, PE.TEXTO, alinh="d", estreito=PE.EST)
+        pg.linha(x, y - 0.9, x + larg, y - 0.9, 0.08, PE.TRAMA)
+        y -= 2.6
+        i += 1
+    return i
+
+
 def doc_eletricidade(casa, info, caminho):
-    """Mapa de eletricidade (company document, as Torres Vedras C2503 'Esquema elétrico'): the electrical points of
-    each room by the standard (JSON `mapa_eletricidade`, proposed from C2503) on the plan, per room and in total.
-    The points' positions on the walls are not drawn yet."""
+    """Mapa de eletricidade as the company's electrical plan C2503 (Torres Vedras 'Esquema elétrico'): the plan with
+    every point at its place (planta_eletrica: hatched walls, the C2503 symbols and colours, circuits), the quantities
+    per room and in total, the notes and the full C2503 legend under the plan. Points and positions by the standard
+    (JSON `mapa_eletricidade`, proposed from C2503) and placement rules: a proposal to confirm."""
     salas, ext, gerais = pontos_eletricos(casa)
     if not salas:
         return 0
     E = casa.S["mapa_eletricidade"]
-    D = Documento(info, f"{info['obra']} - Mapa de eletricidade")
-    V, e = vista_caixa(casa, 12, 14, 186, 270)
+    pl = ler_planta(casa) or {"paredes": []}
+    vaos, _f = vaos_planta(casa, salas, pl)
+    paredes = PE.paredes_desenho(pl)
     tot = {}
     for it in [s_["eletrico"] for s_ in salas] + [ext, gerais]:
         for k, v in it.items():
             tot[k] = tot.get(k, 0) + v
-
-    TELECOM = ("Tomada RJ45", "Tomada coaxial", "Tomada de fibra")  # network / TV / fibre outlets (ITED)
-
-    def n_de(it, *pref, fora=()):
-        return sum(v for k, v in it.items() if k.startswith(pref) and not k.startswith(fora))
+    ls = []
+    for s_ in salas:
+        ls += [s_["nome"]] + [[k, str(v)] for k, v in s_["eletrico"].items()]
+    if ext:
+        ls += ["EXTERIOR"] + [[k, str(v)] for k, v in ext.items()]
+    if gerais:
+        ls += ["GERAIS"] + [[k, str(v)] for k, v in gerais.items()]
+    # the plan box: what the per-room table leaves (columns of 56 mm, 84 rows each)
+    Y0, Y1 = 43.0, 288.0
+    n_col = max(1, math.ceil((len(ls) * 2.62 + 6) / (Y1 - Y0 - 6)))
+    larg_tab = 56.0
+    w_tab = n_col * (larg_tab + 4) - 4
+    V, e = vista_caixa(casa, 14, Y0 + 3, 351 - 14 - 14 - w_tab, Y1 - Y0 - 6, escalas=(50, 60, 75, 100, 125, 150, 200))
+    xs_ = [p[0] for p in casa.contorno] or [w["a"] for w in paredes]
+    w_pl = (max(xs_) - min(xs_)) * V.k
+    x_tab = 352.0 - w_tab  # the table by the title block, the plan centred in what is left (outside lights round it)
+    V.px0 = max(16.0, 5 + (x_tab - 12 - 5 - w_pl) / 2)
+    pontos, ligs, obs = PE.distribuir(salas, ext, gerais, vaos, paredes, casa.cfg.get("bancadas", []), V, E)
+    D = Documento(info, f"{info['obra']} - Mapa de eletricidade")
 
     def des(pg):
-        # «Tomadas» = power sockets (and appliance boxes); «Telecomunicações» = RJ45 + coaxial + fibre (user
-        # 2026-12-17: «Tomada RJ45 são tomadas de rede»)
-        _rotulos_salas(pg, casa, V, salas, lambda s_: [
-            (s_["nome"], True), (f"Focos: {s_['eletrico']['Focos']}", False),
-            (f"Tomadas: {n_de(s_['eletrico'], 'Tomada', 'Caixa de aparelhagem', fora=TELECOM)}", False)] +
-            ([(f"Telecomunicações: {n_de(s_['eletrico'], *TELECOM)}", False)] if n_de(s_['eletrico'], *TELECOM) else []) +
-            [(f"Interruptores: {n_de(s_['eletrico'], 'Interruptor', 'Comutador')}", False)])
-        ls = []
-        for s_ in salas:
-            ls += [f"#{s_['nome']}"] + [[k, str(v)] for k, v in s_["eletrico"].items()]
-        if ext:
-            ls += ["#EXTERIOR"] + [[k, str(v)] for k, v in ext.items()]
-        if gerais:
-            ls += ["#GERAIS"] + [[k, str(v)] for k, v in gerais.items()]
-        ls += ["#MAPA DE QUANTIDADES TOTAL"] + [[k, str(v)] for k, v in tot.items()]
-        _quadro(pg, "MAPA DE QUANTIDADES POR COMPARTIMENTO", ls, xs=(204, 281), cols=(62, 10))
+        PE.desenhar_planta(pg, V, salas, paredes, vaos, pontos, ligs, obs)
+        i = _tabela_eletrica(pg, x_tab, Y1 - 1, Y0 + 2, larg_tab, ls, 0, "MAPA DE QUANTIDADES POR COMPARTIMENTO")
+        xc = x_tab
+        while i < len(ls):
+            xc += larg_tab + 4
+            i2 = _tabela_eletrica(pg, xc, Y1 - 5.2, Y0 + 2, larg_tab, ls, i)
+            if i2 == i:
+                break
+            i = i2
+        _tabela_eletrica(pg, 358, 286, 122, 50, [[k, str(v)] for k, v in tot.items()], 0, "MAPA DE QUANTIDADES TOTAL")
+        notas = list(E.get("notas", [])) + [
+            "Quantidades e posições propostas pelo padrão (a partir do esquema elétrico C2503) — a confirmar com o "
+            "projeto de eletricidade."]
+        PE.legenda(pg, 5.0, 5.0, 356.0, 41.0, notas)
 
-    notas = list(E.get("notas", [])) + [
-        "Quantidades pelo padrão proposto a partir do esquema elétrico C2503 (focos pela área do teto; interruptor "
-        "de estore por janela com estore) — a confirmar.",
-        "Posição e alturas dos pontos nas paredes ainda não desenhadas."]
-    D.add("Mapa de eletricidade - Quantidades por compartimento", e, (), des, notas)
+    D.add("Mapa de eletricidade - Planta e quantidades por compartimento", e, (), des, ())
     return D.gravar(caminho)
 
 

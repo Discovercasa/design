@@ -299,11 +299,12 @@ class TestMapaQuantidades(unittest.TestCase):
                               {"nome": "I.S.", "area": 15.0, "ponto": [4.0, 4.8]}]
         casa, _ = DD.planta_para_casa(planta)
         pl, cfg, _n = converter(casa, S)
-        with tempfile.TemporaryDirectory() as d:
-            (Path(d) / "planta_paredes.json").write_text(json.dumps(pl), encoding="utf-8")
-            (Path(d) / "config.json").write_text(json.dumps(cfg), encoding="utf-8")
-            with contextlib.redirect_stdout(io.StringIO()):
-                c = G.Casa(str(Path(d) / "config.json"), reconstruir=True)
+        d = tempfile.mkdtemp()  # kept to the end: the electricity plan reads the plan walls
+        self.addCleanup(__import__("shutil").rmtree, d, True)
+        (Path(d) / "planta_paredes.json").write_text(json.dumps(pl), encoding="utf-8")
+        (Path(d) / "config.json").write_text(json.dumps(cfg), encoding="utf-8")
+        with contextlib.redirect_stdout(io.StringIO()):
+            c = G.Casa(str(Path(d) / "config.json"), reconstruir=True)
         pe = c.cfg["niveis"]["pe_direito"] if "niveis" in c.cfg else 2.5
         coz = next(s_ for s_ in G.salas_quantidades(c)[0] if "COZINHA" in s_["nome"])
         self.assertTrue(coz["sem_bancada"])
@@ -344,6 +345,32 @@ class TestMapaQuantidades(unittest.TestCase):
         vc = next(s_ for s_ in r["salas"] if s_["nome"] == "SALA/COZINHA")["vaos"]
         self.assertTrue(any(v["exterior"] and not v["ao_chao"] and abs(v["peitoril"] - 0.9) < 0.15 for v in vc), vc)
         self.assertTrue(any(not v["exterior"] and v["ao_chao"] for v in vc), vc)  # the interior door
+        # the electricity plan as the company's C2503 (user 2026-12-17: "mostres a distribuição de todos os elementos e
+        # os identifiques na planta tal como nesse PDF"): every point of the tables placed on the plan, the kitchen
+        # along its worktop, the sheet written
+        from collections import Counter
+        from ferramentas.documentos import planta_eletrica as PE
+        salas_e, ext_e, gerais_e = G.pontos_eletricos(c)
+        pl_e = G.ler_planta(c)
+        vaos_e, _f = G.vaos_planta(c, salas_e, pl_e)
+        V_e, _e = G.vista_caixa(c, 14, 46, 200, 240, escalas=(50, 60, 75, 100))
+        P, ligs, obs = PE.distribuir(salas_e, ext_e, gerais_e, vaos_e, PE.paredes_desenho(pl_e), c.cfg["bancadas"], V_e,
+                                     c.S["mapa_eletricidade"])
+        for s_ in salas_e:
+            got = Counter(p["item"] for p in P if p["sala"] == s_["id"] and "#" not in p["item"] and p["item"] not in gerais_e)
+            self.assertEqual(got, Counter({k: v for k, v in s_["eletrico"].items() if v}), s_["nome"])
+            self.assertEqual(s_["eletrico"]["Focos"], len(s_["focos_pts"]))
+        self.assertEqual(Counter(p["item"] for p in P if p["item"] in gerais_e), Counter(gerais_e))
+        self.assertEqual(sum(1 for p in P if p["tipo"] == "parede_ext"), sum(ext_e.values()))
+        alts = {p.get("alt") for p in P if p["sala"] == coz["id"] and p["tipo"] in ("tomada", "caixa")}
+        self.assertTrue({30, 60, 110, 160, 200} <= alts, alts)  # frigorífico, placa / M.L.L., forno, micro-ondas, exaustor
+        self.assertTrue(obs["bancadas"] and any(r[2] == "PLACA + EXAUSTOR" for r in obs["rotulos"]))
+        self.assertTrue(any(k == "circ" for k, _p, _q in ligs))
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "el.pdf"
+            info = {"obra": "OBRA", "projeto": "Teste", "local": "", "data": "", "revisoes": []}
+            self.assertEqual(G.doc_eletricidade(c, info, f), 1)
+            self.assertGreater(f.stat().st_size, 20000)
         # lavandaria and garagem normal board, for now (user 2026-12-17: only bathrooms and the kitchen's walls with water)
         for nome in ("LAVANDARIA", "GARAGEM", "DESPENSA"):
             r = next(r for r in S["mapa_quantidades"]["regras"] if __import__("re").search(r["nomes"], nome))
