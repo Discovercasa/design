@@ -366,6 +366,20 @@ class TestMapaQuantidades(unittest.TestCase):
         self.assertTrue({30, 60, 110, 160, 200} <= alts, alts)  # frigorífico, placa / M.L.L., forno, micro-ondas, exaustor
         self.assertTrue(obs["bancadas"] and any(r[2] == "PLACA + EXAUSTOR" for r in obs["rotulos"]))
         self.assertTrue(any(k == "circ" for k, _p, _q in ligs))
+        # ITED entries, a fixed rule a house may change (user 2026-12-17: «Regra fixa no padrão», «mas depois pode estar
+        # sujeita a alterações se assim foi decidi ou indicado»): ES from the ATI out to the CAM, PAT to the antennas
+        rots = {r.split(" /")[0]: pts for pts, r in obs["ited"]}
+        self.assertEqual(set(rots), {"ES", "PAT"})
+        cam = next(p for p in P if p["tipo"] == "cam")
+        self.assertFalse(any(G.PE._dentro((cam["x"], cam["y"]), s_["rects"]) for s_ in salas_e))  # outside the house
+        self.assertEqual(rots["ES"][-1], (cam["x"], cam["y"]))
+        from ferramentas.modelo.camadas import fundir
+        E2 = fundir(c.S["mapa_eletricidade"], {"gerais": {"PAT (passagem aérea de topo, tubo 1xØ40)": None},
+                                               "ited": {"cam": {"em": [-3.0, -3.0]}}})
+        P2, _l2, obs2 = PE.distribuir(salas_e, ext_e, E2["gerais"], vaos_e, PE.paredes_desenho(pl_e), c.cfg["bancadas"],
+                                      V_e, E2)
+        self.assertEqual([r for _pts, r in obs2["ited"]], ["ES / 1XØ50"])
+        self.assertEqual(next((p["x"], p["y"]) for p in P2 if p["tipo"] == "cam"), (-3.0, -3.0))
         with tempfile.TemporaryDirectory() as d:
             f = Path(d) / "el.pdf"
             info = {"obra": "OBRA", "projeto": "Teste", "local": "", "data": "", "revisoes": []}

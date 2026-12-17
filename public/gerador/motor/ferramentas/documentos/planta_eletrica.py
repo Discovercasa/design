@@ -160,6 +160,8 @@ def simbolo(pg, p, x, y, ang):
         s_quadro(pg, x, y, ang)
     elif t in ("cx", "px", "fx"):
         s_rotulo(pg, x, y, ang, t.capitalize() + ".", pequena=True)
+    elif t in ("es", "pat"):  # conduits: drawn as their lines (desenhar_planta)
+        return
     else:  # ac, vp, ati, pcve, cam, any other: its code in a box
         s_rotulo(pg, x, y, ang, p.get("txt") or t.upper())
 
@@ -753,6 +755,8 @@ def distribuir(salas, ext, gerais, vaos, paredes, bancadas, V, E):
     for item, n in gerais.items():
         falta = n - sum(1 for p in P if p["item"] == item)
         t = tipo_de(item, False)
+        if t in ("es", "pat", "cam"):  # the ITED entries: below, from the ATI
+            continue
         for _ in range(max(0, falta)):
             i = max(salas, key=lambda s_: s_["teto"])["id"]
             b, s = maior_livre(i)
@@ -837,6 +841,66 @@ def distribuir(salas, ext, gerais, vaos, paredes, bancadas, V, E):
         for p in P:
             if p.get("tubo"):
                 LIG.append(("tubo", ati_pt["lig"], p["lig"]))
+    # -- ITED entries (C2503 legend: ES, PAT, CAM). A fixed rule of the standard (user 2026-12-17 «Regra fixa no
+    # padrão», «mas depois pode estar sujeita a alterações se assim foi decidi ou indicado»): a house changes it in its
+    # config «camadas» -> mapa_eletricidade (ited positions, or an item set to null to leave it out).
+    # ES: the underground entry conduit, from the ATI straight out through the nearest exterior wall to the CAM (the
+    # multi-operator access box, outside: at the lot boundary on site); PAT: the top aerial passage conduit, from the
+    # ATI to where the antennas go (by default the far wall of the largest room), as C2503 draws them.
+    obs["ited"] = []
+    IT = E.get("ited") or {}
+    itens = {tipo_de(k): k for k in gerais if tipo_de(k) in ("es", "pat", "cam")}
+    if itens and ati_pt is not None:
+        a0 = ati_pt["lig"]
+        lim = getattr(V, "lim", None)
+
+        def na_folha(q):
+            if not lim:
+                return True
+            x, y = V.p(*q)
+            return lim[0] <= x <= lim[2] and lim[1] <= y <= lim[3]
+
+        best = None
+        for w in paredes:
+            if not (w["ext"] and w["lado"]) or w["b"] - w["a"] < 0.5:
+                continue
+            u, v = (a0[0], a0[1]) if w["eixo"] == "x" else (a0[1], a0[0])
+            face = w["c"] + w["lado"] * w["t"] / 2
+            if (face - v) * w["lado"] < -0.01:  # the ATI must be on the wall's inner side
+                continue
+            s = min(max(u, w["a"] + 0.25), w["b"] - 0.25)
+            d = abs(face - v) + abs(s - u)
+            if best is None or d < best[0]:
+                best = (d, w, s)
+        es_cfg, cam_cfg, pat_cfg = IT.get("es") or {}, IT.get("cam") or {}, IT.get("pat") or {}
+        if best and ("es" in itens or "cam" in itens):
+            _d, w, s = best
+            ang = (math.pi / 2 if w["lado"] > 0 else -math.pi / 2) if w["eixo"] == "x" else (0.0 if w["lado"] > 0 else math.pi)
+            if cam_cfg.get("em"):
+                p_cam = tuple(cam_cfg["em"])
+            else:
+                f = es_cfg.get("fora_m", 1.5)
+                p_cam = _pt_parede(w, s, w["lado"] * (w["t"] / 2 + f))
+                while not na_folha(p_cam) and f > 0.6:
+                    f -= 0.1
+                    p_cam = _pt_parede(w, s, w["lado"] * (w["t"] / 2 + f))
+            p_in = _pt_parede(w, s, -w["lado"] * w["t"] / 2)
+            if "es" in itens:
+                obs["ited"].append(([a0, p_in, p_cam], es_cfg.get("rotulo", "ES / 1XØ50")))
+                P.append(dict(sala=None, item=itens["es"], tipo="es", x=p_cam[0], y=p_cam[1], ang=ang, lig=p_cam))
+            if "cam" in itens:
+                P.append(dict(sala=None, item=itens["cam"], tipo="cam", x=p_cam[0], y=p_cam[1], ang=ang, lig=p_cam,
+                              txt="CAM"))
+        if "pat" in itens:
+            if pat_cfg.get("ate"):
+                p_pat = tuple(pat_cfg["ate"])
+            else:
+                i = max(salas, key=lambda s_: s_["teto"])["id"]
+                bc = {id(bb) for bb, _wa, _wb in obs["bancadas"]}  # not over the kitchen worktop (the hood's duct)
+                b = max([b for b in B[i] if id(b) not in bc and b.L > 0.6] or B[i], key=lambda b: math.dist(b.pt(b.L / 2), a0))
+                p_pat = b.pt(b.L / 2, 1.6 * mm)
+            obs["ited"].append(([a0, p_pat], pat_cfg.get("rotulo", "PAT / 1XØ40")))
+            P.append(dict(sala=None, item=itens["pat"], tipo="pat", x=p_pat[0], y=p_pat[1], ang=0.0, lig=p_pat))
     obs["bordas"] = B
     return P, LIG, obs
 
@@ -939,6 +1003,10 @@ def tipo_de(item, sanit=False):
         return "saliente"
     if k.startswith("tomada"):
         return "tomada"
+    if k.startswith("es ") or k.startswith("es(") or "entrada subterr" in k:
+        return "es"
+    if k.startswith("pat") or "passagem a" in k:
+        return "pat"
     for pref, t in (("pcve", "pcve"), ("quadro", "quadro"), ("ati", "ati"), ("vp", "vp"), ("cam", "cam")):
         if k.startswith(pref):
             return t
@@ -1045,6 +1113,16 @@ def desenhar_planta(pg, V, salas, paredes, vaos, pontos, ligacoes, obs):
             pg.texto(m[0] + 0.6, m[1] + 0.6, "Ø25", 1.2, LINHA, estreito=EST)
         else:
             pg.poli(pts, False, esp=0.3, cor=MAGENTA if kind == "ext" else LINHA, tracejado=[0.01, 0.95], ponta=1)
+    for pts_w, rot in obs.get("ited", []):
+        pts = _aparar([V.p(*q) for q in pts_w], 1.2, 0.0)
+        if len(pts) < 2:
+            continue
+        pg.poli(pts, False, esp=0.25, cor=MOBILIA, tracejado=[3.2, 1.0])
+        a, b = max(zip(pts, pts[1:]), key=lambda ab: math.dist(*ab))
+        ang = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
+        m = (a[0] + (b[0] - a[0]) * 0.55, a[1] + (b[1] - a[1]) * 0.55)
+        nx, ny = -math.sin(math.radians(ang)), math.cos(math.radians(ang))
+        _texto_c(pg, (m[0] + nx * 1.4, m[1] + ny * 1.4), rot, 1.5, MOBILIA, ang)
     # walls: outlines, white, hatch (pieces between the openings)
     pecas = []
     for w in paredes:

@@ -2331,6 +2331,7 @@ def doc_eletricidade(casa, info, caminho):
     w_pl = (max(xs_) - min(xs_)) * V.k
     x_tab = 352.0 - w_tab  # the table by the title block, the plan centred in what is left (outside lights round it)
     V.px0 = max(16.0, 5 + (x_tab - 12 - 5 - w_pl) / 2)
+    V.lim = (6.0, Y0 + 2, x_tab - 6, Y1 - 2)  # the plan's paper area (outside items kept in it)
     pontos, ligs, obs = PE.distribuir(salas, ext, gerais, vaos, paredes, casa.cfg.get("bancadas", []), V, E)
     D = Documento(info, f"{info['obra']} - Mapa de eletricidade")
 
