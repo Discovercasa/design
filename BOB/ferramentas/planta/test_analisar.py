@@ -32,14 +32,15 @@ def _faixa(x0, y0, x1, y1, esp, lado=0):
     return [(x0 - esp / 2, y0), (x0 + esp / 2, y0), (x0 + esp / 2, y1), (x0 - esp / 2, y1)]
 
 
-def casa(estilo="poche", rot=0.0, cor="#000000"):
-    """Paths of the test house. Walls as centre lines with openings cut: [(x0, y0, x1, y1, esp)]."""
+def casa(estilo="poche", rot=0.0, cor="#000000", norte=((0, 10),), oeste=True):
+    """Paths of the test house. Walls as centre lines with openings cut: [(x0, y0, x1, y1, esp)]. `norte`: the solid
+    pieces of the north wall (x from, x to); oeste=False leaves the west wall out (a glazed side drawn apart)."""
     E, I = 0.30, 0.12
     h = E / 2
     paredes = [
         (0, h, 4.0, h, E), (5.2, h, 10, h, E),            # south: window 4,0–5,2 m
-        (0, 8 - h, 10, 8 - h, E),                         # north
-        (h, h, h, 8 - h, E), (10 - h, h, 10 - h, 8 - h, E),  # west, east
+        *[(a, 8 - h, b, 8 - h, E) for a, b in norte],     # north
+        *([(h, h, h, 8 - h, E)] if oeste else []), (10 - h, h, 10 - h, 8 - h, E),  # west, east
         (6.0, E, 6.0, 3.0, I), (6.0, 3.9, 6.0, 8 - E, I),     # inside, door 3,0–3,9 m
     ]
     P = []
@@ -229,6 +230,46 @@ def no_lote(paths):
     return out
 
 
+def vidro(paths, x0, y0, x1, y1):
+    """Glazing along a line (model metres): two panes as thin closed outlines 3 cm wide, as architects draw them."""
+    out = list(paths)
+    vertical = x0 == x1
+    for d in (-0.05, 0.02):
+        if vertical:
+            pts = [(x0 + d, y0), (x0 + d + 0.03, y0), (x0 + d + 0.03, y1), (x0 + d, y1), (x0 + d, y0)]
+        else:
+            pts = [(x0, y0 + d), (x1, y0 + d), (x1, y0 + d + 0.03), (x0, y0 + d + 0.03), (x0, y0 + d)]
+        out.append({"fill": None, "stroke": "#003FFF", "sw": 0.0, "subs": [([_sheet(*q) for q in pts], True)]})
+    return out
+
+
+def pilar(paths, x, y, lado=0.25):
+    """A solid column (poché square) centred on (x, y)."""
+    pts = [(x - lado / 2, y - lado / 2), (x + lado / 2, y - lado / 2), (x + lado / 2, y + lado / 2), (x - lado / 2, y + lado / 2)]
+    return list(paths) + [{"fill": "#000000", "stroke": None, "sw": 0, "subs": [([_sheet(*q) for q in pts] + [_sheet(*pts[0])], True)]}]
+
+
+def poche_em_leque(paths, x0, x1, y, esp=0.30, passo=0.3, a=0.8, b=0.8):
+    """The poché of a wall drawn as triangles: small 45 degree ones over the first `a` and last `b` metres (their shared
+    edges look like hatching there), two big ones between (Ribamar 2026-12-17: the fireplace wall read as an opening
+    between the hatched-looking ends)."""
+    out = list(paths)
+
+    def tri(p, q, r):
+        out.append({"fill": "#000000", "stroke": None, "sw": 0, "subs": [([_sheet(*p), _sheet(*q), _sheet(*r), _sheet(*p)], True)]})
+    lo, hi = y - esp / 2, y + esp / 2
+    for xa, xb in ((x0, x0 + a), (x1 - b, x1)):
+        k = xa
+        while k < xb - 1e-9:
+            k1 = min(xb, k + passo)
+            tri((k, lo), (k1, lo), (k1, hi))
+            tri((k, lo), (k1, hi), (k, hi))
+            k = k1
+    tri((x0 + a, lo), (x1 - b, lo), (x1 - b, hi))
+    tri((x0 + a, lo), (x1 - b, hi), (x0 + a, hi))
+    return out
+
+
 class TestLeituraDificil(unittest.TestCase):
     """Drawings that failed in the generator (2026-12-17), rebuilt with synthetic houses."""
 
@@ -250,6 +291,65 @@ class TestLeituraDificil(unittest.TestCase):
         self.assertTrue(caixa[0] <= x0 and caixa[1] <= y0 and caixa[2] >= x1 and caixa[3] >= y1, caixa)
         self.assertLess(max(caixa[2] - caixa[0], caixa[3] - caixa[1]) * ESC / 1000, 20.0, caixa)
         TestAnalisar.verifica(self, A.analisar(ps, caixa, ESC), "no lote")
+
+    def _vaos_norte(self, doc):
+        e = doc["eixos"]
+        norte = max((p for p in e["paredes"] if p["eixo"] == "x" and p["exterior"]), key=lambda p: p["c"])
+        return norte, sorted((round(o["s0"], 2), round(o["s1"], 2), o["tipo"], bool(o.get("duvida"))) for o in norte["aberturas"])
+
+    def test_fachada_envidracada_com_pilar(self):
+        # Ribamar 2026-12-17: a 6 m glazed side between two walls, with a column in it: no wall drawn there, so the
+        # outside ran into the room and the outline never closed
+        ps = pilar(vidro(casa("poche", norte=((0, 2.0), (8.0, 10))), 2.0, 8 - 0.15, 8.0, 8 - 0.15), 5.0, 8 - 0.15)
+        doc = A.analisar(ps, REGIAO, ESC)
+        TestAnalisar.verifica(self, doc, "fachada envidraçada")
+        norte, vaos = self._vaos_norte(doc)
+        self.assertGreaterEqual(norte["s1"] - norte["s0"], 9.9, norte)
+        # glazing either side of the column
+        self.assertEqual(len(vaos), 2, vaos)
+        self.assertTrue(all(t in ("janela", "correr") for _a, _b, t, _d in vaos), vaos)
+        self.assertAlmostEqual(vaos[0][1], 4.875, delta=0.15, msg=vaos)
+        self.assertAlmostEqual(vaos[1][0], 5.125, delta=0.15, msg=vaos)
+
+    def test_lado_envidracado_de_canto(self):
+        # Ribamar 2026-12-17: a room glazed from the south wall's corner to the north wall's: no wall to carry on
+        ps = vidro(casa("poche", oeste=False), 0.15, 0.0, 0.15, 8.0)
+        doc = A.analisar(ps, REGIAO, ESC)
+        TestAnalisar.verifica(self, doc, "lado envidraçado")
+        oeste = min((p for p in doc["eixos"]["paredes"] if p["eixo"] == "y"), key=lambda p: p["c"])
+        self.assertTrue(oeste["exterior"])
+        self.assertGreaterEqual(sum(o["s1"] - o["s0"] for o in oeste["aberturas"]), 6.5, oeste["aberturas"])
+        self.assertTrue(all(oeste["s0"] <= o["s0"] < o["s1"] <= oeste["s1"] for o in oeste["aberturas"]), oeste)
+
+    def test_poche_com_arestas_so_nas_pontas(self):
+        # a solid wall whose fill triangles look like hatching only at its ends is not an opening between them
+        ps = poche_em_leque(casa("poche", norte=()), 0.0, 10.0, 8 - 0.15, a=3.5, b=3.5)
+        doc = A.analisar(ps, REGIAO, ESC)
+        TestAnalisar.verifica(self, doc, "poché em leque")
+        _norte, vaos = self._vaos_norte(doc)
+        self.assertEqual(vaos, [], vaos)
+
+    def test_muro_continua_da_fachada(self):
+        # Gaia 2026-12-17: the south facade drawn on as the plot wall for 8 m: the house read 18 m long instead of 10
+        ps = casa("poche")
+        ps.append({"fill": "#000000", "stroke": None, "sw": 0,
+                   "subs": [([_sheet(-8.0, 0.0), _sheet(0.0, 0.0), _sheet(0.0, 0.3), _sheet(-8.0, 0.3), _sheet(-8.0, 0.0)], True)]})
+        doc = A.analisar(ps, (OX - 95, OY - 95, OX + 115, OY + 15), ESC)
+        TestAnalisar.verifica(self, doc, "muro")
+
+    def test_parede_em_camadas(self):
+        # Sobral 2026-12-17: a 0,25 m facade drawn as two hatched layers, read as two walls side by side (0,15 m
+        # outside, 0,10 m inside); the outer one was then dropped as a site wall
+        fora = {"th": 0.0, "c": -3.014, "esp": 0.152, "trocos": [(-5.06, 4.80)]}
+        dentro = {"th": 0.0, "c": -2.889, "esp": 0.097, "trocos": [(-4.59, -3.71), (-2.20, 0.68), (1.81, 4.61)]}
+        armario = {"th": 0.0, "c": -2.54, "esp": 0.60, "trocos": [(-1.0, 1.0)]}      # a wardrobe against the inside
+        longe = {"th": 0.0, "c": -3.40, "esp": 0.15, "trocos": [(-5.0, 4.8)]}        # a path 0,25 m off the facade
+        ws = A._camadas([dentro, fora, armario, longe])
+        self.assertEqual(len(ws), 3, ws)
+        w = ws[0]
+        self.assertAlmostEqual(w["esp"], 0.25, delta=0.01)
+        self.assertAlmostEqual(w["c"], -2.965, delta=0.01)
+        self.assertEqual(w["trocos"], [(-5.06, 4.80)])
 
 
 if __name__ == "__main__":

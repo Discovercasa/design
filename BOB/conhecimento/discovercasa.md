@@ -137,6 +137,35 @@ Why Claude learns the method; "vamos passo a passo" — an overall idea, then an
    length. **Still open:** Ribamar (glazed living-room wall facing the deck not found, the outline does not close: the generator says so), Gaia (three
    stacked views Existente / Sobreposição / Proposto: the reader takes the plot's strips of 26,7 × 7,9 m instead of the
    house), oblique houses cannot be built by the configurator chain.
+   **Seventh round, plan reader fine-tuning (user 2026-12-17: «eu quero que ele leia qualquer tipo de plantas e com
+   precisão consegues dar ainda mais fine tuning nele?»; done 2026-12-17/18):** a control set of 7 projects (Vila Real,
+   Fernão Ferro, Ribamar, Gaia, Caes, Torres Vedras, Sobral) was read before and after every change (local scratch only;
+   client drawings never go to Git). Vila Real, Torres Vedras and Fernão Ferro read wall for wall the same as before.
+   - Glazed sides: glazing drawn as thin pane outlines between two wall ends, with columns standing in it, is read as
+     openings in a wall of the house's thickness (sliding door from 2 m, otherwise window), marked «por confirmar»; also a
+     glazed side running from one corner to another (1,45 m or more). Ribamar's living-room glazing is found, so the outside
+     walls close: Ribamar now gives a plan (9,0 × 14,2 m); before it said «Encontrei a planta, mas não consegui fechar o
+     contorno exterior».
+   - Solid walls drawn as black fills split into triangles: the triangles' inside edges are no longer read as hatching
+     (false openings in a solid wall).
+   - A thin glazing reading no longer replaces a real wall's thickness; an outside wall drawn as 3+ thin parallel lines
+     (glazing) becomes glazing in a wall of the house's thickness.
+   - A facade line drawn on past the house corner as the plot wall is cut at the corner (Gaia).
+   - A wall drawn as two layers side by side (structure and insulation/cladding, each with its own hatch) is read as one
+     wall: Sobral's facade went from 0,10 m to 0,25 m with its three windows.
+   - Plans offered: the ground floor first by the sheet's name (Piso 0/1, R/C before Piso 2, andar, accessibility sheets);
+     the same plan drawn several times on one sheet (Existente / Sobreposição / Proposto) offered once. Gaia now offers its
+     ground floor first (18,2 × 5,2 m).
+   - Sheets analysed one by one as they are read (plans first, house-sized views at once, bigger views last): Sobral's
+     house is found in time (10,1 × 6,25 m; before, a wrong 9,1 × 6,3 m reading).
+   - A house drawn inside its plot: a second way to find it when the first gives no plan (Caes again says «paredes
+     oblíquas»).
+   - Latent bug fixed: the sheet-name pattern for elevations/sections (names ending _AL / _CT) never matched (a control
+     character where a word boundary was meant).
+   - **Still open:** oblique-wall houses (Caes) cannot be built by the configurator chain; windows drawn with dashed swing
+     arcs can be typed as doors; some small (~0,4 m) windows are missed; reading a file of 20+ sheets takes several minutes
+     (Sobral about 7 min on the PC; the browser is slower); small Ribamar oddities (a 0,46 m "door" at a corner, one door
+     typed as sliding). Ribamar and Gaia are no longer open (see sixth round).
    **Roadmap of documents per project (user 2026-12-15):** now Módulos, Cobertura, Listagem de material; NEXT (announced for
    every project, "irão ser os próximos documentos que vamos gerar para cada obra"; on standby until the user sends the Torres
    Vedras examples): (1) **Mapa de quantidades** with ÁREA TETO - GESSO CARTONADO AT1, ÁREA PAREDES - GESSO CARTONADO, ÁREA

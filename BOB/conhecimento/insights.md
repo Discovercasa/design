@@ -397,12 +397,15 @@ he answers (`metodo-construtivo.md`). Condensed 2026-10-28 (history in git).
 - **2026-12-17** — **Plan-reader coverage is still open: every fix so far came from a failure on a new house.** The user
   reports (2026-12-17) it does not work for all plans: sofa and pergola read as walls, walls/openings missed, 10 DWFx
   sheets of one house unreadable, «Não encontrei nenhuma planta». Fixed 2026-12-17 (see `discovercasa.md`, sixth round).
-  Open: Ribamar (glazed wall facing the deck not found: outline open, now said on screen), Gaia (three stacked views, reader takes plot strips), oblique
-  houses (Caes) not buildable by the chain. Why it matters: "é de extrema importância as plantas serem bem lidas"
+  Open (updated 2026-12-18, seventh round): Ribamar and Gaia are now read (superseded 2026-12-18, see registo);
+  still open: Caes (oblique, not buildable by the chain), dashed window swings typed as doors, small (~0,4 m) windows
+  missed, time on many-sheet files (Sobral ~7 min). The regression set was used locally this round (7 projects; it
+  caught regressions twice: Fernão Ferro bedroom doors and Ribamar's box). Why it matters: "é de extrema importância as plantas serem bem lidas"
   (2026-12-10). Suggestion: keep a regression set of every plan that ever failed (Vila Real, Ribamar, Gaia, Caes,
   Fernão Ferro, Torres Vedras, Sobral, the 10-sheet house) with expected wall/opening counts, run it after every reader
   change (changes tuned on one plan have broken others, e.g. 2026-12-10), and use the «Relatório da revisão» files as
-  new test cases. Status: open, not yet told.
+  new test cases. Update 2026-12-18: make it a committed tool that reads a LOCAL, git-ignored list of drawings with
+  expected sizes and counts (no client data in Git). Status: suggestion still to tell the user.
 - **2026-12-01** — NEW PROJECT, «the Senhora da Hora apartments project» (not a DiscoverCasa house build; name for the repo
   still to be agreed, no address in the public repo). Source: the attached volumetry page (rev4, 27.11.2026, made outside the
   repo). Building: existing residential block, ground floor + 6 storeys, about 37 × 19 m (superseded 2026-12-01, see registo: real 33,6 × 18,3 m), cream render, machine room on the

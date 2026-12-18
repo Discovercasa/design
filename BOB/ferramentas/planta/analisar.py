@@ -140,13 +140,17 @@ def imagem(tracos, cheios, largura_m, altura_m):
     w, h = int(largura_m / RES) + 1, int(altura_m / RES) + 1
     m = Mascara(w, h)
     pre = Mascara(w, h)
+    escuro = Mascara(w, h)
     for pts, cor in cheios:
         a = _area(pts)
         per = _comprimento(pts) or 1e-9
         if a <= 1.0 or 2 * a / per <= ESP[1]:     # poché pieces, hatch fills, a wall drawn as one filled outline
             pre.poligono([(x / RES, y / RES) for x, y in pts])
+            if _escuro(cor):
+                escuro.poligono([(x / RES, y / RES) for x, y in pts])
     m.r = list(pre.r)
     m.preenchido = pre
+    m.poche = escuro
     for pts, larg, cor in tracos:
         if _comprimento(pts) < COMP_TEXTURA:
             continue
@@ -374,14 +378,34 @@ def _listras_nas_colunas(M, n, g, k):
 
 
 # ============================================================================ 3. wall faces and walls
-def _segmentos(tracos, cheios):
-    """Straight pieces of the drawing (strokes and fill edges), in metres, image frame: [(x0, y0, x1, y1)]."""
+_SEGS = [None]               # the last drawing's segments (the reader asks for them several times per reading)
+
+
+def _segmentos(tracos, cheios, internas=False):
+    """Straight pieces of the drawing (strokes and fill edges), in metres, image frame: [(x0, y0, x1, y1)]. An edge two
+    pieces of one fill share is inside it, not drawn: a poché split into triangles has its diagonals there, which read
+    as hatching and made a solid wall an opening (Ribamar 2026-12-17, the fireplace wall). internas=True keeps them
+    (casas_na_regiao's second try). The list is shared between calls on the same drawing: read it, do not change it."""
+    m = _SEGS[0]
+    if m and m[0] is tracos and m[1] is cheios and m[2] == internas:
+        return m[3]
     out = []
     for pts, _l, _c in tracos:
         out += [(a[0], a[1], b[0], b[1]) for a, b in zip(pts, pts[1:])]
-    for pts, _c in cheios:
-        out += [(a[0], a[1], b[0], b[1]) for a, b in zip(pts, pts[1:])]
-    return [s for s in out if math.hypot(s[2] - s[0], s[3] - s[1]) >= 0.02]
+    pecas = []
+    vezes = {}
+    for pts, cor in cheios:
+        ks = [(int(round(x * 1000)), int(round(y * 1000))) for x, y in pts]
+        ch = [((ka, kb) if ka <= kb else (kb, ka), cor) for ka, kb in zip(ks, ks[1:])]
+        for k in ch:
+            vezes[k] = vezes.get(k, 0) + 1
+        pecas.append((pts, ch))
+    for pts, ch in pecas:
+        out += [(a[0], a[1], b[0], b[1]) for a, b, k in zip(pts, pts[1:], ch) if internas or vezes[k] < 2]
+    out = [s for s in out if math.hypot(s[2] - s[0], s[3] - s[1]) >= 0.02]
+    if cheios:                   # strokes alone (a door's leaves) are quick: the fills' reading stays kept
+        _SEGS[0] = (tracos, cheios, internas, out)
+    return out
 
 
 def linhas_retas(segs, cx, cy):
@@ -451,6 +475,25 @@ class Plano:
     def em(self, x, y, M=None):
         M = M or self.S
         return bool(M.bit(int(x / RES), int(y / RES)))
+
+    def poche(self, th, c, esp, a, b, minimo=0.8):
+        """Dark poché fills the strip [a, b] across the wall (centre and +-35 %): solid wall, not an opening, however
+        its edges and texture break there (Ribamar 2026-12-17: black walls with an opening read where their
+        triangles' edges stopped)."""
+        M = getattr(self, "poche_m", None)
+        if M is None or b - a < RES:
+            return False
+        for dc in (0.0, -0.35 * esp, 0.35 * esp):
+            n = n_ok = 0
+            s = a
+            while s <= b:
+                x, y = self.ponto(th, c + dc, s)
+                n += 1
+                n_ok += self.em(x, y, M)
+                s += RES
+            if not n or n_ok / n < minimo:
+                return False
+        return True
 
     def cheio(self, th, c, esp, a, b, minimo=0.9):
         """The wall mask fills the strip [a, b] across the wall's whole thickness (centre and +-35 %): a junction
@@ -712,7 +755,47 @@ def juntar(P, pecas):
                 continue
             trocos.append((a, b))
         out.append({"th": g["th"], "c": g["c"], "esp": g["esp"], "trocos": trocos})
-    return _mesma_faixa(out)
+    return _camadas(_mesma_faixa(out))
+
+
+def _camadas(ws, folga=0.04, esp_max=0.45):
+    """A wall drawn as layers side by side (the structure and its insulation or cladding, each with its own hatch):
+    two parallel readings whose faces touch (a gap up to 4 cm), along the same stretch (80 % of the longer, 1 m or
+    more), are one wall as thick as both, solid where either layer is. Sobral 2026-12-17: a 0,25 m facade read as a
+    0,15 m outer band and a 0,10 m inner one; the outer one was then dropped as a site wall and the house kept a
+    0,10 m facade."""
+    ws = list(ws)
+    junto = True
+    while junto:
+        junto = False
+        for w in ws:
+            for o in ws:
+                if o is w or abs(o["th"] - w["th"]) > ANG_TOL:
+                    continue
+                if not -0.01 <= abs(o["c"] - w["c"]) - (o["esp"] + w["esp"]) / 2 <= folga:
+                    continue
+                a0, a1 = w["trocos"][0][0], w["trocos"][-1][1]
+                b0, b1 = o["trocos"][0][0], o["trocos"][-1][1]
+                comum = min(a1, b1) - max(a0, b0)
+                if comum < 1.0 or comum < 0.8 * max(a1 - a0, b1 - b0):
+                    continue
+                f0 = min(w["c"] - w["esp"] / 2, o["c"] - o["esp"] / 2)
+                f1 = max(w["c"] + w["esp"] / 2, o["c"] + o["esp"] / 2)
+                if f1 - f0 > esp_max:
+                    continue
+                trocos = []
+                for x0, x1 in sorted(w["trocos"] + o["trocos"]):
+                    if trocos and x0 <= trocos[-1][1] + 0.02:
+                        trocos[-1] = (trocos[-1][0], max(trocos[-1][1], x1))
+                    else:
+                        trocos.append((x0, x1))
+                w.update(c=(f0 + f1) / 2, esp=f1 - f0, trocos=trocos)
+                ws.remove(o)
+                junto = True
+                break
+            if junto:
+                break
+    return sorted(ws, key=lambda w: -sum(b - a for a, b in w["trocos"]))
 
 
 def _mesma_faixa(ws):
@@ -732,7 +815,15 @@ def _mesma_faixa(ws):
             perto = any(min(b, fim) - max(a, ini) > -0.05 for a, b in w["trocos"])
             if not perto:
                 continue
-            if w["esp"] >= 0.6 * A_["esp"]:
+            if A_["esp"] < 0.6 * w["esp"] and sum(b - a for a, b in w["trocos"]) >= 1.0 and \
+                    w["trocos"][0][0] <= ini + 0.1 and w["trocos"][-1][1] >= fim - 0.1:
+                # the longer reading is the thin one and it lies between the pieces of a thick wall: glazing drawn as
+                # thin outlines along a glazed side, read as a 10 cm wall that took the real wall's pieces in (a
+                # synthetic glazed facade, 2026-12-17); the wall's own reading wins and the glazing is left as a gap.
+                # A thick reading inside a thin wall's length (a wardrobe or a lining against it) does not (Fernão
+                # Ferro: two bedroom walls got doors at both ends)
+                A_["c"], A_["esp"], A_["trocos"] = w["c"], w["esp"], list(w["trocos"])
+            elif w["esp"] >= 0.6 * A_["esp"]:
                 iv = sorted(A_["trocos"] + w["trocos"])
                 novo = []
                 for a, b in iv:
@@ -912,7 +1003,8 @@ def _vaos_por_textura(P, w, segs, pontos, folhas, linhas=()):
     w["textura"] = [(a, b) for a, b in cobertas if b - a >= 0.15]   # where the wall is surely solid
     out = []
     for (a0, a1), (b0, b1) in zip(cobertas, cobertas[1:]):
-        if VAO[0] <= b0 - a1 <= VAO[1] and a1 >= w["s0"] and b0 <= w["s1"]:
+        if VAO[0] <= b0 - a1 <= VAO[1] and a1 >= w["s0"] and b0 <= w["s1"] and \
+                not P.poche(w["th"], w["c"], w["esp"], a1, b0):
             out.append({"s0": a1, "s1": b0, "tipo": _tipo_vao_textura(P, w, linhas, pontos, folhas, a1, b0)})
     return out
 
@@ -1015,7 +1107,8 @@ def vaos(P, paredes, linhas, tracos, pecas, cheios=()):
             # the same wall measured with another thickness there (an extra lining line on one side): not an opening
             mesma = sum(max(0.0, min(b0, p[3]) - max(a1, p[2])) for p in pecas
                         if abs(p[0] - w["th"]) <= ANG_TOL and abs(p[1] - w["c"]) <= w["esp"] / 2 and p[4] >= 0.6 * w["esp"])
-            if g < VAO[0] or mesma >= 0.7 * g:      # a short break, or the same wall read with another thickness
+            if g < VAO[0] or mesma >= 0.7 * g or P.poche(w["th"], w["c"], w["esp"], a1, b0):
+                # a short break, the same wall read with another thickness, or solid poché across the gap
                 juntos[-1][1] = max(juntos[-1][1], b1)
             elif VAO[0] <= g <= VAO[1]:
                 jan = _e_janela(P, linhas, pecas, w["th"], w["c"], w["esp"], a1, b0)
@@ -1129,9 +1222,12 @@ def fora_e_divisoes(P, paredes):
     for w in paredes:
         votos = {1: 0, -1: 0}
         n = 0
+        # a wall that is all glazing votes across its openings
+        cheia = any(o["s0"] - 0.05 > w["s0"] + 0.1 or o["s1"] + 0.05 < w["s1"] - 0.1 for o in w["aberturas"]) or \
+            not w["aberturas"]
         s = w["s0"] + 0.1
         while s <= w["s1"] - 0.1:
-            if not any(o["s0"] - 0.05 <= s <= o["s1"] + 0.05 for o in w["aberturas"]):
+            if not cheia or not any(o["s0"] - 0.05 <= s <= o["s1"] + 0.05 for o in w["aberturas"]):
                 n += 1
                 for sg in (1, -1):
                     # just past the face, or past the lines drawn against it (render, ETICS, a sill) up to 0,40 m out
@@ -1172,6 +1268,89 @@ def fora_e_divisoes(P, paredes):
     return fora, sorted(divisoes, key=lambda d: -d["area"])
 
 
+def vidros_finos(P, ps, linhas):
+    """An outside wall thinner than 15 cm with three lines or more along it over most of its length is glazing (panes
+    or frames drawn as thin outlines), not a wall: it takes the outside walls' usual thickness and its length becomes
+    glazing (see _envidracar), flagged for the review (a synthetic glazed side, 2026-12-17)."""
+    grossas = sorted(w["esp"] for w in ps if w.get("exterior") and w["esp"] >= 0.15)
+    if not grossas:
+        return ps
+    esp = grossas[len(grossas) // 2]
+    for w in list(ps):
+        if not w.get("exterior") or w["esp"] >= 0.15 or w["aberturas"] or w["s1"] - w["s0"] < 1.0:
+            continue
+        cob = []
+        for t2, c2, ivs in linhas:
+            if abs(t2 - w["th"]) <= ANG_TOL and abs(c2 - w["c"]) <= w["esp"] / 2 + 0.03:
+                v = sum(max(0.0, min(w["s1"], s1) - max(w["s0"], s0)) for s0, s1 in ivs)
+                if v >= 0.7 * (w["s1"] - w["s0"]):
+                    cob.append(round(c2, 2))
+        if len(set(cob)) < 3:
+            continue
+        w["esp"] = esp
+        a, b = w["s0"], w["s1"]
+        for q in ps:
+            if q is w:
+                continue
+            for fim in ("s0", "s1"):
+                r = _cruza(P, w, q, fim, folga=0.1)
+                if r is not None and abs(r[0]) <= q["esp"] / 2 + 0.1:
+                    if fim == "s0":
+                        a = max(a, r[1] + q["esp"] / 2)
+                    else:
+                        b = min(b, r[1] - q["esp"] / 2)
+        if b - a >= VAO[0]:
+            ps = _envidracar(P, ps, w, a, b)
+    return ps
+
+
+def aparar_pontas(P, ps, minimo=1.0):
+    """A wall carried on past its last junction with no room on either side (a boundary wall drawn on from the house's
+    facade, a fence, a retaining wall) is cut at that junction (Gaia 2026-12-17: the south facade ran on as the plot
+    wall along the garage and the house read 26,7 m long instead of 18,2)."""
+    salas = getattr(P, "salas", None)
+    if salas is None:
+        return ps
+    for w in ps:
+        juntas = []
+        for q in ps:
+            if q is w:
+                continue
+            for fim in ("s0", "s1"):
+                r = _cruza(P, q, w, fim, folga=0.0)
+                if r is not None and -w["esp"] / 2 - 0.1 <= r[0] <= w["esp"] / 2 + 0.1:
+                    x, y = P.ponto(q["th"], q["c"], q[fim])
+                    s_ = math.cos(w["th"]) * (x - P.cx) + math.sin(w["th"]) * (y - P.cy)
+                    juntas.append((s_, q["esp"]))
+            # crossing right through
+            d = abs((q["th"] - w["th"]) % math.pi - math.pi / 2)
+            if d <= math.radians(3):
+                for fim in ("s0", "s1"):
+                    r = _cruza(P, w, q, fim, folga=0.0)
+                    if r is not None and r[0] < 0 and w["s0"] < r[1] < w["s1"]:
+                        juntas.append((r[1], q["esp"]))
+        juntas = [j for j in juntas if w["s0"] + 0.05 < j[0] < w["s1"] - 0.05]
+        if not juntas:
+            continue
+        for fim in ("s0", "s1"):
+            sg = 1 if fim == "s0" else -1           # inward
+            j = min(juntas, key=lambda t: sg * (t[0] - w[fim]))
+            corte = j[0]
+            lo, hi = sorted((w[fim], corte - sg * j[1] / 2))
+            if hi - lo < minimo:
+                continue
+            n = n_ok = 0
+            s_ = lo + 0.05
+            while s_ <= hi - 0.05:
+                n += 1
+                n_ok += any(P.em(*P.ponto(w["th"], w["c"] + sg2 * (w["esp"] / 2 + 4 * RES), s_), salas) for sg2 in (1, -1))
+                s_ += 0.1
+            if n and n_ok / n < 0.1:
+                w[fim] = corte
+                w["aberturas"] = [o for o in w["aberturas"] if o["s1"] > min(w["s0"], w["s1"]) and o["s0"] < max(w["s0"], w["s1"])]
+    return ps
+
+
 def junto_a_divisoes(P, paredes):
     """The walls with a room (<= 150 m²) on at least one side: the house, without the site's walls and fences."""
     out = []
@@ -1205,6 +1384,7 @@ def analisar(paths, regiao, escala):
     S = mascara_paredes(tinta)
     cx, cy = L / 2, H / 2
     P = Plano(S, cx, cy)
+    P.poche_m = getattr(tinta, "poche", None)
     P.manchas = _manchas(paths, regiao, escala, S)
     linhas = linhas_retas(_segmentos(tracos, cheios), cx, cy)
     fs = faces(P, linhas)
@@ -1214,11 +1394,11 @@ def analisar(paths, regiao, escala):
     if not pecas:
         return None
     ps = vaos(P, juntar(P, pecas), linhas, tracos, pecas, cheios)
-    ps = _rede_principal(P, sem_pontas_de_listras(P, estender(P, ps), segs_))
+    ps = _rede_principal(P, sem_pontas_de_listras(P, estender(P, ps), segs_), linhas)
     if len(ps) < 3:
         return None
     ps = tipos_finais(P, ate_a_parede(P, sem_sobrepor(ps), linhas, tracos, cheios), linhas, tracos, cheios)
-    ps = vaos_sem_parede_entre(P, ps, segs_, linhas)
+    ps = panos_envidracados(P, vaos_sem_parede_entre(P, ps, segs_, linhas), linhas)
     fora, divisoes = fora_e_divisoes(P, ps)
     reais = sem_textura_fora(P, ps, _segmentos(tracos, cheios))
     if 3 <= len(reais) < len(ps):
@@ -1228,6 +1408,10 @@ def analisar(paths, regiao, escala):
     if 3 <= len(casa) < len(ps):          # walls of the site (fences, retaining walls, decking) left out
         ps = casa
         fora, divisoes = fora_e_divisoes(P, ps)
+    antes = [(w["s0"], w["s1"], w["esp"]) for w in ps]
+    ps = vidros_finos(P, aparar_pontas(P, ps), linhas)
+    if antes != [(w["s0"], w["s1"], w["esp"]) for w in ps]:
+        fora, divisoes = fora_e_divisoes(P, ps)
     partidas = partir_por_lado(P, ps, fora)
     if len(partidas) > len(ps):
         ps = partidas
@@ -1235,9 +1419,9 @@ def analisar(paths, regiao, escala):
     return _documento(P, ps, divisoes, regiao, escala, L, H)
 
 
-def _cruza(P, w, q, fim):
+def _cruza(P, w, q, fim, folga=0.05):
     """Where wall q's centre line crosses wall w's axis beyond w's end `fim` ("s0" or "s1"): (distance from the end,
-    s on w's axis) or None. Only for q at right angles to w, crossing within q's length."""
+    s on w's axis) or None. Only for q at right angles to w, crossing within q's length (give or take `folga`)."""
     d = abs((q["th"] - w["th"]) % math.pi - math.pi / 2)
     if d > math.radians(3):
         return None
@@ -1252,7 +1436,7 @@ def _cruza(P, w, q, fim):
     t = (q["c"] - (nq[0] * (ex - P.cx) + nq[1] * (ey - P.cy))) / den
     ix, iy = ex + u[0] * t, ey + u[1] * t
     sq = uq[0] * (ix - P.cx) + uq[1] * (iy - P.cy)
-    if not (q["s0"] - 0.05 <= sq <= q["s1"] + 0.05):
+    if not (q["s0"] - folga <= sq <= q["s1"] + folga):
         return None
     return t, w[fim] + sg * t
 
@@ -1355,6 +1539,184 @@ def ate_a_parede(P, ps, linhas, tracos, cheios=()):
                 tipo = "janela" if _e_janela(P, linhas, [], w["th"], w["c"], w["esp"], lo, hi) else "vao"
             w["aberturas"] = sorted(w["aberturas"] + [{"s0": lo, "s1": hi, "tipo": tipo}], key=lambda o: o["s0"])
             w[fim] = s_eixo
+    return ps
+
+
+def _linhas_no_vao(linhas, th, c, esp, a, b):
+    """The lines along [a, b] within a wall's band: {offset: length over [a, b]}."""
+    out = {}
+    for t2, c2, ivs in linhas:
+        if abs(t2 - th) > ANG_TOL or abs(c2 - c) > esp / 2 + 0.05:
+            continue
+        cob = sum(max(0.0, min(b, s1) - max(a, s0)) for s0, s1 in ivs)
+        if cob > 0:
+            out[round(c2, 2)] = out.get(round(c2, 2), 0.0) + cob
+    return out
+
+
+def _vidro_no_vao(linhas, w, a, b):
+    """Glazing drawn along the gap [a, b] on wall w's centre line: lines within the wall's band that together cover 80 %
+    of it, drawn twice over on average (the glass and its frame, two sliding panes, a pane drawn as a thin outline),
+    and not a striped pattern carried on beside the band (deck boards, a hatch parallel to the facade)."""
+    g = b - a
+    iv, tot = [], 0.0
+    lados = {1: set(), -1: set()}
+    for t2, c2, ivs in linhas:
+        if abs(t2 - w["th"]) > ANG_TOL:
+            continue
+        d = c2 - w["c"]
+        cob = sum(max(0.0, min(b, s1) - max(a, s0)) for s0, s1 in ivs)
+        if cob <= 0:
+            continue
+        if abs(d) <= w["esp"] / 2 + 0.05:
+            tot += cob
+            iv += [(max(a, s0), min(b, s1)) for s0, s1 in ivs if min(b, s1) > max(a, s0)]
+        elif abs(d) <= w["esp"] / 2 + 0.6 and cob >= 0.5 * g:
+            lados[1 if d > 0 else -1].add(round(d, 2))
+    uni, ate = 0.0, a
+    for s0, s1 in sorted(iv):
+        if s1 > ate:
+            uni += s1 - max(s0, ate)
+            ate = s1
+    return uni >= 0.8 * g and tot >= 1.6 * g and max(len(v) for v in lados.values()) < 3
+
+
+def _pilar(q):
+    """A short piece (a column, a mullion drawn solid, up to 1 m): not a wall that stops a glazed side."""
+    return max(q["s1"] - q["s0"], q["esp"]) <= 1.0
+
+
+def _pano(P, ps, w, fim, linhas, maximo=12.0, ignorar=(), minimo=VAO[0]):
+    """The glazed gap past wall w's end `fim`: (s on w's axis where it meets the next wall, a, b, the wall met) or None.
+    The wall across its way (or the next wall in line) is 0,4 to `maximo` m on, past any columns standing in the glazing,
+    and glazing is drawn along the gap."""
+    sg = 1 if fim == "s1" else -1
+    outros = [q for q in ps if q is not w and not any(q is o for o in ignorar)]
+    if any(r is not None and -q["esp"] / 2 - 0.06 <= r[0] <= q["esp"] / 2 + 0.06
+           for q in outros for r in [_cruza(P, w, q, fim)]):
+        return None                      # already against a wall at this end
+    if any(_toca(P, q, P.ponto(w["th"], w["c"], w[fim] + sg * 0.1), 0.05) for q in outros):
+        return None                      # another wall goes on from this end
+    alvos = []                           # (distance, s on w's axis, the end's gap to the wall's face, the wall)
+    for q in outros:
+        r = _cruza(P, w, q, fim, folga=w["esp"] / 2 + 0.3)
+        if r and r[0] > 0:
+            alvos.append((r[0], r[1], r[0] - q["esp"] / 2, q))
+        elif abs(q["th"] - w["th"]) <= ANG_TOL and abs(q["c"] - w["c"]) <= 0.1:
+            d = (q["s0"] - w["s1"]) if sg > 0 else (w["s0"] - q["s1"])
+            if d > 0:
+                alvos.append((d, w[fim] + sg * d, d, q))
+    alvos.sort(key=lambda t: t[0])
+    # the first real wall on the way; the columns before it are passed (glazing either side of them), or are where the
+    # glazing stops when there is none past them
+    k = next((i for i, t in enumerate(alvos) if not _pilar(t[3])), len(alvos))
+    for _t, s_eixo, g, q in alvos[k:k + 1] + alvos[:k][::-1]:
+        if not (VAO[0] <= g <= maximo):
+            continue
+        a, b = sorted((w[fim], w[fim] + sg * g))
+        if g < minimo or any(o is not q and not _pilar(o) and abs(o["th"] - w["th"]) <= ANG_TOL and
+                             abs(o["c"] - w["c"]) < (o["esp"] + w["esp"]) / 2 + 0.05 and
+                             min(o["s1"], b) - max(o["s0"], a) > 0.1 for o in outros):
+            # a wall in line in the gap (vaos()' business), or one alongside it: the lines there are its faces and the
+            # paving beside it, not glazing (Fernão Ferro 2026-12-17: a "sliding door" read along the south wall)
+            continue
+        if _vidro_no_vao(linhas, w, a, b):
+            return s_eixo, a, b, q
+    return None
+
+
+def _canto_envidracado(P, ps, w, fim, linhas, maximo=12.0):
+    """A glazed side that starts at the corner of wall w's end and runs square to it (a room glazed from one wall to
+    the wall parallel to it: Ribamar 2026-12-17, the bedroom's west side): the new wall along the glass, whose outer face
+    is w's end, as (wall, the wall met) or None."""
+    sg = 1 if fim == "s1" else -1
+    th2 = (w["th"] + math.pi / 2) % math.pi
+    if th2 > math.pi - ANG_TOL / 2:
+        th2 -= math.pi
+    fx, fy = P.ponto(w["th"], w["c"], w[fim] - sg * w["esp"] / 2)
+    n2 = (-math.sin(th2), math.cos(th2))
+    u2 = (math.cos(th2), math.sin(th2))
+    c2 = n2[0] * (fx - P.cx) + n2[1] * (fy - P.cy)
+    s2 = u2[0] * (fx - P.cx) + u2[1] * (fy - P.cy)
+    for fim2 in ("s1", "s0"):
+        v = {"th": th2, "c": c2, "s0": s2, "s1": s2, "esp": w["esp"], "aberturas": []}
+        # a glazed side from corner to corner is 1,45 m or more: a shorter gap between two corners is a door or a
+        # passage (ate_a_parede) — Fernão Ferro 2026-12-17: a 0,8 m "window" across the entrance hall
+        r = _pano(P, ps, v, fim2, linhas, maximo, ignorar=(w,), minimo=1.45)
+        # from corner to corner: the wall met is parallel to w and ends there (not a deck's edge met halfway)
+        if r is not None and abs(r[3]["th"] - w["th"]) <= ANG_TOL and \
+                any(_toca(P, {**r[3], "s0": r[3][e], "s1": r[3][e]}, P.ponto(th2, c2, r[0]), r[3]["esp"] / 2 + 0.4)
+                    for e in ("s0", "s1")):
+            s_eixo, a, b, q = r
+            v["s0"], v["s1"] = (s2, s_eixo) if fim2 == "s1" else (s_eixo, s2)
+            return v, a, b, q
+    return None
+
+
+def _envidracar(P, ps, w, a, b):
+    """Glazing over [a, b] of wall w as openings of at most VAO[1] (a 10 cm post between them), sliding doors from
+    2 m, flagged for the review (the plan does not say which panes open); the columns standing in it stay solid and
+    leave the wall list."""
+    solidos, fora = [], []
+    for o in ps:
+        if o is w or not _pilar(o):
+            continue
+        r = None
+        if abs(o["th"] - w["th"]) <= ANG_TOL and abs(o["c"] - w["c"]) <= w["esp"] / 2 + 0.1:
+            r = (o["s0"], o["s1"])
+        else:
+            for fim_ in ("s0", "s1"):
+                x = _cruza(P, o, w, fim_, folga=0.0)
+                if x is not None and abs(x[0]) <= o["s1"] - o["s0"]:
+                    q = P.ponto(o["th"], o["c"], o[fim_])
+                    sq = math.cos(w["th"]) * (q[0] - P.cx) + math.sin(w["th"]) * (q[1] - P.cy)
+                    r = (sq - o["esp"] / 2, sq + o["esp"] / 2)
+                    break
+        if r and min(b, r[1]) - max(a, r[0]) > 0:
+            solidos.append((max(a, r[0]), min(b, r[1])))
+            fora.append(o)
+    livres, ate = [], a
+    for s0, s1 in sorted(solidos) + [(b, b)]:
+        if s0 - ate >= VAO[0]:
+            livres.append((ate, s0))
+        ate = max(ate, s1)
+    for lo, hi in livres:
+        g = hi - lo
+        n = math.ceil((g + 0.1) / (VAO[1] + 0.1))
+        larg = (g - 0.1 * (n - 1)) / n
+        for k in range(n):
+            s0 = lo + k * (larg + 0.1)
+            w["aberturas"].append({"s0": s0, "s1": s0 + larg, "tipo": "correr" if larg >= 2.0 else "janela", "duvida": True})
+    w["aberturas"].sort(key=lambda o: o["s0"])
+    return [o for o in ps if not any(o is f for f in fora)]
+
+
+def panos_envidracados(P, ps, linhas, maximo=12.0):
+    """A facade that is all glass between two of the house's walls. The plan draws no wall there, only the glass
+    (Ribamar 2026-12-17: the living room's 7 m glazed side onto the deck with a column in it, the 2,7 m glazing beside
+    the fireplace, the bedroom's glazed west side: the outside ran into the rooms and the house's outline never closed).
+    (1) A wall stops and glazing runs on along its centre line to a wall across its way or the next wall in line: the
+    wall is carried on across the gap. (2) Glazing runs square to a wall from its end corner to another wall: a wall is
+    added along the glass. Either way the glazing becomes openings (see _envidracar)."""
+    for w in list(ps):
+        if not any(w is o for o in ps):
+            continue
+        for fim in ("s0", "s1"):
+            r = _pano(P, ps, w, fim, linhas, maximo)
+            if r is None:
+                continue
+            s_eixo, a, b, _q = r
+            w[fim] = s_eixo
+            ps = _envidracar(P, ps, w, a, b)
+    for w in list(ps):
+        if not any(w is o for o in ps) or _pilar(w):
+            continue
+        for fim in ("s0", "s1"):
+            r = _canto_envidracado(P, ps, w, fim, linhas, maximo)
+            if r is None:
+                continue
+            v, a, b, _q = r
+            ps = _envidracar(P, ps + [v], v, a, b)
     return ps
 
 
@@ -1574,9 +1936,10 @@ def estender(P, ps):
     return ps
 
 
-def _rede_principal(P, ps):
+def _rede_principal(P, ps, linhas=()):
     """Keep the walls that belong to the house: those on the wall-mask region(s) carrying most wall length, plus the
-    walls joined to them by an opening (a wall between two doors). Furniture, text and symbols on their own go."""
+    walls joined to them by an opening (a wall between two doors) or by glazing (a wall between two glazed sides: the
+    mask does not join it to the rest, Ribamar 2026-12-17). Furniture, text and symbols on their own go."""
     if not ps:
         return ps
     # on the mask grown by 2 px: a turned plan's thin walls alias into 1-px breaks at the junctions, which split the
@@ -1603,13 +1966,33 @@ def _rede_principal(P, ps):
                 ids.add(i)
             s += 0.1
         de.append(ids)
+    # mask regions joined by glazing are one region
+    pai = {}
+
+    def raiz(i):
+        while pai.get(i, i) != i:
+            i = pai[i]
+        return i
+    for w, ids in zip(ps, de):
         for i in ids:
+            pai[raiz(i)] = raiz(min(ids))
+    if linhas:
+        indice = {id(w): ids for w, ids in zip(ps, de)}
+        for w, ids in zip(ps, de):
+            if not ids or w["s1"] - w["s0"] < 0.6:
+                continue
+            for fim in ("s0", "s1"):
+                r = _pano(P, ps, w, fim, linhas) or _canto_envidracado(P, ps, w, fim, linhas)
+                if r and indice.get(id(r[3])):
+                    pai[raiz(min(ids))] = raiz(min(indice[id(r[3])]))
+    for w, ids in zip(ps, de):
+        for i in {raiz(i) for i in ids}:
             soma[i] = soma.get(i, 0.0) + (w["s1"] - w["s0"])
     if not soma:
         return []
     top = max(soma.values())
     bons = {i for i, v in soma.items() if v >= 0.25 * top}
-    out = [w for w, ids in zip(ps, de) if ids & bons]
+    out = [w for w, ids in zip(ps, de) if {raiz(i) for i in ids} & bons]
     return [w for w in out if w["s1"] - w["s0"] >= 0.3 or w["aberturas"]]
 
 
@@ -1920,7 +2303,7 @@ def casa_na_regiao(paths, regiao, escala, lado_max=40.0, margem_m=4.0):
     return cs[0] if cs else None
 
 
-def casas_na_regiao(paths, regiao, escala, lado_max=40.0, margem_m=4.0):
+def casas_na_regiao(paths, regiao, escala, lado_max=40.0, margem_m=4.0, internas=False):
     """The house inside a view drawn with its plot (terrain, contours, boundary, paths, a second building): the view is
     too big for a house, so the wall pieces (pairs of faces, hatched bands) are found at the sheet's scale and grouped —
     pieces of the same pair of directions less than 2,5 m apart are one group (across doors and the gaps the faces
@@ -1930,7 +2313,9 @@ def casas_na_regiao(paths, regiao, escala, lado_max=40.0, margem_m=4.0):
     A plot boundary drawn as a heavy line has no faces, so it does not chain the house to the plot (Ribamar, Caes
     2026-12-17: houses drawn turned inside their plots). Returns the boxes on the sheet plus a margin (4 m: far from
     the view's centre the faces miss walls, so the house may reach past its group; melhor crops to the walls it
-    reads), best first, [] when none."""
+    reads), best first, [] when none. internas=True keeps the edges inside the fills (a poché split into triangles):
+    the second try when the first finds no plan (Caes 2026-12-17: without them only part of the house was boxed;
+    Ribamar's house is boxed right only without them)."""
     k = escala / 1000.0
     L, H = (regiao[2] - regiao[0]) * k, (regiao[3] - regiao[1]) * k
     if max(L, H) / RES > 4500:
@@ -1940,7 +2325,7 @@ def casas_na_regiao(paths, regiao, escala, lado_max=40.0, margem_m=4.0):
         return []
     S = mascara_paredes(imagem(tracos, cheios, L, H))
     P = Plano(S, L / 2, H / 2)
-    segs = _segmentos(tracos, cheios)
+    segs = _segmentos(tracos, cheios, internas=internas)
     linhas = linhas_retas(segs, P.cx, P.cy)
     pecas = paredes_de_faces(P, faces(P, linhas))
     pecas += paredes_de_textura(P, linhas, segs, pecas)

@@ -113,6 +113,20 @@ class TestVariosFicheiros(unittest.TestCase):
         cs = [{"leitor": "vermelho", "nota": 8.8}, {"leitor": "forma", "nota": 45.8}, {"leitor": "vermelho", "nota": 30.0}]
         self.assertEqual([c["nota"] for c in sorted(cs, key=DD.ordem_candidato)], [30.0, 45.8, 8.8])
 
+    def test_piso_terreo_primeiro(self):
+        # Gaia 2026-12-17: the accessibility copy of the upper floor (score 45,8) came before the ground floor (38,8)
+        cs = [{"leitor": "forma", "nota": 45.8, "nome": "X_-Acessibilidades"}, {"leitor": "forma", "nota": 38.8, "nome": "X_-Piso 1"},
+              {"leitor": "forma", "nota": 40.0, "nome": "X_-Piso 2"}]
+        self.assertEqual(sorted(cs, key=DD.ordem_candidato)[0]["nome"], "X_-Piso 1")
+        self.assertGreater(DD._piso("PLANTA R/C"), DD._piso("PLANTA 1º ANDAR"))
+
+    def test_vistas_repetidas_uma_vez(self):
+        # «Existente», «Sobreposição» and «Proposto»: the same plan three times on one sheet
+        def c(folha, L, n):
+            return {"folha": folha, "caminho": "a", "planta": {"contorno": [0, L, 0, 5.2], "paredes": [{"aberturas": [1]}] * n}}
+        cs = [c(4, 18.21, 11), c(4, 18.22, 11), c(4, 18.21, 12), c(5, 18.21, 11)]
+        self.assertEqual(len(DD.sem_repetidos(cs)), 3)
+
 
 class TestCompra(unittest.TestCase):
     def test_osb_entre_as_madeiras(self):

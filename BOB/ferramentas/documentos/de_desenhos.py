@@ -170,14 +170,47 @@ def candidatos_de_varios(caminhos, tempo_total=300.0, motivos=None, progresso=No
         for cand in achados:
             cand["caminho"] = c
             out.append(cand)
-    return sorted(out, key=ordem_candidato)
+    return sem_repetidos(sorted(out, key=ordem_candidato))
+
+
+def _piso(nome):
+    """Points for the floor a sheet's name says: the ground floor first (the house's footprint), upper floors and the
+    accessibility copies of a plan after (Gaia 2026-12-17: the upper floor's accessibility sheet came before the ground
+    floor)."""
+    n = (nome or "").upper()
+    m = re.search(r"PISO\s*(-?\d)", n)
+    if m:
+        return 5 - 5 * int(m.group(1))
+    if re.search(r"R/?C\b|R[EÉ]S[\s\-]*DO[\s\-]*CH|T[EÉ]RREO", n):
+        return 5
+    if re.search(r"ACESSIB", n):
+        return -10
+    if re.search(r"ANDAR|SUPERIOR|S[OÓ]T[AÃ]O", n):
+        return -5
+    return 0
 
 
 def ordem_candidato(c):
     """Sort key of the plans offered: a red reading (the licensing convention) first when it reads a house (score 15+:
     some ten walls with their openings), then by score — a weak red reading (a few red walls of an extension) no longer
-    comes before a full plan read by shape (Gaia 2026-12-17)."""
-    return (not (c["leitor"] == "vermelho" and c["nota"] >= 15.0), -c["nota"])
+    comes before a full plan read by shape (Gaia 2026-12-17) — with the floor the sheet's name says (_piso)."""
+    return (not (c["leitor"] == "vermelho" and c["nota"] >= 15.0), -(c["nota"] + _piso(c.get("nome"))))
+
+
+def sem_repetidos(cs):
+    """The same plan read twice on one sheet (the «Existente», «Sobreposição» and «Proposto» views of a licensing
+    sheet, Gaia 2026-12-17) offered once: same sheet, same size within 5 cm, same walls and openings counted."""
+    out = []
+    for c in cs:
+        k = c["planta"]
+        n = (len(k["paredes"]), sum(len(p["aberturas"]) for p in k["paredes"]))
+        if any(o["folha"] == c["folha"] and o.get("caminho") == c.get("caminho") and
+               abs(o["planta"]["contorno"][1] - k["contorno"][1]) <= 0.05 and
+               abs(o["planta"]["contorno"][3] - k["contorno"][3]) <= 0.05 and
+               (len(o["planta"]["paredes"]), sum(len(p["aberturas"]) for p in o["planta"]["paredes"])) == n for o in out):
+            continue
+        out.append(c)
+    return out
 
 
 def candidatos(caminho, tempo_max=240.0, motivos=None):
@@ -203,13 +236,10 @@ def candidatos(caminho, tempo_max=240.0, motivos=None):
            if c["folha"] not in fora and any(p["aberturas"] for p in c["planta"]["paredes"])]
     com_vermelho = {c["folha"] for c in out}
     t0 = time.time()
-    # 1. every sheet's views (quick), each with the scale its walls suggest; 2. the views of a house's size at that
-    # scale (6–35 m), the most solid first, analysed in depth until the time runs out
-    vistas = []
     paths_de = {}
     # sheets named as site, survey, sections, elevations or details last (when the file names its sheets)
     nao_planta = re.compile(r"IMPLANT|LEVANT|LEV[_\-]|GER[_\-]|GERAL|INF[_\-]|INFRA|MOD[_\-]|MODELA|LOCALIZ|SITUA|"
-                            r"CORTE|[_\-]CT|_CT$|ALÇAD|ALCAD|[_\-]AL|_AL$|PORMEN|INDICE|ÍNDICE|CAPA")
+                            r"CORTE|[_\-]CT\b|_CT$|ALÇAD|ALCAD|[_\-]AL\b|_AL$|PORMEN|INDICE|ÍNDICE|CAPA")
     # and sheets named as plans first (…-16-CS1_PL, "Planta Piso 1"): the time runs out on files of 20+ sheets
     e_planta = re.compile(r"PLANTA|[_\-]PL\b|[_\-]PL$")
 
@@ -217,36 +247,8 @@ def candidatos(caminho, tempo_max=240.0, motivos=None):
         return (info.get(f, {}).get("nome") or "").upper()
     ordem = sorted(range(1, len(d.pages) + 1),
                    key=lambda f: (bool(nao_planta.search(_nome(f))), not e_planta.search(_nome(f)), f))
-    for folha in ordem:
-        if folha in com_vermelho or folha in fora or time.time() - t0 > tempo_max / 2:
-            continue
-        try:
-            paths = d.paths(folha, curvas=True)
-        except (ValueError, KeyError, IndexError):
-            continue
-        carimbo = escalas_carimbo(d, folha)
-        for r in AP.regioes(paths)[:3]:          # the three most solid views of each sheet
-            alvo = carimbo[0] if carimbo else AP.escala_alvo(paths, r[:4], r[4])
-            if not alvo:
-                continue
-            lado = max(r[2] - r[0], r[3] - r[1]) * alvo / 1000
-            if 40.0 < lado <= 90.0:
-                # too big for a house: a house drawn inside its plot (terrain, contours, boundary); the house's own
-                # walls are found in it, each likely box read (Ribamar, Caes 2026-12-17: «Não encontrei nenhuma planta»)
-                try:
-                    caixas = AP.casas_na_regiao(paths, r[:4], alvo)
-                except (ValueError, ZeroDivisionError, IndexError, MemoryError):
-                    caixas = []
-                for caixa in caixas:
-                    vistas.append((folha, (*caixa, r[4]), alvo, carimbo))
-                    paths_de[folha] = paths
-                continue
-            if 5.0 <= lado <= 40.0:
-                vistas.append((folha, r, alvo, carimbo))
-                paths_de[folha] = paths
-    for folha, r, alvo, carimbo in vistas[:16]:
-        if time.time() - t0 > tempo_max:
-            break
+
+    def analisar_vista(folha, r, alvo, carimbo):
         try:
             # the scale the sheet writes (1:100 in the title block) first; the deduced ones only when it reads nothing
             # (Vila Real 2026-12-10: a site drawn around the house made the walls suggest 1:53 and the plan was lost)
@@ -260,30 +262,84 @@ def candidatos(caminho, tempo_max=240.0, motivos=None):
             if not carimbo or (doc and not doc.get("eixos")):
                 doc = AP.melhor(paths_de[folha], r[:4], esp_mm=r[4]) or doc
         except (ValueError, ZeroDivisionError, KeyError, IndexError, MemoryError):
-            continue
+            return
         if not doc:
-            continue
+            return
         e = doc.get("eixos")
         if not e:              # oblique walls: the configurator chain builds square plans only (for now)
             if motivos is not None and doc["nota"] >= 15:
                 motivos.append({"folha": folha, "nome": info.get(folha, {}).get("nome", ""), "motivo": "obliquas"})
-            continue
+            return
         planta = {"origem_desenho": {"dwfx": Path(caminho).name, "folha": folha, "regiao": doc["regiao"],
                                      "escala": doc["escala"], "rotacao_graus": e["rotacao_graus"], "leitor": "forma",
                                      **({"folha_para_planta": e["folha_para_planta"]} if e.get("folha_para_planta") else {})},
                   "contorno": e["contorno"], "paredes": e["paredes"]}
         L, D = e["contorno"][1], e["contorno"][3]
         if min(L, D) < 4.0 or not any(p["aberturas"] for p in e["paredes"]):
-            continue           # a strip with no door or window is a facade, a wall or a terrain line, not a house
+            return             # a strip with no door or window is a facade, a wall or a terrain line, not a house
         try:                   # only plans that give a house's closed outline are offered
             contorno_exterior(planta["paredes"])
         except ValueError:
             # a plan was read but its outside walls do not close (a glazed wall not found: Ribamar 2026-12-17)
             if motivos is not None and doc["nota"] >= 15:
                 motivos.append({"folha": folha, "nome": info.get(folha, {}).get("nome", ""), "motivo": "aberta"})
-            continue
+            return
         out.append({"folha": folha, "nome": info.get(folha, {}).get("nome", ""), "regiao": doc["regiao"],
                     "escala": doc["escala"], "nota": doc["nota"], "planta": planta, "leitor": "forma"})
+
+    # 1. sheet by sheet, plans first: its views (the three most solid), each with the scale its walls suggest; the
+    # views of a house's size (5–25 m) analysed at once; 2. the bigger ones (25–40 m: a warehouse, a terrace block)
+    # last. Reading every sheet before analysing any lost Sobral's house to the time (2026-12-17: 22 sheets, 250 s
+    # to read them, then the warehouse first)
+    grandes = []
+    feitas = 0
+    for folha in ordem:
+        if folha in com_vermelho or folha in fora or time.time() - t0 > tempo_max or feitas >= 16:
+            continue
+        try:
+            paths = d.paths(folha, curvas=True)
+        except (ValueError, KeyError, IndexError):
+            continue
+        carimbo = escalas_carimbo(d, folha)
+        paths_de[folha] = paths
+        for r in AP.regioes(paths)[:3]:          # the three most solid views of each sheet
+            alvo = carimbo[0] if carimbo else AP.escala_alvo(paths, r[:4], r[4])
+            if not alvo:
+                continue
+            lado = max(r[2] - r[0], r[3] - r[1]) * alvo / 1000
+            if 40.0 < lado <= 90.0:
+                # too big for a house: a house drawn inside its plot (terrain, contours, boundary); the house's own
+                # walls are found in it, each likely box read (Ribamar, Caes 2026-12-17: «Não encontrei nenhuma planta»),
+                # a second way when the first gives no plan (casas_na_regiao)
+                ja = []
+                for internas in (False, True):
+                    antes = (len(out), len(motivos or ()))
+                    try:
+                        caixas = [c for c in AP.casas_na_regiao(paths, r[:4], alvo, internas=internas)
+                                  if not any(max(abs(u - v) for u, v in zip(c, j)) < 5.0 for j in ja)]
+                    except (ValueError, ZeroDivisionError, IndexError, MemoryError):
+                        caixas = []
+                    ja += caixas
+                    for caixa in caixas:
+                        if time.time() - t0 > tempo_max or feitas >= 16:
+                            break
+                        feitas += 1
+                        analisar_vista(folha, (*caixa, r[4]), alvo, carimbo)
+                    if (len(out), len(motivos or ())) != antes or time.time() - t0 > tempo_max:
+                        break
+            elif 25.0 < lado <= 40.0:
+                grandes.append((folha, r, alvo, carimbo))
+                continue
+            elif 5.0 <= lado <= 25.0 and time.time() - t0 <= tempo_max and feitas < 16:
+                feitas += 1
+                analisar_vista(folha, r, alvo, carimbo)
+        if not any(g[0] == folha for g in grandes):
+            del paths_de[folha]         # the sheet's drawing is not needed any more (memory, in the browser)
+    for v in grandes:
+        if time.time() - t0 > tempo_max or feitas >= 16:
+            break
+        feitas += 1
+        analisar_vista(*v)
     out = sorted(out, key=ordem_candidato)
     _ler_coberturas(d, info, out)
     for c in out:  # the rooms' names (the quantities map: which finish each room takes)
