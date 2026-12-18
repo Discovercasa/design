@@ -835,3 +835,14 @@ filed. Oldest first. Kept by the agent `guardiao-detalhes`. Grep all logs for th
   (5) rework the reader's opening rules from a fixed order into evidence scoring (glazing lines, swing, sliding leaves, dimension text, label), the type chosen by score with a margin, a small margin flagged as doubt — after (1) exists.
   Recommended order: 1 → 3 → 2 → 5, with 4 asked in parallel. Honest limit stated: fully automatic reading of any architect's drawing cannot be guaranteed 100 %; the target is that no wrong reading passes unnoticed.
 - Filed in: `conhecimento/discovercasa.md` (Gerador de documentos: requirement + plan), `conhecimento/insights.md` (new entry).
+
+### 2026-12-18 — Cheap vision model as a helper for the plan reader (question only, not to implement) [Gerador de documentos]
+> e colocassemos um modelo barato apenas para ajudar na leitura da planta ?
+
+> nao coloques ja esotu apenas a questionar?
+- Context: follow-up to the five-point plan of the entry above. The second message says the user is only asking: nothing is to be implemented now.
+- Answer given: a cheap vision model can be a "second opinion", not the reader: the geometric reader keeps the exact measurements (models are weak at cm-precise geometry). The model would classify each doubtful opening from a zoomed crop (door / window / sliding / passage), read room names and labels drawn as vector outlines, and help choose the ground-floor sheet. Agreement = confident; disagreement = a "dúvida" for review in the hub; it never silently overrides the reader. Its accuracy must first be measured on the control set (point 1 of the plan), so it comes after point 1, not instead of it.
+- Facts checked 2026-12-18: cheapest current Anthropic model with vision is Claude Haiku 5.5 (`claude-haiku-5-5`), USD 0.10 / 0.50 per million input/output tokens (prompts up to 100K tokens); images cost about one token per 28×28 px patch (a 1280×720 crop ≈ 1,200 tokens). Estimate about 2 US cents per house with Haiku (~30 crops), about 30 cents with Claude Sonnet 5.5 (USD 2 / 10 per MTok). API data not used for training by default; inputs/outputs deleted within 30 days (Anthropic privacy centre).
+- Constraints: the API key must stay server-side (e.g. a secret in a Supabase Edge Function of the Design project), never in the public repo or browser code, never the hub; client drawings would leave the PC (company decision); results are not deterministic, so cached verdicts + control set; needs an Anthropic account/key and paid usage (user's decision); new dependency (ask first); the reader works offline in the browser today, the model call needs internet.
+- Status: idea only, not decided, not to be implemented now.
+- Filed in: `conhecimento/insights.md` → entry «Plan reader: from heuristics to a guaranteed result» (sub-point, status idea); nothing else new.

@@ -428,6 +428,12 @@ he answers (`metodo-construtivo.md`). Condensed 2026-10-28 (history in git).
   margin, a small margin flagged as doubt; only after (1) exists. Recommended order 1 → 3 → 2 → 5, with 4 asked in
   parallel. Limit stated: 100 % automatic reading of any drawing cannot be guaranteed; the target is that no wrong
   reading passes unnoticed. Status: proposed, awaiting the user's go-ahead.
+  Sub-point (2026-12-18): a cheap vision model (Claude Haiku 5.5, about 2 US cents per house for ~30 zoomed crops;
+  about 30 cents with Sonnet 5.5) as a second opinion, never the reader: it classifies doubtful openings
+  (door/window/sliding/passage), reads vector-outline labels and helps pick the ground-floor sheet; disagreement with the
+  reader becomes a «dúvida» in the hub, no silent override. After point 1 (accuracy measured on the control set). Needs:
+  server-side key (Edge Function secret, never in code), drawings leaving the PC, paid account, internet, new
+  dependency (ask first). Status: idea — user only asking, not to implement yet (2026-12-18).
 - **2026-12-01** — NEW PROJECT, «the Senhora da Hora apartments project» (not a DiscoverCasa house build; name for the repo
   still to be agreed, no address in the public repo). Source: the attached volumetry page (rev4, 27.11.2026, made outside the
   repo). Building: existing residential block, ground floor + 6 storeys, about 37 × 19 m (superseded 2026-12-01, see registo: real 33,6 × 18,3 m), cream render, machine room on the
