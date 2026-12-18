@@ -413,6 +413,21 @@ he answers (`metodo-construtivo.md`). Condensed 2026-10-28 (history in git).
   project instead of letting them pass as "no plan" — a coding bug made Vila Real's plan vanish silently in this round
   (the candidate search treats a reader error as "no plan"); it was only caught because the control set was compared
   before/after. Status: proposed.
+- **2026-12-18** — **Plan reader: from heuristics to a guaranteed result.** The user (2026-12-18) asked how to stop
+  fixing one plan and breaking another, and stressed the reader «tem de estar a funcionar na PERFEIÇÃO». Builds on the
+  2026-12-17 plan-reader entry above (regression set / «Ferramenta de controlo», and per-project error reporting: not
+  repeated here). Five points: (1) the control tool plus an approved reading per test project (every wall and opening,
+  type and width, confirmed once); nothing is published unless every approved project reads the same or better; every
+  plan that fails in the hub joins the set. (2) Self-check against the drawing's own numbers (dimension chains, opening
+  labels, room areas): disagreement corrected or flagged. (3) Doubts flagged with a confidence; the hub's review step
+  mandatory for them; the user's corrections saved into the approved set. (4) Better source files: the DWFx files checked
+  (Vila Real, Gaia, Sobral) carry only lines and text, no layers or objects; DWG/DXF or IFC keep layers and often
+  door/window objects with sizes (reading near exact; Torres Vedras has DWG locally). Needs: whether the architects can
+  send DWG/IFC (company decision) and a converter program (needs the user's permission). (5) Replace the fixed order of
+  opening rules by evidence scoring (glazing lines, swing, sliding leaves, dimension text, label), type by score with a
+  margin, a small margin flagged as doubt; only after (1) exists. Recommended order 1 → 3 → 2 → 5, with 4 asked in
+  parallel. Limit stated: 100 % automatic reading of any drawing cannot be guaranteed; the target is that no wrong
+  reading passes unnoticed. Status: proposed, awaiting the user's go-ahead.
 - **2026-12-01** — NEW PROJECT, «the Senhora da Hora apartments project» (not a DiscoverCasa house build; name for the repo
   still to be agreed, no address in the public repo). Source: the attached volumetry page (rev4, 27.11.2026, made outside the
   repo). Building: existing residential block, ground floor + 6 storeys, about 37 × 19 m (superseded 2026-12-01, see registo: real 33,6 × 18,3 m), cream render, machine room on the

@@ -822,3 +822,16 @@ filed. Oldest first. Kept by the agent `guardiao-detalhes`. Grep all logs for th
 > Afinar as janelas
 - Context: a button reply choosing, of the two follow-ups offered at the end of the seventh round («Afinar as janelas» — windows drawn with dashed swing arcs typed as doors, small ~0,4 m windows missed; «Ferramenta de controlo» — turn the 7-project control set into a committed tool), the window fine-tuning. Done 2026-12-18 (summary in `conhecimento/discovercasa.md`, eighth round); «Ferramenta de controlo» still offered.
 - Filed in: `conhecimento/discovercasa.md` → Gerador de documentos paragraph (eighth round); `conhecimento/insights.md` → plan-reader entry (status updated; new 2026-12-18 suggestion: report reader errors per project).
+
+### 2026-12-18 — Plan reader must work to perfection; how to stop fixes breaking other plans [Gerador de documentos]
+> a ferramenta vai ajudar em que ?
+
+> como é que podemos fazer com que não existam mais erros na leitura das plantas ? ou sejam se corriges o script de uma forma estragas outra? quais as soluções para isso ? Mais uma vez quero deixar claro que este ponto fulcral do gerador de documentos tem de estar a funcionar na PERFEIÇÃO
+- Context: after the eighth round. Claude explained the «Ferramenta de controlo» (one command that reads every test project's plan, compares wall by wall and opening by opening with the last good reading, reports changes, time and reader errors; drawings stay local) and then proposed how to reach a reading without errors:
+  (1) safety net: control tool + an approved reading per test project (every wall and opening, type and width, confirmed once); nothing is published unless every approved project reads the same or better; every plan that fails in the hub joins the set;
+  (2) self-check against the drawing's own numbers: dimension chains, opening labels and room areas read and compared with the reading; disagreement corrected or flagged;
+  (3) doubts flagged with a confidence and the hub's review step mandatory for them; the user's corrections saved into the approved set;
+  (4) better source files: the DWFx files checked (Vila Real, Gaia, Sobral) carry only lines and text, no layers or objects; DWG/DXF or IFC keep layers and often door/window objects with sizes, which would make reading near exact (Torres Vedras has DWG files locally); needs to know whether the architects can send DWG/IFC (company decision) and a converter program (would need the user's permission);
+  (5) rework the reader's opening rules from a fixed order into evidence scoring (glazing lines, swing, sliding leaves, dimension text, label), the type chosen by score with a margin, a small margin flagged as doubt — after (1) exists.
+  Recommended order: 1 → 3 → 2 → 5, with 4 asked in parallel. Honest limit stated: fully automatic reading of any architect's drawing cannot be guaranteed 100 %; the target is that no wrong reading passes unnoticed.
+- Filed in: `conhecimento/discovercasa.md` (Gerador de documentos: requirement + plan), `conhecimento/insights.md` (new entry).

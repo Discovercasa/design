@@ -191,6 +191,13 @@ Why Claude learns the method; "vamos passo a passo" — an overall idea, then an
      floor still first), Sobral 63,2 → 68,1, Ribamar, Torres Vedras and Caes unchanged.
    - **Still open:** Ribamar's 1,25 m kitchen passage with no leaf drawn is not read as an opening (two walls in line);
      oblique-wall houses (Caes); large files slow (Sobral about 7 min on the PC); a 0,46 m "door" at a Ribamar corner.
+   **Requirement (user 2026-12-18):** the plan reader is the core of the document generator and «tem de estar a funcionar na
+   PERFEIÇÃO»; a fix for one plan must never break another. Plan proposed 2026-12-18 (detail in `insights.md`, 2026-12-18):
+   (1) control tool + an approved reading per test project, nothing published unless all read the same or better; (2) self-check
+   against the drawing's own dimension chains, opening labels and room areas; (3) doubts flagged with a confidence, review step
+   mandatory for them, user corrections saved into the approved set; (4) better source files (DWG/DXF/IFC instead of DWFx, which
+   carries only lines and text); (5) opening rules as evidence scoring with a margin. Order 1 → 3 → 2 → 5, 4 in parallel.
+   Status: proposed, awaiting the user's go-ahead. **Open question for the company:** can the architects send DWG/IFC?
    **Roadmap of documents per project (user 2026-12-15):** now Módulos, Cobertura, Listagem de material; NEXT (announced for
    every project, "irão ser os próximos documentos que vamos gerar para cada obra"; on standby until the user sends the Torres
    Vedras examples): (1) **Mapa de quantidades** with ÁREA TETO - GESSO CARTONADO AT1, ÁREA PAREDES - GESSO CARTONADO, ÁREA
