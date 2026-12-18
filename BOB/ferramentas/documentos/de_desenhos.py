@@ -176,18 +176,20 @@ def candidatos_de_varios(caminhos, tempo_total=300.0, motivos=None, progresso=No
 def _piso(nome):
     """Points for the floor a sheet's name says: the ground floor first (the house's footprint), upper floors and the
     accessibility copies of a plan after (Gaia 2026-12-17: the upper floor's accessibility sheet came before the ground
-    floor)."""
+    floor). An accessibility copy is a plan with routes drawn over it: it comes after the plain plans unless they read
+    30 points less (Gaia 2026-12-18: its doors read better, 53,7 against the ground floor's 42,2, and it came first
+    again)."""
     n = (nome or "").upper()
     m = re.search(r"PISO\s*(-?\d)", n)
     if m:
-        return 5 - 5 * int(m.group(1))
-    if re.search(r"R/?C\b|R[EÉ]S[\s\-]*DO[\s\-]*CH|T[EÉ]RREO", n):
-        return 5
-    if re.search(r"ACESSIB", n):
-        return -10
-    if re.search(r"ANDAR|SUPERIOR|S[OÓ]T[AÃ]O", n):
-        return -5
-    return 0
+        p = 5 - 5 * int(m.group(1))
+    elif re.search(r"R/?C\b|R[EÉ]S[\s\-]*DO[\s\-]*CH|T[EÉ]RREO", n):
+        p = 5
+    elif re.search(r"ANDAR|SUPERIOR|S[OÓ]T[AÃ]O", n):
+        p = -5
+    else:
+        p = 0
+    return p - 30 if re.search(r"ACESSIB", n) else p
 
 
 def ordem_candidato(c):

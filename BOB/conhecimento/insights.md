@@ -406,6 +406,13 @@ he answers (`metodo-construtivo.md`). Condensed 2026-10-28 (history in git).
   change (changes tuned on one plan have broken others, e.g. 2026-12-10), and use the «Relatório da revisão» files as
   new test cases. Update 2026-12-18: make it a committed tool that reads a LOCAL, git-ignored list of drawings with
   expected sizes and counts (no client data in Git). Status: suggestion still to tell the user.
+  Update 2026-12-18 (eighth round, windows and doors, see `discovercasa.md`): dashed-swing doors typed as windows and
+  small (~0,4 m) windows are addressed (opening edges now exact); still open: Caes, a 1,25 m passage with no leaf drawn
+  (Ribamar), time on many-sheet files, a 0,46 m "door" at a Ribamar corner. The «Ferramenta de controlo» (committed tool
+  above) is still offered to the user. New suggestion 2026-12-18: the control tool should report reader errors per
+  project instead of letting them pass as "no plan" — a coding bug made Vila Real's plan vanish silently in this round
+  (the candidate search treats a reader error as "no plan"); it was only caught because the control set was compared
+  before/after. Status: proposed.
 - **2026-12-01** — NEW PROJECT, «the Senhora da Hora apartments project» (not a DiscoverCasa house build; name for the repo
   still to be agreed, no address in the public repo). Source: the attached volumetry page (rev4, 27.11.2026, made outside the
   repo). Building: existing residential block, ground floor + 6 storeys, about 37 × 19 m (superseded 2026-12-01, see registo: real 33,6 × 18,3 m), cream render, machine room on the

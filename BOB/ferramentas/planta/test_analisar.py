@@ -32,9 +32,15 @@ def _faixa(x0, y0, x1, y1, esp, lado=0):
     return [(x0 - esp / 2, y0), (x0 + esp / 2, y0), (x0 + esp / 2, y1), (x0 - esp / 2, y1)]
 
 
-def casa(estilo="poche", rot=0.0, cor="#000000", norte=((0, 10),), oeste=True):
+def casa(estilo="poche", rot=0.0, cor="#000000", norte=((0, 10),), oeste=True, janelas_norte=(), portas_norte=(),
+         batentes=False, padieira=False):
     """Paths of the test house. Walls as centre lines with openings cut: [(x0, y0, x1, y1, esp)]. `norte`: the solid
-    pieces of the north wall (x from, x to); oeste=False leaves the west wall out (a glazed side drawn apart)."""
+    pieces of the north wall (x from, x to); oeste=False leaves the west wall out (a glazed side drawn apart);
+    janelas_norte: windows (x from, x to) in the north wall drawn as architects draw them in a hatched wall: the faces
+    run on across (lintel), the hatching stops, jamb lines across the wall and two glazing lines inside it; batentes:
+    each with its sash's swing dashed inside the room; portas_norte: doors drawn the same way but with one frame line
+    inside the wall (4 cm from the inner face) and the leaf open with its swing dotted; padieira: the wall's inner face
+    runs on across those doors, for walls whose openings are gaps between pieces (norte)."""
     E, I = 0.30, 0.12
     h = E / 2
     paredes = [
@@ -66,6 +72,10 @@ def casa(estilo="poche", rot=0.0, cor="#000000", norte=((0, 10),), oeste=True):
             k = 0.0
             while k < L:            # clipped to the wall piece, up to its ends (as drawn: the hatching fills the wall)
                 f = min(1.0, (L - k) / esp)
+                if y0 == y1 and y0 == 8 - h and any(x0 + k < j1 and x0 + k + esp * f > j0
+                                                    for j0, j1 in tuple(janelas_norte) + tuple(portas_norte)):
+                    k += 0.04
+                    continue
                 if y0 == y1:
                     linha([(x0 + k, y0 - esp / 2), (x0 + k + esp * f, y0 - esp / 2 + esp * f)], "#909090", 0.0)
                 else:
@@ -74,6 +84,26 @@ def casa(estilo="poche", rot=0.0, cor="#000000", norte=((0, 10),), oeste=True):
     # jambs
     for x in (4.0, 5.2):
         linha([(x, 0), (x, E)])
+    def arco_tracejado(x, y, r, passo=6):     # a quarter swing into the room from the jamb at (x, y), in dashes
+        for a0 in range(0, 90, 2 * passo):
+            linha([(x + r * math.cos(math.radians(t)), y - r * math.sin(math.radians(t))) for t in (a0, a0 + passo)],
+                  "#606060", 0.1)
+    for j0, j1 in janelas_norte:
+        for x in (j0, j1):
+            linha([(x, 8 - E), (x, 8)])
+        for yy in (8 - h - 0.02, 8 - h + 0.02):
+            linha([(j0, yy), (j1, yy)], "#606060", 0.1)
+        if batentes:
+            arco_tracejado(j0, 8 - E, j1 - j0)
+    for j0, j1 in portas_norte:
+        for x in (j0, j1):
+            linha([(x, 8 - E), (x, 8)])
+        linha([(j0, 8 - E + 0.04), (j1, 8 - E + 0.04)], "#606060", 0.1)      # the frame
+        for k in range(0, 9):                                                # the leaf, open, dotted
+            linha([(j0, 8 - E - k * (j1 - j0) / 9), (j0, 8 - E - (k + 0.5) * (j1 - j0) / 9)], "#606060", 0.1)
+        arco_tracejado(j0, 8 - E, j1 - j0, passo=3)
+        if padieira:
+            linha([(j0, 8 - E), (j1, 8 - E)])
     for y in (3.0, 3.9):
         linha([(6.0 - I / 2, y), (6.0 + I / 2, y)])
     # window: two glazing lines inside the south wall
@@ -336,6 +366,67 @@ class TestLeituraDificil(unittest.TestCase):
                    "subs": [([_sheet(-8.0, 0.0), _sheet(0.0, 0.0), _sheet(0.0, 0.3), _sheet(-8.0, 0.3), _sheet(-8.0, 0.0)], True)]})
         doc = A.analisar(ps, (OX - 95, OY - 95, OX + 115, OY + 15), ESC)
         TestAnalisar.verifica(self, doc, "muro")
+
+    def test_janela_pequena_em_parede_tracejada(self):
+        # Sobral 2026-12-18: a 0,40 m window (a bathroom's) in a hatched facade was found or lost depending on where
+        # the pixels fell: the hatching's break was measured in 5 cm steps (this one read as 0,50 m)
+        for larg in (0.40, 0.35):
+            with self.subTest(larg=larg):
+                doc = A.analisar(casa("tracejado", janelas_norte=((7.0, 7.0 + larg),)), REGIAO, ESC)
+                TestAnalisar.verifica(self, doc, "tracejado")
+                _norte, vaos = self._vaos_norte(doc)
+                self.assertTrue(any(t == "janela" and abs(a - 7.0) <= 0.05 and abs(b - (7.0 + larg)) <= 0.05
+                                    for a, b, t, _d in vaos), vaos)
+
+    def test_cobertura_textura_parede_fina(self):
+        # a wall too thin for texture: no runs and no marks, in both forms (Vila Real 2026-12-18: the pair form
+        # returned a bare [] and the whole plan was lost to a ValueError)
+        P = A.Plano(1.0, 0.0, 0.0)
+        w = {"th": 0.0, "c": 0.0, "s0": 0.0, "s1": 2.0, "esp": 0.05}
+        self.assertEqual(A._cobertura_textura(P, w, []), [])
+        self.assertEqual(A._cobertura_textura(P, w, [], com_marcas=True), ([], []))
+
+    def test_porta_com_padieira(self):
+        # Sobral 2026-12-18: a door between two wall pieces, a face of the wall running on across it and its frame drawn
+        # 4 cm inside, its swing dashed, was read as a window (two lines along it); a window so drawn with a straight
+        # line leaving its jamb (a paving line, Ribamar) stays a window
+        pecas = ((0, 7.0), (7.9, 10))
+        doc = A.analisar(casa(norte=pecas, portas_norte=((7.0, 7.9),), padieira=True), REGIAO, ESC)
+        _norte, vaos = self._vaos_norte(doc)
+        self.assertTrue(any(t == "porta" and abs(a - 7.0) <= 0.05 and abs(b - 7.9) <= 0.05 for a, b, t, _d in vaos), vaos)
+        P = casa(norte=pecas)
+        for yy in (8 - 0.30, 8 - 0.30 + 0.04):   # the inner face and the frame across the gap
+            P.append({"fill": None, "stroke": "#000000", "sw": 0.25, "subs": [([_sheet(7.0, yy, 0), _sheet(7.9, yy, 0)], False)]})
+        P.append({"fill": None, "stroke": "#000000", "sw": 0.25,          # a line leaving the jamb outwards, 0,8 m
+                  "subs": [([_sheet(7.0, 8, 0), _sheet(7.0 + 0.57, 8 + 0.57, 0)], False)]})
+        doc = A.analisar(P, REGIAO, ESC)
+        _norte, vaos = self._vaos_norte(doc)
+        self.assertTrue(any(t == "janela" and abs(a - 7.0) <= 0.05 and abs(b - 7.9) <= 0.05 for a, b, t, _d in vaos), vaos)
+
+    def test_arco_continuo(self):
+        # Ribamar 2026-12-18: points on the ring only at 0–8° and 89° (lines along and across the wall) are no swing;
+        # a dotted quarter is
+        class Pontos:
+            def __init__(self, angs):
+                self.p = [(math.cos(math.radians(g)), math.sin(math.radians(g))) for g in angs]
+
+            def perto(self, x, y, r):
+                return self.p
+        falso = Pontos([0, 0, 0, 2, 2, 5, 5, 6, 7, 7, 8, 8, 89, 89])
+        arco = Pontos(range(0, 91, 4))
+        self.assertGreater(A._arco_quadrante(falso, 0, 0, 1, 0, 0, 1, 1.0), 0)
+        self.assertEqual(A._arco_quadrante(falso, 0, 0, 1, 0, 0, 1, 1.0, cobertura=0.6), 0)
+        self.assertGreater(A._arco_quadrante(arco, 0, 0, 1, 0, 0, 1, 1.0, cobertura=0.6), 0)
+
+    def test_porta_com_aro_e_janela_com_batente(self):
+        # Gaia 2026-12-18: a door with its frame drawn inside the wall and its swing dotted was read as a window;
+        # Sobral: windows drawn closed (glazing inside the wall) with their sashes' swings dashed stay windows
+        doc = A.analisar(casa("tracejado", janelas_norte=((2.0, 3.0),), portas_norte=((7.0, 7.9),), batentes=True),
+                         REGIAO, ESC)
+        TestAnalisar.verifica(self, doc, "tracejado")
+        _norte, vaos = self._vaos_norte(doc)
+        self.assertTrue(any(t == "janela" and abs(a - 2.0) <= 0.05 and abs(b - 3.0) <= 0.05 for a, b, t, _d in vaos), vaos)
+        self.assertTrue(any(t == "porta" and abs(a - 7.0) <= 0.05 and abs(b - 7.9) <= 0.05 for a, b, t, _d in vaos), vaos)
 
     def test_parede_em_camadas(self):
         # Sobral 2026-12-17: a 0,25 m facade drawn as two hatched layers, read as two walls side by side (0,15 m

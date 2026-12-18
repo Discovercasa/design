@@ -119,6 +119,14 @@ class TestVariosFicheiros(unittest.TestCase):
               {"leitor": "forma", "nota": 40.0, "nome": "X_-Piso 2"}]
         self.assertEqual(sorted(cs, key=DD.ordem_candidato)[0]["nome"], "X_-Piso 1")
         self.assertGreater(DD._piso("PLANTA R/C"), DD._piso("PLANTA 1º ANDAR"))
+        # 2026-12-18: the accessibility copy's doors read better (53,7 against 42,2): still after the plain plan, also
+        # when its name gives a floor
+        cs[0]["nota"], cs[1]["nota"] = 53.7, 42.2
+        self.assertEqual(sorted(cs, key=DD.ordem_candidato)[0]["nome"], "X_-Piso 1")
+        self.assertLess(DD._piso("PISO 1 - ACESSIBILIDADES"), DD._piso("PISO 2"))
+        # a plain plan read far worse (30 points less) gives way
+        self.assertLess(DD.ordem_candidato({"leitor": "forma", "nota": 80.0, "nome": "Acessibilidades"}),
+                        DD.ordem_candidato({"leitor": "forma", "nota": 40.0, "nome": "Piso 1"}))
 
     def test_vistas_repetidas_uma_vez(self):
         # «Existente», «Sobreposição» and «Proposto»: the same plan three times on one sheet

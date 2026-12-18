@@ -163,9 +163,34 @@ Why Claude learns the method; "vamos passo a passo" — an overall idea, then an
    - Latent bug fixed: the sheet-name pattern for elevations/sections (names ending _AL / _CT) never matched (a control
      character where a word boundary was meant).
    - **Still open:** oblique-wall houses (Caes) cannot be built by the configurator chain; windows drawn with dashed swing
-     arcs can be typed as doors; some small (~0,4 m) windows are missed; reading a file of 20+ sheets takes several minutes
+     arcs can be typed as doors; some small (~0,4 m) windows are missed (both addressed in the eighth round); reading a file of 20+ sheets takes several minutes
      (Sobral about 7 min on the PC; the browser is slower); small Ribamar oddities (a 0,46 m "door" at a corner, one door
      typed as sliding). Ribamar and Gaia are no longer open (see sixth round).
+   **Eighth round, windows and doors (user 2026-12-18: «Afinar as janelas»; done 2026-12-18):** same 7-project control set,
+   read before and after (local scratch only).
+   - Opening edges in hatched walls are taken where the hatching really stops (before: 5 cm steps, up to 5 cm off on each
+     side). Checked against the drawings' dimension ticks: Sobral's south windows now read 0,95 m (the project docs say
+     0,95; before 0,90), a small Vila Real window 0,50 (before 0,40), Gaia's two windows 1,60 (before 1,55), nine Vila
+     Real openings within the ticks.
+   - Small windows 0,30–0,40 m in a hatched wall are kept when their glazing is drawn (a bathroom window).
+   - Doors drawn with a dotted or dashed swing and a frame line along the opening are doors (Gaia's bathroom door and a
+     Sobral interior door by the stair were read as windows). A window whose glazing is drawn inside the wall stays a
+     window even with its sashes' swings drawn.
+   - The swing search also looks at the quarter the leaf sweeps (dense hatching beside a door hid a dotted swing), and asks
+     for an arc drawn all along it: lines near a stair (Ribamar) are not a swing.
+   - A window read only from lines that may be the wall's faces running on gives way to a real swing arc; a straight line
+     leaving a jamb (the patio paving at a Ribamar window) is not enough.
+   - Sliding windows/doors drawn as two offset leaves are typed «correr»: three Fernão Ferro openings (2,00 m and two
+     1,40 m, toward the deck), before «janela».
+   - Plans offered: an accessibility sheet comes after the plain plans unless it reads 30 points better (Gaia: once its
+     doors were recognised the accessibility copy read better than the ground floor and came first).
+   - Bug caught in the control run: a wall too thin for hatching returned the wrong value and the whole Vila Real plan
+     vanished without any message; fixed, with a test. Lesson: the candidate search treats a reader error as "no plan"
+     (silent).
+   - Results: Vila Real 82,0 (same walls and openings, widths exact), Fernão Ferro 62,7 → 63,9, Gaia 38,4 → 42,2 (ground
+     floor still first), Sobral 63,2 → 68,1, Ribamar, Torres Vedras and Caes unchanged.
+   - **Still open:** Ribamar's 1,25 m kitchen passage with no leaf drawn is not read as an opening (two walls in line);
+     oblique-wall houses (Caes); large files slow (Sobral about 7 min on the PC); a 0,46 m "door" at a Ribamar corner.
    **Roadmap of documents per project (user 2026-12-15):** now Módulos, Cobertura, Listagem de material; NEXT (announced for
    every project, "irão ser os próximos documentos que vamos gerar para cada obra"; on standby until the user sends the Torres
    Vedras examples): (1) **Mapa de quantidades** with ÁREA TETO - GESSO CARTONADO AT1, ÁREA PAREDES - GESSO CARTONADO, ÁREA

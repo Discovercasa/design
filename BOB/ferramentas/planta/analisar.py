@@ -903,10 +903,24 @@ def _e_porta(P, pontos, folhas, th, c, esp, a, b):
     larg = b - a
     jambas = [P.ponto(th, c + sg * esp / 2, s) for s in (a, b) for sg in (-1, 1)]
     raios = ([larg] if larg <= 1.30 else []) + ([larg / 2] if 1.0 <= larg <= 2.0 else [])   # one leaf, or two
+    # the opening's width is measured within a few cm (where a hatching stops): the swing a little smaller or larger
+    rs = [r_ + dr for r_ in raios for dr in (0.0, -0.04, 0.04)]
     for jx, jy in jambas:
-        for r in raios:
+        for r in rs:
             if _arco_em(pontos, jx, jy, r):
                 return True
+    # only the quarter the leaf sweeps, from a jamb into the opening and away from the wall: the whole ring also
+    # crosses the hatched wall beside the door, whose dense hatching hides a dotted swing; drawn all along the quarter
+    # (Ribamar 2026-12-18: lines along and across the wall, 0–8° and 89°, read as a swing in an open passage)
+    u = (math.cos(th), math.sin(th))
+    nrm = (-u[1], u[0])
+    for s, sg in ((a, 1), (b, -1)):
+        for e in (-1, 1):
+            jx, jy = P.ponto(th, c + e * esp / 2, s)
+            for r in rs:
+                if r <= 1.30 and _arco_quadrante(pontos, jx, jy, sg * u[0], sg * u[1], e * nrm[0], e * nrm[1], r,
+                                                 cobertura=0.6):
+                    return True
     for x0, y0, x1, y1 in folhas:
         L = math.hypot(x1 - x0, y1 - y0)
         if larg > 1.30 or not (0.6 * larg <= L <= 1.25 * larg):
@@ -920,34 +934,48 @@ def _e_porta(P, pontos, folhas, th, c, esp, a, b):
     return False
 
 
+def _linhas_de_vidro(linhas, th, c, esp, a, b, cobre=0.6):
+    """How many lines run along the opening [a, b] strictly inside the wall's thickness (glazing, the window frame),
+    each over `cobre` of it. The wall's faces do not count: they often run on across a door too (lintel, lining)."""
+    n = 0
+    for t2, c2, ivs in linhas:
+        if abs(t2 - th) > ANG_TOL or abs(c2 - c) > esp / 2 - 0.03:
+            continue
+        if sum(max(0.0, min(b, s1) - max(a, s0)) for s0, s1 in ivs) >= cobre * (b - a):
+            n += 1
+    return n
+
+
 def _e_janela(P, linhas, pecas_finas, th, c, esp, a, b):
-    """Glazing inside the opening: a thinner wall piece, or at least two lines parallel to the wall within its
-    thickness covering most of the opening."""
+    """Glazing inside the opening: "forte" for a thinner wall piece over half of it, or two lines along it strictly
+    inside the wall's thickness (glazing, a window frame); "fraco" for two lines counting the wall's faces (a door's
+    lintel or lining runs on across it too: Sobral, Gaia 2026-12-18); else False."""
     larg = b - a
     cob = 0.0
     for t2, c2, s0, s1, e2 in pecas_finas:
         if abs(t2 - th) <= ANG_TOL and abs(c2 - c) <= esp / 2 and e2 < 0.75 * esp:
             cob += max(0.0, min(b, s1) - max(a, s0))
-    if cob >= 0.5 * larg:
-        return True
+    if cob >= 0.5 * larg or _linhas_de_vidro(linhas, th, c, esp, a, b) >= 2:
+        return "forte"
     n = 0
     for t2, c2, ivs in linhas:
         if abs(t2 - th) > ANG_TOL or abs(c2 - c) > esp / 2 + 0.01:
             continue
         if sum(max(0.0, min(b, s1) - max(a, s0)) for s0, s1 in ivs) >= 0.7 * larg:
             n += 1
-    return n >= 2
+    return "fraco" if n >= 2 else False
 
 
-def _cobertura_textura(P, w, segs):
+def _cobertura_textura(P, w, segs, com_marcas=False):
     """Where a wall is drawn with texture (lines across it: hatching, insulation crosses, studs, poché triangles):
-    [(s0, s1)] runs along it, [] for a wall drawn with faces only."""
+    [(s0, s1)] runs along it, [] for a wall drawn with faces only. com_marcas=True also returns the marks themselves
+    ([(s0, s1)] of each diagonal inside the band), for where a run really ends (the runs are in 5 cm steps)."""
     th, c, esp = w["th"], w["c"], w["esp"]
     u, n = (math.cos(th), math.sin(th)), (-math.sin(th), math.cos(th))
     lim = esp / 2 - 0.02
     if lim <= 0.01:
-        return []
-    marcas = []
+        return ([], []) if com_marcas else []
+    marcas, bordas = [], []
     for x0, y0, x1, y1 in segs:
         a = (x0 - P.cx, y0 - P.cy)
         b = (x1 - P.cx, y1 - P.cy)
@@ -967,8 +995,14 @@ def _cobertura_textura(P, w, segs):
         if t1 <= t0:
             continue
         marcas.append((min(sa + ds * t0, sa + ds * t1), max(sa + ds * t0, sa + ds * t1)))
+        if com_marcas:          # the same mark up to the faces: where the hatching meets a jamb
+            e0, e1 = 0.0, 1.0
+            if abs(dc) > 1e-12:
+                ta, tb = (-esp / 2 - ca) / dc, (esp / 2 - ca) / dc
+                e0, e1 = max(e0, min(ta, tb)), min(e1, max(ta, tb))
+            bordas.append((min(sa + ds * e0, sa + ds * e1), max(sa + ds * e0, sa + ds * e1)))
     if not marcas:
-        return []
+        return ([], []) if com_marcas else []
     # 5 cm bins crossed by at least two diagonal marks: texture (a lone diagonal of a frame detail is not)
     b0 = w["s0"]
     nb = int((w["s1"] - b0) / 0.05) + 1
@@ -985,14 +1019,26 @@ def _cobertura_textura(P, w, segs):
             cobertas[-1][1] = b
         else:
             cobertas.append([a, b])
-    return cobertas
+    return (cobertas, bordas) if com_marcas else cobertas
+
+
+def _bordas_textura(marcas, s0, s1, folga=0.08):
+    """An opening [s0, s1] of a hatched wall moved to where the hatching really stops: the last mark ending near s0 and
+    the first starting near s1 (within `folga`). The hatching stops at the jambs; the texture runs, in 5 cm steps, read
+    a window up to 10 cm too wide or narrow (synthetic 0,40 m window read as 0,50; Sobral 2026-12-18: a 0,40 m
+    bathroom window read as 0,35 and dropped, the 0,95 south windows read as 0,90)."""
+    esq = [m[1] for m in marcas if m[0] < s0 - 0.01 and abs(m[1] - s0) <= folga]
+    dir_ = [m[0] for m in marcas if m[1] > s1 + 0.01 and abs(m[0] - s1) <= folga]
+    a = max(esq) if esq else s0
+    b = min(dir_) if dir_ else s1
+    return (a, b) if b - a >= 0.25 else (s0, s1)
 
 
 def _vaos_por_textura(P, w, segs, pontos, folhas, linhas=()):
     """Openings inside a wall the mask shows as solid: where a wall drawn WITH texture (hatching, insulation crosses,
     studs, poché triangles: lines across the wall) has 0,40–3,60 m with only lines along it (frames, glazing).
     Nothing is said for walls drawn without texture (two faces only)."""
-    cobertas = _cobertura_textura(P, w, segs)
+    cobertas, marcas = _cobertura_textura(P, w, segs, com_marcas=True)
     if not cobertas:
         return []
     tot = sum(min(b, w["s1"]) - max(a, w["s0"]) for a, b in cobertas)
@@ -1001,27 +1047,37 @@ def _vaos_por_textura(P, w, segs, pontos, folhas, linhas=()):
     if tot < 0.25 * (w["s1"] - w["s0"]) or len(cobertas) < 2:
         return []
     w["textura"] = [(a, b) for a, b in cobertas if b - a >= 0.15]   # where the wall is surely solid
+    w["marcas"] = marcas
     out = []
     for (a0, a1), (b0, b1) in zip(cobertas, cobertas[1:]):
-        if VAO[0] <= b0 - a1 <= VAO[1] and a1 >= w["s0"] and b0 <= w["s1"] and \
-                not P.poche(w["th"], w["c"], w["esp"], a1, b0):
-            out.append({"s0": a1, "s1": b0, "tipo": _tipo_vao_textura(P, w, linhas, pontos, folhas, a1, b0)})
+        if b0 - a1 > VAO[1] or a1 < w["s0"] or b0 > w["s1"]:
+            continue
+        a1, b0 = _bordas_textura(marcas, a1, b0)       # between the jambs
+        if b0 - a1 < 0.30 or P.poche(w["th"], w["c"], w["esp"], a1, b0):
+            continue
+        tipo = _tipo_vao_textura(P, w, linhas, pontos, folhas, a1, b0)
+        # 0,30–0,40 m: a small window (a bathroom's), only with its glazing drawn
+        if b0 - a1 >= VAO[0] - 0.01 or tipo == "janela":
+            out.append({"s0": a1, "s1": b0, "tipo": tipo})
     return out
 
 
 def _tipo_vao_textura(P, w, linhas, pontos, folhas, a, b):
-    """A break in a textured wall: a door when a swing leaves a jamb (even drawn faint and dotted), a window when
-    lines run along it inside the wall's thickness (glazing, the frame), else a passage. The wall's own faces often
-    run on across a window (lintel, ETICS lines), so they do not count."""
+    """A break in a textured wall: a window when two lines or more run along it inside the wall's thickness (glazing
+    and frame: a window drawn closed), else a door when a swing leaves a jamb (even drawn faint and dotted), a sliding
+    door when its leaves are drawn, a window with one line along it, else a passage. The wall's own faces often run
+    on across an opening (lintel, ETICS lines), so they do not count."""
     th, c, esp = w["th"], w["c"], w["esp"]
-    for t2, c2, ivs in linhas:
-        if abs(t2 - th) > ANG_TOL or abs(c2 - c) > esp / 2 - 0.03:
-            continue
-        if sum(max(0.0, min(b, s1) - max(a, s0)) for s0, s1 in ivs) >= 0.6 * (b - a):
-            return "janela"
+    n = _linhas_de_vidro(linhas, th, c, esp, a, b)
+    if n >= 2:                 # glazing drawn inside the wall: a window, even with its sashes' swings beside it
+        return "janela"
+    # a swing leaving a jamb: a door, though one line (its frame) runs along it (Gaia 2026-12-18: a door with a dotted
+    # swing read as a window); a swing is surer than a strip of two close lines (a sliding leaf, or a door's frame)
+    if _e_porta(P, pontos, folhas, th, c, esp, a, b):
+        return "porta"
     if _e_correr(linhas, th, c, esp, a, b):
         return "correr"
-    return "porta" if _e_porta(P, pontos, folhas, th, c, esp, a, b) else "vao"
+    return "janela" if n else "vao"
 
 
 def _e_correr(linhas, th, c, esp, a, b):
@@ -1112,13 +1168,16 @@ def vaos(P, paredes, linhas, tracos, pecas, cheios=()):
                 juntos[-1][1] = max(juntos[-1][1], b1)
             elif VAO[0] <= g <= VAO[1]:
                 jan = _e_janela(P, linhas, pecas, w["th"], w["c"], w["esp"], a1, b0)
-                porta = not jan and _e_porta(P, arcos, folhas, w["th"], w["c"], w["esp"], a1, b0)
+                # a window read only from lines that may be the wall's faces running on (lintel, lining) gives way to a
+                # swing arc leaving a jamb (Sobral 2026-12-18: a door with a dashed swing read as a window); a straight
+                # "leaf" line is not enough there (Ribamar: the patio's paving lines leaving a window's jamb)
+                porta = jan != "forte" and _e_porta(P, arcos, () if jan else folhas, w["th"], w["c"], w["esp"], a1, b0)
                 if not (jan or porta or _algo_no_vao(linhas, w, a1, b0)):
                     # nothing drawn in the gap: two walls in line across a room (or across a garden), not an opening
                     # (Vila Real 2026-12-10: the wardrobes' walls joined across the bathroom and across a courtyard)
                     juntos.append([b0, b1])
                     continue
-                tipo = "janela" if jan else "porta" if porta else \
+                tipo = "porta" if porta else "janela" if jan else \
                     "correr" if _e_correr(linhas, w["th"], w["c"], w["esp"], a1, b0) else "vao"
                 w["aberturas"].append({"s0": a1, "s1": b0, "tipo": tipo})
                 juntos[-1][1] = b1
@@ -1136,7 +1195,10 @@ def vaos(P, paredes, linhas, tracos, pecas, cheios=()):
             # a gap between wall pieces across hatching is not an opening there: the hatching says where the wall is
             # (Vila Real 2026-12-10: a door, a 0,6 m pier and a 2,45 m window read as one 1,44 m opening)
             solido = nw.pop("textura", [])
+            marcas = nw.pop("marcas", [])
             ab[:] = [x for x in ab if sum(max(0.0, min(x["s1"], t1) - max(x["s0"], t0)) for t0, t1 in solido) < 0.2]
+            for x in ab:            # a gap between wall pieces in a hatched wall: its edges where the hatching stops
+                x["s0"], x["s1"] = _bordas_textura(marcas, x["s0"], x["s1"])
             for o in tex:
                 sob = [x for x in ab if min(o["s1"], x["s1"]) - max(o["s0"], x["s0"]) > 0]
                 # a gap between pieces that sits inside a longer unhatched stretch is part of it: the mask closed
@@ -1441,11 +1503,13 @@ def _cruza(P, w, q, fim, folga=0.05):
     return t, w[fim] + sg * t
 
 
-def _arco_quadrante(pontos, jx, jy, ux, uy, nx, ny, r):
+def _arco_quadrante(pontos, jx, jy, ux, uy, nx, ny, r, cobertura=0.0):
     """Points of a door swing of radius r hinged at (jx, jy): on the quarter circle from the wall direction (ux, uy)
     to the room side (nx, ny). Returns the ring's count when it stands out (2x the quarter rings 12 cm inside and
     outside, at least 8 points, spread over 50 degrees or more), else 0. Looking only at the quarter the leaf sweeps
-    keeps a washbasin or a counter beside the door out of the count (Vila Real 2026-12-14, the bathroom door)."""
+    keeps a washbasin or a counter beside the door out of the count (Vila Real 2026-12-14, the bathroom door).
+    cobertura: the share of the 10° steps between the first and last point that must hold one (a swing is drawn all
+    along; lines crossing the ring give a few clusters)."""
     hw = max(0.025, 0.04 * r)
     anel, dentro, fora_, angs = 0, 0, 0, []
     for x, y in pontos.perto(jx, jy, r + 0.2):
@@ -1463,6 +1527,11 @@ def _arco_quadrante(pontos, jx, jy, ux, uy, nx, ny, r):
             fora_ += 1
     if anel < 8 or anel < 2 * (max(dentro, fora_) + 1) or max(angs) - min(angs) < math.radians(50):
         return 0
+    if cobertura:
+        passo = math.radians(10)
+        n = int((max(angs) - min(angs)) / passo) + 1
+        if len({int((g - min(angs)) / passo) for g in angs}) < cobertura * n:
+            return 0
     return anel
 
 
